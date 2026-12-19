@@ -132,8 +132,11 @@ fn radix_preserves_short_fallbacks() {
     for &(prefix, kind, id) in &ROUTES {
         routes.push((prefix, kind, id));
     }
+    routes.push((b"/a", Kind::Exact, 10));
+    routes.push((b"/b", Kind::Exact, 11));
     for depth in [0, 64] {
         let tree = router::build(routes.clone(), depth);
+        if depth > 0 { assert!(matches!(&tree, router::Tree::Fork(..))); }
         for path in ["/users/me", "/users/a", "/", "/health", "/other", ""] {
             assert_eq!(router::search(&tree, path.as_bytes()), lookup(&routes, path.as_bytes()));
         }

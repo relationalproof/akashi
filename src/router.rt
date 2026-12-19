@@ -153,7 +153,7 @@ pub fn build<'p>(routes: Vec<Route<'p>>, depth: u8) -> Tree<'p>
             let low = partition(&routes, i, mask, false);
             let high = partition(&routes, i, mask, true);
             // Bound replication of short prefixes on heavily overlapping tables.
-            if low.len() > routes.len() / 2 && high.len() > routes.len() / 2 {
+            if low.len().saturating_sub(routes.len() / 4) > routes.len().saturating_sub(high.len()) {
                 return Tree::Leaf(routes);
             }
             let left = build(low, depth - 1);
