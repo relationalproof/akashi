@@ -1,0 +1,651 @@
+{
+  "cpu": "14",
+  "sha256": {
+    "original": "2c60697beb382aeb10e840364b41071fff7664559fcb280049618a8c2ec332d8",
+    "length": "dcdcdc6215703ef149da28388b894350524b4adee6a6278ce153a3f1fb5ae248",
+    "punctuation": "2a406809b7c0d0ef66b1409fd01650b153e22fefc418b22d1eb94b28de43065d",
+    "current": "f08d470ceeefa0161d1fec4e8c77adb20c2b7b82489db720026b5d0cce12c436"
+  },
+  "trials": [
+    {
+      "round": 1,
+      "app": "original",
+      "json": {
+        "cpu_ns": 31200790,
+        "count": 524288
+      },
+      "header": {
+        "cpu_ns": 39984028,
+        "count": 1048576
+      },
+      "wire": {
+        "cpu_ns": 31330162,
+        "count": 1048576
+      },
+      "combined": {
+        "cpu_ns": 54256769,
+        "count": 524288
+      }
+    },
+    {
+      "round": 1,
+      "app": "length",
+      "json": {
+        "cpu_ns": 60329298,
+        "count": 1048576
+      },
+      "header": {
+        "cpu_ns": 41303850,
+        "count": 1048576
+      },
+      "wire": {
+        "cpu_ns": 51444777,
+        "count": 2097152
+      },
+      "combined": {
+        "cpu_ns": 30489723,
+        "count": 262144
+      }
+    },
+    {
+      "round": 1,
+      "app": "current",
+      "json": {
+        "cpu_ns": 31901724,
+        "count": 524288
+      },
+      "header": {
+        "cpu_ns": 41983841,
+        "count": 2097152
+      },
+      "wire": {
+        "cpu_ns": 51316475,
+        "count": 2097152
+      },
+      "combined": {
+        "cpu_ns": 58562488,
+        "count": 524288
+      }
+    },
+    {
+      "round": 1,
+      "app": "punctuation",
+      "json": {
+        "cpu_ns": 32599315,
+        "count": 524288
+      },
+      "header": {
+        "cpu_ns": 41615218,
+        "count": 1048576
+      },
+      "wire": {
+        "cpu_ns": 48220386,
+        "count": 2097152
+      },
+      "combined": {
+        "cpu_ns": 34829480,
+        "count": 262144
+      }
+    },
+    {
+      "round": 2,
+      "app": "length",
+      "json": {
+        "cpu_ns": 32777081,
+        "count": 524288
+      },
+      "header": {
+        "cpu_ns": 41520028,
+        "count": 1048576
+      },
+      "wire": {
+        "cpu_ns": 52749487,
+        "count": 2097152
+      },
+      "combined": {
+        "cpu_ns": 35083238,
+        "count": 262144
+      }
+    },
+    {
+      "round": 2,
+      "app": "punctuation",
+      "json": {
+        "cpu_ns": 34443754,
+        "count": 524288
+      },
+      "header": {
+        "cpu_ns": 40761054,
+        "count": 1048576
+      },
+      "wire": {
+        "cpu_ns": 51887885,
+        "count": 2097152
+      },
+      "combined": {
+        "cpu_ns": 36269620,
+        "count": 262144
+      }
+    },
+    {
+      "round": 2,
+      "app": "original",
+      "json": {
+        "cpu_ns": 31006972,
+        "count": 524288
+      },
+      "header": {
+        "cpu_ns": 39448375,
+        "count": 1048576
+      },
+      "wire": {
+        "cpu_ns": 30450337,
+        "count": 1048576
+      },
+      "combined": {
+        "cpu_ns": 33967267,
+        "count": 262144
+      }
+    },
+    {
+      "round": 2,
+      "app": "current",
+      "json": {
+        "cpu_ns": 30397036,
+        "count": 524288
+      },
+      "header": {
+        "cpu_ns": 50199943,
+        "count": 2097152
+      },
+      "wire": {
+        "cpu_ns": 48222574,
+        "count": 2097152
+      },
+      "combined": {
+        "cpu_ns": 52840037,
+        "count": 524288
+      }
+    },
+    {
+      "round": 3,
+      "app": "punctuation",
+      "json": {
+        "cpu_ns": 30860235,
+        "count": 524288
+      },
+      "header": {
+        "cpu_ns": 42358060,
+        "count": 1048576
+      },
+      "wire": {
+        "cpu_ns": 54185569,
+        "count": 2097152
+      },
+      "combined": {
+        "cpu_ns": 36010474,
+        "count": 262144
+      }
+    },
+    {
+      "round": 3,
+      "app": "current",
+      "json": {
+        "cpu_ns": 32912641,
+        "count": 524288
+      },
+      "header": {
+        "cpu_ns": 52683255,
+        "count": 2097152
+      },
+      "wire": {
+        "cpu_ns": 35734431,
+        "count": 2097152
+      },
+      "combined": {
+        "cpu_ns": 54324616,
+        "count": 524288
+      }
+    },
+    {
+      "round": 3,
+      "app": "length",
+      "json": {
+        "cpu_ns": 33027471,
+        "count": 524288
+      },
+      "header": {
+        "cpu_ns": 40951035,
+        "count": 1048576
+      },
+      "wire": {
+        "cpu_ns": 43675293,
+        "count": 2097152
+      },
+      "combined": {
+        "cpu_ns": 31478762,
+        "count": 262144
+      }
+    },
+    {
+      "round": 3,
+      "app": "original",
+      "json": {
+        "cpu_ns": 30652745,
+        "count": 524288
+      },
+      "header": {
+        "cpu_ns": 30028377,
+        "count": 1048576
+      },
+      "wire": {
+        "cpu_ns": 32027683,
+        "count": 1048576
+      },
+      "combined": {
+        "cpu_ns": 50621345,
+        "count": 524288
+      }
+    },
+    {
+      "round": 4,
+      "app": "current",
+      "json": {
+        "cpu_ns": 48290863,
+        "count": 1048576
+      },
+      "header": {
+        "cpu_ns": 53419958,
+        "count": 2097152
+      },
+      "wire": {
+        "cpu_ns": 41695469,
+        "count": 2097152
+      },
+      "combined": {
+        "cpu_ns": 53407434,
+        "count": 524288
+      }
+    },
+    {
+      "round": 4,
+      "app": "original",
+      "json": {
+        "cpu_ns": 52227501,
+        "count": 1048576
+      },
+      "header": {
+        "cpu_ns": 41188441,
+        "count": 1048576
+      },
+      "wire": {
+        "cpu_ns": 32337955,
+        "count": 1048576
+      },
+      "combined": {
+        "cpu_ns": 67658489,
+        "count": 524288
+      }
+    },
+    {
+      "round": 4,
+      "app": "punctuation",
+      "json": {
+        "cpu_ns": 33294477,
+        "count": 524288
+      },
+      "header": {
+        "cpu_ns": 43389860,
+        "count": 1048576
+      },
+      "wire": {
+        "cpu_ns": 44845784,
+        "count": 2097152
+      },
+      "combined": {
+        "cpu_ns": 34876853,
+        "count": 262144
+      }
+    },
+    {
+      "round": 4,
+      "app": "length",
+      "json": {
+        "cpu_ns": 33245904,
+        "count": 524288
+      },
+      "header": {
+        "cpu_ns": 42492622,
+        "count": 1048576
+      },
+      "wire": {
+        "cpu_ns": 50549744,
+        "count": 2097152
+      },
+      "combined": {
+        "cpu_ns": 34536446,
+        "count": 262144
+      }
+    },
+    {
+      "round": 5,
+      "app": "original",
+      "json": {
+        "cpu_ns": 33029177,
+        "count": 524288
+      },
+      "header": {
+        "cpu_ns": 38421019,
+        "count": 1048576
+      },
+      "wire": {
+        "cpu_ns": 64052251,
+        "count": 2097152
+      },
+      "combined": {
+        "cpu_ns": 37260202,
+        "count": 262144
+      }
+    },
+    {
+      "round": 5,
+      "app": "length",
+      "json": {
+        "cpu_ns": 33307295,
+        "count": 524288
+      },
+      "header": {
+        "cpu_ns": 42212870,
+        "count": 1048576
+      },
+      "wire": {
+        "cpu_ns": 54131680,
+        "count": 2097152
+      },
+      "combined": {
+        "cpu_ns": 34475617,
+        "count": 262144
+      }
+    },
+    {
+      "round": 5,
+      "app": "current",
+      "json": {
+        "cpu_ns": 58647509,
+        "count": 1048576
+      },
+      "header": {
+        "cpu_ns": 45171902,
+        "count": 2097152
+      },
+      "wire": {
+        "cpu_ns": 48212941,
+        "count": 2097152
+      },
+      "combined": {
+        "cpu_ns": 51849110,
+        "count": 524288
+      }
+    },
+    {
+      "round": 5,
+      "app": "punctuation",
+      "json": {
+        "cpu_ns": 59366672,
+        "count": 1048576
+      },
+      "header": {
+        "cpu_ns": 42887639,
+        "count": 1048576
+      },
+      "wire": {
+        "cpu_ns": 41794433,
+        "count": 2097152
+      },
+      "combined": {
+        "cpu_ns": 33862826,
+        "count": 262144
+      }
+    },
+    {
+      "round": 6,
+      "app": "length",
+      "json": {
+        "cpu_ns": 58924351,
+        "count": 1048576
+      },
+      "header": {
+        "cpu_ns": 32789289,
+        "count": 1048576
+      },
+      "wire": {
+        "cpu_ns": 40053105,
+        "count": 2097152
+      },
+      "combined": {
+        "cpu_ns": 31408937,
+        "count": 262144
+      }
+    },
+    {
+      "round": 6,
+      "app": "punctuation",
+      "json": {
+        "cpu_ns": 57538191,
+        "count": 1048576
+      },
+      "header": {
+        "cpu_ns": 41599831,
+        "count": 1048576
+      },
+      "wire": {
+        "cpu_ns": 54571611,
+        "count": 2097152
+      },
+      "combined": {
+        "cpu_ns": 36474703,
+        "count": 262144
+      }
+    },
+    {
+      "round": 6,
+      "app": "original",
+      "json": {
+        "cpu_ns": 33634208,
+        "count": 524288
+      },
+      "header": {
+        "cpu_ns": 41228862,
+        "count": 1048576
+      },
+      "wire": {
+        "cpu_ns": 33466385,
+        "count": 1048576
+      },
+      "combined": {
+        "cpu_ns": 35300686,
+        "count": 262144
+      }
+    },
+    {
+      "round": 6,
+      "app": "current",
+      "json": {
+        "cpu_ns": 32292258,
+        "count": 524288
+      },
+      "header": {
+        "cpu_ns": 46998124,
+        "count": 2097152
+      },
+      "wire": {
+        "cpu_ns": 46402648,
+        "count": 2097152
+      },
+      "combined": {
+        "cpu_ns": 58584968,
+        "count": 524288
+      }
+    },
+    {
+      "round": 7,
+      "app": "punctuation",
+      "json": {
+        "cpu_ns": 33843571,
+        "count": 524288
+      },
+      "header": {
+        "cpu_ns": 43009319,
+        "count": 1048576
+      },
+      "wire": {
+        "cpu_ns": 53264807,
+        "count": 2097152
+      },
+      "combined": {
+        "cpu_ns": 36973720,
+        "count": 262144
+      }
+    },
+    {
+      "round": 7,
+      "app": "current",
+      "json": {
+        "cpu_ns": 30934010,
+        "count": 524288
+      },
+      "header": {
+        "cpu_ns": 50834124,
+        "count": 2097152
+      },
+      "wire": {
+        "cpu_ns": 54512831,
+        "count": 2097152
+      },
+      "combined": {
+        "cpu_ns": 31679105,
+        "count": 262144
+      }
+    },
+    {
+      "round": 7,
+      "app": "length",
+      "json": {
+        "cpu_ns": 34358471,
+        "count": 524288
+      },
+      "header": {
+        "cpu_ns": 42517263,
+        "count": 1048576
+      },
+      "wire": {
+        "cpu_ns": 52990702,
+        "count": 2097152
+      },
+      "combined": {
+        "cpu_ns": 33094955,
+        "count": 262144
+      }
+    },
+    {
+      "round": 7,
+      "app": "original",
+      "json": {
+        "cpu_ns": 32520585,
+        "count": 524288
+      },
+      "header": {
+        "cpu_ns": 42263604,
+        "count": 1048576
+      },
+      "wire": {
+        "cpu_ns": 33509787,
+        "count": 1048576
+      },
+      "combined": {
+        "cpu_ns": 36833267,
+        "count": 262144
+      }
+    },
+    {
+      "round": 8,
+      "app": "current",
+      "json": {
+        "cpu_ns": 32154334,
+        "count": 524288
+      },
+      "header": {
+        "cpu_ns": 52749321,
+        "count": 2097152
+      },
+      "wire": {
+        "cpu_ns": 46841731,
+        "count": 2097152
+      },
+      "combined": {
+        "cpu_ns": 30404071,
+        "count": 262144
+      }
+    },
+    {
+      "round": 8,
+      "app": "original",
+      "json": {
+        "cpu_ns": 34152642,
+        "count": 524288
+      },
+      "header": {
+        "cpu_ns": 42108790,
+        "count": 1048576
+      },
+      "wire": {
+        "cpu_ns": 31274084,
+        "count": 1048576
+      },
+      "combined": {
+        "cpu_ns": 37297104,
+        "count": 262144
+      }
+    },
+    {
+      "round": 8,
+      "app": "punctuation",
+      "json": {
+        "cpu_ns": 33637607,
+        "count": 524288
+      },
+      "header": {
+        "cpu_ns": 43698790,
+        "count": 1048576
+      },
+      "wire": {
+        "cpu_ns": 52319774,
+        "count": 2097152
+      },
+      "combined": {
+        "cpu_ns": 35245902,
+        "count": 262144
+      }
+    },
+    {
+      "round": 8,
+      "app": "length",
+      "json": {
+        "cpu_ns": 30697916,
+        "count": 524288
+      },
+      "header": {
+        "cpu_ns": 37980477,
+        "count": 1048576
+      },
+      "wire": {
+        "cpu_ns": 55485805,
+        "count": 2097152
+      },
+      "combined": {
+        "cpu_ns": 36474601,
+        "count": 262144
+      }
+    }
+  ]
+}
