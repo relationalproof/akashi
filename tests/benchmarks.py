@@ -53,6 +53,8 @@ class Transport(unittest.TestCase):
         for name in ("shared", "borrowed"):
             subprocess.run(["git", "apply", "--check", self.folder / f"{name}.patch"],
                            cwd=BENCH.parent, check=True)
+        subprocess.run(["git", "apply", "--check", BENCH / "writes/direct.patch"],
+                       cwd=BENCH.parent, check=True)
 
     def test_transport_reports_and_builds(self):
         report = (self.folder / "README.md").read_text()
@@ -501,6 +503,26 @@ class Timeline(unittest.TestCase):
         self.traces[0][1][0][3] = 189
         with self.assertRaisesRegex(ValueError, "chronology"):
             self.result()
+
+    def test_send_switch_overlap_and_clock(self):
+        # The longest wall call loses 15 ns to a switch. The first measured
+        # reply has already reached the client when its send returns.
+        records = [(*r[:6], r[5]+2, r[6]-2, r[6], r[6]+1, 125)
+                   for r in struct.iter_unpack("<7Q", self.worker)]
+
+        def measure():
+            worker = b"".join(struct.pack("<11Q", *r) for r in records)
+            return timeline_join.summarize(self.traces, worker, self.events, self.row, 2, writes=True)
+
+        result = measure()
+        send = result["send"]
+        self.assertEqual(send["worker_tail_ns"], dict(prepare=2, call=16, finish=2, clock=1))
+        self.assertEqual((send["wall_ns"], send["off_ns"], send["call_tail"]), (21, 15, 1))
+        self.assertEqual(send["sizes"], {"125": dict(count=3, p50=6, p999=16)})
+        self.assertEqual(send["distributions_ns"]["wall_call"]["p999"], 21)
+        records[0] = (*records[0][:-1], 0)
+        with self.assertRaisesRegex(ValueError, "send interval"):
+            measure()
 
     def test_captured_timelines(self):
         root = BENCH / "timeline"

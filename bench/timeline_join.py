@@ -26,7 +26,7 @@ def overlap(events, ends, start, stop):
     return forced, other
 
 
-def join(traces, worker, events, warm, count, clients):
+def join(traces, worker, events, warm, count, clients, *, writes=False):
     if len(traces) != clients or not events:
         raise ValueError("missing sockets or switches")
     ends = []
@@ -36,11 +36,18 @@ def join(traces, worker, events, warm, count, clients):
         ends.append(end)
     sockets = defaultdict(list)
     last = 0
-    for port, wait, poll, begin, read, decoded, wrote in struct.iter_unpack("<7Q", worker):
+    for record in struct.iter_unpack("<11Q" if writes else "<7Q", worker):
+        port, wait, poll, begin, read, decoded = record[:6]
+        if writes:
+            entered, returned, wrote, clock, size = record[6:]
+            if not decoded <= entered <= returned <= wrote <= clock or not size:
+                raise ValueError("invalid send interval")
+        else:
+            wrote = record[6]
         if not (wait <= poll <= begin <= read <= decoded <= wrote and last <= begin):
             raise ValueError("invalid worker chronology")
-        sockets[port].append((wait, poll, begin, read, decoded, wrote))
-        last = wrote
+        sockets[port].append(record)
+        last = clock if writes else wrote
     for index, (port, requests) in enumerate(traces):
         records = sockets.pop(port, [])
         # Warmup and measurement use a single continuous round-robin sequence.
@@ -49,9 +56,17 @@ def join(traces, worker, events, warm, count, clients):
         if len(records) != expected or skipped + len(requests) != expected or not requests:
             raise ValueError("unmatched socket trace")
         previous = 0
-        for marks, stamps in zip(requests, records[skipped:]):
+        for marks, record in zip(requests, records[skipped:]):
             due, released, available, sent, done = marks
-            wait, poll, begin, read, decoded, wrote = stamps
+            _, wait, poll, begin, read, decoded = record[:6]
+            send = None
+            if writes:
+                entered, returned, wrote, clock, size = record[6:]
+                bounds = (decoded, entered, returned, wrote, clock)
+                adjusted = [b-a-sum(overlap(events, ends, a, b)) for a, b in zip(bounds, bounds[1:])]
+                send = (size, returned-entered, adjusted)
+            else:
+                wrote = record[6]
             if not (due <= released <= available <= sent <= poll and decoded <= done
                     and (not previous or available == max(previous, released))):
                 raise ValueError("invalid client/worker chronology")
@@ -62,8 +77,9 @@ def join(traces, worker, events, warm, count, clients):
                       read, decoded, min(wrote, done), done)
             spans = [b-a for a, b in zip(points, points[1:])]
             parts = [read-begin, decoded-read, wrote-decoded]
-            off = [overlap(events, ends, a, b) for a, b in zip(stamps[2:], stamps[3:])]
-            yield (done-due, spans, parts, off, overlap(events, ends, sent, begin))
+            service = (begin, read, decoded, wrote)
+            off = [overlap(events, ends, a, b) for a, b in zip(service, service[1:])]
+            yield (done-due, spans, parts, off, overlap(events, ends, sent, begin), send)
     if sockets:
         raise ValueError("unused socket trace")
 
@@ -73,8 +89,34 @@ def percentile(values):
     return values[999 * len(values) // 1000]
 
 
-def summarize(traces, worker, events, row, clients):
-    rows = list(join(traces, worker, events, row["warm_count"], row["count"], clients))
+def send_summary(rows, running):
+    # Split the very same adjusted worker tail used in the timeline report.
+    # A second distribution selects the slowest send calls independently.
+    grouped = defaultdict(list)
+    wall, adjusted = [], []
+    for _, _, _, _, _, (size, elapsed, stages) in rows:
+        grouped[str(size)].append(stages[1])
+        wall.append(elapsed)
+        adjusted.append(stages)
+
+    def quantiles(values):
+        values = sorted(values)
+        return dict(count=len(values), p50=values[len(values)//2], p999=values[999*len(values)//1000])
+
+    names = ("prepare", "call", "finish", "clock")
+    parts = {k: quantiles(col) for k, col in zip(names, zip(*adjusted))}
+    sums = dict(zip(names, map(sum, zip(*(adjusted[i] for i in running)))))
+    parts["wall_call"] = quantiles(wall)
+    cutoff = parts["wall_call"]["p999"]
+    slow = [i for i, ns in enumerate(wall) if ns >= cutoff]
+    return dict(distributions_ns=parts, worker_tail_ns=sums,
+                sizes={size: quantiles(values) for size, values in sorted(grouped.items())},
+                call_tail=len(slow), wall_ns=sum(wall[i] for i in slow),
+                off_ns=sum(wall[i]-adjusted[i][1] for i in slow))
+
+
+def summarize(traces, worker, events, row, clients, *, writes=False):
+    rows = list(join(traces, worker, events, row["warm_count"], row["count"], clients, writes=writes))
     if len(rows) != row["count"]:
         raise ValueError("incomplete schedule")
     # Every due time was derived from the same Rust Instant. Check the port
@@ -112,24 +154,28 @@ def summarize(traces, worker, events, row, clients):
     other = totals([y for x, y in rows[i][3]] for i in selected)
     # Select again after subtracting switch overlap from every request.
     adjusted = totals([ns-sum(off) for ns, off in zip(rows[i][2], rows[i][3])] for i in running)
-    return dict(scheduled_ns=stages, before_service_off_ns=before, switches=len(events),
+    result = dict(scheduled_ns=stages, before_service_off_ns=before, switches=len(events),
                 clipped=sum(r[1][8] < r[2][2] for r in rows),
                 worker_p999_ns=worker_cutoff, active_p999_ns=active_cutoff,
                 active_tail=len(running), active_ns=adjusted,
                 worker_tail=len(selected), both=sum(rows[i][0] >= cutoff for i in selected),
                 worker_ns=phases, preempt_ns=forced, other_off_ns=other)
+    if writes:
+        result["send"] = send_summary(rows, running)
+    return result
 
 
 def process(folder):
     data = json.loads((folder / "manifest.json").read_text())
     opts = data["options"]
     rows = data["trials"]
-    if [(r["round"], r["rate"], r["app"]) for r in rows] != list(schedule(opts["rounds"], opts["rates"])):
+    writes = opts.get("writes", False)
+    if [(r["round"], r["rate"], r["app"]) for r in rows] != list(schedule(opts["rounds"], opts["rates"], writes)):
         raise ValueError("invalid trace order")
     for row in rows:
         path = folder / f'{row["round"]}-{row["rate"]}-{row["app"]}'
         traces, events = json.loads(path.with_suffix(".json").read_text())
-        row.update(summarize(traces, path.with_suffix(".bin").read_bytes(), events, row, opts["clients"]))
+        row.update(summarize(traces, path.with_suffix(".bin").read_bytes(), events, row, opts["clients"], writes=writes))
     return data
 
 
