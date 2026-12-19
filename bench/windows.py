@@ -47,6 +47,21 @@ def validate(data):
         paced.validate(settings(data, core, CONTROLS[0]), data["cores"])
 
 
+def resume(path, data):
+    if not path.exists():
+        return
+    saved = json.loads(path.read_text())
+    if any(saved[k] != data[k] for k in ("cores", "rate", "warm_ms", "measure_ms", "sha256", "kernel")):
+        raise ValueError("checkpoint settings or binaries changed")
+    rows = saved["trials"]
+    order = list(schedule(data["groups"]))
+    if (len(rows) % (len(CELLS) * len(data["groups"])) or
+            [(r["round"], r["core"], r["app"]) for r in rows] != order[:len(rows)]):
+        raise ValueError("invalid checkpoint rotation")
+    data["trials"] = rows
+    data["resumed_after"] = [*saved.get("resumed_after", []), len(rows)]
+
+
 def main():
     os.chdir(ROOT)
     parser = argparse.ArgumentParser(description=__doc__)
@@ -54,6 +69,7 @@ def main():
     parser.add_argument("--rate", type=int, default=200_000)
     parser.add_argument("--warm-ms", type=int, default=300)
     parser.add_argument("--measure-ms", type=int, default=1000)
+    parser.add_argument("--checkpoint", type=Path, help="save and resume complete rounds at this path")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     groups = args.group or [("14", "8-13"), ("6", "0-5")]
@@ -61,7 +77,11 @@ def main():
                 warm_ms=args.warm_ms, measure_ms=args.measure_ms, sha256=executables(COMMANDS), trials=[])
     validate(data)
     cases = workload()
-    for number, core, name in schedule(groups):
+    if args.checkpoint:
+        if args.checkpoint.resolve() == args.out.resolve():
+            parser.error("use a separate checkpoint path")
+        resume(args.checkpoint, data)
+    for number, core, name in list(schedule(groups))[len(data["trials"]):]:
         opts = SimpleNamespace(**settings(data, core, name))
         load = os.getloadavg()[0]
         sample = paced.trial(COMMANDS["Akashi"], name, args.rate, opts, cases,
@@ -69,6 +89,12 @@ def main():
         data["trials"].append(dict(round=number, core=core, app=name, rate=args.rate,
                                    clients=opts.clients, load1=load, **sample))
         print(number, core, name, sample["p999_us"], sample["past_end"], flush=True)
+        if args.checkpoint and len(data["trials"]) % (len(CELLS) * len(groups)) == 0:
+            if executables(COMMANDS) != data["sha256"]:
+                raise ValueError("executable changed during trial rotation")
+            temp = args.checkpoint.with_name(args.checkpoint.name + ".tmp")
+            temp.write_text(json.dumps(data))
+            temp.replace(args.checkpoint)
     if executables(COMMANDS) != data["sha256"]:
         raise ValueError("executable changed during trial rotation")
     args.out.write_text(json.dumps(data, indent=2) + "\n")
