@@ -1,0 +1,51 @@
+diff --git i/src/json.rt w/src/json.rt
+index 2cab5a5..7296c62 100644
+--- i/src/json.rt
++++ w/src/json.rt
+@@ -37,8 +37,7 @@ pub(crate) fn plain_len(mut bytes: &[u8]) -> usize {
+     offset
+ }
+
+-pub(crate) fn quoted(out: &mut String, mut text: &str) {
+-    out.push('"');
++fn escaped(out: &mut String, mut text: &str) {
+     while !text.is_empty() {
+         let n = plain_len(text.as_bytes());
+         out.push_str(&text[..n]);
+@@ -58,24 +57,30 @@ pub(crate) fn quoted(out: &mut String, mut text: &str) {
+         }
+         text = &text[n + 1..];
+     }
++}
++
++pub(crate) fn quoted(out: &mut String, text: &str) {
++    out.push('"');
++    escaped(out, text);
+     out.push('"');
+ }
+
+ pub fn object(fields: &[(&str, &str)]) -> String {
++    if fields.is_empty() { return "{}".to_string(); }
+     let mut capacity = 2;
+     for &(key, value) in fields {
+         capacity += key.len() + value.len() + 6;
+     }
+     let mut body = String::with_capacity(capacity);
+-    body.push('{');
++    body.push_str("{\"");
+     for (i, &(key, value)) in fields.iter().enumerate() {
+-        if i != 0 { body.push(','); }
+-        quoted(&mut body, key);
+-        body.push(':');
+-        quoted(&mut body, value);
++        if i != 0 { body.push_str("\",\""); }
++        escaped(&mut body, key);
++        body.push_str("\":\"");
++        escaped(&mut body, value);
+     }
+-    body.push('}');
++    body.push_str("\"}");
+     body
+ }
+
+ #[test]
