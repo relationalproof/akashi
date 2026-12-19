@@ -526,3 +526,13 @@ fn multiple_named_segments() {
         assert_eq!(service.dispatch(path).body, "fallback");
     }
 }
+
+#[test]
+fn direct_header_errors_never_append_a_partial_response() {
+    let mut out = b"previous response".to_vec();
+    for header in [("X-Invalid", "x\r\ny"), ("X Bad", "value"), ("CoNtEnT-LeNgTh", "0")] {
+        assert!(JsonOutput(Some((&mut out, false))).send(200, &[], Some(header)).is_err());
+        assert!(JsonOutput(None).send(200, &[], Some(header)).is_err());
+        assert_eq!(&out[..], b"previous response");
+    }
+}

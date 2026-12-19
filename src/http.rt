@@ -361,3 +361,70 @@ fn pipelined_response_lengths_count_utf8_bytes() {
                     HTTP/1.1 200 OK\r\nConnection: close\r\ncOnTeNt-TyPe: x/custom\r\nContent-Length: 3\r\n\r\n雪";
     assert_eq!(&out[..], expected.as_bytes());
 }
+
+#[test]
+fn direct_json_frames_match_owned_at_every_split() {
+    let mut app = crate::App::new();
+    app.post_json_into("/write/:id", &[], |c, out| {
+        out.send(201, &[("i\"d", c.param("id").unwrap()),
+            ("value", std::str::from_utf8(c.body).unwrap())], Some(("X-Test", "direct"))).unwrap()
+    });
+    app.get("/ok", |c| c.text("done"));
+    let service = app.compile();
+    let text = "雪😀\u{0000}\t\r\n\u{001f}\\\"";
+    let input = format!("POST /write/42 HTTP/1.1\r\nHost: x\r\nContent-Length: {}\r\n\r\n{text}\
+        GET /ok HTTP/1.1\r\nHost: x\r\n\r\n\
+        POST /write/7 HTTP/1.1\r\nHost: x\r\nContent-Length: 0\r\nConnection: close\r\n\r\n", text.len());
+    let mut expected = Vec::new();
+    let first = service.request(Method::Post, "/write/42", text.as_bytes());
+    assert_eq!(first.body, r#"{"i\"d":"42","value":"雪😀\u0000\t\r\n\u001f\\\""}"#);
+    write_response(&mut expected, first, false).unwrap();
+    write_response(&mut expected, service.dispatch("/ok"), false).unwrap();
+    write_response(&mut expected, service.request(Method::Post, "/write/7", &[]), true).unwrap();
+    for split in 0..input.len() {
+        let mut decoder = Decoder::new();
+        let mut out = Vec::new();
+        let (used, close) = decoder.consume(&service, &input.as_bytes()[..split], &mut out).unwrap();
+        assert!(!close);
+        let final_part = &input.as_bytes()[used..];
+        assert_eq!(decoder.consume(&service, final_part, &mut out).unwrap(), (final_part.len(), true));
+        assert_eq!(out, expected);
+    }
+}
+
+#[test]
+fn direct_json_obeys_group_middleware() {
+    let mut app = crate::App::new();
+    app.group("/v", |group| {
+        group.post_json_into("/write", &[], |_, out| out.send(200, &[], None).unwrap());
+        group.use_middleware(|c, next| {
+            let mut response = next.run(c);
+            assert_eq!(response.body, "{}");
+            response.body = "[]".to_string();
+            response.status = 201;
+            response.set_header("X-Test", "middleware").unwrap();
+            response
+        });
+    });
+    let service = app.compile();
+    let input = b"POST /v/write HTTP/1.1\r\nHost: x\r\nContent-Length: 0\r\n\r\n";
+    let mut out = Vec::new();
+    assert_eq!(Decoder::new().consume(&service, input, &mut out).unwrap(), (input.len(), false));
+    assert_eq!(&out[..], b"HTTP/1.1 201 Created\r\nX-Test: middleware\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n[]");
+}
+
+#[test]
+fn direct_json_custom_headers_and_bodyless_statuses() {
+    for code in [200, 201, 204, 304, 400, 418] {
+        for header in [None, Some(("cOnTeNt-TyPe", "custom/json")), Some(("X-Field", "ok"))] {
+            let mut expected = Vec::new();
+            let mut response = Response::new(code, "{}".to_string());
+            response.is_json = true;
+            if let Some((name, value)) = header { response.set_header(name, value).unwrap(); }
+            write_response(&mut expected, response, true).unwrap();
+            let mut actual = Vec::new();
+            write_json(&mut actual, true, code, &[], header);
+            assert_eq!(actual, expected);
+        }
+    }
+}
