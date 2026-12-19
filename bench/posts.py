@@ -79,9 +79,9 @@ def check(port, app, cases):
         conn.close()
 
 
-def executables():
+def executables(commands=COMMANDS):
     hashes = {}
-    for name, command in COMMANDS.items():
+    for name, command in commands.items():
         path = shutil.which(command[0])
         if path is None:
             raise FileNotFoundError(command[0])
@@ -91,6 +91,23 @@ def executables():
                 digest.update(chunk)
             hashes[name] = digest.hexdigest()
     return hashes
+
+
+def environment():
+    cargo = os.environ.get("CARGO", "cargo")
+    deps = subprocess.check_output([cargo, "tree", "--locked", "--manifest-path", "bench/rust/Cargo.toml",
+                                    "--prefix", "none", "--depth", "1"], text=True)
+    versions = json.loads(Path("package.json").read_text())["dependencies"]
+    for line in deps.splitlines()[1:]:
+        name, version, *_ = line.split()
+        versions[name] = version.lstrip("v")
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    return dict(revision=revision,
+                node=subprocess.check_output(["node", "-v"], text=True).strip(),
+                bun=subprocess.check_output([BUN, "--version"], text=True).strip(),
+                cargo=subprocess.check_output([cargo, "--version"], text=True).strip(),
+                go=subprocess.check_output([os.environ.get("GO", "go"), "version"], text=True).strip(),
+                versions=versions, kernel=platform.release())
 
 
 def main():
@@ -119,14 +136,7 @@ def main():
     if args.check:
         return
 
-    cargo = os.environ.get("CARGO", "cargo")
-    deps = subprocess.check_output([cargo, "tree", "--locked", "--manifest-path", "bench/rust/Cargo.toml",
-                                    "--prefix", "none", "--depth", "1"], text=True)
-    versions = json.loads(Path("package.json").read_text())["dependencies"]
-    for line in deps.splitlines()[1:]:
-        name, version, *_ = line.split()
-        versions[name] = version.lstrip("v")
-    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    info = environment()
     hashes = executables()
     trials = []
     with load_client() as client:
@@ -145,13 +155,7 @@ def main():
                    for app in SERVERS} for n in counts}
     if hashes != executables():
         raise ValueError("a server executable changed during the trials")
-    report = dict(revision=revision, sha256=hashes,
-                  node=subprocess.check_output(["node", "-v"], text=True).strip(),
-                  bun=subprocess.check_output([BUN, "--version"], text=True).strip(),
-                  cargo=subprocess.check_output([cargo, "--version"], text=True).strip(),
-                  go=subprocess.check_output([os.environ.get("GO", "go"), "version"], text=True).strip(),
-                  versions=versions, servers=SERVERS,
-                  kernel=platform.release(), options=vars(args), trials=trials, medians=medians)
+    report = dict(**info, sha256=hashes, servers=SERVERS, options=vars(args), trials=trials, medians=medians)
     args.out.write_text(json.dumps(report, indent=2, default=str) + "\n")
     print(json.dumps(medians, indent=2))
 

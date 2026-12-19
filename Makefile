@@ -83,3 +83,7 @@ phases:
 .PHONY: rust-client
 rust-client:
 	$(CARGO) build --release --locked --manifest-path bench/client/Cargo.toml
+
+.PHONY: cross
+cross: rust-bench rust-client build node_modules/.package-lock.json
+	python3 -B bench/cross.py $(ARGS)
