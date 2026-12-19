@@ -68,6 +68,33 @@ class AdaptiveScheduling(unittest.TestCase):
     def load(self, name):
         return json.loads((self.folder / f"{name}.json").read_text())
 
+    def test_published_results_and_matched_controls(self):
+        report = (self.folder / "README.md").read_text()
+        tables = scheduling_report.tables(self.folder)
+        self.assertEqual(set(tables), {"timing", "replay", "paired", "occupancy", "io"})
+        for table in tables.values():
+            self.assertIn(table, report)
+        first, second = self.load("timing"), self.load("replay")
+        self.assertEqual(len(first["trials"]), 128)
+        self.assertEqual(len(second["trials"]), 128)
+        # Check the combined priority comparison independently of rotation order.
+        wins = 0
+        changes = []
+        for data in (first, second):
+            groups = {}
+            for row in data["trials"]:
+                if row["singles"] == 24:
+                    groups.setdefault((row["round"], row["core"]), {})[row["app"]] = row["single"]["p999_ns"]
+            for group in groups.values():
+                wins += group["adaptive"] < group["priority"]
+                changes.append(group["adaptive"]/group["priority"] - 1)
+        line, = [r for r in tables["paired"].splitlines() if r.startswith("| 24 + 8 | Single p99.9 |")]
+        self.assertTrue(line.endswith(f"| {median(changes):+.1%} | {wins}/16 |"))
+        trace = self.load("io")
+        trace["sha256"]["adaptive"] = first["sha256"]["priority"]
+        with self.assertRaisesRegex(ValueError, "traced builds"):
+            scheduling_report.trace_table(first, trace)
+
     def test_read_and_event_boundaries_with_history_reset(self):
         events = self.load("io")["servers"]["adaptive"]
         scheduling_io.verify("adaptive", events)

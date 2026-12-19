@@ -397,6 +397,8 @@ The public server now checks 32 bytes at a time when escaping JSON output and de
 
 In [192 single-worker trials](bench/fairness/README.md), deferring recently large socket reads helped when 24 single-request sockets shared the worker with eight pipelined sockets. Single-request p99.9 beat both stock controls in 11 of 16 rounds. At 128 sockets the effect varied between runs. Limiting reads to 2 KiB reduced total throughput by 36.8% to 42.2% in mixed traffic. Akashi keeps the 8 KiB limit and epoll order.
 
+A [follow-up with 256 timed trials](bench/adaptive-scheduling/README.md) enabled priority scheduling only for 2–32 ready events. At 24 singles and eight pipelined connections, single-request p99.9 beat both stock controls in 4 of 16 rounds. Single-request throughput rose 6.3% against the first control, while total throughput fell 6.3%. At 128 connections, single-request p99 rose against both controls. The adaptive policy stays in the benchmark directory.
+
 ### Rason tail latency at 256 connections
 
 In [two loopback experiments](bench/latency/README.md#cpu-placement-on-loopback), placing the load client and server on separate cores in the same L3 group improved throughput in all 64 pairs. The p99.9 fell in 29 of 32 pairs with Rust and 16 of 32 with Go. These results depend on the load client and CPU placement on this shared host.
