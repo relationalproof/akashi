@@ -121,3 +121,7 @@ worker-costs: rason-server rust-client
 .PHONY: paced
 paced: rust-bench rust-client rason-server node_modules/.package-lock.json
 	python3 -B bench/paced.py $(ARGS)
+
+.PHONY: paced-workers
+paced-workers: rust-client rason-server
+	python3 -B bench/paced_workers.py $(ARGS)

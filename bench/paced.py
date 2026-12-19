@@ -36,7 +36,7 @@ def validate(opts, cores):
     if opts.get("pacer_cpu") is not None and opts["pacer_cpu"] not in pool:
         raise ValueError("pacer CPU must be in the client pool")
     used = set()
-    for core in [int(opts["cpu"]), *pool]:
+    for core in [*cpu_list(opts["cpu"]), *pool]:
         siblings = set(cpu_list(cores[str(core)]["siblings"]))
         if core not in siblings or siblings & used:
             raise ValueError("overlapping physical cores")
@@ -66,23 +66,28 @@ def check_affinity(sample, opts, app):
         raise ValueError("unexpected client affinity")
 
 
+def load(port, app, rate, args, cases):
+    cfg = dict(Port=port, Clients=args.clients, Cases=cases, WarmMS=args.warm_ms,
+               MeasureMS=args.measure_ms, Rate=rate, Meter=False, ReuseBody=False)
+    threads = len(cpu_list(args.clients_cpu)) - 1
+    pacer, pool = layout(vars(args), app)
+    cfg["PacerCpu"] = pacer
+    sample = json.loads(subprocess.check_output(
+        ["taskset", "-c", ",".join(map(str, pool)), RUST], input=json.dumps(cfg), text=True,
+        env=dict(os.environ, TOKIO_WORKER_THREADS=str(threads)),
+        timeout=15 + (args.warm_ms + args.measure_ms) / 1000))
+    check_affinity(sample, vars(args), app)
+    return sample
+
+
 def trial(command, app, rate, args, cases):
     with server(["taskset", "-c", args.cpu, *command, "json"], with_pid=True) as (port, pid):
         check(port, app, cases)
-        cfg = dict(Port=port, Clients=args.clients, Cases=cases, WarmMS=args.warm_ms,
-                   MeasureMS=args.measure_ms, Rate=rate, Meter=False, ReuseBody=False)
-        threads = len(cpu_list(args.clients_cpu)) - 1
-        pacer, pool = layout(vars(args), app)
-        cfg["PacerCpu"] = pacer
         # Only compare schedstat for the single-threaded Akashi pair.
         stats = Path(f"/proc/{pid}/schedstat")
         if args.candidate:
             before = int(stats.read_text().split()[0])
-        sample = json.loads(subprocess.check_output(
-            ["taskset", "-c", ",".join(map(str, pool)), RUST], input=json.dumps(cfg), text=True,
-            env=dict(os.environ, TOKIO_WORKER_THREADS=str(threads)),
-            timeout=15 + (args.warm_ms + args.measure_ms) / 1000))
-        check_affinity(sample, vars(args), app)
+        sample = load(port, app, rate, args, cases)
         if args.candidate:
             if len(list(Path(f"/proc/{pid}/task").iterdir())) != 1:
                 raise ValueError("expected one server thread")

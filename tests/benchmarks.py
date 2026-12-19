@@ -14,6 +14,7 @@ BENCH = Path(__file__).resolve().parents[1] / "bench"
 sys.path.insert(0, str(BENCH))
 import depth
 import paced
+import paced_workers
 import repoll
 from paced_report import render as render_paced
 import placement
@@ -36,6 +37,20 @@ from tail import analyze, switches
 class Paced(unittest.TestCase):
     def load(self, name):
         return json.loads((BENCH / "paced" / f"{name}.json").read_text())
+
+    def test_scheduled_worker_rotation(self):
+        rates = [30000, 90000]
+        rows = list(paced_workers.schedule(8, rates))
+        for rate in rates:
+            for position in range(4):
+                modes = [m for _, r, m in rows if r == rate]
+                self.assertCountEqual(modes[position::4], list(paced_workers.MODES) * 2)
+        self.assertEqual(len({(r, m) for _, r, m in rows[::8]}), 8)
+        with self.assertRaises(ValueError):
+            list(paced_workers.schedule(4, rates))
+        with self.assertRaises(ValueError):
+            paced_workers.masks("pinned", [1, 2])
+        self.assertEqual(paced_workers.masks("pinned", [1, 2, 3, 4]), [[1], [2], [3], [4]])
 
     def test_tail_integrity(self):
         def load():
