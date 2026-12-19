@@ -3,6 +3,7 @@ package main
 
 import (
 	"bufio"
+	"bytes"
 	"encoding/binary"
 	"encoding/json"
 	"fmt"
@@ -11,6 +12,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"runtime"
 	"slices"
 	"sync"
 	"time"
@@ -26,12 +28,24 @@ type config struct {
 	Port, Clients, WarmMS, MeasureMS int
 	Cases                            []sample
 	Trace, Phases                    bool
+	Meter, ReuseBody                 bool
 }
 
 func check(err error) {
 	if err != nil {
 		log.Fatal(err)
 	}
+}
+
+// Keep response parsing, EOF validation and byte checks identical. Only
+// the storage for the response body changes between the two readers.
+func readBody(src io.Reader, buf *bytes.Buffer) ([]byte, error) {
+	if buf == nil {
+		return io.ReadAll(src)
+	}
+	buf.Reset()
+	_, err := buf.ReadFrom(src)
+	return buf.Bytes(), err
 }
 
 func main() {
@@ -67,6 +81,10 @@ func main() {
 			check(err)
 			defer conn.Close()
 			reader := bufio.NewReader(conn)
+			var buf *bytes.Buffer
+			if cfg.ReuseBody {
+				buf = new(bytes.Buffer)
+			}
 			samples := make([]int64, 0, 200000/cfg.Clients*cfg.MeasureMS/1000)
 			var spans []span
 			if cfg.Phases {
@@ -93,7 +111,7 @@ func main() {
 				}
 				response, err := http.ReadResponse(reader, nil)
 				check(err)
-				body, err := io.ReadAll(response.Body)
+				body, err := readBody(response.Body, buf)
 				check(err)
 				check(response.Body.Close())
 				after := time.Now()
@@ -126,11 +144,19 @@ func main() {
 		}(i)
 	}
 	ready.Wait()
+	var initial, final runtime.MemStats
+	if cfg.Meter {
+		if cfg.WarmMS != 0 {
+			log.Fatal("measure allocations in a separate client after warmup")
+		}
+		runtime.ReadMemStats(&initial)
+	}
 	start = time.Now().Add(time.Duration(cfg.WarmMS) * time.Millisecond)
 	duration := time.Duration(cfg.MeasureMS) * time.Millisecond
 	end = start.Add(duration)
 	close(gate)
 	var samples []int64
+	var pending [][]int64
 	// Check participation after the timed interval, before merging latencies.
 	minCount, maxCount := -1, 0
 	for range cfg.Clients {
@@ -139,7 +165,17 @@ func main() {
 			minCount = len(batch)
 		}
 		maxCount = max(maxCount, len(batch))
-		samples = append(samples, batch...)
+		if cfg.Meter {
+			pending = append(pending, batch)
+		} else {
+			samples = append(samples, batch...)
+		}
+	}
+	if cfg.Meter {
+		runtime.ReadMemStats(&final)
+		for _, batch := range pending {
+			samples = append(samples, batch...)
+		}
 	}
 	if cfg.Trace {
 		out := bufio.NewWriter(os.Stdout)
@@ -161,10 +197,16 @@ func main() {
 	if n == 0 {
 		log.Fatal("no measurements")
 	}
-	check(json.NewEncoder(os.Stdout).Encode(map[string]any{
+	result := map[string]any{
 		"min_count": minCount, "max_count": maxCount,
 		"p999_us": float64(samples[999*n/1000]) / 1000,
 		"count":   n, "rps": float64(n) / duration.Seconds(),
 		"p50_us": float64(samples[n/2]) / 1000, "p99_us": float64(samples[99*n/100]) / 1000,
-	}))
+	}
+	if cfg.Meter {
+		result["client_bytes"] = final.TotalAlloc - initial.TotalAlloc
+		result["client_allocs"] = final.Mallocs - initial.Mallocs
+		result["client_gc"] = final.NumGC - initial.NumGC
+	}
+	check(json.NewEncoder(os.Stdout).Encode(result))
 }

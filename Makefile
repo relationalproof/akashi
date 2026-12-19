@@ -24,6 +24,7 @@ node_modules/.package-lock.json: package-lock.json package.json
 	npm ci --ignore-scripts --no-audit --no-fund
 
 check: rust-bench build hello test node_modules/.package-lock.json
+	$(GO) test bench/load.go bench/load_test.go
 	python3 bench/run.py --check
 	python3 -B bench/posts.py --check
 	python3 -B tests/benchmarks.py

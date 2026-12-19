@@ -45,6 +45,13 @@ def rows(data):
                ("p50_us", "p50 µs"), ("p99_us", "p99 µs")]
     if "p999_us" in data["medians"]["baseline"]:
         metrics.append(("p999_us", "p99.9 µs"))
+    if data["options"].get("compare_reader"):
+        if data["sha256"]["current"] != data["sha256"]["baseline"]:
+            raise ValueError("mismatched server builds")
+        if any(t["reuse_body"] != (t["binary"] == "current") for t in trials):
+            raise ValueError("unexpected reader")
+        metrics.extend([("client_bytes_per_request", "Client bytes/request"),
+                        ("client_allocs_per_request", "Client allocations/request")])
     for label in labels:
         if label == "baseline":
             continue

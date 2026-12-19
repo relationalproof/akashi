@@ -12,17 +12,22 @@ from posts import check, workload
 from run import APPS, ROOT, load_client, measure, server
 
 
-def trial(exe, client, args, cases):
+def trial(exe, client, args, cases, reuse=False):
     with server(["taskset", "-c", args.cpu, exe, "json"], with_pid=True) as (port, pid):
         stats = Path(f"/proc/{pid}/schedstat")
         check(port, exe, cases)
-        config = SimpleNamespace(warm_ms=0, measure_ms=args.warm_ms, clients_cpu=args.clients_cpu)
+        config = SimpleNamespace(warm_ms=0, measure_ms=args.warm_ms, clients_cpu=args.clients_cpu, reuse_body=reuse)
         # Use a separate warmup so scheduler counters bracket only the measured client.
         measure(client, config, port, cases, args.clients)
         config.measure_ms = args.measure_ms
+        config.meter = args.compare_reader
         before = list(map(int, stats.read_text().split()))
         result = measure(client, config, port, cases, args.clients)
         cpu, wait, slices = [n - b for n, b in zip(map(int, stats.read_text().split()), before)]
+        if args.compare_reader:
+            result["client_bytes_per_request"] = result["client_bytes"] / result["count"]
+            result["client_allocs_per_request"] = result["client_allocs"] / result["count"]
+            result["reuse_body"] = reuse
         return dict(**result, cpu_ns=cpu, waiting_ns=wait, slices=slices,
                     cpu_us_per_request=cpu / result["count"] / 1000, waiting_ms=wait / 1e6)
 
@@ -31,6 +36,7 @@ def main():
     os.chdir(ROOT)
     parser = argparse.ArgumentParser()
     parser.add_argument("--binary", type=Path, default=Path(APPS["Akashi"][0]))
+    parser.add_argument("--compare-reader", action="store_true", help="alternate Go response readers on one server build")
     parser.add_argument("--baseline", type=Path, help="saved akashi_cli with the json workload")
     parser.add_argument("--variant", action="append", default=[], metavar="NAME=PATH",
                         help="additional JSON server, repeat to compare multiple builds")
@@ -45,6 +51,10 @@ def main():
     if min(args.rounds, args.warm_ms, args.measure_ms, args.clients) <= 0:
         parser.error("all counts and durations must be positive")
     binaries = {"current": args.binary.resolve()}
+    if args.compare_reader:
+        if args.baseline or args.variant:
+            parser.error("--compare-reader uses one server executable")
+        binaries["baseline"] = binaries["current"]
     if args.baseline:
         binaries["baseline"] = args.baseline.resolve()
     if args.variant and not args.baseline:
@@ -64,12 +74,14 @@ def main():
         for i in range(args.rounds):
             for label in orders[i % len(orders)]:
                 load = os.getloadavg()[0]
-                row = trial(binaries[label], client, args, cases)
+                row = trial(binaries[label], client, args, cases, args.compare_reader and label == "current")
                 rows.append(dict(round=i + 1, binary=label, load1=load, **row))
                 print(f'{i + 1} {label} {row["rps"]:.0f} req/s, p99 {row["p99_us"]:.1f} us, '
                       f'CPU {row["cpu_us_per_request"]:.2f} us/request, runnable wait {row["waiting_ms"]:.1f} ms',
                       flush=True)
     metrics = ("rps", "p50_us", "p99_us", "p999_us", "cpu_us_per_request", "waiting_ms")
+    if args.compare_reader:
+        metrics += ("client_bytes_per_request", "client_allocs_per_request", "client_gc")
     medians = {label: {k: statistics.median(r[k] for r in rows if r["binary"] == label)
                        for k in metrics} for label in binaries}
     print(json.dumps(medians, indent=2))

@@ -108,7 +108,8 @@ def load_client():
 
 def measure(client, args, port, cases, clients):
     cfg = dict(Port=port, Clients=clients, Cases=cases,
-               WarmMS=args.warm_ms, MeasureMS=args.measure_ms)
+               WarmMS=args.warm_ms, MeasureMS=args.measure_ms,
+               Meter=getattr(args, "meter", False), ReuseBody=getattr(args, "reuse_body", False))
     return json.loads(sp.check_output(
         ["taskset", "-c", args.clients_cpu, client],
         text=True, input=json.dumps(cfg), timeout=15 + (args.warm_ms + args.measure_ms)/1000))
