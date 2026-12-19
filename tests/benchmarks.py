@@ -44,6 +44,7 @@ import direct_report
 import paced
 import saturation
 import window_cross
+import window_recheck
 import windows
 import windows_report
 import windows_probe
@@ -812,6 +813,25 @@ class WindowCross(unittest.TestCase):
                     self.assertCountEqual(order, apps)
                     pairs.extend(zip(order, order[1:]))
             self.assertCountEqual(pairs, [(a, b) for a in apps for b in apps if a != b] * 2)
+
+    def test_recheck_preserves_failures_outside_the_ranking(self):
+        probes = self.probes()
+        probes["Ohkami"]["8"][0] = dict(completed=1, error="timeout")
+        data = dict(probes=probes, groups=self.groups, clients=64, warm_ms=75, measure_ms=250, sha256={})
+        keys = list(window_recheck.excluded(data))
+        self.assertEqual(len(keys), 4)
+        for error, expected in ((subprocess.TimeoutExpired("client", 10), "timeout"),
+                                (subprocess.CalledProcessError(1, "client"), "client error")):
+            with patch.object(window_recheck, "trial", side_effect=error):
+                attempts = [window_recheck.attempt(data, *key) for key in keys]
+            checks = dict(data, drain_seconds=10, attempts=attempts)
+            self.assertEqual(window_recheck.render(data, checks).count(expected), 4)
+            attempts[0]["sample"] = {}
+            with self.assertRaisesRegex(ValueError, "evidence"):
+                window_recheck.render(data, checks)
+            attempts.pop()
+            with self.assertRaisesRegex(ValueError, "order"):
+                window_recheck.render(data, checks)
 
     def test_invalid_preflight(self):
         for changes in [dict(completed=0), dict(completed=-1, error="timeout"),
