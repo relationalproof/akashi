@@ -1,4 +1,4 @@
-"""Exercise the same JSON requests, statuses and response bodies on Akashi and Hono."""
+"""Exercise the same JSON requests, statuses and response bodies on Akashi, Hono, Axum, and Ohkami."""
 import argparse
 import http.client
 import json
@@ -9,7 +9,8 @@ import subprocess
 
 from run import APPS, BUN, ROOT, load_client, measure, median, server
 
-SERVERS = ("Akashi", "Hono-Node", "Hono-Bun")
+COMMANDS = {**APPS, "Ohkami": ["bench/rust/target/release/akashi-ohkami"]}
+SERVERS = tuple(COMMANDS)
 CLIENTS = (1, 16)
 
 
@@ -36,12 +37,16 @@ def check(port, app, cases):
                 ("{}", "required field", "title"),
             ]
         ]
+        extra.append(dict(Path="/v1/users/abc/posts/99", JSON='{"meta":1,"title":"other"}', Status=201,
+                          Body='{"user":"abc","post":"99","title":"other"}'))
         for c in cases + extra:
             conn.request("POST", c["Path"], c["JSON"].encode(), {"Content-Type": "application/json"})
             response = conn.getresponse()
             actual = response.status, response.read().decode()
             if actual != (c["Status"], c["Body"]) or response.will_close:
                 raise ValueError((app, actual))
+            if response.headers.get_content_type() != "application/json":
+                raise ValueError((app, response.getheader("Content-Type")))
             if response.status == 201 and response.getheader("X-Route") != "user-post":
                 raise ValueError((app, "missing X-Route"))
     finally:
@@ -54,30 +59,37 @@ def main():
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--cpu", default="5")
     parser.add_argument("--clients-cpu", default="8-13")
-    parser.add_argument("--rounds", type=int, default=3)
+    parser.add_argument("--rounds", type=int, default=len(SERVERS))
     parser.add_argument("--warm-ms", type=int, default=1000)
     parser.add_argument("--measure-ms", type=int, default=2000)
     parser.add_argument("--out", type=Path, default=Path("bench/posts.json"))
     args = parser.parse_args()
     if args.rounds <= 0 or args.rounds % len(SERVERS):
-        parser.error("rounds must be a positive multiple of three to balance the order")
+        parser.error(f"rounds must be a positive multiple of {len(SERVERS)} to balance the order")
     if args.warm_ms < 0 or args.measure_ms <= 0:
         parser.error("expected nonnegative warmup and positive measurement time")
     cases = workload()
     for app in SERVERS:
-        with server([*APPS[app], "json"]) as port:
+        with server([*COMMANDS[app], "json"]) as port:
             check(port, app, cases)
         print(f"JSON POST {app} checks passed", flush=True)
     if args.check:
         return
 
+    cargo = os.environ.get("CARGO", "cargo")
+    deps = subprocess.check_output([cargo, "tree", "--locked", "--manifest-path", "bench/rust/Cargo.toml",
+                                    "--prefix", "none", "--depth", "1"], text=True)
+    versions = json.loads(Path("package.json").read_text())["dependencies"]
+    for line in deps.splitlines()[1:]:
+        name, version, *_ = line.split()
+        versions[name] = version.lstrip("v")
     trials = []
     with load_client() as client:
         for i in range(args.rounds):
             shift = i % len(SERVERS)
             for clients in CLIENTS:
                 for app in SERVERS[shift:] + SERVERS[:shift]:
-                    cmd = ["taskset", "-c", args.cpu, *APPS[app], "json"]
+                    cmd = ["taskset", "-c", args.cpu, *COMMANDS[app], "json"]
                     load = os.getloadavg()[0]
                     with server(cmd) as port:
                         check(port, app, cases)
@@ -90,7 +102,9 @@ def main():
     report = dict(revision=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
                   node=subprocess.check_output(["node", "-v"], text=True).strip(),
                   bun=subprocess.check_output([BUN, "--version"], text=True).strip(),
-                  versions=json.loads(Path("package.json").read_text())["dependencies"],
+                  cargo=subprocess.check_output([cargo, "--version"], text=True).strip(),
+                  go=subprocess.check_output([os.environ.get("GO", "go"), "version"], text=True).strip(),
+                  versions=versions, servers=SERVERS,
                   kernel=platform.release(), options=vars(args), trials=trials, medians=medians)
     args.out.write_text(json.dumps(report, indent=2, default=str) + "\n")
     print(json.dumps(medians, indent=2))

@@ -54,5 +54,5 @@ workers: build
 	python3 -B bench/workers.py $(ARGS)
 
 .PHONY: posts
-posts: build node_modules/.package-lock.json
+posts: rust-bench build node_modules/.package-lock.json
 	python3 -B bench/posts.py $(ARGS)
