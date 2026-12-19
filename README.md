@@ -236,6 +236,27 @@ The [runner](bench/run.py) defaults to CPU 5 for each server and CPUs 8–13 for
 
 Each workload mixes static hits, parameters, wildcard paths, and misses. The client checks every status and response body. The HTTP timings include client parsing and runtime overhead. Hono can collect multiple matches for middleware. Axum uses a fallback service for overlapping wildcards. The separate [scaling test](cli/src/scale.rt) compares Akashi's two lookup algorithms on fixed paths, checking every registered key before timing a repeated 128-request mix.
 
+### Validated JSON POST requests
+
+Run `make posts ARGS="--out /tmp/posts.json"` to repeat the [three-server benchmark](bench/posts.py). The [raw trials](bench/posts.json) use [Akashi 705e3cd](https://github.com/relationalproof/akashi/commit/705e3cdd0dafe6df07083281021a9e7d9863e332), Hono 5.0.3, Node.js v26.13.1, and Bun 1.5.0.
+
+Each server handles `POST /v1/users/42/posts/7` without CORS, logging, or request IDs. Three requests out of four return 201. They use a short title, an escaped Unicode title, and a 1 KiB ASCII title. The fourth request sends a boolean title and returns 400. Akashi uses `post_json::<CreatePost>`. [Hono](bench/hono.mjs) uses `c.req.json()` and explicit field checks. The client checks each response status and body byte for byte. The sample excludes duplicate keys and inputs exceeding Akashi's nesting limit.
+
+The table gives medians across three rounds on a shared host. We rotated server order and pinned each server to CPU 5 and the Go client to CPUs 8–13. Each trial used one second of warmup and two seconds of measurement over persistent loopback connections.
+
+| Connections | Server | Requests/s | p50 (µs) | p99 (µs) |
+|---:|---|---:|---:|---:|
+| 1 | Akashi | 34,976.5 | 20.6 | 140.4 |
+| 1 | Hono-Node | 30,896.0 | 28.7 | 87.9 |
+| 1 | Hono-Bun | 29,507.5 | 25.9 | 153.5 |
+| 16 | Akashi | 134,836.5 | 108.2 | 357.2 |
+| 16 | Hono-Node | 70,207.5 | 195.2 | 568.9 |
+| 16 | Hono-Bun | 84,247.5 | 176.6 | 665.1 |
+
+At 16 connections, Akashi handled 1.92 times as many requests per second as Hono on Node and 1.60 times as many as Hono on Bun by median. With one connection, Hono on Node had the lowest median p99 latency. Akashi's single-connection throughput ranged from 30,062.5 to 65,128 requests per second.
+
+The one-minute load average at trial start ranged from 30.7 to 45.1. Other processes shared the host. The results include the HTTP stack, client overhead, JSON parsing, validation, and response encoding. They cannot isolate the cost of the syntax check.
+
 ### Fragmented requests
 
 Run `make fragments` with the first preview commit available in your Git history. The [driver](bench/fragments.py) builds two temporary O3 binaries and alternates their order for six rounds on CPU 5. Use `ARGS="--cpu 2 --out /tmp/fragments.json"` to choose another CPU and output file.

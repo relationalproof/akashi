@@ -1,0 +1,237 @@
+{
+  "revision": "705e3cdd0dafe6df07083281021a9e7d9863e332",
+  "node": "v26.13.1",
+  "bun": "1.5.0",
+  "versions": {
+    "@hono/node-server": "2.1.13",
+    "hono": "5.0.3"
+  },
+  "kernel": "7.2.15-1-omarchy",
+  "options": {
+    "check": false,
+    "cpu": "5",
+    "clients_cpu": "8-13",
+    "rounds": 3,
+    "warm_ms": 1000,
+    "measure_ms": 2000,
+    "out": "bench/posts.json"
+  },
+  "trials": [
+    {
+      "round": 1,
+      "app": "Akashi",
+      "clients": 1,
+      "load1": 44.5654296875,
+      "count": 60125,
+      "p50_us": 22.602,
+      "p99_us": 216.867,
+      "rps": 30062.5
+    },
+    {
+      "round": 1,
+      "app": "Hono-Node",
+      "clients": 1,
+      "load1": 45.0810546875,
+      "count": 45569,
+      "p50_us": 32.381,
+      "p99_us": 323.507,
+      "rps": 22784.5
+    },
+    {
+      "round": 1,
+      "app": "Hono-Bun",
+      "clients": 1,
+      "load1": 45.0810546875,
+      "count": 58579,
+      "p50_us": 26.289,
+      "p99_us": 153.489,
+      "rps": 29289.5
+    },
+    {
+      "round": 1,
+      "app": "Akashi",
+      "clients": 16,
+      "load1": 43.6328125,
+      "count": 254838,
+      "p50_us": 108.163,
+      "p99_us": 534.744,
+      "rps": 127419
+    },
+    {
+      "round": 1,
+      "app": "Hono-Node",
+      "clients": 16,
+      "load1": 43.6328125,
+      "count": 140415,
+      "p50_us": 195.177,
+      "p99_us": 568.898,
+      "rps": 70207.5
+    },
+    {
+      "round": 1,
+      "app": "Hono-Bun",
+      "clients": 16,
+      "load1": 41.419921875,
+      "count": 158734,
+      "p50_us": 186.099,
+      "p99_us": 665.068,
+      "rps": 79367
+    },
+    {
+      "round": 2,
+      "app": "Hono-Node",
+      "clients": 1,
+      "load1": 38.90380859375,
+      "count": 66461,
+      "p50_us": 25.317,
+      "p99_us": 80.02,
+      "rps": 33230.5
+    },
+    {
+      "round": 2,
+      "app": "Hono-Bun",
+      "clients": 1,
+      "load1": 38.90380859375,
+      "count": 59015,
+      "p50_us": 25.948,
+      "p99_us": 157.155,
+      "rps": 29507.5
+    },
+    {
+      "round": 2,
+      "app": "Akashi",
+      "clients": 1,
+      "load1": 37.7099609375,
+      "count": 69953,
+      "p50_us": 20.589,
+      "p99_us": 140.363,
+      "rps": 34976.5
+    },
+    {
+      "round": 2,
+      "app": "Hono-Node",
+      "clients": 16,
+      "load1": 37.7099609375,
+      "count": 97972,
+      "p50_us": 290.766,
+      "p99_us": 1524.822,
+      "rps": 48986
+    },
+    {
+      "round": 2,
+      "app": "Hono-Bun",
+      "clients": 16,
+      "load1": 38.6943359375,
+      "count": 168495,
+      "p50_us": 173.906,
+      "p99_us": 672.191,
+      "rps": 84247.5
+    },
+    {
+      "round": 2,
+      "app": "Akashi",
+      "clients": 16,
+      "load1": 36.396484375,
+      "count": 269673,
+      "p50_us": 108.224,
+      "p99_us": 357.181,
+      "rps": 134836.5
+    },
+    {
+      "round": 3,
+      "app": "Hono-Bun",
+      "clients": 1,
+      "load1": 36.396484375,
+      "count": 82038,
+      "p50_us": 21.741,
+      "p99_us": 81.613,
+      "rps": 41019
+    },
+    {
+      "round": 3,
+      "app": "Akashi",
+      "clients": 1,
+      "load1": 34.3623046875,
+      "count": 130256,
+      "p50_us": 14.387,
+      "p99_us": 24.155,
+      "rps": 65128
+    },
+    {
+      "round": 3,
+      "app": "Hono-Node",
+      "clients": 1,
+      "load1": 31.9306640625,
+      "count": 61792,
+      "p50_us": 28.724,
+      "p99_us": 87.885,
+      "rps": 30896
+    },
+    {
+      "round": 3,
+      "app": "Hono-Bun",
+      "clients": 16,
+      "load1": 31.9306640625,
+      "count": 169543,
+      "p50_us": 176.551,
+      "p99_us": 599.846,
+      "rps": 84771.5
+    },
+    {
+      "round": 3,
+      "app": "Akashi",
+      "clients": 16,
+      "load1": 30.65478515625,
+      "count": 332957,
+      "p50_us": 84.108,
+      "p99_us": 219.943,
+      "rps": 166478.5
+    },
+    {
+      "round": 3,
+      "app": "Hono-Node",
+      "clients": 16,
+      "load1": 30.65478515625,
+      "count": 149165,
+      "p50_us": 186.771,
+      "p99_us": 539.833,
+      "rps": 74582.5
+    }
+  ],
+  "medians": {
+    "1": {
+      "Akashi": {
+        "rps": 34976.5,
+        "p50_us": 20.589,
+        "p99_us": 140.363
+      },
+      "Hono-Node": {
+        "rps": 30896,
+        "p50_us": 28.724,
+        "p99_us": 87.885
+      },
+      "Hono-Bun": {
+        "rps": 29507.5,
+        "p50_us": 25.948,
+        "p99_us": 153.489
+      }
+    },
+    "16": {
+      "Akashi": {
+        "rps": 134836.5,
+        "p50_us": 108.163,
+        "p99_us": 357.181
+      },
+      "Hono-Node": {
+        "rps": 70207.5,
+        "p50_us": 195.177,
+        "p99_us": 568.898
+      },
+      "Hono-Bun": {
+        "rps": 84247.5,
+        "p50_us": 176.551,
+        "p99_us": 665.068
+      }
+    }
+  }
+}
