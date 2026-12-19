@@ -64,7 +64,7 @@ pub(crate) fn quoted(out: &mut String, text: &str) {
     emit_quoted(text, &mut |part| out.push_str(part));
 }
 
-// Count and write the very same UTF-8 fragments for HTTP framing.
+// Share escaping and punctuation between owned and direct output.
 pub(crate) fn emit_object(fields: &[(&str, &str)], mut emit: impl FnMut(&str)) {
     emit("{");
     for (i, &(key, value)) in fields.iter().enumerate() {

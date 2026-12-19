@@ -124,13 +124,35 @@ pub(crate) fn write_json(out: &mut Vec<u8>, close: bool, status: u16,
         out.extend_from_slice(b"\r\n");
         return;
     }
-    if !custom_type { out.extend_from_slice(b"Content-Type: application/json\r\n"); }
-    out.extend_from_slice(b"Content-Length: ");
-    let mut length = 0;
-    crate::json::emit_object(fields, |part| length += part.len());
-    write_length(out, length);
-    out.reserve(length);
+    if custom_type {
+        out.extend_from_slice(b"Content-Length: ");
+    } else {
+        out.extend_from_slice(b"Content-Type: application/json\r\nContent-Length: ");
+    }
+    // Count punctuation and slice lengths without scanning the strings.
+    // The lower bound is exact unless a key or value needs escaping.
+    let mut raw = if fields.is_empty() { 2 } else { 1 };
+    for &(key, value) in fields {
+        raw += 6 + key.len() + value.len();
+    }
+    let slot = out.len();
+    write_length(out, raw);
+    let body = out.len();
+    out.reserve(raw);
     crate::json::emit_object(fields, |part| out.extend_from_slice(part.as_bytes()));
+    let length = out.len() - body;
+    if length != raw {
+        let mut tail = *b"00000000000000000000\r\n\r\n";
+        let start = length_start(&mut tail, length);
+        let next = slot + (tail.len() - start);
+        if next > body {
+            // Each byte expands by at most 6x, so at most one extra digit.
+            let end = out.len();
+            out.push(0);
+            out.copy_within(body..end, next);
+        }
+        out[slot..next].copy_from_slice(&tail[start..]);
+    }
 }
 
 fn write_response(out: &mut Vec<u8>, response: Response, close: bool) -> io::Result<()> {
@@ -187,9 +209,14 @@ fn write_status(out: &mut Vec<u8>, status: u16, close: bool) -> io::Result<()> {
     Ok(())
 }
 
-fn write_length(out: &mut Vec<u8>, mut length: usize) {
+fn write_length(out: &mut Vec<u8>, length: usize) {
     // A 64-bit byte count takes at most 20 decimal digits.
     let mut tail = *b"00000000000000000000\r\n\r\n";
+    let start = length_start(&mut tail, length);
+    out.extend_from_slice(&tail[start..]);
+}
+
+fn length_start(tail: &mut [u8; 24], mut length: usize) -> usize {
     let mut start = tail.len() - 4;
     loop {
         start -= 1;
@@ -197,7 +224,7 @@ fn write_length(out: &mut Vec<u8>, mut length: usize) {
         length /= 10;
         if length == 0 { break; }
     }
-    out.extend_from_slice(&tail[start..]);
+    start
 }
 
 #[test]
