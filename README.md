@@ -295,7 +295,7 @@ The [integration tests](tests/runtime.py) cover the standalone example, OpenAPI 
 
 ## Benchmarks
 
-[Fixed-rate latency](bench/paced/README.md) · [JSON POST comparison](bench/posts.md) · [CPU and latency profiles](bench/profile.md) · [GET comparison](bench/comparison.md) · [Raw GET trials](bench/comparison.json) · [Router scaling](bench/scale.json) · [Original linear baseline](bench/RESULTS.md)
+[Load and saturation](bench/saturation/README.md) · [Fixed-rate latency](bench/paced/README.md) · [JSON POST comparison](bench/posts.md) · [CPU and latency profiles](bench/profile.md) · [GET comparison](bench/comparison.md) · [Raw GET trials](bench/comparison.json) · [Router scaling](bench/scale.json) · [Original linear baseline](bench/RESULTS.md)
 
 We measured GET requests against [Akashi 8637dc7](https://github.com/relationalproof/akashi/commit/8637dc712691393c5af10b812b6a3bb983c599cc) on a shared host with one worker per Akashi process. The trials cover two route layouts and one or 16 concurrent connections. These GET workloads use the root group. They do not measure nested groups, multi-parameter handlers, JSON decoding, or worker scaling. Other workloads were active during the trials, so differences from earlier runs cannot be attributed to individual code changes.
 
@@ -406,6 +406,8 @@ In [two loopback experiments](bench/latency/README.md#cpu-placement-on-loopback)
 With [four workers instead of one](bench/latency/README.md#worker-scaling), median paired throughput rose 113.1% with Go and 104.0% with Rust. Median paired p99.9 rose 48.3% and 16.9%, respectively. These runs held concurrency constant, so faster responses increased the request rate.
 
 ### Fixed-rate JSON latency
+
+A [sweep from 10,000 to 300,000 scheduled requests/s](bench/saturation/README.md) checked 39,680,000 responses across 372 trials. Akashi had the lowest median p99.9 in 12 of 16 rate and CPU combinations among the servers tested at each rate. Axum led at 30,000 on both CPUs. The first rate at which a majority of Akashi trials met the overload criteria was 250,000 requests/s on CPU 14 and 200,000 on CPU 6. Its median p99.9 was already near 98 ms at 150,000 on both CPUs. Run `make saturation ARGS="--out /tmp/forward.json"` for the first sweep.
 
 In [two six-server runs](bench/paced/README.md) at 10,000 and 30,000 scheduled requests per second, the single-worker Rason example had the lowest median p50 and p99 in all four comparisons. At 30,000, Akashi's median p99.9 was 3.70 ms in the first run and 3.25 ms in the repeat. Akashi led at that rate in the first run and Ohkami led in the repeat. Both runs used 256 loopback connections on a shared host. The client counts time spent waiting to send and drains all scheduled work.
 

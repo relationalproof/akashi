@@ -784,6 +784,58 @@ class Balance(unittest.TestCase):
 
 
 class Saturation(unittest.TestCase):
+    folder = BENCH / "saturation"
+
+    def test_sweep_results_and_rendered_tables(self):
+        runs = saturation_report.read_runs(self.folder)
+        report = (self.folder / "README.md").read_text()
+        for table in saturation_report.tables(runs):
+            self.assertIn(table, report)
+        self.assertEqual(saturation_report.chart(runs), (self.folder / "completions.svg").read_text())
+        for data, groups in runs:
+            opts = data["options"]
+            self.assertEqual((opts["clients"], opts["warm_ms"], opts["measure_ms"]), (256, 300, 1000))
+            self.assertEqual(len(groups), 38)
+            for (rate, app), rows in groups.items():
+                # Recompute the last half's completion count from the two
+                # cumulative totals, independent of the fractional thresholds.
+                for row in rows:
+                    midpoint = rate // 2 - sum(row["backlog"][1].values())
+                    finished = rate - row["past_end"] - midpoint
+                    self.assertAlmostEqual(saturation_report.progress(row) * rate, 2 * finished)
+                    self.assertEqual(saturation.overloaded(row),
+                                     row["past_end"] > rate // 20 and finished < 19 * rate // 40)
+
+    def test_saturation_latency_leaders(self):
+        runs = saturation_report.read_runs(self.folder)
+        for metric, expected in [("p99_us", 13), ("p999_us", 12)]:
+            leaders = []
+            for _, groups in runs:
+                for rate in saturation.RATES:
+                    times = {app: median(r[metric] for r in rows)
+                             for (offered, app), rows in groups.items() if offered == rate}
+                    best = min(times.values())
+                    leader, = [app for app, latency in times.items() if latency == best]
+                    if rate == 30000 and metric == "p999_us":
+                        self.assertEqual(leader, "Axum")
+                    leaders.append(leader)
+            self.assertEqual(leaders.count("Akashi"), expected)
+
+    def test_mismatched_replays(self):
+        first, second = [json.loads((self.folder / f"{name}.json").read_text())
+                         for name in ("forward", "reverse")]
+        for changes in [dict(hono_sha256="a" * 64), dict(sha256={}), dict(versions={}),
+                        dict(options={**second["options"], "reverse": False}),
+                        dict(options={**second["options"], "clients": 128})]:
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                saturation_report.check_pair(first, {**second, **changes})
+        second["trials"].reverse()
+        with self.assertRaisesRegex(ValueError, "order"):
+            saturation_report.group(second)
+        first["trials"][0]["affinity"]["pacer"] = first["options"]["cpu"]
+        with self.assertRaisesRegex(ValueError, "affinity"):
+            saturation_report.group(first)
+
     def test_balanced_positions_and_reversed_replay(self):
         trials = saturation.schedule()
         self.assertEqual(len(trials), 186)

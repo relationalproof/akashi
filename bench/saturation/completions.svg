@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 944 618" role="img" aria-labelledby="title desc">
+<title id="title">Second-half completions as a percentage of scheduled arrivals</title>
+<desc id="desc">Each row shows one server. Darker cells indicate a larger shortfall. Dashes mark untested rates. The tables below give the completion rates in requests per second.</desc>
+<rect width="944" height="618" rx="12" fill="#f8fafc"/>
+<g font-family="DejaVu Sans, sans-serif" font-size="15" fill="#192d42">
+<text x="24" y="36" font-weight="bold" font-size="21">Completions relative to scheduled load</text>
+<text x="24" y="62">Median completion rate in the second half ÷ offered rate. Darker cells show larger shortfalls.</text>
+<text x="24" y="100" font-weight="bold">CPU 14</text>
+<text x="192" y="100" text-anchor="middle">10k</text>
+<text x="288" y="100" text-anchor="middle">30k</text>
+<text x="384" y="100" text-anchor="middle">60k</text>
+<text x="480" y="100" text-anchor="middle">100k</text>
+<text x="576" y="100" text-anchor="middle">150k</text>
+<text x="672" y="100" text-anchor="middle">200k</text>
+<text x="768" y="100" text-anchor="middle">250k</text>
+<text x="864" y="100" text-anchor="middle">300k</text>
+<text x="24" y="132">Akashi</text>
+<rect x="146" y="111" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="192" y="132" text-anchor="middle" fill="#192d42">100.0%</text>
+<rect x="242" y="111" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="288" y="132" text-anchor="middle" fill="#192d42">100.3%</text>
+<rect x="338" y="111" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="384" y="132" text-anchor="middle" fill="#192d42">100.0%</text>
+<rect x="434" y="111" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="480" y="132" text-anchor="middle" fill="#192d42">100.0%</text>
+<rect x="530" y="111" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="576" y="132" text-anchor="middle" fill="#192d42">97.7%</text>
+<rect x="626" y="111" width="92" height="32" rx="4" fill="#d6e7eb"/>
+<text x="672" y="132" text-anchor="middle" fill="#192d42">93.0%</text>
+<rect x="722" y="111" width="92" height="32" rx="4" fill="#94c9d1"/>
+<text x="768" y="132" text-anchor="middle" fill="#192d42">69.6%</text>
+<rect x="818" y="111" width="92" height="32" rx="4" fill="#94c9d1"/>
+<text x="864" y="132" text-anchor="middle" fill="#192d42">68.2%</text>
+<text x="24" y="167">Ohkami</text>
+<rect x="146" y="146" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="192" y="167" text-anchor="middle" fill="#192d42">100.0%</text>
+<rect x="242" y="146" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="288" y="167" text-anchor="middle" fill="#192d42">100.0%</text>
+<rect x="338" y="146" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="384" y="167" text-anchor="middle" fill="#192d42">100.0%</text>
+<rect x="434" y="146" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="480" y="167" text-anchor="middle" fill="#192d42">100.2%</text>
+<rect x="530" y="146" width="92" height="32" rx="4" fill="#d6e7eb"/>
+<text x="576" y="167" text-anchor="middle" fill="#192d42">82.9%</text>
+<rect x="626" y="146" width="92" height="32" rx="4" fill="#94c9d1"/>
+<text x="672" y="167" text-anchor="middle" fill="#192d42">61.1%</text>
+<rect x="722" y="146" width="92" height="32" rx="4" fill="#397a91"/>
+<text x="768" y="167" text-anchor="middle" fill="#fff">50.0%</text>
+<rect x="818" y="146" width="92" height="32" rx="4" fill="#397a91"/>
+<text x="864" y="167" text-anchor="middle" fill="#fff">42.5%</text>
+<text x="24" y="202">Axum</text>
+<rect x="146" y="181" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="192" y="202" text-anchor="middle" fill="#192d42">100.0%</text>
+<rect x="242" y="181" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="288" y="202" text-anchor="middle" fill="#192d42">100.0%</text>
+<rect x="338" y="181" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="384" y="202" text-anchor="middle" fill="#192d42">99.7%</text>
+<rect x="434" y="181" width="92" height="32" rx="4" fill="#397a91"/>
+<text x="480" y="202" text-anchor="middle" fill="#fff">50.8%</text>
+<rect x="530" y="181" width="92" height="32" rx="4" fill="#397a91"/>
+<text x="576" y="202" text-anchor="middle" fill="#fff">42.8%</text>
+<rect x="626" y="181" width="92" height="32" rx="4" fill="#205676"/>
+<text x="672" y="202" text-anchor="middle" fill="#fff">25.9%</text>
+<rect x="722" y="181" width="92" height="32" rx="4" fill="#173652"/>
+<text x="768" y="202" text-anchor="middle" fill="#fff">0.0%</text>
+<rect x="818" y="181" width="92" height="32" rx="4" fill="#173652"/>
+<text x="864" y="202" text-anchor="middle" fill="#fff">2.1%</text>
+<text x="24" y="237">Actix Web</text>
+<rect x="146" y="216" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="192" y="237" text-anchor="middle" fill="#192d42">100.0%</text>
+<rect x="242" y="216" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="288" y="237" text-anchor="middle" fill="#192d42">100.5%</text>
+<rect x="338" y="216" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="384" y="237" text-anchor="middle" fill="#192d42">100.0%</text>
+<rect x="434" y="216" width="92" height="32" rx="4" fill="#d6e7eb"/>
+<text x="480" y="237" text-anchor="middle" fill="#192d42">80.5%</text>
+<rect x="530" y="216" width="92" height="32" rx="4" fill="#397a91"/>
+<text x="576" y="237" text-anchor="middle" fill="#fff">59.0%</text>
+<rect x="626" y="216" width="92" height="32" rx="4" fill="#205676"/>
+<text x="672" y="237" text-anchor="middle" fill="#fff">20.3%</text>
+<rect x="722" y="216" width="92" height="32" rx="4" fill="#173652"/>
+<text x="768" y="237" text-anchor="middle" fill="#fff">15.3%</text>
+<rect x="818" y="216" width="92" height="32" rx="4" fill="#173652"/>
+<text x="864" y="237" text-anchor="middle" fill="#fff">11.3%</text>
+<text x="24" y="272">Hono-Bun</text>
+<rect x="146" y="251" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="192" y="272" text-anchor="middle" fill="#192d42">100.2%</text>
+<rect x="242" y="251" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="288" y="272" text-anchor="middle" fill="#192d42">100.3%</text>
+<rect x="338" y="251" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="384" y="272" text-anchor="middle" fill="#192d42">99.2%</text>
+<rect x="434" y="251" width="92" height="32" rx="4" fill="#397a91"/>
+<text x="480" y="272" text-anchor="middle" fill="#fff">49.1%</text>
+<text x="576" y="272" text-anchor="middle" fill="#758698">–</text>
+<text x="672" y="272" text-anchor="middle" fill="#758698">–</text>
+<text x="768" y="272" text-anchor="middle" fill="#758698">–</text>
+<text x="864" y="272" text-anchor="middle" fill="#758698">–</text>
+<text x="24" y="307">Hono-Node</text>
+<rect x="146" y="286" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="192" y="307" text-anchor="middle" fill="#192d42">100.0%</text>
+<rect x="242" y="286" width="92" height="32" rx="4" fill="#397a91"/>
+<text x="288" y="307" text-anchor="middle" fill="#fff">53.9%</text>
+<text x="384" y="307" text-anchor="middle" fill="#758698">–</text>
+<text x="480" y="307" text-anchor="middle" fill="#758698">–</text>
+<text x="576" y="307" text-anchor="middle" fill="#758698">–</text>
+<text x="672" y="307" text-anchor="middle" fill="#758698">–</text>
+<text x="768" y="307" text-anchor="middle" fill="#758698">–</text>
+<text x="864" y="307" text-anchor="middle" fill="#758698">–</text>
+<text x="24" y="356" font-weight="bold">CPU 6</text>
+<text x="192" y="356" text-anchor="middle">10k</text>
+<text x="288" y="356" text-anchor="middle">30k</text>
+<text x="384" y="356" text-anchor="middle">60k</text>
+<text x="480" y="356" text-anchor="middle">100k</text>
+<text x="576" y="356" text-anchor="middle">150k</text>
+<text x="672" y="356" text-anchor="middle">200k</text>
+<text x="768" y="356" text-anchor="middle">250k</text>
+<text x="864" y="356" text-anchor="middle">300k</text>
+<text x="24" y="388">Akashi</text>
+<rect x="146" y="367" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="192" y="388" text-anchor="middle" fill="#192d42">99.9%</text>
+<rect x="242" y="367" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="288" y="388" text-anchor="middle" fill="#192d42">99.9%</text>
+<rect x="338" y="367" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="384" y="388" text-anchor="middle" fill="#192d42">99.6%</text>
+<rect x="434" y="367" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="480" y="388" text-anchor="middle" fill="#192d42">99.7%</text>
+<rect x="530" y="367" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="576" y="388" text-anchor="middle" fill="#192d42">98.4%</text>
+<rect x="626" y="367" width="92" height="32" rx="4" fill="#d6e7eb"/>
+<text x="672" y="388" text-anchor="middle" fill="#192d42">82.3%</text>
+<rect x="722" y="367" width="92" height="32" rx="4" fill="#94c9d1"/>
+<text x="768" y="388" text-anchor="middle" fill="#192d42">74.1%</text>
+<rect x="818" y="367" width="92" height="32" rx="4" fill="#397a91"/>
+<text x="864" y="388" text-anchor="middle" fill="#fff">57.8%</text>
+<text x="24" y="423">Ohkami</text>
+<rect x="146" y="402" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="192" y="423" text-anchor="middle" fill="#192d42">100.0%</text>
+<rect x="242" y="402" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="288" y="423" text-anchor="middle" fill="#192d42">99.9%</text>
+<rect x="338" y="402" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="384" y="423" text-anchor="middle" fill="#192d42">100.0%</text>
+<rect x="434" y="402" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="480" y="423" text-anchor="middle" fill="#192d42">99.2%</text>
+<rect x="530" y="402" width="92" height="32" rx="4" fill="#94c9d1"/>
+<text x="576" y="423" text-anchor="middle" fill="#192d42">78.9%</text>
+<rect x="626" y="402" width="92" height="32" rx="4" fill="#94c9d1"/>
+<text x="672" y="423" text-anchor="middle" fill="#192d42">76.8%</text>
+<rect x="722" y="402" width="92" height="32" rx="4" fill="#397a91"/>
+<text x="768" y="423" text-anchor="middle" fill="#fff">46.7%</text>
+<rect x="818" y="402" width="92" height="32" rx="4" fill="#397a91"/>
+<text x="864" y="423" text-anchor="middle" fill="#fff">54.4%</text>
+<text x="24" y="458">Axum</text>
+<rect x="146" y="437" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="192" y="458" text-anchor="middle" fill="#192d42">100.1%</text>
+<rect x="242" y="437" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="288" y="458" text-anchor="middle" fill="#192d42">100.1%</text>
+<rect x="338" y="437" width="92" height="32" rx="4" fill="#94c9d1"/>
+<text x="384" y="458" text-anchor="middle" fill="#192d42">75.4%</text>
+<rect x="434" y="437" width="92" height="32" rx="4" fill="#94c9d1"/>
+<text x="480" y="458" text-anchor="middle" fill="#192d42">61.8%</text>
+<rect x="530" y="437" width="92" height="32" rx="4" fill="#205676"/>
+<text x="576" y="458" text-anchor="middle" fill="#fff">25.0%</text>
+<rect x="626" y="437" width="92" height="32" rx="4" fill="#205676"/>
+<text x="672" y="458" text-anchor="middle" fill="#fff">22.7%</text>
+<rect x="722" y="437" width="92" height="32" rx="4" fill="#173652"/>
+<text x="768" y="458" text-anchor="middle" fill="#fff">10.5%</text>
+<rect x="818" y="437" width="92" height="32" rx="4" fill="#173652"/>
+<text x="864" y="458" text-anchor="middle" fill="#fff">3.2%</text>
+<text x="24" y="493">Actix Web</text>
+<rect x="146" y="472" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="192" y="493" text-anchor="middle" fill="#192d42">100.0%</text>
+<rect x="242" y="472" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="288" y="493" text-anchor="middle" fill="#192d42">100.0%</text>
+<rect x="338" y="472" width="92" height="32" rx="4" fill="#d6e7eb"/>
+<text x="384" y="493" text-anchor="middle" fill="#192d42">88.4%</text>
+<rect x="434" y="472" width="92" height="32" rx="4" fill="#94c9d1"/>
+<text x="480" y="493" text-anchor="middle" fill="#192d42">68.5%</text>
+<rect x="530" y="472" width="92" height="32" rx="4" fill="#397a91"/>
+<text x="576" y="493" text-anchor="middle" fill="#fff">44.4%</text>
+<rect x="626" y="472" width="92" height="32" rx="4" fill="#173652"/>
+<text x="672" y="493" text-anchor="middle" fill="#fff">15.1%</text>
+<rect x="722" y="472" width="92" height="32" rx="4" fill="#173652"/>
+<text x="768" y="493" text-anchor="middle" fill="#fff">6.7%</text>
+<rect x="818" y="472" width="92" height="32" rx="4" fill="#173652"/>
+<text x="864" y="493" text-anchor="middle" fill="#fff">18.7%</text>
+<text x="24" y="528">Hono-Bun</text>
+<rect x="146" y="507" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="192" y="528" text-anchor="middle" fill="#192d42">100.0%</text>
+<rect x="242" y="507" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="288" y="528" text-anchor="middle" fill="#192d42">99.2%</text>
+<rect x="338" y="507" width="92" height="32" rx="4" fill="#94c9d1"/>
+<text x="384" y="528" text-anchor="middle" fill="#192d42">65.4%</text>
+<rect x="434" y="507" width="92" height="32" rx="4" fill="#397a91"/>
+<text x="480" y="528" text-anchor="middle" fill="#fff">48.9%</text>
+<text x="576" y="528" text-anchor="middle" fill="#758698">–</text>
+<text x="672" y="528" text-anchor="middle" fill="#758698">–</text>
+<text x="768" y="528" text-anchor="middle" fill="#758698">–</text>
+<text x="864" y="528" text-anchor="middle" fill="#758698">–</text>
+<text x="24" y="563">Hono-Node</text>
+<rect x="146" y="542" width="92" height="32" rx="4" fill="#eaf2f4"/>
+<text x="192" y="563" text-anchor="middle" fill="#192d42">99.9%</text>
+<rect x="242" y="542" width="92" height="32" rx="4" fill="#397a91"/>
+<text x="288" y="563" text-anchor="middle" fill="#fff">45.6%</text>
+<text x="384" y="563" text-anchor="middle" fill="#758698">–</text>
+<text x="480" y="563" text-anchor="middle" fill="#758698">–</text>
+<text x="576" y="563" text-anchor="middle" fill="#758698">–</text>
+<text x="672" y="563" text-anchor="middle" fill="#758698">–</text>
+<text x="768" y="563" text-anchor="middle" fill="#758698">–</text>
+<text x="864" y="563" text-anchor="middle" fill="#758698">–</text>
+<text x="24" y="597" font-size="14">Columns show scheduled requests/s. A rate above 100% includes catch-up work. A dash means untested.</text>
+</g>
+</svg>
