@@ -14,6 +14,40 @@ from run import load_client
 
 
 class LoadClients(unittest.TestCase):
+    def check_request(self, source, case, port):
+        body = case["JSON"].encode()
+        wire = (f'POST {case["Path"]} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n'
+                f'Content-Type: application/json\r\nContent-Length: {len(body)}\r\n\r\n')
+        expected = wire.encode() + body
+        self.assertEqual(source.read(len(expected)), expected)
+
+    def test_paced_sockets_drain_independently(self):
+        cases = workload()
+        with socket.create_server(("127.0.0.1", 0)) as listener:
+            listener.settimeout(5)
+            port = listener.getsockname()[1]
+            config = dict(Port=port, Clients=2, Cases=cases, WarmMS=0, MeasureMS=8,
+                          Rate=1000, Meter=False, ReuseBody=False)
+            with subprocess.Popen([RUST], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as proc:
+                try:
+                    proc.stdin.write(json.dumps(config).encode())
+                    proc.stdin.close()
+                    with listener.accept()[0] as first, listener.accept()[0] as second:
+                        # Leave the first socket blocked until every odd slot completes.
+                        for index, conn in ((1, second), (0, first)):
+                            conn.settimeout(5)
+                            with conn.makefile("rb") as source:
+                                for case in cases[index::2] * 2:
+                                    self.check_request(source, case, port)
+                                    payload = case["Body"].encode()
+                                    head = f'HTTP/1.1 {case["Status"]} Result\r\nContent-Length: {len(payload)}\r\n\r\n'
+                                    conn.sendall(head.encode() + payload)
+                    self.assertEqual(proc.wait(timeout=5), 0)
+                    self.assertEqual(json.load(proc.stdout)["count"], 8)
+                finally:
+                    if proc.poll() is None:
+                        proc.kill()
+
     def exercise(self, client, fault, phases, paced=False):
         cases = workload()
         with socket.create_server(("127.0.0.1", 0)) as listener:
@@ -36,11 +70,7 @@ class LoadClients(unittest.TestCase):
                         # Keep the peer open after the bad response to distinguish
                         # validation errors from a failure on the next network read.
                         for i, case in enumerate([*cases, cases[0]]):
-                            body = case["JSON"].encode()
-                            wire = (f'POST {case["Path"]} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n'
-                                    f'Content-Type: application/json\r\nContent-Length: {len(body)}\r\n\r\n')
-                            expected = wire.encode() + body
-                            self.assertEqual(source.read(len(expected)), expected)
+                            self.check_request(source, case, port)
                             if not fault and i == 0:
                                 # Hold warmup until all measured arrivals are overdue.
                                 time.sleep(0.03)
