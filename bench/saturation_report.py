@@ -67,6 +67,13 @@ def progress(row):
     return (row["count"] // 2 + half - row["past_end"]) * 2 / row["count"]
 
 
+def full_rate(row):
+    # Every connection has a measured slot after its last warmup slot.
+    # The last measured reply therefore also bounds the warmup drain.
+    total = row["warm_count"] + row["count"]
+    return total / (total / row["rate"] + row["drain_us"] / 1_000_000)
+
+
 def first_majority(groups, app):
     for rate in RATES:
         runs = groups.get((rate, app))
@@ -90,15 +97,16 @@ def details(data, groups):
     loads = [r["load1"] for r in data["trials"]]
     yield f"Host load ranged from {min(loads):.1f} to {max(loads):.1f}."
     yield ""
-    yield "| Offered/s | Server | p99 ms | p99.9 ms | Release p99.9 ms | Completed/s | Pending | Drain ms | Overload |"
-    yield "|---:|---|---:|---:|---:|---:|---:|---:|---:|"
+    yield "| Offered/s | Server | p99 ms | p99.9 ms | Release p99.9 ms | Completed/s | Full/s | Pending | Drain ms | Overload |"
+    yield "|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|"
     for (rate, app), rows in sorted(groups.items(), key=lambda g: (g[0][0], SERVERS.index(g[0][1]))):
         times = [median(r[k] for r in rows) / 1000 for k in ("p99_us", "p999_us", "release_p999_us", "drain_us")]
         p99, p999, release, drain = times
         completed = rate * median(map(progress, rows))
+        full = median(map(full_rate, rows))
         pending = median(r["past_end"] / r["count"] for r in rows)
         yield (f"| {rate:,} | {app} | {p99:,.2f} | {p999:,.2f} | {release:,.2f} | "
-               f"{completed:,.0f} | {pending:.2%} | {drain:,.2f} | {sum(map(overloaded, rows))}/{len(rows)} |")
+               f"{completed:,.0f} | {full:,.0f} | {pending:.2%} | {drain:,.2f} | {sum(map(overloaded, rows))}/{len(rows)} |")
 
 
 def queues(runs):

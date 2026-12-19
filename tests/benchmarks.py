@@ -813,6 +813,13 @@ class Saturation(unittest.TestCase):
         groups[30000, "A"] = [self.trial(0, 800)]
         self.assertEqual(saturation_report.first_majority(groups, "A"), "30,000")
 
+    def test_full_rate_counts_warmup_and_drain_once(self):
+        row = dict(self.trial(5000, 10000), warm_count=3000, drain_us=1_300_000, rate=10000)
+        self.assertEqual(saturation_report.progress(row), 0)
+        self.assertEqual(saturation_report.full_rate(row), 5000)
+        row.update(past_end=0, drain_us=0)
+        self.assertEqual(saturation_report.full_rate(row), 10000)
+
     def test_impossible_queue_history(self):
         for field, value in [("unreleased", -1), ("queued", 2501), ("unreleased", 2501),
                              ("in_flight", 257), ("queued", 1.0), ("other", 0)]:
