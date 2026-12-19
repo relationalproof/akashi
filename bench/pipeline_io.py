@@ -64,11 +64,15 @@ def exercise(port, depth):
     return remote, sent, received
 
 
-def trace_server(command, strace, exercise_server):
+def trace_server(command, strace, exercise_server, *, delay_poll=False):
     with tempfile.TemporaryDirectory() as folder:
         prefix = Path(folder) / "socket"
-        cmd = [strace, "--kill-on-exit", "-qq", "-ff", "-s", "0", "-yy", "-o", prefix,
-               "-e", "trace="+",".join(READ + WRITE), *command]
+        # For untimed ordering checks only. Give both local peers time to
+        # queue their data before the worker enters the next epoll_wait.
+        extra = ["-e", "inject=epoll_wait:delay_enter=10ms"] if delay_poll else []
+        calls = READ + WRITE + (("epoll_wait",) if delay_poll else ())
+        cmd = [strace, "--kill-on-exit", "-qq", "-ff", "-s", "64" if delay_poll else "0", "-yy", "-o", prefix,
+               "-e", "trace="+",".join(calls), *extra, *command]
         with subprocess.Popen(cmd, start_new_session=True, stdout=subprocess.PIPE) as proc:
             try:
                 if not select.select([proc.stdout], [], [], 15)[0]:
@@ -80,7 +84,7 @@ def trace_server(command, strace, exercise_server):
                     os.killpg(proc.pid, signal.SIGTERM)
                     proc.wait(timeout=5)
         lines = [line for path in Path(folder).glob("socket.*") for line in path.read_text().splitlines()
-                 if "<TCP:" in line]
+                 if "<TCP:" in line or (delay_poll and line.startswith("epoll_wait("))]
         return port, peers, lines
 
 
