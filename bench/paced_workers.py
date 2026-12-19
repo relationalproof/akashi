@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import time
 from pathlib import Path
 
 from costs import stats
@@ -32,13 +33,23 @@ def masks(mode, cpus):
     return [[c] for c in cpus] if mode == "pinned" else [sorted(cpus)] * MODES[mode]
 
 
+def wait_for_workers(pid, expected):
+    # The server publishes its port before spawning the other listeners' threads.
+    deadline = time.monotonic() + 5
+    while True:
+        threads = sorted(stats(pid), key=int)
+        if len(threads) == expected:
+            return threads
+        if len(threads) > expected or time.monotonic() >= deadline:
+            raise ValueError(f"expected {expected} server threads, found {len(threads)}")
+        time.sleep(0.001)
+
+
 def trial(binary, mode, rate, args, cases):
     expected = masks(mode, cpu_list(args.cpu))
     command = ["taskset", "-c", args.cpu, binary, "json", "--workers", str(MODES[mode])]
     with server(command, with_pid=True) as (port, pid):
-        threads = sorted(stats(pid), key=int)
-        if len(threads) != len(expected):
-            raise ValueError("wrong server thread count")
+        threads = wait_for_workers(pid, len(expected))
         if mode == "pinned":
             for tid, cpus in zip(threads, expected):
                 os.sched_setaffinity(int(tid), cpus)

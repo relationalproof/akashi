@@ -9,6 +9,7 @@ import struct
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 BENCH = Path(__file__).resolve().parents[1] / "bench"
 sys.path.insert(0, str(BENCH))
@@ -37,6 +38,13 @@ from tail import analyze, switches
 class Paced(unittest.TestCase):
     def load(self, name):
         return json.loads((BENCH / "paced" / f"{name}.json").read_text())
+
+    def test_worker_startup(self):
+        with patch.object(paced_workers, "stats", side_effect=[{"9": []}, {"10": [], "9": []}]):
+            self.assertEqual(paced_workers.wait_for_workers(9, 2), ["9", "10"])
+        with patch.object(paced_workers, "stats", return_value={"9": [], "10": []}):
+            with self.assertRaises(ValueError):
+                paced_workers.wait_for_workers(9, 1)
 
     def test_scheduled_worker_rotation(self):
         rates = [30000, 90000]
