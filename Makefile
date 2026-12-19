@@ -34,3 +34,7 @@ scale: build
 .PHONY: axum
 axum:
 	$(CARGO) build --release --locked --manifest-path bench/axum/Cargo.toml
+
+.PHONY: verify
+verify: check mutations
+	@for n in 10 100 1000 10000; do bazel-bin/akashi scale $$n >/dev/null || exit 1; done

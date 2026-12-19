@@ -1,0 +1,46 @@
+use crate::router::{build, lookup, search, Kind, Route, Tree};
+
+#[test]
+fn fallback_leaves() {
+    let identical: Vec<Route> = vec![(b"/same", Kind::Param, 1); 32];
+    let ambiguous: Vec<Route> = vec![
+        (b"", Kind::Wildcard, 2),
+        (b"/", Kind::Exact, 3),
+        (b"/a", Kind::Exact, 4),
+        (b"/b", Kind::Param, 5),
+        (b"/c", Kind::Wildcard, 6),
+    ];
+    for table in [identical, ambiguous, Vec::new()] {
+        let tree = build(table.clone(), 64);
+        assert!(matches!(&tree, Tree::Leaf(..)));
+        for path in ["/same", "/same/id", "/b/c", "/c", "/"] {
+            assert_eq!(search(&tree, path.as_bytes()), lookup(&table, path.as_bytes()));
+        }
+    }
+}
+
+#[test]
+fn byte_domain_and_permutations() {
+    // Include non-UTF8 keys, zero, the high bit and slash. IDs differ from
+    // registration positions and duplicate keys have different kinds.
+    let keys: Vec<[u8; 2]> = (0..=255u8).map(|b| [b'/', b]).collect();
+    for offset in [0usize, 31, 253] {
+        let mut table: Vec<Route> = Vec::new();
+        for j in 0..256 {
+            let i = (j * 73 + offset) % 256;
+            table.push((&keys[i], Kind::Param, i + 1000));
+            table.push((&keys[i], Kind::Exact, i));
+        }
+        for depth in [0, 1, 3, 64] {
+            let tree = build(table.clone(), depth);
+            for key in &keys {
+                let b = key[1];
+                let param = [b'/', b, b'/', 0xff];
+                let extra = [b'/', b, b'/', 0xff, b'/'];
+                assert_eq!(search(&tree, key), Some((b as usize, &b""[..])));
+                assert_eq!(search(&tree, &param), Some((1000 + b as usize, &param[3..])));
+                assert_eq!(search(&tree, &extra), None);
+            }
+        }
+    }
+}

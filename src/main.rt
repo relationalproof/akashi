@@ -166,3 +166,6 @@ fn radix_preserves_short_fallbacks() {
         }
     }
 }
+
+#[cfg(test)]
+mod radix_tests;
