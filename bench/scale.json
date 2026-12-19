@@ -4,137 +4,137 @@
     "10": {
       "trials": [
         {
-          "build_us": 3.106,
-          "linear_ns": 24.61607734375,
-          "radix_ns": 16.8380671875
+          "build_us": 3.607,
+          "linear_ns": 16.847384375,
+          "radix_ns": 10.12328125
         },
         {
-          "build_us": 2.885,
-          "linear_ns": 16.35271875,
-          "radix_ns": 7.656275
+          "build_us": 3.316,
+          "linear_ns": 14.11455625,
+          "radix_ns": 9.59220625
         },
         {
-          "build_us": 4.338,
-          "linear_ns": 13.38399921875,
-          "radix_ns": 10.7333453125
+          "build_us": 4.177,
+          "linear_ns": 16.684531640625,
+          "radix_ns": 9.2154671875
         },
         {
-          "build_us": 3.276,
-          "linear_ns": 13.174723828125,
-          "radix_ns": 10.7128703125
+          "build_us": 3.747,
+          "linear_ns": 13.9669234375,
+          "radix_ns": 9.1848625
         },
         {
-          "build_us": 2.916,
-          "linear_ns": 13.874419921875,
-          "radix_ns": 9.00071875
+          "build_us": 3.376,
+          "linear_ns": 13.766923046875,
+          "radix_ns": 9.1770515625
         }
       ],
       "medians": {
-        "build_us": 3.106,
-        "linear_ns": 13.874419921875,
-        "radix_ns": 10.7128703125
+        "build_us": 3.607,
+        "linear_ns": 14.11455625,
+        "radix_ns": 9.2154671875
       }
     },
     "100": {
       "trials": [
         {
-          "build_us": 12.914,
-          "linear_ns": 137.158171875,
-          "radix_ns": 13.973315625
+          "build_us": 361.037,
+          "linear_ns": 131.9774140625,
+          "radix_ns": 11.7415046875
         },
         {
-          "build_us": 10.259,
-          "linear_ns": 137.26900390625,
-          "radix_ns": 13.8107609375
+          "build_us": 17.092,
+          "linear_ns": 122.3802265625,
+          "radix_ns": 12.144871875
         },
         {
-          "build_us": 10.991,
-          "linear_ns": 130.732015625,
-          "radix_ns": 13.6693390625
+          "build_us": 16.872,
+          "linear_ns": 135.34440234375,
+          "radix_ns": 12.2342109375
         },
         {
-          "build_us": 12.193,
-          "linear_ns": 139.71163671875,
-          "radix_ns": 13.8471421875
+          "build_us": 16.661,
+          "linear_ns": 122.017515625,
+          "radix_ns": 12.45341875
         },
         {
-          "build_us": 11.241,
-          "linear_ns": 135.01908203125,
-          "radix_ns": 13.79299375
+          "build_us": 17.683,
+          "linear_ns": 136.15134375,
+          "radix_ns": 11.9117140625
         }
       ],
       "medians": {
-        "build_us": 11.241,
-        "linear_ns": 137.158171875,
-        "radix_ns": 13.8107609375
+        "build_us": 17.092,
+        "linear_ns": 131.9774140625,
+        "radix_ns": 12.144871875
       }
     },
     "1000": {
       "trials": [
         {
-          "build_us": 94.377,
-          "linear_ns": 1233.41265625,
-          "radix_ns": 17.215134375
+          "build_us": 183.074,
+          "linear_ns": 1044.76859375,
+          "radix_ns": 16.773009375
         },
         {
-          "build_us": 92.333,
-          "linear_ns": 1123.24421875,
-          "radix_ns": 18.7129453125
+          "build_us": 162.836,
+          "linear_ns": 1378.9747265625,
+          "radix_ns": 15.466965625
         },
         {
-          "build_us": 93.766,
-          "linear_ns": 1031.45125,
-          "radix_ns": 18.5638984375
+          "build_us": 162.695,
+          "linear_ns": 1266.5805859375,
+          "radix_ns": 16.512928125
         },
         {
-          "build_us": 777.119,
-          "linear_ns": 965.498984375,
-          "radix_ns": 7.7057890625
+          "build_us": 180.028,
+          "linear_ns": 1147.9164453125,
+          "radix_ns": 16.403284375
         },
         {
-          "build_us": 90.089,
-          "linear_ns": 608.4034375,
-          "radix_ns": 7.8570578125
+          "build_us": 154.379,
+          "linear_ns": 1458.1839453125,
+          "radix_ns": 17.1995125
         }
       ],
       "medians": {
-        "build_us": 93.766,
-        "linear_ns": 1031.45125,
-        "radix_ns": 17.215134375
+        "build_us": 162.836,
+        "linear_ns": 1266.5805859375,
+        "radix_ns": 16.512928125
       }
     },
     "10000": {
       "trials": [
         {
-          "build_us": 2450.589,
-          "linear_ns": 6046.00625,
-          "radix_ns": 17.8540828125
+          "build_us": 2088.229,
+          "linear_ns": 9976.731640625,
+          "radix_ns": 27.4369453125
         },
         {
-          "build_us": 997.883,
-          "linear_ns": 6203.0234375,
-          "radix_ns": 17.7547875
+          "build_us": 2734.632,
+          "linear_ns": 10258.33828125,
+          "radix_ns": 28.171465625
         },
         {
-          "build_us": 1029.993,
-          "linear_ns": 12398.415625,
-          "radix_ns": 20.6466359375
+          "build_us": 2990.964,
+          "linear_ns": 11775.447265625,
+          "radix_ns": 27.8193203125
         },
         {
-          "build_us": 1030.634,
-          "linear_ns": 8042.67890625,
-          "radix_ns": 22.516771875
+          "build_us": 2547.992,
+          "linear_ns": 11953.621484375,
+          "radix_ns": 23.6169015625
         },
         {
-          "build_us": 3083.196,
-          "linear_ns": 9751.338671875,
-          "radix_ns": 27.24049375
+          "build_us": 2740.323,
+          "linear_ns": 12839.346484375,
+          "radix_ns": 30.9429484375
         }
       ],
       "medians": {
-        "build_us": 1030.634,
-        "linear_ns": 8042.67890625,
-        "radix_ns": 20.6466359375
+        "build_us": 2734.632,
+        "linear_ns": 11775.447265625,
+        "radix_ns": 27.8193203125
       }
     }
   }

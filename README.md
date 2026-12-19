@@ -162,13 +162,13 @@ make verify     # All checks plus exhaustive key lookups at four table sizes
 
 For `make check`, install Python 3, a Rust 2024 toolchain, Node.js, and npm. The first run installs the pinned Hono and Bun packages and builds Axum. Set `CARGO` to select a Cargo executable.
 
-The [socket tests](tests/runtime.py) cover the standalone example, body limits, request fragmentation, pipelining under backpressure, idle cleanup, descriptor reuse, and worker distribution. The [mutation suite](tests/mutations.py) runs on temporary copies and checks that each change fails the expected proof.
+The [socket tests](tests/runtime.py) cover the standalone example, 200 seeded JSON round trips, redirects, repeated cookies, body limits, request fragmentation, pipelining under backpressure, idle cleanup, descriptor reuse, and worker distribution. The [mutation suite](tests/mutations.py) runs on temporary copies and checks that each change fails the expected proof.
 
 ## Benchmarks
 
 [Four-server comparison](bench/comparison.md) · [Raw HTTP trials](bench/comparison.json) · [Router scaling](bench/scale.json) · [Original linear baseline](bench/RESULTS.md)
 
-We measured GET requests against [Akashi 6f5605d](https://github.com/relationalproof/akashi/commit/6f5605d6f6c720e490c147a359f2132d8faff29a) on a shared host with one worker per Akashi process. The trials cover two route layouts and one or 16 concurrent connections. They do not measure multi-worker scaling or request bodies.
+We measured GET requests against [Akashi 8637dc7](https://github.com/relationalproof/akashi/commit/8637dc712691393c5af10b812b6a3bb983c599cc) on a shared host with one worker per Akashi process. The trials cover two route layouts and one or 16 concurrent connections. These GET workloads use the root group. They do not measure nested groups, multi-parameter handlers, JSON decoding, or worker scaling. Other workloads were active during the trials, so differences from earlier runs cannot be attributed to individual code changes.
 
 To benchmark your checkout, install Go 1.22 or later and `taskset` in addition to the test dependencies.
 
