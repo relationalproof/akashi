@@ -1,5 +1,6 @@
 """Audit JSON POST trials and render the comparison from the recorded samples."""
 import argparse
+from collections import Counter, defaultdict
 import json
 from math import isclose, isfinite
 from pathlib import Path
@@ -42,6 +43,31 @@ def validate(data):
     return sorted(groups, key=lambda group: (group[0], -group[2]["rps"]))
 
 
+def leaders(trials):
+    by_round = defaultdict(list)
+    for row in trials:
+        by_round[row["clients"], row["round"]].append(row)
+    wins = Counter()
+    for (clients, _), rows in by_round.items():
+        for metric, best in (("rps", max), ("p99_us", min)):
+            value = best(row[metric] for row in rows)
+            for row in rows:
+                if row[metric] == value:
+                    wins[clients, row["app"], metric] += 1
+    return wins
+
+
+def summary_table(data):
+    groups = validate(data)
+    rows = ["| Server | Requests/s at 1 connection | Requests/s at 16 connections | p99 at 16 connections (µs) |",
+            "|---|---:|---:|---:|"]
+    single = {app: m["rps"] for n, app, m, _ in groups if n == 1}
+    for n, app, m, _ in groups:
+        if n == 16:
+            rows.append(f'| {app} | {single[app]:,.1f} | {m["rps"]:,.1f} | {m["p99_us"]:,.1f} |')
+    return "\n".join(rows)
+
+
 def render(data):
     groups = validate(data)
     opts, versions = data["options"], data["versions"]
@@ -61,13 +87,16 @@ def render(data):
           f'{len(trials)} trials. Each server ran on CPU {opts["cpu"]} and the client ran on '
           f'CPUs {opts["clients_cpu"]}. Each trial used {opts["warm_ms"]} ms of warmup and '
           f'{opts["measure_ms"]} ms of measurement. Server order rotated across {opts["rounds"]} rounds.\n')
+    wins = leaders(trials)
     print("The table shows medians across rounds and the observed throughput range. "
-          "Each connection had one outstanding request.\n")
-    print("| Connections | Server | Requests/s | Requests/s range | p50 (µs) | p99 (µs) |")
-    print("|---:|---|---:|---:|---:|---:|")
+          "Each connection had one outstanding request. The last two columns count rounds where "
+          "the server had the highest throughput or lowest p99 at that connection count. "
+          "Ties count for every leader. Servers ran sequentially, so load can vary within a round.\n")
+    print("| Connections | Server | Requests/s | Requests/s range | p50 (µs) | p99 (µs) | Top throughput | Lowest p99 |")
+    print("|---:|---|---:|---:|---:|---:|---:|---:|")
     for n, app, m, rates in groups:
         print(f'| {n} | {app} | {m["rps"]:,.1f} | {min(rates):,.1f}–{max(rates):,.1f} '
-              f'| {m["p50_us"]:.1f} | {m["p99_us"]:.1f} |')
+              f'| {m["p50_us"]:.1f} | {m["p99_us"]:.1f} | {wins[n, app, "rps"]} | {wins[n, app, "p99_us"]} |')
     print(f'\nOther processes shared the host. One-minute load averages at trial start ranged '
           f'from {min(loads):.1f} to {max(loads):.1f}.\n')
     print("[Workload and limitations](../README.md#validated-json-post-requests) · [Raw trials](posts.json)")
@@ -76,4 +105,10 @@ def render(data):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("file", type=Path, nargs="?", default=Path(__file__).with_name("posts.json"))
-    render(json.loads(parser.parse_args().file.read_text()))
+    parser.add_argument("--summary", action="store_true", help="render the README table")
+    args = parser.parse_args()
+    data = json.loads(args.file.read_text())
+    if args.summary:
+        print(summary_table(data))
+    else:
+        render(data)

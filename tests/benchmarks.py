@@ -1,4 +1,6 @@
 """Audit the checked-in POST, scheduler, and in-process JSON trials."""
+from contextlib import redirect_stdout
+from io import StringIO
 import json
 from pathlib import Path
 from statistics import median
@@ -9,7 +11,7 @@ BENCH = Path(__file__).resolve().parents[1] / "bench"
 sys.path.insert(0, str(BENCH))
 from allocations import parse as parse_heap
 from paired import compare, rows as paired_rows
-from posts_report import validate
+from posts_report import leaders, render, summary_table, validate
 from tail import analyze, switches
 
 
@@ -107,6 +109,25 @@ class Posts(unittest.TestCase):
 
     def test_complete_report(self):
         self.assertEqual(len(validate(self.data)), 2 * len(self.data["servers"]))
+
+    def test_published_tables(self):
+        self.assertIn(summary_table(self.data), (BENCH.parent / "README.md").read_text())
+        output = StringIO()
+        with redirect_stdout(output):
+            render(self.data)
+        self.assertEqual(output.getvalue(), (BENCH / "posts.md").read_text())
+
+    def test_leaders_by_round_and_connection_count(self):
+        rows = [dict(round=i, clients=n, app=name, rps=rps, p99_us=p99)
+                for i, n, name, rps, p99 in [
+                    (1, 1, "a", 10, 5), (1, 1, "b", 10, 6),
+                    (2, 1, "a", 9, 4), (2, 1, "b", 8, 4),
+                    (1, 16, "a", 20, 9), (1, 16, "b", 21, 8)]]
+        self.assertEqual(leaders(rows), {
+            (1, "a", "rps"): 2, (1, "b", "rps"): 1,
+            (1, "a", "p99_us"): 2, (1, "b", "p99_us"): 1,
+            (16, "b", "rps"): 1, (16, "b", "p99_us"): 1,
+        })
 
     def test_missing_server(self):
         self.data["servers"].pop()
