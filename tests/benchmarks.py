@@ -268,6 +268,53 @@ worker 1 [5] 10.000004000: PERF_RECORD_SWITCH OUT"""))
                 list(switches(records))
 
 
+class SinglePassDecoder(unittest.TestCase):
+    folder = BENCH / "single"
+
+    def load(self, stem):
+        return json.loads((self.folder / (stem + ".json")).read_text())
+
+    def test_wire_equivalence_and_benchmark_binaries(self):
+        parity = self.load("parity")
+        previous = json.loads((BENCH / "depth/parity.json").read_text())
+        self.assertEqual(parity["inputs_sha256"], previous["inputs_sha256"])
+        self.assertEqual(parity["matches"], previous["matches"])
+        mixed = self.load("mixed")
+        errors = self.load("rejected")
+        candidate = parity["sha256"]["Akashi"]
+        self.assertNotEqual(candidate, parity["sha256"]["baseline"])
+        self.assertNotEqual(candidate, previous["sha256"]["Akashi"])
+        self.assertEqual(mixed["sha256"]["baseline"], parity["sha256"]["baseline"])
+        self.assertEqual(errors["sha256"]["baseline"], previous["sha256"]["Akashi"])
+        self.assertFalse(mixed["options"].get("rejected"))
+        self.assertTrue(errors["options"]["rejected"])
+        report = (self.folder / "README.md").read_text()
+        for trial in (mixed, errors):
+            self.assertEqual(trial["sha256"]["Akashi"], candidate)
+            self.assertEqual(trial["options"]["rounds"], 12)
+            self.assertEqual(trial["options"]["clients"], 256)
+            self.assertIn(render_cost(trial), report)
+        servers = self.load("servers")
+        self.assertEqual(servers["sha256"]["Akashi"], candidate)
+        self.assertEqual(servers["options"]["rounds"], 6)
+        for driver in DRIVERS:
+            self.assertEqual(servers["sha256"][driver], mixed["sha256"][driver])
+            self.assertEqual(servers["sha256"][driver], errors["sha256"][driver])
+        self.assertIn(render_cross(servers), report)
+
+    def test_tail_intervals(self):
+        trace = self.load("tail")
+        self.assertEqual(trace["sha256"], self.load("parity")["sha256"]["Akashi"])
+        self.assertEqual(len(trace["trials"]), trace["options"]["rounds"])
+        for row in trace["trials"]:
+            count = row["p999_count"]
+            self.assertTrue(0 < row["p99_us"] <= row["p999_us"])
+            self.assertTrue(row["count"] - 999 * row["count"] // 1000 <= count <= row["count"])
+            self.assertTrue(0 <= row["p999_majority_off_cpu"] <= count)
+            self.assertTrue(0 <= row["p999_forced_ns"] <= row["p999_off_ns"] <= row["p999_ns"])
+            self.assertGreaterEqual(row["p999_ns"], count * round(1000 * row["p999_us"]))
+
+
 class BoundedDecoder(unittest.TestCase):
     folder = BENCH / "depth"
 

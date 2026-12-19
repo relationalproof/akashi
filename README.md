@@ -177,6 +177,44 @@ app.post("/title", |c| match c.json_field("title") {
 - `response.set_header(name, value)` replaces all matching values. `response.append_header(name, value)` adds another field. Both return a result and reject invalid names, control characters other than horizontal tabs, non-ASCII values, and server-managed framing headers. Set `Content-Type` to override the default. The server omits the body for 204 and 304 responses.
 - `c.redirect("/v1/items/42")` returns a result containing a 302 response. `response.set_cookie("theme", "light")` appends a host-only cookie with `Path=/`, `HttpOnly`, and `SameSite=Lax`. Try `curl -i http://127.0.0.1:12345/v1/start` to see two separate `Set-Cookie` fields.
 
+### Optional Rason decoder
+
+Use [`akashi_rason::post_text`](adapters/rason/src/lib.rt) for a JSON object with one required string field and arbitrary metadata. Add `//adapters/rason:akashi_rason` alongside `//:akashi` and `@rattle//library/std` in your binary's Bazel dependencies. The [example](examples/rason/src/main.rt) runs the same post creation route as the CLI.
+
+```rust
+use akashi::{App, Context, Field, FieldKind, Response};
+use akashi_rason::{TextEndpoint, post_text};
+
+struct Greeting;
+
+static FIELDS: [Field; 1] = [
+    Field { name: "name", kind: FieldKind::Text(1, 40), required: true },
+];
+
+impl TextEndpoint for Greeting {
+    fn fields() -> &'static [Field; 1] { &FIELDS }
+
+    fn handle(c: &Context, name: &str) -> Response {
+        c.json(&[("hello", name)])
+    }
+}
+
+fn register(app: &mut App) {
+    post_text::<Greeting>(app, "/greet");
+}
+```
+
+The handler borrows plain text from the request. Escaped text uses temporary decoded storage. Both live through the handler call. The decoder validates skipped fields, limits nesting to 64 containers and checks length in Unicode scalar values. A malformed document takes precedence over a field error, even when the malformed bytes appear later. Duplicate keys for the declared field are compared after unescaping. OpenAPI uses the same field declaration.
+
+For multiple fields, optional fields, numbers or booleans, use `App::post_json`. If you implement another decoder, `App::post_json_with(pattern, fields, handler)` checks the schema at registration and records it in OpenAPI. Your handler is responsible for validating each request. `Context::json_error(field, message)` creates the standard 400 response.
+
+```sh
+make rason-check
+bazel-bin/examples/rason/rason_server
+```
+
+The first adapter build fetches [Rason 93c85bd](https://github.com/relationalproof/rason/tree/93c85bdb6801a0bb4bedeec4702e3f96acafa4e6) and applies a [patch](adapters/rason/direct.patch) for depth limits and token inspection to the Bazel dependency. The default CLI and core tests do not require Rason. Akashi's native JSON grammar proof does not cover the adapter. See the [compatibility tests and HTTP results](bench/single/README.md).
+
 ### Export OpenAPI
 
 Call [`app.openapi("My API", "1.0.0")`](src/openapi.rt) before `app.compile()` to obtain a `Result<String, &'static str>`. Export the demo without starting a server.
@@ -223,10 +261,11 @@ The HTTP layer supports HTTP/1.1 keep-alive and pipelining with these limits.
 ## Tests
 
 ```sh
-make test       # Rattle unit tests
-make check      # Unit tests, socket regressions, and HTTP comparisons
-make mutations  # Verify that 31 deliberate defects fail proof checking
-make verify     # All checks plus exhaustive key lookups at four table sizes
+make test         # Rattle unit tests
+make check        # Unit tests, socket regressions, and HTTP comparisons
+make rason-check  # Optional adapter tests and native HTTP response comparison
+make mutations    # Verify that 31 deliberate defects fail proof checking
+make verify       # Core checks, proof mutations and key lookups at four table sizes
 ```
 
 For `make check`, install Python 3, Go 1.22 or later, a Rust 2024 toolchain, Node.js, and npm. The first run installs the pinned Hono and Bun packages and builds the [Rust comparison servers](bench/rust/Cargo.toml) and [load client](bench/client/Cargo.toml) with their checked-in Cargo lockfiles. Set `CARGO` to select a Cargo executable.
@@ -329,9 +368,9 @@ python3 -B bench/cross_report.py /tmp/servers.json
 
 ### Rason and JSON string scanning
 
-The [bounded Rason experiment](bench/depth/README.md) decodes the title directly and validates skipped fields under Akashi's 64-container limit. Its HTTP responses matched the native CLI on all 14,922 test cases. In 12 paired in-process rounds it used 46.2% less CPU time for a 1 KiB title and 66.2% less for a short title with 32 metadata records. A boolean title cost 12.1% more because the adapter fell back to the native error handler.
+The [single-pass adapter](bench/single/README.md) validates unknown fields and preserves native errors without restarting the decoder. At 256 connections it retired 30.9% fewer user instructions per request than the native CLI on the standard JSON POST mix. Relative to the [poc.14 fallback server](bench/depth/README.md), it retired 52.9% fewer on five types of rejected requests. The [first experiment](bench/rason/README.md) measured allocation costs and revealed the original difference in nesting limits.
 
-At 256 connections the experimental server used 28.8% fewer user instructions per request with both clients. Median paired throughput rose 11.0% with Go and fell 2.7% with Rust. In a [separate six-server run](bench/depth/README.md#six-servers-at-256-connections) it ranked first by median throughput with each client, leading two of six Go rounds and five of six Rust rounds. Host load varied considerably. The public CLI continues to use its native handler and has no Rason dependency. The [earlier experiment](bench/rason/README.md) covers allocation counts and the original depth mismatch.
+With 256 connections, the [Rason example ranked first by median throughput](bench/single/README.md#six-server-comparison) with both clients in a six-server comparison. It led five of six rounds with each client. Axum had the lowest median p99.9 with Go and Ohkami had the lowest with Rust. The shared host had substantial load variation.
 
 The public server now checks 32 bytes at a time when escaping JSON output and decoding escaped strings. Against poc.12, [paired instruction counts](bench/rason/simd.json) fell 3.5–3.6% in the standard workload at 256 connections. Throughput fell 6.4% with the Go client and rose 1.8% with Rust.
 
