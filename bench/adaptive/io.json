@@ -1,0 +1,422 @@
+{
+  "strace": "strace -- version 7.3",
+  "sha256": {
+    "private8": "7027eaaf87450584f17b01ad0bd5cb4b4f963b6944e63a311a6d2fb9729b991c",
+    "adaptive": "b067b54a1757e4f726654e7c55b43c40ccb2da0f37dd0d666f68339e8291a75d",
+    "borrowed8": "4081b6947599ad7f746e68edf8f0669561a9046a7e13bd12e9ce7ad1c53cc550",
+    "borrowed16": "5a0185e2b1f0237fb9c12456429efed1489ee75eda0b0a65458ae228bb79af22",
+    "Rust": "8508f146fbf05243e7516626948f507b42c95d309be51e5f9aea1ea780170839"
+  },
+  "requests": 128,
+  "servers": {
+    "private8": {
+      "1": {
+        "calls": {
+          "read": 128,
+          "sendto": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "4": {
+        "calls": {
+          "read": 32,
+          "sendto": 32
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "16": {
+        "calls": {
+          "read": 8,
+          "sendto": 8
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "32": {
+        "calls": {
+          "read": 8,
+          "sendto": 8
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      }
+    },
+    "adaptive": {
+      "1": {
+        "calls": {
+          "read": 128,
+          "sendto": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "4": {
+        "calls": {
+          "read": 32,
+          "sendto": 32
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "16": {
+        "calls": {
+          "read": 8,
+          "sendto": 8
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "32": {
+        "calls": {
+          "read": 5,
+          "sendto": 5
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      }
+    },
+    "borrowed8": {
+      "1": {
+        "calls": {
+          "read": 128,
+          "sendto": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "4": {
+        "calls": {
+          "read": 32,
+          "sendto": 32
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "16": {
+        "calls": {
+          "read": 8,
+          "sendto": 8
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "32": {
+        "calls": {
+          "read": 8,
+          "sendto": 8
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      }
+    },
+    "borrowed16": {
+      "1": {
+        "calls": {
+          "read": 128,
+          "sendto": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "4": {
+        "calls": {
+          "read": 32,
+          "sendto": 32
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "16": {
+        "calls": {
+          "read": 8,
+          "sendto": 8
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "32": {
+        "calls": {
+          "read": 4,
+          "sendto": 4
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      }
+    }
+  },
+  "cpu": "14",
+  "clients": 1024,
+  "depth": 32,
+  "snapshots": [
+    {
+      "round": 1,
+      "app": "private8",
+      "idle": 10692,
+      "complete": 10692,
+      "partial": 10692,
+      "resumed": 10692,
+      "cpu_ns": 10054824,
+      "responses": 34816,
+      "pipeline": 24548
+    },
+    {
+      "round": 1,
+      "app": "adaptive",
+      "idle": 1048,
+      "complete": 1052,
+      "partial": 2336,
+      "resumed": 2340,
+      "cpu_ns": 8835148,
+      "responses": 34816,
+      "pipeline": 2364
+    },
+    {
+      "round": 1,
+      "app": "borrowed16",
+      "idle": 1048,
+      "complete": 1052,
+      "partial": 2336,
+      "resumed": 2340,
+      "cpu_ns": 7979873,
+      "responses": 34816,
+      "pipeline": 2372
+    },
+    {
+      "round": 1,
+      "app": "borrowed8",
+      "idle": 1032,
+      "complete": 1036,
+      "partial": 2320,
+      "resumed": 2324,
+      "cpu_ns": 10017600,
+      "responses": 34816,
+      "pipeline": 2348
+    },
+    {
+      "round": 2,
+      "app": "adaptive",
+      "idle": 1048,
+      "complete": 1052,
+      "partial": 2336,
+      "resumed": 2340,
+      "cpu_ns": 8024856,
+      "responses": 34816,
+      "pipeline": 2364
+    },
+    {
+      "round": 2,
+      "app": "borrowed8",
+      "idle": 1032,
+      "complete": 1040,
+      "partial": 2324,
+      "resumed": 2328,
+      "cpu_ns": 8097809,
+      "responses": 34816,
+      "pipeline": 2352
+    },
+    {
+      "round": 2,
+      "app": "private8",
+      "idle": 10692,
+      "complete": 10696,
+      "partial": 10696,
+      "resumed": 10696,
+      "cpu_ns": 9136592,
+      "responses": 34816,
+      "pipeline": 24552
+    },
+    {
+      "round": 2,
+      "app": "borrowed16",
+      "idle": 1044,
+      "complete": 1052,
+      "partial": 2336,
+      "resumed": 2340,
+      "cpu_ns": 8885571,
+      "responses": 34816,
+      "pipeline": 2372
+    },
+    {
+      "round": 3,
+      "app": "borrowed8",
+      "idle": 1032,
+      "complete": 1036,
+      "partial": 2320,
+      "resumed": 2324,
+      "cpu_ns": 9445159,
+      "responses": 34816,
+      "pipeline": 2348
+    },
+    {
+      "round": 3,
+      "app": "borrowed16",
+      "idle": 1048,
+      "complete": 1052,
+      "partial": 2336,
+      "resumed": 2340,
+      "cpu_ns": 8225235,
+      "responses": 34816,
+      "pipeline": 2372
+    },
+    {
+      "round": 3,
+      "app": "adaptive",
+      "idle": 1044,
+      "complete": 1052,
+      "partial": 2336,
+      "resumed": 2340,
+      "cpu_ns": 8928135,
+      "responses": 34816,
+      "pipeline": 2364
+    },
+    {
+      "round": 3,
+      "app": "private8",
+      "idle": 10692,
+      "complete": 10692,
+      "partial": 10692,
+      "resumed": 10692,
+      "cpu_ns": 10593499,
+      "responses": 34816,
+      "pipeline": 24548
+    },
+    {
+      "round": 4,
+      "app": "borrowed16",
+      "idle": 1048,
+      "complete": 1056,
+      "partial": 2340,
+      "resumed": 2344,
+      "cpu_ns": 7809139,
+      "responses": 34816,
+      "pipeline": 2376
+    },
+    {
+      "round": 4,
+      "app": "private8",
+      "idle": 10696,
+      "complete": 10696,
+      "partial": 10696,
+      "resumed": 10696,
+      "cpu_ns": 9884732,
+      "responses": 34816,
+      "pipeline": 24552
+    },
+    {
+      "round": 4,
+      "app": "borrowed8",
+      "idle": 1028,
+      "complete": 1036,
+      "partial": 2320,
+      "resumed": 2324,
+      "cpu_ns": 9975761,
+      "responses": 34816,
+      "pipeline": 2348
+    },
+    {
+      "round": 4,
+      "app": "adaptive",
+      "idle": 1048,
+      "complete": 1052,
+      "partial": 2336,
+      "resumed": 2340,
+      "cpu_ns": 9403222,
+      "responses": 34816,
+      "pipeline": 2364
+    }
+  ],
+  "transitions": {
+    "A": {
+      "calls": {
+        "read": 9,
+        "sendto": 9
+      },
+      "retries": 0,
+      "read_bytes": 50904,
+      "written_bytes": 50855,
+      "reads": [
+        [
+          8192,
+          8192
+        ],
+        [
+          16384,
+          4432
+        ],
+        [
+          16384,
+          12624
+        ],
+        [
+          16384,
+          136
+        ],
+        [
+          16384,
+          136
+        ],
+        [
+          8192,
+          136
+        ],
+        [
+          8192,
+          8192
+        ],
+        [
+          16384,
+          4432
+        ],
+        [
+          16384,
+          12624
+        ]
+      ]
+    },
+    "B": {
+      "calls": {
+        "read": 4,
+        "sendto": 4
+      },
+      "retries": 0,
+      "read_bytes": 25384,
+      "written_bytes": 25357,
+      "reads": [
+        [
+          8192,
+          136
+        ],
+        [
+          8192,
+          8192
+        ],
+        [
+          16384,
+          4432
+        ],
+        [
+          16384,
+          12624
+        ]
+      ]
+    }
+  }
+}
