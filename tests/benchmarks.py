@@ -14,6 +14,7 @@ BENCH = Path(__file__).resolve().parents[1] / "bench"
 sys.path.insert(0, str(BENCH))
 import depth
 import paced
+import repoll
 import placement
 import worker_costs
 from latency_report import render as render_latency
@@ -32,14 +33,30 @@ from tail import analyze, switches
 
 
 class Paced(unittest.TestCase):
+    def test_repoll_variant(self):
+        src = (BENCH.parent / "src/runtime.rt").read_text()
+        for count in (0, 65):
+            with self.assertRaises(ValueError):
+                repoll.variant(src, count)
+        with self.assertRaises(ValueError):
+            repoll.variant(src * 2, 8)
+        candidate = repoll.variant(src, 8)
+        self.assertIn("for _ in 0..8 {", candidate)
+        self.assertEqual(candidate.count("linux::epoll_wait("), 2)
+        self.assertEqual(candidate.split("if count == -4")[1], src.split("if count == -4")[1])
+
     def test_rate_rotation(self):
         for paired, apps in ((True, paced.PAIR), (False, SERVERS)):
-            trials = list(paced.schedule(6, [10000, 30000], paired))
+            rounds = 8 if paired else 6
+            trials = list(paced.schedule(rounds, [10000, 30000], paired))
             for rate in (10000, 30000):
                 order = [app for _, r, app in trials if r == rate]
                 for i in range(len(apps)):
-                    self.assertCountEqual(order[i::len(apps)], list(apps) * (6 // len(apps)))
-            self.assertEqual([rate for _, rate, _ in trials[::2*len(apps)]], [10000, 30000] * 3)
+                    self.assertCountEqual(order[i::len(apps)], list(apps) * (rounds // len(apps)))
+            first = [rate for _, rate, _ in trials[::2*len(apps)]]
+            self.assertCountEqual(first, [10000, 30000] * (rounds // 2))
+            if paired:
+                self.assertEqual(len({(r, app) for _, r, app in trials[::4]}), 4)
         for rounds, rates in ((0, [1, 2]), (4, [1, 2]), (6, [1, 1]), (6, [0, 1])):
             with self.assertRaises(ValueError):
                 list(paced.schedule(rounds, rates, False))

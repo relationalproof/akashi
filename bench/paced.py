@@ -16,11 +16,13 @@ PAIR = ("Akashi", "candidate")
 
 def schedule(rounds, rates, paired):
     apps = PAIR if paired else SERVERS
-    if rounds <= 0 or rounds % len(apps) or len(rates) != 2 or not 0 < rates[0] < rates[1]:
+    if rounds <= 0 or rounds % (4 if paired else len(apps)) or len(rates) != 2 or not 0 < rates[0] < rates[1]:
         raise ValueError("expected two increasing rates and complete rotations")
     orders = rotation(apps)
     for i in range(rounds):
-        for rate in (rates if i % 2 == 0 else rates[::-1]):
+        # Cross both binary orders with both rate orders in each four-round pair study.
+        reverse = (i // 2 if paired else i) % 2
+        for rate in (rates[::-1] if reverse else rates):
             for app in orders[i % len(apps)]:
                 yield i + 1, rate, app
 
@@ -69,13 +71,15 @@ def main():
     parser.add_argument("--cpu", default="14")
     parser.add_argument("--clients-cpu", default="8-13")
     parser.add_argument("--clients", type=int, default=256)
-    parser.add_argument("--rounds", type=int, default=6)
+    parser.add_argument("--rounds", type=int)
     parser.add_argument("--rates", type=int, nargs=2, default=[10000, 30000])
     parser.add_argument("--warm-ms", type=int, default=300)
     parser.add_argument("--measure-ms", type=int, default=1000)
     parser.add_argument("--candidate", type=Path, help="pair another build with the Rason example")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+    if args.rounds is None:
+        args.rounds = 8 if args.candidate else 6
     cores = topology([(args.cpu, args.clients_cpu)])
     validate(vars(args), cores)
     orders = list(schedule(args.rounds, args.rates, args.candidate))
