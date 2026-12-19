@@ -69,7 +69,7 @@ def main():
                 print(f'{i + 1} {label} {row["rps"]:.0f} req/s, p99 {row["p99_us"]:.1f} us, '
                       f'CPU {row["cpu_us_per_request"]:.2f} us/request, runnable wait {row["waiting_ms"]:.1f} ms',
                       flush=True)
-    metrics = ("rps", "p50_us", "p99_us", "cpu_us_per_request", "waiting_ms")
+    metrics = ("rps", "p50_us", "p99_us", "p999_us", "cpu_us_per_request", "waiting_ms")
     medians = {label: {k: statistics.median(r[k] for r in rows if r["binary"] == label)
                        for k in metrics} for label in binaries}
     print(json.dumps(medians, indent=2))

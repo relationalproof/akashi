@@ -41,12 +41,15 @@ def rows(data):
     expected = [(i + 1, label) for i in range(rounds) for label in orders[i % len(labels)]]
     if [(t["round"], t["binary"]) for t in trials] != expected:
         raise ValueError("expected alternating paired profile trials")
+    metrics = [("cpu_us_per_request", "CPU µs/request"), ("rps", "Requests/s"),
+               ("p50_us", "p50 µs"), ("p99_us", "p99 µs")]
+    if "p999_us" in data["medians"]["baseline"]:
+        metrics.append(("p999_us", "p99.9 µs"))
     for label in labels:
         if label == "baseline":
             continue
         prefix = f"{label} " if len(labels) > 2 else ""
-        for metric, name in (("cpu_us_per_request", "CPU µs/request"), ("rps", "Requests/s"),
-                             ("p50_us", "p50 µs"), ("p99_us", "p99 µs")):
+        for metric, name in metrics:
             baseline = [t[metric] for t in trials if t["binary"] == "baseline"]
             current = [t[metric] for t in trials if t["binary"] == label]
             yield compare(prefix + name, baseline, current, rounds, higher=metric == "rps")
