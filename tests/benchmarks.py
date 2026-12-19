@@ -79,6 +79,19 @@ class Fairness(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "reversed groups"):
                 fairness_report.tables(folder)
 
+    def test_adaptive_rotation_spans_half_and_full_event_batches(self):
+        groups = [("14", "8-13"), ("6", "0-5")]
+        names, mixes = fairness.configuration(True)
+        self.assertEqual(names, ("stock", "repeat", "adaptive", "priority"))
+        self.assertEqual(mixes, ((32, 0), (24, 8), (48, 16), (96, 32)))
+        plan = list(fairness.schedule(groups, adaptive=True))
+        self.assertEqual(len(plan), 128)
+        for core, _ in groups:
+            for mix in mixes:
+                order = [name for _, c, s, b, name in plan if c == core and (s, b) == mix]
+                for i in range(4):
+                    self.assertCountEqual(order[i::4], names)
+
     def test_controls_and_balanced_position(self):
         data = self.load("timing")
         prev = json.loads((BENCH / "backfill/private8.json").read_text())

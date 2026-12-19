@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 from types import SimpleNamespace
 
-from fairness_build import CANDIDATES
+from fairness_build import ADAPTIVE, CANDIDATES
 from paired import rotation
 from pipeline import hashes, trial
 from placement import topology, validate_groups
@@ -18,10 +18,17 @@ NAMES = ("stock", "repeat", *CANDIDATES)
 MIXES = ((32, 0), (24, 8), (96, 32))
 
 
-def schedule(groups):
-    for index, order in enumerate(rotation(NAMES)):
-        for offset in range(len(MIXES)):
-            singles, bursts = MIXES[(index + offset) % len(MIXES)]
+def configuration(adaptive):
+    if adaptive:
+        return ("stock", "repeat", *ADAPTIVE), ((32, 0), (24, 8), (48, 16), (96, 32))
+    return NAMES, MIXES
+
+
+def schedule(groups, adaptive=False):
+    names, mixes = configuration(adaptive)
+    for index, order in enumerate(rotation(names)):
+        for offset in range(len(mixes)):
+            singles, bursts = mixes[(index + offset) % len(mixes)]
             for core, _ in groups:
                 for name in order:
                     yield index + 1, core, singles, bursts, name
@@ -33,19 +40,21 @@ def main():
     parser.add_argument("--bin", type=Path, required=True)
     parser.add_argument("--group", nargs=2, metavar=("SERVER", "CLIENTS"), action="append")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--adaptive", action="store_true", help="test the occupancy threshold at 32, 64 and 128 sockets")
     args = parser.parse_args()
     groups = args.group or [("14", "8-13"), ("6", "0-5")]
     cores = topology(groups)
     validate_groups(groups, cores)
-    servers = commands(args.bin, ("stock", *CANDIDATES))
+    names, _ = configuration(args.adaptive)
+    servers = commands(args.bin, ("stock", *names[2:]))
     servers["repeat"] = servers["stock"]
     ids = hashes(servers)
     if len(set(ids.values())) != len(servers):
         raise ValueError("expected three distinct servers and the load client")
     data = dict(**environment(), groups=groups, cores=cores, warm_ms=400, measure_ms=1000,
-                sha256=ids, trials=[])
+                adaptive=args.adaptive, sha256=ids, trials=[])
     cases = workload()
-    for number, core, singles, bursts, app in schedule(groups):
+    for number, core, singles, bursts, app in schedule(groups, args.adaptive):
         opts = SimpleNamespace(cpu=core, clients_cpu=dict(groups)[core], clients=singles+bursts,
                                warm_ms=data["warm_ms"], measure_ms=data["measure_ms"])
         load = os.getloadavg()[0]
