@@ -99,19 +99,7 @@ def render(timing, probe):
     return "\n".join(lines)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--timing", type=Path, required=True)
-    parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--bin", type=Path, required=True)
-    args = parser.parse_args()
-    timing = json.loads(args.timing.read_text())
-    group(timing)
-    if topology(timing["groups"]) != timing["cores"] or executables(COMMANDS) != timing["sha256"]:
-        raise ValueError("CPU topology or benchmark builds changed")
-    args.bin.mkdir(parents=True, exist_ok=True)
-    binary = args.bin / "window_probe"
-    build(binary)
+def measure(binary, timing):
     command = {"probe": [str(binary.resolve())]}
     probe = {k: timing[k] for k in ("groups", "rate", "warm_ms", "measure_ms")}
     probe.update(sha256=hashes(command), revision=git("rev-parse", "HEAD"), response_sizes=response_sizes(),
@@ -119,7 +107,27 @@ def main():
     if hashes(command) != probe["sha256"]:
         raise ValueError("probe or client changed")
     print(render(timing, probe))
-    args.out.write_text(json.dumps(probe, indent=2) + "\n")
+    return probe
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--timing", type=Path, required=True, nargs="+")
+    parser.add_argument("--out", type=Path, required=True, nargs="+")
+    parser.add_argument("--bin", type=Path, required=True)
+    args = parser.parse_args()
+    if len(args.timing) != len(args.out):
+        parser.error("expected one output per timed run")
+    args.bin.mkdir(parents=True, exist_ok=True)
+    binary = args.bin / "window_probe"
+    build(binary)
+    for path, out in zip(args.timing, args.out):
+        timing = json.loads(path.read_text())
+        group(timing)
+        if topology(timing["groups"]) != timing["cores"] or executables(COMMANDS) != timing["sha256"]:
+            raise ValueError("CPU topology or benchmark builds changed")
+        probe = measure(binary, timing)
+        out.write_text(json.dumps(probe, indent=2) + "\n")
 
 
 if __name__ == "__main__":

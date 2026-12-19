@@ -45,6 +45,7 @@ import paced
 import saturation
 import windows
 import windows_report
+import windows_probe
 import saturation_report
 import paced_workers
 import repoll
@@ -817,6 +818,29 @@ class Windows(unittest.TestCase):
                 path.write_text(json.dumps(dict(opts, trials=broken)))
                 with self.assertRaisesRegex(ValueError, "rotation"):
                     windows.resume(path, opts)
+
+    def test_read_counts_and_window_bound(self):
+        timing = dict(groups=[["14", "8-13"], ["6", "0-5"]], rate=2000, measure_ms=1000,
+                      warm_ms=0, sha256={"Akashi": "a"*64, "Rust": "b"*64})
+        port = 40000
+        incoming = sum(len(pipeline.request(port, c)) for c in windows.workload()) * 500
+        probe = dict(timing, sha256={"Rust": "b"*64, "probe": "c"*64},
+                     response_sizes=[200]*4, observations=[])
+        for core, name in windows_probe.schedule(timing):
+            clients, depth = windows.CELLS[name]
+            reads = [0]*9
+            reads[depth] = 2000 // depth
+            probe["observations"].append(dict(app=name, core=core, clients=clients, port=port, count=2000,
+                                              incoming=incoming, outgoing=400000, reads=reads, writes=reads[depth]))
+        self.assertIn("| 32x8 | 14 | 8.00 | 8.00 | 100.0% |", windows_probe.render(timing, probe))
+        first = probe["observations"][0]
+        for changes in (dict(reads=[0, 0, 1000] + [0]*6), dict(clients=31), dict(incoming=incoming-1),
+                        dict(outgoing=399999), dict(writes=1999), dict(reads=[0, 1999] + [0]*7)):
+            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, "counts"):
+                windows_probe.render(timing, dict(probe, observations=[{**first, **changes}, *probe["observations"][1:]]))
+        probe["sha256"]["Rust"] = "d"*64
+        with self.assertRaisesRegex(ValueError, "settings"):
+            windows_probe.render(timing, probe)
 
     def test_strict_paired_wins(self):
         rows = [dict(p999_us=value) for value in (1, 3, 4)]
