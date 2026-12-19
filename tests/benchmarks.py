@@ -46,6 +46,33 @@ class Transport(unittest.TestCase):
     def load(self, name):
         return json.loads((self.folder / f"{name}.json").read_text())
 
+    def test_transport_reports_and_builds(self):
+        report = (self.folder / "README.md").read_text()
+        buffers = self.load("buffers")
+        ids = buffers["sha256"]
+        original = json.loads((BENCH / "pacing/servers.json").read_text())
+        self.assertEqual(ids["base"], original["sha256"]["Akashi"])
+        short = self.load("connect")
+        self.assertEqual(short["sha256"], {name: ids[name] for name in ("base", "accept")})
+        for data in (buffers, short):
+            self.assertIn(transport_report.render(data), report)
+        short["trials"].reverse()
+        with self.assertRaisesRegex(ValueError, "connection schedule"):
+            transport_report.render(short)
+        costs = self.load("costs")
+        self.assertEqual((costs["sha256"]["baseline"], costs["sha256"]["Akashi"]),
+                         (ids["base"], ids["shared"]))
+        self.assertIn(render_cost(costs).strip(), report)
+        for name, old, new in (("setup", "base", "accept"), ("paced", "base", "shared"),
+                               ("base", "base", "shared"), ("accept", "accept", "shared")):
+            data = self.load(name)
+            self.assertEqual(data["sha256"], {"Akashi": ids[old], "candidate": ids[new],
+                                               "Rust": costs["sha256"]["Rust"]})
+            opts = data["options"]
+            self.assertEqual((opts["rates"], opts["clients"], opts["rounds"]), ([10000, 30000], 256, 8))
+            self.assertEqual((opts["cpu"], opts["clients_cpu"]), ("14", "8-13") if name == "paced" else ("6", "0-5"))
+            self.assertIn(render_paced(data), report)
+
     def test_connection_rotation(self):
         self.assertEqual(list(connect.schedule(2, 8)), [(1, "base"), (1, "accept"), (2, "accept"), (2, "base")])
         for rounds, count in [(3, 8), (2, 7), (0, 4)]:

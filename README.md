@@ -400,6 +400,12 @@ With [fixed rates and four workers](bench/pacing/README.md#scheduled-load-with-m
 
 An [experimental least-connections policy](bench/balance/README.md) distributed 256 sockets evenly across four workers in all 48 trials. The peak worker share of CPU time fell in 43 of 48 pairs. Scheduled p99.9 fell in 24 pairs and total CPU time per request fell in 20. At 90,000 scheduled requests per second, paired p99.9 fell 9.8% with a fixed payload per socket and rose 22.0% when each socket cycled through all four payloads. The default runtime keeps connections on the accepting worker.
 
+### Socket setup and buffer reuse
+
+Akashi now accepts nonblocking, close-on-exec sockets in one syscall. The change saves one `ioctl` per accepted connection. In [49,152 short connections](bench/transport/README.md#short-connections) the paired server CPU time per connection fell 3.1%. Persistent requests reuse the connection and see no further setup savings.
+
+The [RattleWire evaluation](bench/transport/README.md) also includes an experimental worker buffer pool. At 1,024 connected clients, median server RSS after a full POST on every socket fell from 10,744 to 1,064 KiB. With a partial POST on every socket it fell to 9,928 KiB. Scheduled p99.9 increased in five of six rate and placement comparisons, so the default runtime keeps per-connection buffers.
+
 ### Profiling Akashi
 
 Akashi now trims optional whitespace during HTTP framing only when Host, Connection or Content-Length needs it. Every header still passes syntax validation. In [two comparisons with poc.11](bench/costs/README.md#deferring-whitespace-trimming), the new parser retired fewer user instructions in all 48 pairs. Median paired reductions were 2.7–2.8%. The p99.9 changes reversed direction between runs.
