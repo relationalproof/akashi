@@ -33,6 +33,9 @@ import read_cycles
 import response_cost
 import response_report
 import depth
+import fairness
+import fairness_io
+import fairness_report
 import direct_output
 import direct_report
 import paced
@@ -54,6 +57,58 @@ from paired import compare, rotation, rows as paired_rows
 from posts import SERVERS, schedule
 from posts_report import leaders, render, summary_table, validate
 from tail import analyze, switches
+
+
+class Fairness(unittest.TestCase):
+    folder = BENCH / "fairness"
+
+    def load(self, name):
+        return json.loads((self.folder / f"{name}.json").read_text())
+
+    def test_controls_and_balanced_position(self):
+        data = self.load("timing")
+        prev = json.loads((BENCH / "backfill/private8.json").read_text())
+        self.assertEqual(data["sha256"]["stock"], prev["sha256"]["Akashi"])
+        for name in fairness.CANDIDATES:
+            for k in ("inputs_sha256", "matches"):
+                self.assertEqual(self.load(name)[k], prev[k])
+        for core, _ in data["groups"]:
+            for a, b in fairness.MIXES:
+                order = [name for _, c, s, p, name in fairness.schedule(data["groups"])
+                         if (c, s, p) == (core, a, b)]
+                for i in range(4):
+                    self.assertCountEqual(order[i::4], fairness.NAMES)
+        data["sha256"]["repeat"] = data["sha256"]["cap"]
+        with self.assertRaisesRegex(ValueError, "repeat"):
+            fairness_report.validate(data)
+
+    def test_rejects_missing_progress_and_bad_windows(self):
+        data = self.load("timing")
+        fairness_report.validate(data)
+        pair = next(r for r in data["trials"] if r["bursts"])
+        for group, key, bad in [(pair["single"], "p999_ns", 0), (pair, "outside_seconds", 0),
+                                (pair["burst"], "count", 1), (pair["single"], "socket_batches", []),
+                                (pair["burst"], "socket_batches", [0]*pair["bursts"])]:
+            with self.subTest(key=key), patch.dict(group, {key: bad}), self.assertRaises(ValueError):
+                fairness_report.validate(data)
+        data["trials"].pop()
+        with self.assertRaisesRegex(ValueError, "rotation"):
+            fairness_report.validate(data)
+
+    def test_trace_identifies_delayed_bulk_socket_and_preserves_ties(self):
+        io = self.load("io")
+        fairness_report.io_table(self.load("timing"), io)
+        events = io["servers"]["priority"]["order"]
+        self.assertEqual({r["ready"] for r in events if r["served"] != r["ready"]}, {"AB", "BA"})
+        with self.assertRaisesRegex(ValueError, "service order"):
+            fairness_io.verify("stock", events)
+        with self.assertRaisesRegex(ValueError, "service order"):
+            fairness_io.verify("priority", io["servers"]["stock"]["order"])
+        with self.assertRaisesRegex(ValueError, "read size"):
+            fairness_io.verify("cap", io["servers"]["stock"]["order"])
+        events[0]["ready"] = "AA"
+        with self.assertRaisesRegex(ValueError, "ready set"):
+            fairness_io.verify("priority", events)
 
 
 class DirectOutput(unittest.TestCase):
