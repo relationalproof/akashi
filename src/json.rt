@@ -37,28 +37,43 @@ pub(crate) fn plain_len(mut bytes: &[u8]) -> usize {
     offset
 }
 
-pub(crate) fn quoted(out: &mut String, mut text: &str) {
-    out.push('"');
+fn emit_quoted(mut text: &str, emit: &mut impl FnMut(&str)) {
+    emit("\"");
     while !text.is_empty() {
         let n = plain_len(text.as_bytes());
-        out.push_str(&text[..n]);
+        emit(&text[..n]);
         if n == text.len() { break; }
         match text.as_bytes()[n] {
-            b'"' => out.push_str("\\\""),
-            b'\\' => out.push_str("\\\\"),
-            b'\n' => out.push_str("\\n"),
-            b'\r' => out.push_str("\\r"),
-            b'\t' => out.push_str("\\t"),
+            b'"' => emit("\\\""),
+            b'\\' => emit("\\\\"),
+            b'\n' => emit("\\n"),
+            b'\r' => emit("\\r"),
+            b'\t' => emit("\\t"),
             b => {
                 let hex = b"0123456789abcdef";
-                out.push_str("\\u00");
-                out.push(hex[(b >> 4) as usize] as char);
-                out.push(hex[(b & 15) as usize] as char);
+                let code = [b'\\', b'u', b'0', b'0', hex[(b >> 4) as usize], hex[(b & 15) as usize]];
+                emit(std::str::from_utf8(&code).unwrap());
             }
         }
         text = &text[n + 1..];
     }
-    out.push('"');
+    emit("\"");
+}
+
+pub(crate) fn quoted(out: &mut String, text: &str) {
+    emit_quoted(text, &mut |part| out.push_str(part));
+}
+
+// Count and write the very same UTF-8 fragments for HTTP framing.
+pub(crate) fn emit_object(fields: &[(&str, &str)], mut emit: impl FnMut(&str)) {
+    emit("{");
+    for (i, &(key, value)) in fields.iter().enumerate() {
+        if i != 0 { emit(","); }
+        emit_quoted(key, &mut emit);
+        emit(":");
+        emit_quoted(value, &mut emit);
+    }
+    emit("}");
 }
 
 pub fn object(fields: &[(&str, &str)]) -> String {
@@ -67,14 +82,7 @@ pub fn object(fields: &[(&str, &str)]) -> String {
         capacity += key.len() + value.len() + 6;
     }
     let mut body = String::with_capacity(capacity);
-    body.push('{');
-    for (i, &(key, value)) in fields.iter().enumerate() {
-        if i != 0 { body.push(','); }
-        quoted(&mut body, key);
-        body.push(':');
-        quoted(&mut body, value);
-    }
-    body.push('}');
+    emit_object(fields, |part| body.push_str(part));
     body
 }
 
