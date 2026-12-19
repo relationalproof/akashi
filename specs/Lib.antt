@@ -43,3 +43,11 @@ abbrev pub select : List Route → ℕ → ℕ → Bool → List Route
 select [] _ _ _ = []
 select (r ∷ rest) i mask side =
     cond (keep r.0.now i mask side) (r ∷ select rest i mask side) (select rest i mask side)
+
+pub data Index : Type 0 where
+  leaf : List Route → Index
+  fork : ℕ → ℕ → Index → Index → Index
+
+abbrev pub run : Index → List ℕ → Option (ℕ × List ℕ)
+run (leaf rs) p = first p rs
+run (fork i m l h) p = cond (right p i m) (run h p) (run l p)

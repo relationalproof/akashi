@@ -103,3 +103,39 @@ fn stable_partition() {
     assert_eq!((left.len(), left[0].2, left[1].2), (2, 2, 3));
     assert_eq!((right.len(), right[0].2, right[1].2, right[2].2), (3, 1, 2, 4));
 }
+
+#[test]
+fn radix_equivalence() {
+    let mut routes: Vec<Route> = Vec::new();
+    let names: Vec<String> = (0..128).map(|i| format!("/r{i:03}")).collect();
+    for (i, name) in names.iter().enumerate() {
+        routes.push((name.as_bytes(), Kind::Exact, i));
+        routes.push((name.as_bytes(), Kind::Param, i + 128));
+        routes.push((name.as_bytes(), Kind::Wildcard, i + 256));
+    }
+    let index = router::build(routes.clone(), 64);
+    assert!(matches!(&index, router::Tree::Fork(..)));
+    for name in &names {
+        for tail in ["", "/", "/x", "/x/y", "x"] {
+            let path = format!("{name}{tail}");
+            assert_eq!(router::search(&index, path.as_bytes()), lookup(&routes, path.as_bytes()));
+        }
+    }
+    for path in ["/", "/r", "/r00", "/r128", "/x000", ""] {
+        assert_eq!(router::search(&index, path.as_bytes()), lookup(&routes, path.as_bytes()));
+    }
+}
+
+#[test]
+fn radix_preserves_short_fallbacks() {
+    let mut routes: Vec<Route> = vec![(b"", Kind::Wildcard, 77)];
+    for &(prefix, kind, id) in &ROUTES {
+        routes.push((prefix, kind, id));
+    }
+    for depth in [0, 64] {
+        let tree = router::build(routes.clone(), depth);
+        for path in ["/users/me", "/users/a", "/", "/health", "/other", ""] {
+            assert_eq!(router::search(&tree, path.as_bytes()), lookup(&routes, path.as_bytes()));
+        }
+    }
+}

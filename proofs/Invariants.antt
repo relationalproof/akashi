@@ -1,6 +1,9 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
+from RattleGenerated.Prelude use List, ℕ, ◌+◌
+from RattleOwnership.References use RefValue
+from Rattle.akashi.specs use Index, leaf, fork, Route
 from RattleGenerated.Prelude use ◌++◌
 from Rattle.akashi.crate.given use router-partition-given
 from Rattle.akashi.specs use select
@@ -24,3 +27,13 @@ router-partition = record {
     loop-route = λ now. now.out ++ select now.route-iterator now.i now.mask now.side
         ≡ select now.routes.now now.i now.mask now.side;
 }
+
+abbrev pub size : Index → ℕ
+size (leaf _) = 0
+size (fork _ _ l h) = size l + size h + 1
+
+abbrev pub router-build-size : List Route → ℕ → ℕ
+router-build-size _ depth = depth
+
+abbrev pub router-search-size : RefValue Index → RefValue (List ℕ) → ℕ
+router-search-size tree _ = size tree.now

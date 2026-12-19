@@ -99,3 +99,85 @@ pub fn partition<'p>(routes: &[Route<'p>], i: usize, mask: u8, side: bool) -> Ve
     }
     out
 }
+
+use std::marker::Model;
+
+#[derive(Drop)]
+pub enum Tree<'p> {
+    Leaf(Vec<Route<'p>>),
+    Fork(usize, u8, Box<Tree<'p>>, Box<Tree<'p>>),
+}
+
+impl<'p> Model for Tree<'p> {
+    ghost Value = { specs.Index };
+    ghost Leaf = { specs.leaf };
+    ghost Fork = { specs.fork };
+}
+
+// Skip common bits. A bit is useful only if some literal requires 0
+// and another requires 1. Shorter prefixes cannot make a split useful.
+#[total]
+fn pivot(routes: &[Route]) -> Option<(usize, u8)> {
+    let mut width = 0;
+    for entry in routes {
+        width = width.max(entry.0.len());
+    }
+    for i in 0..width {
+        let mut zeros = 0u8;
+        let mut ones = 0u8;
+        for route in routes {
+            if i < route.0.len() {
+                let byte = route.0[i];
+                ones |= byte;
+                zeros |= !byte;
+            }
+        }
+        let different = zeros & ones;
+        if different != 0 {
+            for &mask in &[128u8, 64, 32, 16, 8, 4, 2, 1] {
+                if different & mask != 0 {
+                    return Some((i, mask));
+                }
+            }
+        }
+    }
+    None
+}
+
+#[total]
+pub fn build<'p>(routes: Vec<Route<'p>>, depth: u8) -> Tree<'p>
+    ensures { (p : List ℕ) → specs.run result p ≡ specs.first p routes }
+{
+    if depth > 0 && routes.len() > 4 {
+        if let Some((i, mask)) = pivot(&routes) {
+            let low = partition(&routes, i, mask, false);
+            let high = partition(&routes, i, mask, true);
+            // Bound replication of short prefixes on heavily overlapping tables.
+            if low.len() > routes.len() / 2 && high.len() > routes.len() / 2 {
+                return Tree::Leaf(routes);
+            }
+            let left = build(low, depth - 1);
+            let right = build(high, depth - 1);
+            return Tree::Fork(i, mask, Box::new(left), Box::new(right));
+        }
+    }
+    Tree::Leaf(routes)
+}
+
+#[total]
+pub fn search<'a>(tree: &Tree, path: &'a [u8]) -> Option<(usize, &'a [u8])>
+    ensures {
+        (elim result [ None ↦ None | Some hit ↦ Some (hit.0, hit.1.now) ])
+            ≡ specs.run tree.now path.now
+    }
+{
+    match tree {
+        Tree::Leaf(routes) => lookup(routes, path),
+        Tree::Fork(i, mask, left, high) => {
+            if right(path, *i, *mask) {
+                return search(high, path);
+            }
+            search(left, path)
+        }
+    }
+}
