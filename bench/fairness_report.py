@@ -7,7 +7,7 @@ from pathlib import Path
 from statistics import median
 
 from cost_report import check_hashes
-from fairness import CANDIDATES, MIXES, NAMES, schedule
+from fairness import CANDIDATES, configuration, schedule
 from fairness_io import verify
 from pipeline_report import validate_calls
 from placement import validate_groups
@@ -15,16 +15,18 @@ from read_budget_report import rps
 
 
 def validate(data):
+    adaptive = data.get("adaptive", False)
+    names, _ = configuration(adaptive)
     ids = data["sha256"].copy()
     if ids.pop("repeat") != ids["stock"]:
         raise ValueError("repeat must use the stock executable")
-    check_hashes({"sha256": ids}, ("stock", *CANDIDATES, "Rust"))
+    check_hashes({"sha256": ids}, ("stock", *names[2:], "Rust"))
     groups = data["groups"]
     validate_groups(groups, data["cores"])
     if data["warm_ms"] != 400 or data["measure_ms"] != 1000:
         raise ValueError("unexpected duration")
     trials = data["trials"]
-    if [(r["round"], r["core"], r["singles"], r["bursts"], r["app"]) for r in trials] != list(schedule(groups)):
+    if [(r["round"], r["core"], r["singles"], r["bursts"], r["app"]) for r in trials] != list(schedule(groups, adaptive)):
         raise ValueError("incomplete fairness rotation")
     rows = defaultdict(list)
     for row in trials:
@@ -57,6 +59,7 @@ def validate(data):
 
 def render(data):
     rows = validate(data)
+    names, mixes = configuration(data.get("adaptive", False))
     trials = data["trials"]
     loads = [r["load1"] for r in trials]
     progress = []
@@ -70,9 +73,9 @@ def render(data):
              "| CPU | Singles + bursts | Build | Total req/s | Single req/s | Single p99 | Single p99.9 | Burst p99 | Burst p99.9 | CPU ns/req |",
              "|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|"]
     pairs = []
-    for a, b in MIXES:
+    for a, b in mixes:
         for core, _ in data["groups"]:
-            for name in NAMES:
+            for name in names:
                 group = rows[core, a, name]
                 def middle(fn):
                     return median(fn(r) for r in group)
@@ -83,7 +86,7 @@ def render(data):
                 cpu = middle(lambda r: r["cpu_ns"]/r["count"])
                 lines.append(f'| {core} | {a} + {b} | {name} | {middle(rps):,.0f} | {singles:,.0f} | '
                              f'{tail("single")} | {burst} | {cpu:,.0f} |')
-        for name in CANDIDATES:
+        for name in names[2:]:
             rounds = [triple for core, _ in data["groups"]
                       for triple in zip(*(rows[core, a, app] for app in ("stock", "repeat", name)), strict=True)]
             for metric, fn, higher in (
@@ -131,19 +134,23 @@ def io_table(data, trace):
     return "\n".join(lines)
 
 
-def tables(folder):
+def tables(folder, *, trace_table=io_table):
     def load(name):
         return json.loads((folder / f"{name}.json").read_text())
     first, second = load("timing"), load("replay")
     if first["groups"][::-1] != second["groups"] or any(
             first[k] != second[k] for k in ("sha256", "cores")):
         raise ValueError("expected reversed groups with identical executables")
-    parity = [load(name) for name in CANDIDATES]
-    for name, check in zip(CANDIDATES, parity):
+    adaptive = first.get("adaptive", False)
+    if adaptive != second.get("adaptive", False):
+        raise ValueError("inconsistent scheduling experiments")
+    names, _ = configuration(adaptive)
+    parity = [load(name) for name in names[2:]]
+    for name, check in zip(names[2:], parity):
         if (check["sha256"] != {"baseline": first["sha256"]["stock"], "Akashi": first["sha256"][name]}
                 or any(check[k] != parity[0][k] for k in ("inputs_sha256", "matches"))):
             raise ValueError("mismatched equivalence checks")
-    return {"io": io_table(first, load("io")), "timing": render(first), "replay": render(second)}
+    return {"io": trace_table(first, load("io")), "timing": render(first), "replay": render(second)}
 
 
 if __name__ == "__main__":
