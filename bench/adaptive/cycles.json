@@ -1,0 +1,1124 @@
+{
+  "revision": "6c943741d724e244393b68953e18198a1f18852a",
+  "node": "v26.13.1",
+  "bun": "1.5.0",
+  "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+  "go": "go version go1.27.3 linux/amd64",
+  "versions": {
+    "@hono/node-server": "2.1.13",
+    "hono": "5.0.3",
+    "actix-web": "4.24.2",
+    "axum": "0.8.9",
+    "hyper": "1.12.0",
+    "hyper-util": "0.1.21",
+    "ohkami": "0.24.10",
+    "serde": "1.0.230",
+    "serde_json": "1.0.157",
+    "tokio": "1.54.1"
+  },
+  "kernel": "7.2.15-1-omarchy",
+  "groups": [
+    [
+      "14",
+      "8-13"
+    ],
+    [
+      "6",
+      "0-5"
+    ]
+  ],
+  "cores": {
+    "14": {
+      "l3": "8-15,24-31",
+      "siblings": "14,30"
+    },
+    "8": {
+      "l3": "8-15,24-31",
+      "siblings": "8,24"
+    },
+    "9": {
+      "l3": "8-15,24-31",
+      "siblings": "9,25"
+    },
+    "10": {
+      "l3": "8-15,24-31",
+      "siblings": "10,26"
+    },
+    "11": {
+      "l3": "8-15,24-31",
+      "siblings": "11,27"
+    },
+    "12": {
+      "l3": "8-15,24-31",
+      "siblings": "12,28"
+    },
+    "13": {
+      "l3": "8-15,24-31",
+      "siblings": "13,29"
+    },
+    "6": {
+      "l3": "0-7,16-23",
+      "siblings": "6,22"
+    },
+    "0": {
+      "l3": "0-7,16-23",
+      "siblings": "0,16"
+    },
+    "1": {
+      "l3": "0-7,16-23",
+      "siblings": "1,17"
+    },
+    "2": {
+      "l3": "0-7,16-23",
+      "siblings": "2,18"
+    },
+    "3": {
+      "l3": "0-7,16-23",
+      "siblings": "3,19"
+    },
+    "4": {
+      "l3": "0-7,16-23",
+      "siblings": "4,20"
+    },
+    "5": {
+      "l3": "0-7,16-23",
+      "siblings": "5,21"
+    }
+  },
+  "clients": 32,
+  "warm_ms": 400,
+  "measure_ms": 1000,
+  "sha256": {
+    "private8": "7027eaaf87450584f17b01ad0bd5cb4b4f963b6944e63a311a6d2fb9729b991c",
+    "adaptive": "b067b54a1757e4f726654e7c55b43c40ccb2da0f37dd0d666f68339e8291a75d",
+    "borrowed8": "4081b6947599ad7f746e68edf8f0669561a9046a7e13bd12e9ce7ad1c53cc550",
+    "borrowed16": "5a0185e2b1f0237fb9c12456429efed1489ee75eda0b0a65458ae228bb79af22",
+    "Rust": "cf8d1c0cdd2f8a48bdb3fb11126bb44d1553d74f5ce4d0dd1533478d88652dfc"
+  },
+  "trials": [
+    {
+      "round": 1,
+      "core": "14",
+      "app": "private8",
+      "load1": 22.33740234375,
+      "count": 1434528,
+      "cycles": 21096,
+      "elapsed_ns": 1000855255,
+      "max_cycles": 679,
+      "min_cycles": 592,
+      "outside_seconds": 999,
+      "seconds": [
+        1433529
+      ],
+      "step_p99_ns": [
+        628580,
+        626466,
+        371307,
+        381857,
+        387538,
+        389151
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 839328970
+    },
+    {
+      "round": 1,
+      "core": "14",
+      "app": "adaptive",
+      "load1": 22.33740234375,
+      "count": 1414196,
+      "cycles": 20797,
+      "elapsed_ns": 1000793879,
+      "max_cycles": 674,
+      "min_cycles": 608,
+      "outside_seconds": 831,
+      "seconds": [
+        1413365
+      ],
+      "step_p99_ns": [
+        805723,
+        525477,
+        524114,
+        508696,
+        503114,
+        493437
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 855011156
+    },
+    {
+      "round": 1,
+      "core": "14",
+      "app": "borrowed16",
+      "load1": 21.10888671875,
+      "count": 1484780,
+      "cycles": 21835,
+      "elapsed_ns": 1000867596,
+      "max_cycles": 714,
+      "min_cycles": 629,
+      "outside_seconds": 736,
+      "seconds": [
+        1484044
+      ],
+      "step_p99_ns": [
+        549502,
+        569819,
+        551826,
+        517080,
+        520687,
+        531528
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 867336305
+    },
+    {
+      "round": 1,
+      "core": "14",
+      "app": "borrowed8",
+      "load1": 21.10888671875,
+      "count": 1140428,
+      "cycles": 16771,
+      "elapsed_ns": 1000815177,
+      "max_cycles": 533,
+      "min_cycles": 506,
+      "outside_seconds": 782,
+      "seconds": [
+        1139646
+      ],
+      "step_p99_ns": [
+        1334756,
+        1335538,
+        744948,
+        750008,
+        707388,
+        695616
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 833464745
+    },
+    {
+      "round": 1,
+      "core": "6",
+      "app": "private8",
+      "load1": 21.10888671875,
+      "count": 912492,
+      "cycles": 13419,
+      "elapsed_ns": 1001430612,
+      "max_cycles": 427,
+      "min_cycles": 407,
+      "outside_seconds": 903,
+      "seconds": [
+        911589
+      ],
+      "step_p99_ns": [
+        1929603,
+        2037456,
+        1579265,
+        1379960,
+        1358090,
+        1435516
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 735966998
+    },
+    {
+      "round": 1,
+      "core": "6",
+      "app": "adaptive",
+      "load1": 21.02001953125,
+      "count": 887128,
+      "cycles": 13046,
+      "elapsed_ns": 1003225341,
+      "max_cycles": 416,
+      "min_cycles": 390,
+      "outside_seconds": 603,
+      "seconds": [
+        886525
+      ],
+      "step_p99_ns": [
+        1958297,
+        1475621,
+        1570008,
+        1577873,
+        1537788,
+        1588853
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 759553764
+    },
+    {
+      "round": 1,
+      "core": "6",
+      "app": "borrowed16",
+      "load1": 21.02001953125,
+      "count": 1108604,
+      "cycles": 16303,
+      "elapsed_ns": 1001243159,
+      "max_cycles": 526,
+      "min_cycles": 489,
+      "outside_seconds": 576,
+      "seconds": [
+        1108028
+      ],
+      "step_p99_ns": [
+        1413805,
+        1515926,
+        1504174,
+        1470421,
+        1410598,
+        1430486
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 780534573
+    },
+    {
+      "round": 1,
+      "core": "6",
+      "app": "borrowed8",
+      "load1": 21.02001953125,
+      "count": 1106088,
+      "cycles": 16266,
+      "elapsed_ns": 1001060405,
+      "max_cycles": 524,
+      "min_cycles": 495,
+      "outside_seconds": 773,
+      "seconds": [
+        1105315
+      ],
+      "step_p99_ns": [
+        926099,
+        922502,
+        560322,
+        553319,
+        562756,
+        565071
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 835818445
+    },
+    {
+      "round": 2,
+      "core": "14",
+      "app": "adaptive",
+      "load1": 21.02001953125,
+      "count": 1327972,
+      "cycles": 19529,
+      "elapsed_ns": 1000868685,
+      "max_cycles": 634,
+      "min_cycles": 566,
+      "outside_seconds": 812,
+      "seconds": [
+        1327160
+      ],
+      "step_p99_ns": [
+        827784,
+        546036,
+        553429,
+        537489,
+        533131,
+        524785
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 859945457
+    },
+    {
+      "round": 2,
+      "core": "14",
+      "app": "borrowed8",
+      "load1": 20.29736328125,
+      "count": 1251336,
+      "cycles": 18402,
+      "elapsed_ns": 1000941771,
+      "max_cycles": 593,
+      "min_cycles": 537,
+      "outside_seconds": 503,
+      "seconds": [
+        1250833
+      ],
+      "step_p99_ns": [
+        865405,
+        878840,
+        484640,
+        483517,
+        492194,
+        493096
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 849865882
+    },
+    {
+      "round": 2,
+      "core": "14",
+      "app": "private8",
+      "load1": 20.29736328125,
+      "count": 1340756,
+      "cycles": 19717,
+      "elapsed_ns": 1000896165,
+      "max_cycles": 636,
+      "min_cycles": 562,
+      "outside_seconds": 817,
+      "seconds": [
+        1339939
+      ],
+      "step_p99_ns": [
+        742024,
+        737484,
+        411753,
+        425249,
+        443242,
+        435387
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 844516871
+    },
+    {
+      "round": 2,
+      "core": "14",
+      "app": "borrowed16",
+      "load1": 20.29736328125,
+      "count": 1371016,
+      "cycles": 20162,
+      "elapsed_ns": 1000734370,
+      "max_cycles": 656,
+      "min_cycles": 585,
+      "outside_seconds": 572,
+      "seconds": [
+        1370444
+      ],
+      "step_p99_ns": [
+        699954,
+        705435,
+        673204,
+        641575,
+        663014,
+        654790
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 867251955
+    },
+    {
+      "round": 2,
+      "core": "6",
+      "app": "adaptive",
+      "load1": 19.953125,
+      "count": 1183608,
+      "cycles": 17406,
+      "elapsed_ns": 1000856640,
+      "max_cycles": 564,
+      "min_cycles": 517,
+      "outside_seconds": 679,
+      "seconds": [
+        1182929
+      ],
+      "step_p99_ns": [
+        1173103,
+        717427,
+        718929,
+        726404,
+        693552,
+        693592
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 760156840
+    },
+    {
+      "round": 2,
+      "core": "6",
+      "app": "borrowed8",
+      "load1": 19.953125,
+      "count": 990964,
+      "cycles": 14573,
+      "elapsed_ns": 1001163324,
+      "max_cycles": 467,
+      "min_cycles": 439,
+      "outside_seconds": 438,
+      "seconds": [
+        990526
+      ],
+      "step_p99_ns": [
+        1424043,
+        1515816,
+        1015928,
+        944042,
+        1027590,
+        994026
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 783694041
+    },
+    {
+      "round": 2,
+      "core": "6",
+      "app": "private8",
+      "load1": 19.953125,
+      "count": 970904,
+      "cycles": 14278,
+      "elapsed_ns": 1001187870,
+      "max_cycles": 454,
+      "min_cycles": 439,
+      "outside_seconds": 706,
+      "seconds": [
+        970198
+      ],
+      "step_p99_ns": [
+        1525965,
+        1482434,
+        976053,
+        1036216,
+        1042427,
+        1051564
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 787940894
+    },
+    {
+      "round": 2,
+      "core": "6",
+      "app": "borrowed16",
+      "load1": 19.953125,
+      "count": 1191224,
+      "cycles": 17518,
+      "elapsed_ns": 1000948039,
+      "max_cycles": 570,
+      "min_cycles": 527,
+      "outside_seconds": 499,
+      "seconds": [
+        1190725
+      ],
+      "step_p99_ns": [
+        820350,
+        835429,
+        835929,
+        782930,
+        804982,
+        789603
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 831037009
+    },
+    {
+      "round": 3,
+      "core": "14",
+      "app": "borrowed8",
+      "load1": 20.677734375,
+      "count": 1085280,
+      "cycles": 15960,
+      "elapsed_ns": 1001041394,
+      "max_cycles": 514,
+      "min_cycles": 472,
+      "outside_seconds": 771,
+      "seconds": [
+        1084509
+      ],
+      "step_p99_ns": [
+        947569,
+        1000388,
+        599656,
+        562807,
+        579849,
+        578726
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 854424919
+    },
+    {
+      "round": 3,
+      "core": "14",
+      "app": "borrowed16",
+      "load1": 20.677734375,
+      "count": 1371900,
+      "cycles": 20175,
+      "elapsed_ns": 1000788658,
+      "max_cycles": 653,
+      "min_cycles": 596,
+      "outside_seconds": 679,
+      "seconds": [
+        1371221
+      ],
+      "step_p99_ns": [
+        685377,
+        737295,
+        667013,
+        641214,
+        647787,
+        654089
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 871987588
+    },
+    {
+      "round": 3,
+      "core": "14",
+      "app": "adaptive",
+      "load1": 20.677734375,
+      "count": 1385568,
+      "cycles": 20376,
+      "elapsed_ns": 1000951834,
+      "max_cycles": 662,
+      "min_cycles": 603,
+      "outside_seconds": 1003,
+      "seconds": [
+        1384565
+      ],
+      "step_p99_ns": [
+        842863,
+        526789,
+        519405,
+        496372,
+        506361,
+        502644
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 855804213
+    },
+    {
+      "round": 3,
+      "core": "14",
+      "app": "private8",
+      "load1": 19.7421875,
+      "count": 1254056,
+      "cycles": 18442,
+      "elapsed_ns": 1001008350,
+      "max_cycles": 594,
+      "min_cycles": 540,
+      "outside_seconds": 1202,
+      "seconds": [
+        1252854
+      ],
+      "step_p99_ns": [
+        862639,
+        881014,
+        484109,
+        483758,
+        491573,
+        503485
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 844535282
+    },
+    {
+      "round": 3,
+      "core": "6",
+      "app": "borrowed8",
+      "load1": 19.7421875,
+      "count": 1221552,
+      "cycles": 17964,
+      "elapsed_ns": 1000847497,
+      "max_cycles": 576,
+      "min_cycles": 548,
+      "outside_seconds": 803,
+      "seconds": [
+        1220749
+      ],
+      "step_p99_ns": [
+        1161140,
+        1186238,
+        669557,
+        630744,
+        605116,
+        587002
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 798146192
+    },
+    {
+      "round": 3,
+      "core": "6",
+      "app": "borrowed16",
+      "load1": 19.7421875,
+      "count": 1349528,
+      "cycles": 19846,
+      "elapsed_ns": 1000972961,
+      "max_cycles": 636,
+      "min_cycles": 602,
+      "outside_seconds": 670,
+      "seconds": [
+        1348858
+      ],
+      "step_p99_ns": [
+        1017200,
+        1050843,
+        1011359,
+        1074157,
+        984739,
+        979650
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 797092759
+    },
+    {
+      "round": 3,
+      "core": "6",
+      "app": "adaptive",
+      "load1": 19.7421875,
+      "count": 1125536,
+      "cycles": 16552,
+      "elapsed_ns": 1001561175,
+      "max_cycles": 528,
+      "min_cycles": 501,
+      "outside_seconds": 871,
+      "seconds": [
+        1124665
+      ],
+      "step_p99_ns": [
+        1397012,
+        968068,
+        979028,
+        897205,
+        903105,
+        869343
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 801057553
+    },
+    {
+      "round": 3,
+      "core": "6",
+      "app": "private8",
+      "load1": 18.9619140625,
+      "count": 1150084,
+      "cycles": 16913,
+      "elapsed_ns": 1000791881,
+      "max_cycles": 542,
+      "min_cycles": 516,
+      "outside_seconds": 642,
+      "seconds": [
+        1149442
+      ],
+      "step_p99_ns": [
+        1171299,
+        1159788,
+        701086,
+        681870,
+        764795,
+        691990
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 797137170
+    },
+    {
+      "round": 4,
+      "core": "14",
+      "app": "borrowed16",
+      "load1": 18.9619140625,
+      "count": 1255144,
+      "cycles": 18458,
+      "elapsed_ns": 1001168306,
+      "max_cycles": 604,
+      "min_cycles": 517,
+      "outside_seconds": 776,
+      "seconds": [
+        1254368
+      ],
+      "step_p99_ns": [
+        644490,
+        680117,
+        667473,
+        638368,
+        620756,
+        609455
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 879530177
+    },
+    {
+      "round": 4,
+      "core": "14",
+      "app": "private8",
+      "load1": 18.9619140625,
+      "count": 1297032,
+      "cycles": 19074,
+      "elapsed_ns": 1001553600,
+      "max_cycles": 612,
+      "min_cycles": 573,
+      "outside_seconds": 1303,
+      "seconds": [
+        1295729
+      ],
+      "step_p99_ns": [
+        873269,
+        881385,
+        487095,
+        484249,
+        491543,
+        489709
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 851576247
+    },
+    {
+      "round": 4,
+      "core": "14",
+      "app": "borrowed8",
+      "load1": 18.32421875,
+      "count": 1250928,
+      "cycles": 18396,
+      "elapsed_ns": 1000794012,
+      "max_cycles": 594,
+      "min_cycles": 540,
+      "outside_seconds": 644,
+      "seconds": [
+        1250284
+      ],
+      "step_p99_ns": [
+        767892,
+        760448,
+        466216,
+        462839,
+        464522,
+        467157
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 852274051
+    },
+    {
+      "round": 4,
+      "core": "14",
+      "app": "adaptive",
+      "load1": 18.32421875,
+      "count": 1377068,
+      "cycles": 20251,
+      "elapsed_ns": 1000730653,
+      "max_cycles": 657,
+      "min_cycles": 598,
+      "outside_seconds": 662,
+      "seconds": [
+        1376406
+      ],
+      "step_p99_ns": [
+        862881,
+        542909,
+        525987,
+        496612,
+        487526,
+        498335
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 855488009
+    },
+    {
+      "round": 4,
+      "core": "6",
+      "app": "borrowed16",
+      "load1": 18.32421875,
+      "count": 1511028,
+      "cycles": 22221,
+      "elapsed_ns": 1000751632,
+      "max_cycles": 721,
+      "min_cycles": 665,
+      "outside_seconds": 664,
+      "seconds": [
+        1510364
+      ],
+      "step_p99_ns": [
+        583656,
+        569910,
+        567446,
+        556494,
+        551155,
+        551996
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 834813988
+    },
+    {
+      "round": 4,
+      "core": "6",
+      "app": "private8",
+      "load1": 18.32421875,
+      "count": 1270172,
+      "cycles": 18679,
+      "elapsed_ns": 1000682381,
+      "max_cycles": 595,
+      "min_cycles": 566,
+      "outside_seconds": 613,
+      "seconds": [
+        1269559
+      ],
+      "step_p99_ns": [
+        1116446,
+        1018762,
+        578396,
+        560382,
+        598444,
+        585049
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 798346537
+    },
+    {
+      "round": 4,
+      "core": "6",
+      "app": "borrowed8",
+      "load1": 18.93896484375,
+      "count": 1282140,
+      "cycles": 18855,
+      "elapsed_ns": 1000931749,
+      "max_cycles": 605,
+      "min_cycles": 569,
+      "outside_seconds": 687,
+      "seconds": [
+        1281453
+      ],
+      "step_p99_ns": [
+        979590,
+        988646,
+        526950,
+        508535,
+        546066,
+        545865
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 805381987
+    },
+    {
+      "round": 4,
+      "core": "6",
+      "app": "adaptive",
+      "load1": 18.93896484375,
+      "count": 1264800,
+      "cycles": 18600,
+      "elapsed_ns": 1000769253,
+      "max_cycles": 596,
+      "min_cycles": 563,
+      "outside_seconds": 712,
+      "seconds": [
+        1264088
+      ],
+      "step_p99_ns": [
+        1222355,
+        778371,
+        767381,
+        736723,
+        738005,
+        731654
+      ],
+      "widths": [
+        32,
+        32,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cpu_ns": 806927597
+    }
+  ]
+}
