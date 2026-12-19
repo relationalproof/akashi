@@ -1,0 +1,900 @@
+{
+  "revision": "7ba92b9a01dc4a7403152ace40710dc880d9dc0c",
+  "node": "v26.13.1",
+  "bun": "1.5.0",
+  "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+  "go": "go version go1.27.3 linux/amd64",
+  "versions": {
+    "@hono/node-server": "2.1.13",
+    "hono": "5.0.3",
+    "actix-web": "4.24.2",
+    "axum": "0.8.9",
+    "ohkami": "0.24.10",
+    "serde": "1.0.230",
+    "serde_json": "1.0.157",
+    "tokio": "1.54.1"
+  },
+  "kernel": "7.2.15-1-omarchy",
+  "sha256": {
+    "accept": "7027eaaf87450584f17b01ad0bd5cb4b4f963b6944e63a311a6d2fb9729b991c",
+    "shared": "10657909ab44bb9123e5909d6b43097560f3b17905a878dc4f0c29a830198d42",
+    "borrowed": "1c718a909f0f77beaec739c50c071594e8a9eb9f7d4fb6ade6185195659ce90a"
+  },
+  "options": {
+    "base": null,
+    "borrowed": "/tmp/ak25/borrowed/rason_server",
+    "accept": "bazel-bin/examples/rason/rason_server",
+    "shared": "/tmp/ak25/shared/rason_server",
+    "clients": 1024,
+    "cpu": "14",
+    "rounds": 6,
+    "out": "bench/borrowed/buffers.json"
+  },
+  "trials": [
+    {
+      "round": 1,
+      "app": "accept",
+      "load1": 79.20166015625,
+      "idle": 9524,
+      "complete": 10620,
+      "partial": 10620,
+      "resumed": 10620,
+      "cpu_ns": 30280597,
+      "responses": 2048
+    },
+    {
+      "round": 1,
+      "app": "shared",
+      "load1": 79.20166015625,
+      "idle": 1048,
+      "complete": 1060,
+      "partial": 9276,
+      "resumed": 3156,
+      "cpu_ns": 13839370,
+      "responses": 2048
+    },
+    {
+      "round": 1,
+      "app": "borrowed",
+      "load1": 79.20166015625,
+      "idle": 1028,
+      "complete": 1036,
+      "partial": 2320,
+      "resumed": 2324,
+      "cpu_ns": 13929112,
+      "responses": 2048
+    },
+    {
+      "round": 2,
+      "app": "accept",
+      "load1": 79.20166015625,
+      "idle": 9524,
+      "complete": 10624,
+      "partial": 10624,
+      "resumed": 10624,
+      "cpu_ns": 26917911,
+      "responses": 2048
+    },
+    {
+      "round": 2,
+      "app": "borrowed",
+      "load1": 79.20166015625,
+      "idle": 1028,
+      "complete": 1036,
+      "partial": 2320,
+      "resumed": 2324,
+      "cpu_ns": 10477155,
+      "responses": 2048
+    },
+    {
+      "round": 2,
+      "app": "shared",
+      "load1": 80.146484375,
+      "idle": 1048,
+      "complete": 1060,
+      "partial": 9276,
+      "resumed": 3156,
+      "cpu_ns": 12981977,
+      "responses": 2048
+    },
+    {
+      "round": 3,
+      "app": "shared",
+      "load1": 80.146484375,
+      "idle": 1048,
+      "complete": 1060,
+      "partial": 9276,
+      "resumed": 3156,
+      "cpu_ns": 13097051,
+      "responses": 2048
+    },
+    {
+      "round": 3,
+      "app": "accept",
+      "load1": 80.146484375,
+      "idle": 9524,
+      "complete": 10624,
+      "partial": 10624,
+      "resumed": 10624,
+      "cpu_ns": 47263575,
+      "responses": 2048
+    },
+    {
+      "round": 3,
+      "app": "borrowed",
+      "load1": 80.146484375,
+      "idle": 1028,
+      "complete": 1032,
+      "partial": 2316,
+      "resumed": 2320,
+      "cpu_ns": 14566491,
+      "responses": 2048
+    },
+    {
+      "round": 4,
+      "app": "shared",
+      "load1": 80.146484375,
+      "idle": 1044,
+      "complete": 1056,
+      "partial": 9272,
+      "resumed": 3152,
+      "cpu_ns": 13206643,
+      "responses": 2048
+    },
+    {
+      "round": 4,
+      "app": "borrowed",
+      "load1": 80.146484375,
+      "idle": 1028,
+      "complete": 1032,
+      "partial": 2316,
+      "resumed": 2320,
+      "cpu_ns": 12214186,
+      "responses": 2048
+    },
+    {
+      "round": 4,
+      "app": "accept",
+      "load1": 80.146484375,
+      "idle": 10684,
+      "complete": 10684,
+      "partial": 10684,
+      "resumed": 10684,
+      "cpu_ns": 58359411,
+      "responses": 2048
+    },
+    {
+      "round": 5,
+      "app": "borrowed",
+      "load1": 80.146484375,
+      "idle": 1032,
+      "complete": 1036,
+      "partial": 2320,
+      "resumed": 2324,
+      "cpu_ns": 12748038,
+      "responses": 2048
+    },
+    {
+      "round": 5,
+      "app": "accept",
+      "load1": 80.146484375,
+      "idle": 9524,
+      "complete": 10620,
+      "partial": 10620,
+      "resumed": 10620,
+      "cpu_ns": 57417522,
+      "responses": 2048
+    },
+    {
+      "round": 5,
+      "app": "shared",
+      "load1": 79.73388671875,
+      "idle": 1044,
+      "complete": 1056,
+      "partial": 10632,
+      "resumed": 4496,
+      "cpu_ns": 13699197,
+      "responses": 2048
+    },
+    {
+      "round": 6,
+      "app": "borrowed",
+      "load1": 79.73388671875,
+      "idle": 1028,
+      "complete": 1032,
+      "partial": 2316,
+      "resumed": 2320,
+      "cpu_ns": 11738967,
+      "responses": 2048
+    },
+    {
+      "round": 6,
+      "app": "shared",
+      "load1": 79.73388671875,
+      "idle": 1048,
+      "complete": 1060,
+      "partial": 9276,
+      "resumed": 3156,
+      "cpu_ns": 10402263,
+      "responses": 2048
+    },
+    {
+      "round": 6,
+      "app": "accept",
+      "load1": 79.73388671875,
+      "idle": 10676,
+      "complete": 10676,
+      "partial": 10676,
+      "resumed": 10676,
+      "cpu_ns": 61595794,
+      "responses": 2048
+    }
+  ],
+  "bursts": {
+    "accept": [
+      {
+        "body_bytes": 23,
+        "calls": {
+          "accept4": 33,
+          "setsockopt": 32,
+          "epoll_ctl": 32,
+          "epoll_wait": 2,
+          "read": 32,
+          "sendto": 32
+        },
+        "heap": [
+          [
+            "alloc",
+            8,
+            32
+          ],
+          [
+            "alloc",
+            9,
+            32
+          ],
+          [
+            "alloc",
+            46,
+            32
+          ]
+        ]
+      },
+      {
+        "body_bytes": 49,
+        "calls": {
+          "read": 32,
+          "sendto": 32,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            8,
+            64
+          ],
+          [
+            "alloc",
+            9,
+            32
+          ],
+          [
+            "alloc",
+            55,
+            32
+          ],
+          [
+            "resize",
+            16,
+            32
+          ],
+          [
+            "resize",
+            32,
+            32
+          ],
+          [
+            "resize",
+            110,
+            32
+          ]
+        ]
+      },
+      {
+        "body_bytes": 1037,
+        "calls": {
+          "read": 32,
+          "sendto": 32,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            8,
+            32
+          ],
+          [
+            "alloc",
+            9,
+            32
+          ],
+          [
+            "alloc",
+            1060,
+            32
+          ],
+          [
+            "resize",
+            1157,
+            32
+          ]
+        ]
+      },
+      {
+        "body_bytes": 15,
+        "calls": {
+          "read": 32,
+          "sendto": 32,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            46,
+            32
+          ]
+        ]
+      },
+      {
+        "body_bytes": 23,
+        "calls": {
+          "read": 32,
+          "sendto": 32,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            8,
+            32
+          ],
+          [
+            "alloc",
+            9,
+            32
+          ],
+          [
+            "alloc",
+            46,
+            32
+          ]
+        ]
+      },
+      {
+        "body_bytes": 49,
+        "calls": {
+          "read": 32,
+          "sendto": 32,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            8,
+            64
+          ],
+          [
+            "alloc",
+            9,
+            32
+          ],
+          [
+            "alloc",
+            55,
+            32
+          ],
+          [
+            "resize",
+            16,
+            32
+          ],
+          [
+            "resize",
+            32,
+            32
+          ],
+          [
+            "resize",
+            110,
+            32
+          ]
+        ]
+      },
+      {
+        "body_bytes": 1037,
+        "calls": {
+          "read": 32,
+          "sendto": 32,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            8,
+            32
+          ],
+          [
+            "alloc",
+            9,
+            32
+          ],
+          [
+            "alloc",
+            1060,
+            32
+          ]
+        ]
+      },
+      {
+        "body_bytes": 15,
+        "calls": {
+          "read": 32,
+          "sendto": 32,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            46,
+            32
+          ]
+        ]
+      }
+    ],
+    "shared": [
+      {
+        "body_bytes": 23,
+        "calls": {
+          "accept4": 33,
+          "setsockopt": 32,
+          "epoll_ctl": 32,
+          "epoll_wait": 2,
+          "read": 32,
+          "sendto": 32
+        },
+        "heap": [
+          [
+            "alloc",
+            8,
+            32
+          ],
+          [
+            "alloc",
+            9,
+            32
+          ],
+          [
+            "alloc",
+            46,
+            32
+          ],
+          [
+            "alloc",
+            8192,
+            1
+          ]
+        ]
+      },
+      {
+        "body_bytes": 49,
+        "calls": {
+          "read": 32,
+          "sendto": 32,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            8,
+            64
+          ],
+          [
+            "alloc",
+            9,
+            32
+          ],
+          [
+            "alloc",
+            55,
+            32
+          ],
+          [
+            "resize",
+            16,
+            32
+          ],
+          [
+            "resize",
+            32,
+            32
+          ],
+          [
+            "resize",
+            110,
+            32
+          ]
+        ]
+      },
+      {
+        "body_bytes": 1037,
+        "calls": {
+          "read": 32,
+          "sendto": 32,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            8,
+            32
+          ],
+          [
+            "alloc",
+            9,
+            32
+          ],
+          [
+            "alloc",
+            1060,
+            32
+          ],
+          [
+            "resize",
+            1157,
+            1
+          ]
+        ]
+      },
+      {
+        "body_bytes": 15,
+        "calls": {
+          "read": 32,
+          "sendto": 32,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            46,
+            32
+          ]
+        ]
+      },
+      {
+        "body_bytes": 23,
+        "calls": {
+          "read": 32,
+          "sendto": 32,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            8,
+            32
+          ],
+          [
+            "alloc",
+            9,
+            32
+          ],
+          [
+            "alloc",
+            46,
+            32
+          ]
+        ]
+      },
+      {
+        "body_bytes": 49,
+        "calls": {
+          "read": 32,
+          "sendto": 32,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            8,
+            64
+          ],
+          [
+            "alloc",
+            9,
+            32
+          ],
+          [
+            "alloc",
+            55,
+            32
+          ],
+          [
+            "resize",
+            16,
+            32
+          ],
+          [
+            "resize",
+            32,
+            32
+          ],
+          [
+            "resize",
+            110,
+            32
+          ]
+        ]
+      },
+      {
+        "body_bytes": 1037,
+        "calls": {
+          "read": 32,
+          "sendto": 32,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            8,
+            32
+          ],
+          [
+            "alloc",
+            9,
+            32
+          ],
+          [
+            "alloc",
+            1060,
+            32
+          ]
+        ]
+      },
+      {
+        "body_bytes": 15,
+        "calls": {
+          "read": 32,
+          "sendto": 32,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            46,
+            32
+          ]
+        ]
+      }
+    ],
+    "borrowed": [
+      {
+        "body_bytes": 23,
+        "calls": {
+          "accept4": 33,
+          "setsockopt": 32,
+          "epoll_ctl": 32,
+          "epoll_wait": 2,
+          "read": 32,
+          "sendto": 32
+        },
+        "heap": [
+          [
+            "alloc",
+            8,
+            32
+          ],
+          [
+            "alloc",
+            9,
+            32
+          ],
+          [
+            "alloc",
+            46,
+            32
+          ]
+        ]
+      },
+      {
+        "body_bytes": 49,
+        "calls": {
+          "read": 32,
+          "sendto": 32,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            8,
+            64
+          ],
+          [
+            "alloc",
+            9,
+            32
+          ],
+          [
+            "alloc",
+            55,
+            32
+          ],
+          [
+            "resize",
+            16,
+            32
+          ],
+          [
+            "resize",
+            32,
+            32
+          ],
+          [
+            "resize",
+            110,
+            32
+          ]
+        ]
+      },
+      {
+        "body_bytes": 1037,
+        "calls": {
+          "read": 32,
+          "sendto": 32,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            8,
+            32
+          ],
+          [
+            "alloc",
+            9,
+            32
+          ],
+          [
+            "alloc",
+            1060,
+            32
+          ],
+          [
+            "resize",
+            1157,
+            1
+          ]
+        ]
+      },
+      {
+        "body_bytes": 15,
+        "calls": {
+          "read": 32,
+          "sendto": 32,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            46,
+            32
+          ]
+        ]
+      },
+      {
+        "body_bytes": 23,
+        "calls": {
+          "read": 32,
+          "sendto": 32,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            8,
+            32
+          ],
+          [
+            "alloc",
+            9,
+            32
+          ],
+          [
+            "alloc",
+            46,
+            32
+          ]
+        ]
+      },
+      {
+        "body_bytes": 49,
+        "calls": {
+          "read": 32,
+          "sendto": 32,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            8,
+            64
+          ],
+          [
+            "alloc",
+            9,
+            32
+          ],
+          [
+            "alloc",
+            55,
+            32
+          ],
+          [
+            "resize",
+            16,
+            32
+          ],
+          [
+            "resize",
+            32,
+            32
+          ],
+          [
+            "resize",
+            110,
+            32
+          ]
+        ]
+      },
+      {
+        "body_bytes": 1037,
+        "calls": {
+          "read": 32,
+          "sendto": 32,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            8,
+            32
+          ],
+          [
+            "alloc",
+            9,
+            32
+          ],
+          [
+            "alloc",
+            1060,
+            32
+          ]
+        ]
+      },
+      {
+        "body_bytes": 15,
+        "calls": {
+          "read": 32,
+          "sendto": 32,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            46,
+            32
+          ]
+        ]
+      }
+    ]
+  }
+}

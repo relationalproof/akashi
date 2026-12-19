@@ -8,7 +8,7 @@ from cost_report import check_hashes
 from connect import schedule as connections
 from paired import compare
 from posts import workload
-from transport import BUILDS, schedule
+from transport import builds, schedule
 
 
 def render_connections(data):
@@ -33,24 +33,27 @@ def render(data):
         return render_connections(data)
     opts = data["options"]
     rows = data["trials"]
-    check_hashes(data, BUILDS)
+    names = builds(opts)
+    check_hashes(data, names)
     n = opts["clients"]
-    if not 1 <= n <= 4000 or [(r["round"], r["app"]) for r in rows] != list(schedule(opts["rounds"])):
+    if not 1 <= n <= 4000 or [(r["round"], r["app"]) for r in rows] != list(schedule(opts["rounds"], names)):
         raise ValueError("invalid snapshot schedule")
     labels = {"idle": "Accepted", "complete": "Full POST", "partial": "Waiting on last byte",
               "resumed": "Resumed POST"}
     for r in rows:
         if r["responses"] != 2 * n or min(r[k] for k in [*labels, "cpu_ns"]) <= 0:
             raise ValueError("incomplete memory trial")
-    lines = ["| RSS (KiB) | Original | accept4 | Shared buffers | Reduction vs. original |",
+    headings = ("accept4 | Shared buffers | Borrowed | Reduction vs. accept4" if opts.get("borrowed")
+                else "Original | accept4 | Shared buffers | Reduction vs. original")
+    lines = [f"| RSS (KiB) | {headings} |",
              "|---|---:|---:|---:|---:|"]
     for key, label in labels.items():
-        base, accept, shared = [median(r[key] for r in rows if r["app"] == name) for name in BUILDS]
-        lines.append(f"| {label} | {base:,.1f} | {accept:,.1f} | {shared:,.1f} | {1-shared/base:.1%} |")
+        first, second, third = [median(r[key] for r in rows if r["app"] == name) for name in names]
+        lines.append(f"| {label} | {first:,.1f} | {second:,.1f} | {third:,.1f} | {1-third/first:.1%} |")
     lines.extend(["", "| Build | accept4 | ioctl | setsockopt | epoll_ctl | First large resizes | Repeat large resizes |",
                   "|---|---:|---:|---:|---:|---:|---:|"])
     sizes = [len(c["JSON"].encode()) for c in workload()] * 2
-    for app in BUILDS:
+    for app in names:
         bursts = data["bursts"][app]
         if [b["body_bytes"] for b in bursts] != sizes:
             raise ValueError("invalid burst order")

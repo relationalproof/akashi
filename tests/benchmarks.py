@@ -79,6 +79,27 @@ class Transport(unittest.TestCase):
             with self.assertRaises(ValueError):
                 list(connect.schedule(rounds, count))
 
+    def test_borrowed_memory_and_builds(self):
+        folder = BENCH / "borrowed"
+        data = json.loads((folder / "buffers.json").read_text())
+        ids = data["sha256"]
+        self.assertEqual(ids["accept"], self.load("buffers")["sha256"]["accept"])
+        self.assertEqual(data["options"]["clients"], 1024)
+        self.assertIn("78.2%", transport_report.render(data))
+        for name in ("parity", "costs"):
+            capture = json.loads((folder / f"{name}.json").read_text())
+            self.assertEqual(capture["sha256"]["Akashi"], ids["borrowed"])
+            if name == "parity":
+                reference = json.loads((BENCH / "depth/parity.json").read_text())
+                self.assertEqual(capture["inputs_sha256"], reference["inputs_sha256"])
+                self.assertEqual(capture["matches"], reference["matches"])
+            else:
+                self.assertEqual(capture["sha256"]["baseline"], ids["shared"])
+                self.assertIn("4,309,348 responses", render_cost(capture))
+        data["options"]["borrowed"] = None
+        with self.assertRaisesRegex(ValueError, "digest"):
+            transport_report.render(data)
+
     def test_socket_setup_and_buffers(self):
         capture = self.load("buffers")
         self.assertIn("90.1%", transport_report.render(capture))

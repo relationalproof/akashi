@@ -17,10 +17,14 @@ from socket_events import probe
 BUILDS = ("base", "accept", "shared")
 
 
-def schedule(rounds):
+def builds(opts):
+    return ("accept", "shared", "borrowed") if opts.get("borrowed") else BUILDS
+
+
+def schedule(rounds, names=BUILDS):
     if rounds < 1 or rounds % 6:
         raise ValueError("use complete permutations of three builds")
-    orders = list(itertools.permutations(BUILDS))
+    orders = list(itertools.permutations(names))
     for i in range(rounds):
         for app in orders[i % len(orders)]:
             yield i + 1, app
@@ -92,7 +96,9 @@ def snapshot(binary, args):
 def main():
     os.chdir(ROOT)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--base", required=True, type=Path)
+    variant = parser.add_mutually_exclusive_group(required=True)
+    variant.add_argument("--base", type=Path)
+    variant.add_argument("--borrowed", type=Path)
     parser.add_argument("--accept", type=Path, default=Path("bazel-bin/examples/rason/rason_server"))
     parser.add_argument("--shared", required=True, type=Path)
     parser.add_argument("--clients", type=int, default=1024)
@@ -102,16 +108,19 @@ def main():
     args = parser.parse_args()
     if not 1 <= args.clients <= 4000:
         parser.error("use 1 to 4000 clients")
-    orders = list(schedule(args.rounds))
-    binaries = {name: str(vars(args)[name].resolve()) for name in BUILDS}
+    names = builds(vars(args))
+    orders = list(schedule(args.rounds, names))
+    binaries = {name: str(vars(args)[name].resolve()) for name in names}
     cmds = {name: [path] for name, path in binaries.items()}
     info = dict(**environment(), sha256=executables(cmds), options=vars(args), trials=[], bursts={})
+    if len(set(info["sha256"].values())) != len(names):
+        parser.error("expected three different executables")
     for number, app in orders:
         load1 = os.getloadavg()[0]
         row = snapshot(binaries[app], args)
         info["trials"].append(dict(round=number, app=app, load1=load1, **row))
         print(number, app, row, flush=True)
-    for app in BUILDS:
+    for app in names:
         info["bursts"][app] = probe("Akashi", binaries[app], 32, 2, cold=True)
     if executables(cmds) != info["sha256"]:
         raise ValueError("server executable changed")
