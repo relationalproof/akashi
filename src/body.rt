@@ -618,3 +618,22 @@ fn field_rejects_invalid_siblings() {
         assert_eq!(select(input.as_bytes(), "key").is_ok(), n == 63);
     }
 }
+
+#[test]
+fn plain_string_boundaries() {
+    // End a literal run with a control, an escape, a quote or a UTF-8 byte.
+    // Check all three consumers against the independent decoder.
+    for n in [0, 1, 2, 7, 8, 15, 16, 31, 32, 63, 64, 255, 1024] {
+        let prefix = format!("{{\"x\":\"{}", "z".repeat(n));
+        compare_decoders(prefix.as_bytes());
+        let mut bytes = prefix.as_bytes().to_vec();
+        let pos = bytes.len();
+        bytes.extend_from_slice(br#"Xn\uD83D\uDE00","y":true}"#);
+        for b in 0..=255u8 {
+            bytes[pos] = b;
+            compare_decoders(&bytes);
+        }
+        let valid = format!("{prefix}台灣\\n{}😀\"}}", " ".repeat(n));
+        compare_decoders(valid.as_bytes());
+    }
+}

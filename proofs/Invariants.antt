@@ -136,8 +136,14 @@ grammar-atom = record {
 
 abbrev pub grammar-visit {𝓁} : (g : _) → grammar-visit-given {𝓁, _} g
 grammar-visit g = record {
-    loop-byte = λ now. (now.start ≤ now.n) × (now.n + length now.byte-iterator ≡ length now.bytes.now)
+    tokens = λ now. (now.start ≤ now.n) × (now.n + length now.rest.now ≡ length now.bytes.now)
         × (now.depth ≤ 64)
-        × (scan now.byte-iterator now.bytes.now now.n now.start now.mode (take now.depth now.stack) now.state
+        × (scan now.rest.now now.bytes.now now.n now.start now.mode (take now.depth now.stack) now.state
             ≡ scan now.bytes.now now.bytes.now 0 0 0 [] 0);
+    tokens-measure = λ now. length now.rest;
+    plain = λ now. (length now.rest.now ≤ length now.tail.now)
+        × (now.n + length now.rest.now ≡ length now.bytes.now)
+        × (scan now.rest.now now.bytes.now now.n now.n 1 (take now.depth now.stack) now.state
+            ≡ scan now.bytes.now now.bytes.now 0 0 0 [] 0);
+    plain-measure = λ now. length now.rest;
 }

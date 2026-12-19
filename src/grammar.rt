@@ -174,11 +174,18 @@ pub fn visit<S: Sink>(bytes: &[u8], sink: &mut S) -> bool
     let mut mode = 0;
     let mut quote = 0;
     let mut escaped = false;
-    for &byte in bytes {
-        // Plain string bytes leave the automaton in the same state.
+    let mut rest = bytes;
+    'tokens: while let Some((&byte, tail)) = rest.split_first() {
+        rest = tail;
+        // Stay in string mode across a run of unescaped bytes.
         if mode == 1 && byte >= 32 && byte != 34 && byte != 92 {
-            start = n + 1;
             n += 1;
+            'plain: while let Some((&b, suffix)) = rest.split_first() {
+                if b < 32 || b == 34 || b == 92 { break; }
+                rest = suffix;
+                n += 1;
+            }
+            start = n;
             continue;
         }
         if mode != 0 {

@@ -29,6 +29,7 @@ GRAMMAR = [
     ("step", "return Some((last, 5))", "return Some((depth, 5))"),
     ("flush", "step(stack, depth, state, 0)", "step(stack, depth, state, 34)"),
     ("visit", "byte != 34 && byte != 92", "byte != 34 && byte != 91"),
+    ("visit", "b < 32 || b == 34 || b == 92", "b < 32 || b == 34 || b == 91"),
     ("visit", "if mode == 99", "if mode == 98"),
 ]
 
