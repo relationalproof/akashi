@@ -9,6 +9,7 @@ from statistics import median
 from cost_report import check_hashes
 from paced import PACERS, PAIR, SERVERS, check_affinity, cpu_list, schedule, validate
 from paired import compare
+import paced_workers
 
 QUANTILES = ("p50_us", "p99_us", "p999_us")
 
@@ -50,7 +51,7 @@ def audit(row, opts):
             or not isfinite(row["drain_us"]) or row["drain_us"] < 0
             or (row["past_end"] == 0 and row["drain_us"] != 0)):
         raise ValueError("invalid drain")
-    if opts["candidate"] and (type(row["cpu_ns"]) is not int or row["cpu_ns"] <= 0):
+    if opts.get("candidate") and (type(row["cpu_ns"]) is not int or row["cpu_ns"] <= 0):
         raise ValueError("invalid CPU measurement")
     for prefix in ("", "release_", "lag_", "wire_"):
         a, b, c = (row[prefix + k] for k in QUANTILES)
@@ -61,20 +62,51 @@ def audit(row, opts):
             raise ValueError("invalid latency bounds")
 
 
+def worker_rows(groups, rate, rounds):
+    yield "| Change | Baseline | Alternative | Median paired change | Improved pairs |"
+    yield "|---|---:|---:|---:|---:|"
+    for base, alt in [("one", "two"), ("one", "four"), ("four", "pinned")]:
+        for key, title in [("cpu", "CPU ns/request"), ("p50_us", "p50 µs"), ("p99_us", "p99 µs"),
+                           ("p999_us", "p99.9 µs"), ("wire_p999_us", "From send p99.9 µs")]:
+            def values(label):
+                return [sum(r["worker_ns"]) / (r["count"] + r["warm_count"]) if key == "cpu" else r[key]
+                        for r in groups[rate, label]]
+            yield compare(f"{base} → {alt}, {title}", values(base), values(alt), rounds)
+    yield ""
+    yield "| Server | Past end | Median drain (ms) |"
+    yield "|---|---:|---:|"
+    for label in paced_workers.MODES:
+        batch = groups[rate, label]
+        late = sum(r["past_end"] for r in batch) / sum(r["count"] for r in batch)
+        drain = median(r["drain_us"] for r in batch) / 1000
+        yield f"| {label} | {late:.2%} | {drain:,.2f} |"
+
+
 def render(data):
     opts = data["options"]
     pacers = opts.get("compare_pacer", False)
-    paired = bool(opts["candidate"])
-    apps = PACERS if pacers else PAIR if paired else SERVERS
-    check_hashes(data, ("Akashi", "Rust") if pacers else (*apps, "Rust"))
+    paired = bool(opts.get("candidate"))
+    workers = data.get("experiment") == "paced-workers"
+    if workers:
+        apps = paced_workers.MODES
+        orders = paced_workers.schedule(opts["rounds"], opts["rates"])
+    else:
+        apps = PACERS if pacers else PAIR if paired else SERVERS
+        orders = schedule(opts["rounds"], opts["rates"], paired, pacers)
+    check_hashes(data, ("Akashi", "Rust") if pacers or workers else (*apps, "Rust"))
     validate(opts, data["cores"])
     rounds = opts["rounds"]
     rows = data["trials"]
-    if [(r["round"], r["rate"], r["app"]) for r in rows] != list(schedule(rounds, opts["rates"], paired, pacers)):
+    if [(r["round"], r["rate"], r["app"]) for r in rows] != list(orders):
         raise ValueError("invalid trial rotation")
     groups = defaultdict(list)
     for row in rows:
         audit(row, opts)
+        if workers:
+            expected = paced_workers.masks(row["app"], cpu_list(opts["cpu"]))
+            if (row["server_masks"] != expected or len(row["worker_ns"]) != len(expected)
+                    or any(type(ns) is not int or ns <= 0 for ns in row["worker_ns"])):
+                raise ValueError("invalid worker measurements")
         if "pacer_cpu" in opts:
             audit_tail(row, opts)
         groups[row["rate"], row["app"]].append(row)
@@ -83,7 +115,9 @@ def render(data):
              f'Host load ranged from {min(loads):.1f} to {max(loads):.1f}.']
     for rate in opts["rates"]:
         lines.extend(["", f"#### {rate:,} scheduled requests per second", ""])
-        if paired or pacers:
+        if workers:
+            lines.extend(worker_rows(groups, rate, rounds))
+        elif paired or pacers:
             headings = "Shared | Split" if pacers else "Default | Recheck"
             lines.extend([f"| Metric | {headings} | Median paired change | Improved pairs |",
                           "|---|---:|---:|---:|---:|"])

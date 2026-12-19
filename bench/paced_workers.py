@@ -76,7 +76,7 @@ def main():
     cases = workload()
     binary = "bazel-bin/examples/rason/rason_server"
     cmds = {"Akashi": [binary], "Rust": [RUST]}
-    info = dict(**environment(), options=vars(args), sha256=executables(cmds), cores=cores, trials=[])
+    info = dict(**environment(), experiment="paced-workers", options=vars(args), sha256=executables(cmds), cores=cores, trials=[])
     for number, rate, mode in orders:
         load1 = os.getloadavg()[0]
         sample = trial(binary, mode, rate, args, cases)
