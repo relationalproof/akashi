@@ -36,6 +36,10 @@ def paired(data):
     loads = [r["load1"] for r in trials]
     yield (f'{sum(r["count"] for r in trials):,} responses in {len(trials)} trials. '
            f'Host load ranged from {min(loads):.1f} to {max(loads):.1f}.')
+    if opts.get("rejected"):
+        if not opts["baseline"]:
+            raise ValueError("invalid comparison for rejected requests")
+        yield "All five POST cases return HTTP 400."
     for peer in peers:
         for client in DRIVERS:
             yield ""

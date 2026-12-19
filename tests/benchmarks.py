@@ -14,7 +14,7 @@ BENCH = Path(__file__).resolve().parents[1] / "bench"
 sys.path.insert(0, str(BENCH))
 import depth
 import rason
-from costs import PEERS, counters, schedule as cost_schedule
+from costs import PEERS, counters, rejected, schedule as cost_schedule
 from cost_report import render as render_cost
 from cross import DRIVERS, schedule as cross_schedule
 from cross_report import render as render_cross, scorecard
@@ -394,6 +394,20 @@ class RasonAdapters(unittest.TestCase):
 
 
 class ServerCosts(unittest.TestCase):
+    def test_rejected_posts(self):
+        cases = rejected()
+        self.assertTrue(all(c["Status"] == 400 for c in cases))
+        self.assertEqual([len(c["JSON"].encode()) for c in cases], [15, 2, 39, 24, 603])
+        self.assertEqual([json.loads(c["Body"])["error"] for c in cases],
+                         ["expected a string", "required field", "duplicate field",
+                          "invalid JSON document", "expected a string"])
+        self.assertEqual(json.loads(cases[2]["JSON"], object_pairs_hook=list),
+                         [("title", "ok"), ("title", "duplicate")])
+        with self.assertRaises(json.JSONDecodeError):
+            json.loads(cases[3]["JSON"])
+        self.assertEqual(len(json.loads(cases[4]["JSON"])["metadata"]), 64)
+
+
     def test_perf_output(self):
         raw = "# measured\n123,,instructions:u,2000,100.00,,\n456,,cycles:u,2001,100.00,,\n"
         self.assertEqual(counters(raw), {"instructions": 123, "cycles": 456})

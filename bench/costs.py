@@ -15,6 +15,21 @@ from run import ROOT, load_client, measure, server
 PEERS = ("Axum", "Ohkami")
 
 
+def rejected():
+    """All responses are 400, with both syntax and schema errors."""
+    boolean = workload()[-1]
+    cases = [boolean]
+    for payload, field, message in [
+        ('{}', 'title', 'required field'),
+        (r'{"title":"ok","\u0074itle":"duplicate"}', 'title', 'duplicate field'),
+        ('{"title":false,"x":[0,]}', '', 'invalid JSON document'),
+        ('{"title":null,"metadata":[' + ','.join(['{"n":42}'] * 64) + ']}', 'title', 'expected a string'),
+    ]:
+        body = json.dumps(dict(error=message, field=field), separators=(",", ":"))
+        cases.append(dict(boolean, JSON=payload, Body=body))
+    return cases
+
+
 def schedule(rounds, baseline):
     peers = ("baseline",) if baseline else PEERS
     if rounds < 1 or rounds % 4:
@@ -77,15 +92,18 @@ def main():
     parser.add_argument("--measure-ms", type=int, default=1000)
     parser.add_argument("--baseline", type=Path)
     parser.add_argument("--candidate", type=Path, help="override the Akashi executable for this experiment")
+    parser.add_argument("--rejected", action="store_true", help="compare two Akashi builds on invalid POST bodies")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     if min(args.warm_ms, args.measure_ms, args.clients) <= 0:
         parser.error("all counts and durations must be positive")
+    if args.rejected and not args.baseline:
+        parser.error("--rejected requires --baseline because server validation policies differ")
     orders = list(schedule(args.rounds, args.baseline))
     binaries = {"baseline": str(args.baseline.resolve())} if args.baseline else {p: COMMANDS[p][0] for p in PEERS}
     binaries["Akashi"] = str(args.candidate.resolve()) if args.candidate else COMMANDS["Akashi"][0]
     info = environment()
-    cases = workload()
+    cases = rejected() if args.rejected else workload()
     trials = []
     with tempfile.TemporaryDirectory() as temp, load_client() as go:
         clients = {"Go": go, "Rust": RUST}
