@@ -9,7 +9,7 @@ from paced import validate
 from paced_report import audit, audit_tail
 from placement import validate_groups
 from timeline import schedule
-from timeline_build import BUILDS
+from timeline_build import BUILDS, SEND
 from timeline_join import SERVICE, STAGES
 
 
@@ -59,26 +59,34 @@ def summary(rows):
             sum(sum(r["before_service_off_ns"]) for r in rows) / pre if pre else 0)
 
 
-def render(captures):
+def validate_captures(captures, *, writes=False):
     groups = []
     cores = {}
     reference = captures[0]
     rows = []
     for data in captures:
         opts = data["options"]
-        check_hashes(data, (*BUILDS, "Rust"))
+        if opts.get("writes", False) is not writes:
+            raise ValueError("unexpected timeline mode")
+        builds = SEND if writes else BUILDS
+        check_hashes(data, (*builds, "Rust"))
         validate(opts, data["cores"])
         groups.append((opts["cpu"], opts["clients_cpu"]))
         cores.update(data["cores"])
         if data["sha256"] != reference["sha256"] or any(
                 opts[k] != reference["options"][k] for k in ("measure_ms", "warm_ms", "clients", "rates", "rounds")):
             raise ValueError("different builds or workloads")
-        if [(r["round"], r["rate"], r["app"]) for r in data["trials"]] != list(schedule(opts["rounds"], opts["rates"])):
+        if [(r["round"], r["rate"], r["app"]) for r in data["trials"]] != list(schedule(opts["rounds"], opts["rates"], writes)):
             raise ValueError("invalid timeline order")
         for row in data["trials"]:
             check(row, opts)
             rows.append(row)
     validate_groups(groups, cores)
+    return rows
+
+
+def render(captures):
+    rows = validate_captures(captures)
     loads = [r["load1"] for r in rows]
     lines = [f'{sum(r["count"] for r in rows):,} measured requests in {len(rows)} trials. '
              f'Host load ranged from {min(loads):.1f} to {max(loads):.1f}. '

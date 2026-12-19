@@ -21,6 +21,7 @@ import transport
 import transport_report
 import timeline_join
 import timeline_report
+import write_report
 import depth
 import paced
 import paced_workers
@@ -523,6 +524,26 @@ class Timeline(unittest.TestCase):
         records[0] = (*records[0][:-1], 0)
         with self.assertRaisesRegex(ValueError, "send interval"):
             measure()
+
+    def test_send_comparisons(self):
+        folder = BENCH / "writes"
+        captures = [json.loads((folder / f"cpu{cpu}.json").read_text()) for cpu in (14, 6)]
+        report = write_report.render(captures)
+        self.assertIn("1,440,000 measured writes", report)
+        for data in captures:
+            self.assertEqual(set(data["sha256"]), {"stream", "direct", "Rust"})
+            for row in data["trials"]:
+                sizes = {k: v["count"] for k, v in row["send"]["sizes"].items()}
+                self.assertEqual(sizes, dict.fromkeys(("125", "141", "153", "1157"), row["count"] // 4))
+        row = captures[0]["trials"][0]
+        send = row["send"]
+        for edit in (dict(off_ns=send["wall_ns"]+1), dict(sizes={}),
+                     dict(worker_tail_ns={**send["worker_tail_ns"], "call": 0})):
+            with self.assertRaises(ValueError):
+                write_report.check({**row, "send": {**send, **edit}})
+        row["app"] = "repeat"
+        with self.assertRaisesRegex(ValueError, "timeline order"):
+            write_report.render(captures)
 
     def test_captured_timelines(self):
         root = BENCH / "timeline"
