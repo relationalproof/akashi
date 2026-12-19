@@ -8,11 +8,13 @@ import time
 from types import SimpleNamespace
 
 import paced
+from cost_report import check_hashes
 from paired import rotation
 from pipeline import SERVERS, eligible, hashes, probe
 from placement import topology, validate_groups
 from posts import COMMANDS, check, environment, workload
 from run import ROOT, server
+from windows_report import audit_window
 
 APPS = {name: SERVERS[name] for name in ("Akashi", "Hono-Node", "Hono-Bun", "Axum-ND", "Ohkami")}
 APPS["Actix Web"] = [*COMMANDS["Actix Web"], "json"]
@@ -30,6 +32,25 @@ def preflight(core, cases):
             results[app] = {str(d): [probe(port, cases, d, i) for i in range(len(cases))] for d in DEPTHS}
         print(app, [d for d in DEPTHS if app in eligible(results, d)], flush=True)
     return results
+
+
+def validate_probes(probes):
+    if list(probes) != list(APPS):
+        raise ValueError("missing or reordered servers")
+    for results in probes.values():
+        if set(results) != set(map(str, DEPTHS)):
+            raise ValueError("missing depth checks")
+        for depth, attempts in results.items():
+            if len(attempts) != len(workload()):
+                raise ValueError("incomplete preflight")
+            for attempt in attempts:
+                n, error = attempt["completed"], attempt["error"]
+                if (type(n) is not int or not 0 <= n <= int(depth)
+                        or (n == int(depth)) != (error is None)
+                        or (error is not None and (not isinstance(error, str) or not error))):
+                    raise ValueError("invalid preflight result")
+    if any("Akashi" not in eligible(probes, d) or len(eligible(probes, d)) < 2 for d in DEPTHS):
+        raise ValueError("need Akashi and at least one peer at each depth")
 
 
 def schedule(groups, probes):
@@ -80,14 +101,28 @@ def order(rows):
     return [(r["round"], r["core"], r["rate"], r["window"], r["app"]) for r in rows]
 
 
+def audit(data, partial=False):
+    validate(data)
+    validate_probes(data["probes"])
+    check_hashes(data, (*APPS, "Rust", "script"))
+    plan = list(schedule(data["groups"], data["probes"]))
+    rows = data["trials"]
+    if order(rows) != (plan[:len(rows)] if partial else plan):
+        raise ValueError("invalid trial order or incomplete rotation")
+    boundaries = data["resumed_after"]
+    if (any(type(n) is not int or not 0 < n <= len(rows) for n in boundaries)
+            or boundaries != sorted(boundaries)):
+        raise ValueError("invalid checkpoint boundary")
+    for row, (_, core, rate, depth, _) in zip(rows, plan):
+        audit_window(row, options(data, core), rate, depth)
+
+
 def restore(saved, data):
     if any(saved[k] != data[k] for k in ("cores", "groups", "kernel", "sha256", "versions", "clients",
                                          "warm_ms", "measure_ms")):
         raise ValueError("checkpoint settings or binaries changed")
+    audit(saved, partial=True)
     rows = saved["trials"]
-    plan = list(schedule(data["groups"], saved["probes"]))
-    if order(rows) != plan[:len(rows)]:
-        raise ValueError("invalid checkpoint order")
     data.update(probes=saved["probes"], trials=rows, resumed_after=[*saved["resumed_after"], len(rows)])
 
 
@@ -112,11 +147,11 @@ def main():
         restore(json.loads(args.checkpoint.read_text()), data)
     else:
         data["probes"] = preflight(groups[0][0], cases)
+    validate_probes(data["probes"])
     plan = list(schedule(groups, data["probes"]))
-    if any("Akashi" not in eligible(data["probes"], d) or len(eligible(data["probes"], d)) < 2 for d in DEPTHS):
-        raise ValueError("need Akashi and at least one peer at each depth")
     for key in plan[len(data["trials"]):]:
         row = trial(data, key, cases)
+        audit_window(row, options(data, key[1]), key[2], key[3])
         data["trials"].append(row)
         print(len(data["trials"]), len(plan), *key, row["p999_us"], row["past_end"], flush=True)
         if args.checkpoint:
@@ -125,6 +160,7 @@ def main():
             temp.replace(args.checkpoint)
     if hashes(APPS) != data["sha256"]:
         raise ValueError("executable changed during comparison")
+    audit(data)
     args.out.write_text(json.dumps(data, indent=2) + "\n")
 
 

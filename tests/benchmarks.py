@@ -43,6 +43,7 @@ import direct_output
 import direct_report
 import paced
 import saturation
+import window_cross
 import windows
 import windows_report
 import windows_probe
@@ -784,6 +785,49 @@ class Balance(unittest.TestCase):
                               [(r, a) for r in (1, 2) for a in balance.BUILDS] * 3)
         with self.assertRaises(ValueError):
             list(balance.schedule(6, [1, 2]))
+
+
+class WindowCross(unittest.TestCase):
+    groups = [["14", "8-13"], ["6", "0-5"]]
+
+    def probes(self):
+        return {name: {str(depth): [dict(completed=depth, error=None) for _ in range(4)]
+                       for depth in window_cross.DEPTHS} for name in window_cross.APPS}
+
+    def test_one_failed_offset_only_excludes_that_window(self):
+        probes = self.probes()
+        probes["Ohkami"]["4"][2] = dict(completed=1, error="timeout")
+        window_cross.validate_probes(probes)
+        trials = list(window_cross.schedule(self.groups, probes))
+        self.assertEqual(len(trials), (36 + 25 + 36) * 4)
+        self.assertEqual({d for _, _, _, d, app in trials if app == "Ohkami"}, {1, 8})
+        for rate, depth in window_cross.CELLS:
+            apps = pipeline.eligible(probes, depth)
+            pairs = []
+            for core, _ in self.groups:
+                names = [a for _, c, r, d, a in trials if (c, r, d) == (core, rate, depth)]
+                for i in range(len(apps)):
+                    self.assertCountEqual(names[i::len(apps)], apps)
+                    order = names[i*len(apps):(i+1)*len(apps)]
+                    self.assertCountEqual(order, apps)
+                    pairs.extend(zip(order, order[1:]))
+            self.assertCountEqual(pairs, [(a, b) for a in apps for b in apps if a != b] * 2)
+
+    def test_invalid_preflight(self):
+        for changes in [dict(completed=0), dict(completed=-1, error="timeout"),
+                        dict(completed=4, error="partial"), dict(completed=2, error="")]:
+            probes = self.probes()
+            probes["Hono-Node"]["4"][0].update(changes)
+            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, "preflight"):
+                window_cross.validate_probes(probes)
+        probes = self.probes()
+        probes["Hono-Node"]["4"] = []
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            window_cross.validate_probes(probes)
+        probes = self.probes()
+        probes["Akashi"]["8"][0] = dict(completed=2, error="timeout")
+        with self.assertRaisesRegex(ValueError, "Akashi"):
+            window_cross.validate_probes(probes)
 
 
 class Windows(unittest.TestCase):
