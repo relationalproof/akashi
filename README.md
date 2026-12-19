@@ -244,7 +244,7 @@ The [six-server report](bench/posts.md) compares Akashi with Hono on Node.js and
 
 Each server handles `POST /v1/users/42/posts/7` without CORS, logging, or request IDs. Three requests out of four return 201. They use a short title, an escaped Unicode title, and a 1 KiB ASCII title. The fourth request sends a boolean title and returns 400.
 
-- [Akashi 1079e32](https://github.com/relationalproof/akashi/commit/1079e32) used `post_json::<CreatePost>` with a syntax check followed by value construction. The [newer decoder](bench/tail/README.md) builds values during the syntax scan.
+- [Akashi 005af48](https://github.com/relationalproof/akashi/commit/005af48) uses `post_json::<CreatePost>`. The [decoder](bench/tail/README.md) builds values during the syntax scan.
 - [Hono](bench/hono.mjs) uses `c.req.json()` and explicit field checks.
 - [Axum](bench/rust/src/bin/akashi-axum.rs), [Ohkami](bench/rust/src/bin/akashi-ohkami.rs), and [Actix Web](bench/rust/src/bin/akashi-actix.rs) each use their own `Json<Value>` extractor and share [validation and response types](bench/rust/src/lib.rs).
 
@@ -254,14 +254,14 @@ The table shows medians across six rounds. See the report for throughput ranges 
 
 | Server | Requests/s at 1 connection | Requests/s at 16 connections | p99 at 16 connections (µs) |
 |---|---:|---:|---:|
-| Ohkami | 40,829.5 | 110,977.0 | 1,204.6 |
-| Akashi | 44,681.5 | 110,601.0 | 1,441.2 |
-| Axum | 45,638.5 | 109,654.8 | 753.8 |
-| Actix Web | 43,727.5 | 108,809.0 | 413.9 |
-| Hono-Bun | 33,854.2 | 89,273.8 | 523.8 |
-| Hono-Node | 30,615.2 | 65,464.5 | 651.1 |
+| Akashi | 60,867.8 | 167,164.5 | 213.0 |
+| Ohkami | 55,762.0 | 164,897.5 | 157.3 |
+| Axum | 46,052.5 | 141,195.2 | 177.8 |
+| Actix Web | 48,538.5 | 123,784.0 | 184.4 |
+| Hono-Bun | 33,866.2 | 102,431.5 | 492.3 |
+| Hono-Node | 34,060.8 | 76,004.8 | 484.5 |
 
-With 16 connections, the top four throughput medians were within 2% of each other and the trial ranges overlapped. Akashi recorded the lowest median p50 latency (100.4 µs) and the highest median p99 latency (1,441.2 µs). Actix Web recorded the lowest median p99 (413.9 µs).
+Akashi had the highest median throughput at both connection counts. With one connection, it led five of six rounds and had the lowest median p99 (28.8 µs). With 16 connections, Akashi and Ohkami each led three rounds. Their throughput ranges overlapped, and the median difference was 1.4%. Ohkami had the lowest median p99 at 157.3 µs, compared with 213.0 µs for Akashi.
 
 The [raw trials](bench/posts.json) include host load, versions, and the measured revision. Each server runs once in each position over six rounds. Shared-host load varies, so check the throughput ranges in the report. These measurements include client and HTTP overhead. They cannot isolate the cost of syntax checking.
 
@@ -270,6 +270,7 @@ Use Go and `taskset` as described above. The [report generator](bench/posts_repo
 ```sh
 make posts ARGS="--out /tmp/posts.json"
 python3 bench/posts_report.py /tmp/posts.json
+python3 bench/posts_report.py /tmp/posts.json --summary
 ```
 
 ### Profiling Akashi
