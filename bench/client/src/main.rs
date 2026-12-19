@@ -1,4 +1,6 @@
 // Independent client for the fixed, length-delimited JSON POST workload.
+mod paced;
+
 use serde::Deserialize;
 use serde_json::json;
 use std::io::{self, Error, ErrorKind, Write};
@@ -24,6 +26,8 @@ struct Config {
     trace: bool,
     #[serde(default)]
     phases: bool,
+    #[serde(default)]
+    rate: Option<u64>,
 }
 
 #[derive(Deserialize)]
@@ -173,7 +177,9 @@ async fn main() -> io::Result<()> {
     {
         return Err(invalid("unsupported benchmark configuration"));
     }
-    if cfg.phases {
+    if let Some(rate) = cfg.rate {
+        paced::run(cfg, rate).await
+    } else if cfg.phases {
         run::<true>(cfg).await
     } else {
         run::<false>(cfg).await
