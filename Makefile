@@ -73,3 +73,7 @@ allocations:
 .PHONY: batches
 batches: build
 	python3 -B bench/batches.py $(ARGS)
+
+.PHONY: phases
+phases:
+	python3 -B bench/phases.py $(ARGS)

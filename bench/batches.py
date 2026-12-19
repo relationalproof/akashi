@@ -20,7 +20,7 @@ def variant(source, size):
     return source.replace(batch, f"const BATCH: usize = {size};").replace(accept, "for _ in 0..64 {")
 
 
-def prepare(folder, size):
+def copy_cli(folder):
     folder.mkdir()
     shutil.copy("BUILD.bazel", folder)
     for tree in ("src", "proofs", "specs", "cli"):
@@ -30,6 +30,10 @@ def prepare(folder, size):
     if deps.count('"//:akashi"') != 1:
         raise ValueError("unexpected CLI dependency")
     cli.write_text(deps.replace('"//:akashi"', f'"//{folder}:akashi"'))
+
+
+def prepare(folder, size):
+    copy_cli(folder)
     runtime = folder / "src/runtime.rt"
     runtime.write_text(variant(runtime.read_text(), size))
 

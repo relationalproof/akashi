@@ -25,7 +25,7 @@ type sample struct {
 type config struct {
 	Port, Clients, WarmMS, MeasureMS int
 	Cases                            []sample
-	Trace                            bool
+	Trace, Phases                    bool
 }
 
 func check(err error) {
@@ -54,6 +54,10 @@ func main() {
 	// both only after all requests finish, keeping trace I/O out of the run.
 	type span [2]int64
 	traces := make([][]span, cfg.Clients)
+	// Phase traces join each socket to its peer by source port. The server
+	// includes warmup requests, so retain the first measured ordinal too.
+	type header [3]int64
+	headers := make([]header, cfg.Clients)
 	var start, end time.Time
 	for i := 0; i < cfg.Clients; i++ {
 		go func(worker int) {
@@ -64,6 +68,9 @@ func main() {
 			reader := bufio.NewReader(conn)
 			samples := make([]int64, 0, 200000/cfg.Clients*cfg.MeasureMS/1000)
 			var spans []span
+			if cfg.Phases {
+				headers[worker][0] = int64(conn.LocalAddr().(*net.TCPAddr).Port)
+			}
 			if cfg.Trace {
 				spans = make([]span, 0, cap(samples))
 			}
@@ -91,6 +98,9 @@ func main() {
 				if !before.Before(start) {
 					ns := after.Sub(before).Nanoseconds()
 					if cfg.Trace {
+						if cfg.Phases && len(spans) == 0 {
+							headers[worker][1] = int64(index - worker - 1)
+						}
 						spans = append(spans, span{before.UnixNano(), ns})
 					} else {
 						samples = append(samples, ns)
@@ -119,7 +129,11 @@ func main() {
 	}
 	if cfg.Trace {
 		out := bufio.NewWriter(os.Stdout)
-		for _, spans := range traces {
+		for worker, spans := range traces {
+			if cfg.Phases {
+				headers[worker][2] = int64(len(spans))
+				check(binary.Write(out, binary.LittleEndian, headers[worker]))
+			}
 			check(binary.Write(out, binary.LittleEndian, spans))
 		}
 		check(out.Flush())
