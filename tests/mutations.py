@@ -25,7 +25,7 @@ GRAMMAR = [
     ("advance", "state == 3 && digit", "state == 2 && digit"),
     ("string_step", "if low { 5 }", "if low { 6 }"),
     ("step", "stack.len() >= 64", "stack.len() > 64"),
-    ("valid", "if mode == 99", "if mode == 98"),
+    ("visit", "if mode == 99", "if mode == 98"),
 ]
 
 PARSER = [

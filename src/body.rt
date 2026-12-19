@@ -58,11 +58,102 @@ pub fn valid_json(input: &[u8]) -> bool {
     std::str::from_utf8(input).is_ok() && crate::grammar::valid(input)
 }
 
-fn parse(input: &[u8]) -> Result<Json<'_>, &'static str> {
-    if !valid_json(input) { return Err("invalid JSON document"); }
-    decode(input)
+// The active container stays inline. Only nested values need a parent stack.
+enum Frame<'a> {
+    Root,
+    Array(Vec<Json<'a>>),
+    Object(Vec<(Cow<'a, str>, Json<'a>)>, Option<Cow<'a, str>>),
 }
 
+struct Builder<'a> {
+    bytes: &'a [u8],
+    parents: Vec<Frame<'a>>,
+    frame: Frame<'a>,
+    result: Option<Json<'a>>,
+    failed: bool,
+}
+
+impl<'a> Builder<'a> {
+    fn push(&mut self, value: Json<'a>) -> Option<()> {
+        match &mut self.frame {
+            Frame::Root => self.result = Some(value),
+            Frame::Array(items) => items.push(value),
+            Frame::Object(fields, key) => fields.push((key.take()?, value)),
+        }
+        Some(())
+    }
+
+    fn accept(&mut self, kind: u8, start: usize, end: usize, escaped: bool) -> Option<()> {
+        let raw = self.bytes.get(start..end)?;
+        match kind {
+            b'[' | b'{' => {
+                let next = if kind == b'[' {
+                    Frame::Array(Vec::new())
+                } else {
+                    Frame::Object(Vec::new(), None)
+                };
+                let old = std::mem::replace(&mut self.frame, next);
+                if !matches!(old, Frame::Root) { self.parents.push(old); }
+                Some(())
+            }
+            b']' | b'}' => {
+                let parent = self.parents.pop().unwrap_or(Frame::Root);
+                let value = match std::mem::replace(&mut self.frame, parent) {
+                    Frame::Array(items) if kind == b']' => Json::Array(items),
+                    Frame::Object(fields, None) if kind == b'}' => Json::Object(fields),
+                    _ => return None,
+                };
+                self.push(value)
+            }
+            b'"' => {
+                let text = if escaped {
+                    Reader { input: raw, pos: 0 }.string().ok()?
+                } else {
+                    let inner = raw.strip_prefix(b"\"")?.strip_suffix(b"\"")?;
+                    Cow::Borrowed(std::str::from_utf8(inner).ok()?)
+                };
+                if let Frame::Object(_, key) = &mut self.frame {
+                    if key.is_none() {
+                        *key = Some(text);
+                        return Some(());
+                    }
+                }
+                self.push(Json::String(text))
+            }
+            0 => {
+                let value = match *raw.first()? {
+                    b'n' => Json::Null,
+                    b't' => Json::Bool(true),
+                    b'f' => Json::Bool(false),
+                    _ => Json::Number(Cow::Borrowed(std::str::from_utf8(raw).ok()?)),
+                };
+                self.push(value)
+            }
+            _ => None,
+        }
+    }
+}
+
+impl crate::grammar::Sink for Builder<'_> {
+    fn token(&mut self, kind: u8, start: usize, end: usize, escaped: bool) {
+        if !self.failed && self.accept(kind, start, end, escaped).is_none() {
+            self.failed = true;
+        }
+    }
+}
+
+fn parse(input: &[u8]) -> Result<Json<'_>, &'static str> {
+    let mut builder = Builder {
+        bytes: input, parents: Vec::new(), frame: Frame::Root, result: None, failed: false,
+    };
+    if !crate::grammar::visit(input, &mut builder) || builder.failed {
+        return Err("invalid JSON document");
+    }
+    builder.result.ok_or("invalid JSON document")
+}
+
+// Keep the original recursive descent decoder as an independent test oracle.
+#[cfg(test)]
 fn decode(input: &[u8]) -> Result<Json<'_>, &'static str> {
     let mut reader = Reader { input, pos: 0 };
     let value = reader.value(0)?;
@@ -76,6 +167,7 @@ impl<'a> Reader<'a> {
         self.input.get(self.pos).copied()
     }
 
+    #[cfg(test)]
     fn take(&mut self, byte: u8) -> bool {
         if self.peek() != Some(byte) { return false; }
         self.pos += 1;
@@ -88,10 +180,12 @@ impl<'a> Reader<'a> {
         Ok(())
     }
 
+    #[cfg(test)]
     fn space(&mut self) {
         while matches!(self.peek(), Some(b' ' | b'\t' | b'\r' | b'\n')) { self.pos += 1; }
     }
 
+    #[cfg(test)]
     fn value(&mut self, depth: usize) -> Result<Json<'a>, &'static str> {
         self.space();
         match self.peek() {
@@ -136,6 +230,7 @@ impl<'a> Reader<'a> {
         }
     }
 
+    #[cfg(test)]
     fn digits(&mut self) -> Result<(), &'static str> {
         let start = self.pos;
         while let Some(byte) = self.peek() {
@@ -146,6 +241,7 @@ impl<'a> Reader<'a> {
         Ok(())
     }
 
+    #[cfg(test)]
     fn number(&mut self) -> Result<Json<'a>, &'static str> {
         let start = self.pos;
         self.take(b'-');
@@ -245,7 +341,7 @@ fn syntax_matches_decoder() {
         for i in 0..source.len() {
             for b in 0..=255u8 {
                 bytes[i] = b;
-                assert_eq!(valid_json(&bytes), decode(&bytes).is_ok());
+                compare_decoders(&bytes);
             }
             bytes[i] = source[i];
         }
@@ -302,7 +398,7 @@ fn stream_delimiters_match_decoder() {
             for c in atoms {
                 for d in atoms {
                     let input = format!("{a}{b}{c}{d}");
-                    assert_eq!(valid_json(input.as_bytes()), decode(input.as_bytes()).is_ok());
+                    compare_decoders(input.as_bytes());
                 }
             }
         }
@@ -311,4 +407,48 @@ fn stream_delimiters_match_decoder() {
     assert!(valid_json(wide.as_bytes()));
     let invalid = format!("[{}]", "0,".repeat(32000));
     assert!(!valid_json(invalid.as_bytes()));
+}
+
+#[cfg(test)]
+fn same_value(left: &Json, right: &Json) -> bool {
+    match (left, right) {
+        (Json::Null, Json::Null) => true,
+        (Json::Bool(x), Json::Bool(y)) => x == y,
+        (Json::String(x), Json::String(y)) | (Json::Number(x), Json::Number(y)) => x.as_ref() == y.as_ref(),
+        (Json::Array(xs), Json::Array(ys)) => xs.len() == ys.len()
+            && xs.iter().zip(ys.iter()).all(|(x, y)| same_value(x, y)),
+        (Json::Object(xs), Json::Object(ys)) => xs.len() == ys.len()
+            && xs.iter().zip(ys.iter()).all(|(x, y)| x.0.as_ref() == y.0.as_ref() && same_value(&x.1, &y.1)),
+        _ => false,
+    }
+}
+
+#[cfg(test)]
+fn compare_decoders(bytes: &[u8]) {
+    let expected = decode(bytes);
+    assert_eq!(valid_json(bytes), expected.is_ok());
+    match (expected, parse(bytes)) {
+        (Err(_), Err(_)) => {}
+        (Ok(a), Ok(b)) => assert!(same_value(&a, &b)),
+        _ => panic!("different JSON acceptance"),
+    }
+}
+
+#[test]
+fn streamed_values() {
+    for doc in [
+        "{\"x\":[{},[],true,false,null,-12.300e-4],\"x\":1,\"\\u0078\":\"台灣\"}",
+        "[{\"a\":{\"b\":null},\"c\":0},{\"d\":[\"\",\"a\\tb\",\"\\uD83D\\uDE00\"]}]",
+        " { \"key\" : [ [ [ \"\\\\\" ] ], {\"a\":1} ], \"key\": \"\\u0000\" } ",
+        "{\"x\": 2} []", "true false", "123e-",
+    ] {
+        compare_decoders(doc.as_bytes());
+    }
+    for depth in [1, 32, 64, 65] {
+        let input = format!("{}true{}", "{\"nested\":".repeat(depth), "}".repeat(depth));
+        compare_decoders(input.as_bytes());
+    }
+    for bytes in [b"\"\xff\"".as_slice(), b"{\"a\\n\xff\":2}".as_slice(), b"[123,\xff]".as_slice()] {
+        compare_decoders(bytes);
+    }
 }

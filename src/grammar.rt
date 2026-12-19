@@ -131,10 +131,30 @@ fn flush(bytes: &[u8], stack: Vec<u8>, state: u8) -> Option<(Vec<u8>, u8)>
     step(stack, state, 0)
 }
 
+// The sink cannot influence acceptance. A consumer must discard partial
+// output if the scan subsequently fails.
+pub trait Sink {
+    fn token(&mut self, kind: u8, begin: usize, end: usize, escaped: bool);
+}
+
+#[derive(Copy, Clone)]
+struct Ignore;
+impl Sink for Ignore {
+    #[total]
+    fn token(&mut self, _: u8, _: usize, _: usize, _: bool) {}
+}
+
+#[total]
+pub fn valid(bytes: &[u8]) -> bool
+    ensures { result ≡ json.valid bytes.now }
+{
+    visit(bytes, &mut Ignore)
+}
+
 // Feed each recognized token to the structural automaton immediately. Only
 // the closing delimiters of currently open containers need storage.
 #[total]
-pub fn valid(bytes: &[u8]) -> bool
+pub fn visit<S: Sink>(bytes: &[u8], sink: &mut S) -> bool
     ensures { result ≡ json.valid bytes.now }
 {
     let mut stack = Vec::new();
@@ -142,10 +162,14 @@ pub fn valid(bytes: &[u8]) -> bool
     let mut n = 0;
     let mut start = 0;
     let mut mode = 0;
+    let mut quote = 0;
+    let mut escaped = false;
     for &byte in bytes {
         if mode != 0 {
             mode = string_step(mode, byte);
             if mode == 99 { return false; }
+            if mode == 0 { sink.token(34, quote, n + 1, escaped); }
+            if mode == 2 { escaped = true; }
             start = n + 1;
             n += 1;
             continue;
@@ -153,14 +177,21 @@ pub fn valid(bytes: &[u8]) -> bool
         if space(byte) || marker(byte) {
             let Some((next, control)) = flush(bytes.split_at(n).0.split_at(start).1, stack, state)
                 else { return false; };
+            if start < n { sink.token(0, start, n, false); }
             stack = next;
             state = control;
             if marker(byte) {
                 let Some((next, control)) = step(stack, state, byte) else { return false; };
                 stack = next;
                 state = control;
+                if byte == 34 {
+                    quote = n;
+                    escaped = false;
+                    mode = 1;
+                } else if byte != 44 && byte != 58 {
+                    sink.token(byte, n, n + 1, false);
+                }
             }
-            if byte == 34 { mode = 1; }
             start = n + 1;
         }
         n += 1;
@@ -168,6 +199,7 @@ pub fn valid(bytes: &[u8]) -> bool
     if mode != 0 { return false; }
     let Some((next, control)) = flush(bytes.split_at(n).0.split_at(start).1, stack, state)
         else { return false; };
+    if start < n { sink.token(0, start, n, false); }
     next.is_empty() && control == 5
 }
 
