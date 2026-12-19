@@ -269,3 +269,23 @@ pub fn head(bytes: &[u8]) -> Option<(Method, &[u8], bool, Option<usize>)>
         Some((close, size)) => Some((method, path, close, size)),
     }
 }
+
+#[derive(Copy, Clone)]
+pub enum Frame { Pending, TooLarge, Ready(usize) }
+
+// offset includes the empty line. A complete frame consumes exactly the
+// declared length, leaving subsequent pipelined bytes untouched.
+#[total]
+pub fn frame(available: usize, offset: usize, size: usize) -> Frame
+    ensures {
+        result ≡ cond (ltb 65536 size) types.TooLarge
+            (cond (leb (offset + size) available) (types.Ready (offset + size)) types.Pending)
+    }
+    ensures bound { (n : ℕ) → result ≡ types.Ready n → (offset ≤ n) × (n ≤ available) }
+{
+    if size > 65536 { return Frame::TooLarge; }
+    if offset > available || size > available - offset {
+        return Frame::Pending;
+    }
+    Frame::Ready(offset + size)
+}

@@ -7,13 +7,21 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 BAZEL = os.environ.get("BAZEL", "../rattle/rattle/build/bazel")
-MUTATIONS = [
+ROUTER = [
     ("partition", "i >= prefix.len() || right(prefix, i, mask) == side", "right(prefix, i, mask) == side"),
     ("build", "Box::new(left), Box::new(right)", "Box::new(right), Box::new(left)"),
     ("search", "return search(high, path);", "return search(left, path);"),
     ("accepts", "!rest.is_empty() && segment(rest)", "segment(rest)"),
     ("lookup", "let start = if n < path.len() { n + 1 } else { n };", "let start = n;"),
     ("lookup", "if matches(path, prefix, kind) {", "if id != 3 && matches(path, prefix, kind) {"),
+]
+
+PARSER = [
+    ("boundary", "state == 4", "state == 3"),
+    ("request_line", "cut(target, b'?').0", "target"),
+    ("apply", "host || value.is_empty()", "value.is_empty()"),
+    ("decimal", "value * 10", "value * 9"),
+    ("frame", "size > available - offset", "size >= available - offset"),
 ]
 
 
@@ -26,21 +34,26 @@ def main():
         shutil.copy("BUILD.bazel", pkg)
         build = [BAZEL, "build", f"//{pkg.name}:akashi"]
         subprocess.run(build, check=True)
-        source = pkg / "src/router.rt"
-        original = source.read_text()
-        for function, before, after in MUTATIONS:
-            if original.count(before) != 1:
-                raise ValueError(f"Missing mutation site: {before}")
-            source.write_text(original.replace(before, after))
-            result = subprocess.run(build, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-            # The build case has an explicit AnTT proof, not an auto-generated goal.
-            rejected = f"`router-{function}` has goals" in result.stdout
-            if function == "build":
-                rejected = all(token in result.stdout for token in
-                               ("proofs/Lib.antt", "`grind` found no proof", "run (router-Tree-make-Fork"))
-            if not result.returncode or not rejected:
-                raise RuntimeError(f"Unexpected verdict for {after}\n{result.stdout}")
-            print(f"Rejected in {function}: {after}")
+        for module, mutations in [("router", ROUTER), ("parser", PARSER)]:
+            mutate(pkg / f"src/{module}.rt", mutations, build)
+
+
+def mutate(source, mutations, build):
+    original = source.read_text()
+    for function, before, after in mutations:
+        if original.count(before) != 1:
+            raise ValueError(f"Missing mutation site: {before}")
+        source.write_text(original.replace(before, after))
+        result = subprocess.run(build, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        # The build case has an explicit AnTT proof, not an auto-generated goal.
+        rejected = f"`{source.stem}-{function}` has goals" in result.stdout
+        if function == "build":
+            rejected = all(token in result.stdout for token in
+                           ("proofs/Lib.antt", "`grind` found no proof", "run (router-Tree-make-Fork"))
+        if not result.returncode or not rejected:
+            raise RuntimeError(f"Unexpected verdict for {after}\n{result.stdout}")
+        print(f"Rejected in {function}: {after}")
+    source.write_text(original)
 
 
 if __name__ == "__main__":

@@ -215,3 +215,14 @@ fn parsed_headers() {
         assert!(head(bytes.as_bytes()).is_none());
     }
 }
+
+#[test]
+fn frame_boundaries() {
+    use parser::{frame, Frame};
+    assert!(matches!(frame(7, 8, 0), Frame::Pending));
+    assert!(matches!(frame(9, 8, 2), Frame::Pending));
+    assert!(matches!(frame(20, 8, 2), Frame::Ready(10)));
+    assert!(matches!(frame(65544, 8, 65536), Frame::Ready(65544)));
+    assert!(matches!(frame(65545, 8, 65537), Frame::TooLarge));
+    assert!(matches!(frame(usize::MAX, usize::MAX, 1), Frame::Pending));
+}
