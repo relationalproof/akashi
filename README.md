@@ -197,7 +197,7 @@ Rattle checks the total functions and their [loop invariants](proofs/Invariants.
 
 **Use only with trusted local traffic.** Rattle is a research preview. Akashi does not provide TLS or full HTTP conformance.
 
-The [runtime](src/runtime.rt) uses 1–64 workers, one by default. Each worker has a loopback listener, an epoll instance, and its own connection table. Linux distributes connections using SO_REUSEPORT. A blocked writer retains unsent bytes and pauses reads. Workers check for 10 seconds of inactivity once per second and reject client descriptors at or above 4096.
+The [runtime](src/runtime.rt) uses 1–64 workers, one by default. Each worker has a loopback listener, an epoll instance, and its own connection table. Linux distributes connections using SO_REUSEPORT. A blocked writer retains unsent bytes and pauses reads. Each worker records successful reads and writes at the end of the current epoll batch. Readiness alone does not refresh an idle connection. Workers check for 10 seconds of inactivity once per second and reject client descriptors at or above 4096. A slow handler can delay the timestamp for other connections in its batch.
 
 Each connection keeps its own [decoder](src/http.rt). It scans only newly arrived bytes for the end of the header block. The parser borrows field names, values, and connection tokens directly from the input buffer without heap allocation. When a body arrives in fragments, the decoder retains offsets into that buffer. Buffer growth, decoded query values, collections, and responses can still allocate. The decoder resets before dispatching the next pipelined request. Tests cover the integration of the scanner and body framing with the socket loop.
 
@@ -274,6 +274,8 @@ python3 bench/posts_report.py /tmp/posts.json --summary
 ```
 
 ### Profiling Akashi
+
+The [epoll experiments](bench/epoll/README.md) compare four builds across two 12-round rotations. Akashi now shares a clock reading across each batch of active connections. Against Ohkami, the new build recorded lower p99 in five of ten pairs. The six-server table above predates this runtime change.
 
 The [streaming JSON report](bench/tail/README.md) compares `005af48` with poc.4. For in-process echo requests, median paired CPU time fell 20.6% for an escaped Unicode title and 23.5% for a 1 KiB ASCII title. HTTP throughput and p99 showed mixed results. Use `make tail` to trace slow requests and `make allocations` to check [heap requests](bench/tail/README.md#heap-allocations-per-echo-request).
 

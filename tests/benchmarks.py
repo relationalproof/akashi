@@ -209,18 +209,28 @@ class JsonProfiles(unittest.TestCase):
     def test_ohkami_comparisons(self):
         def digests(name):
             return json.loads((BENCH / f"epoll/{name}.json").read_text())["sha256"]
-        first, last = digests("ohkami-before"), digests("ohkami-edge")
+        first = digests("ohkami-before")
         variants = digests("rotation")
-        self.assertEqual(first["baseline"], last["baseline"])
+        self.assertEqual(variants, digests("repeat"))
         self.assertEqual(first["current"], variants["baseline"])
-        self.assertEqual(last["current"], variants["edge"])
         self.assertEqual(digests("clock")["current"], variants["clock"])
+        for name in ("edge", "clock"):
+            comparison = digests(f"ohkami-{name}")
+            self.assertEqual(first["baseline"], comparison["baseline"])
+            self.assertEqual(comparison["current"], variants[name])
+
+    def test_epoll_report(self):
+        report = (BENCH / "epoll/README.md").read_text()
+        for name in ("rotation", "repeat", "ohkami-clock"):
+            data = json.loads((BENCH / f"epoll/{name}.json").read_text())
+            self.assertIn("\n".join(paired_rows(data)), report)
 
     def test_scheduler_accounting(self):
         for filename in ("profile-json.json", "profile.json", "tail/profile.json",
                          "tail/poll-experiment.json", "tail/syntax-only.json", "tail/plain-profile.json",
                          "tail/reserved-profile.json", "epoll/ohkami-before.json", "epoll/clock.json",
-                         "epoll/edge.json", "epoll/rotation.json", "epoll/ohkami-edge.json"):
+                         "epoll/edge.json", "epoll/rotation.json", "epoll/ohkami-edge.json",
+                         "epoll/ohkami-clock.json", "epoll/repeat.json"):
             data = json.loads((BENCH / filename).read_text())
             variants = [v.split("=", 1)[0] for v in data["options"].get("variant", [])]
             self.assertEqual(len(list(paired_rows(data))), 4 * (1 + len(variants)))
