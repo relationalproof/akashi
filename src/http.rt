@@ -428,3 +428,23 @@ fn direct_json_custom_headers_and_bodyless_statuses() {
         }
     }
 }
+
+#[test]
+fn invalid_direct_header_recovers_with_one_owned_reply() {
+    let mut app = crate::App::new();
+    app.post_json_into("/safe", &[], |c, out| {
+        out.send_or_else(200, &[("ignored", "field")], Some(("Connection", "close")), |reason| {
+            assert_eq!(reason, "server-managed response header");
+            c.json_error("", "invalid header")
+        })
+    });
+    let service = app.compile();
+    let input = b"POST /safe HTTP/1.1\r\nHost: x\r\nContent-Length: 0\r\n\r\n";
+    let mut out = Vec::new();
+    assert_eq!(Decoder::new().consume(&service, input, &mut out).unwrap(), (input.len(), false));
+    let response = service.request(Method::Post, "/safe", &[]);
+    assert_eq!(response.status, 400);
+    let mut expected = Vec::new();
+    write_response(&mut expected, response, false).unwrap();
+    assert_eq!(out, expected);
+}

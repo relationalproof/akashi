@@ -22,6 +22,8 @@ pub struct JsonOutput<'a>(Option<(&'a mut Vec<u8>, bool)>);
 pub struct JsonReply(Option<Response>);
 
 impl JsonOutput<'_> {
+    /// Emit one string-valued JSON object and at most one checked header.
+    /// An invalid header leaves the output untouched.
     pub fn send(self, status: u16, fields: &[(&str, &str)], header: Option<(&str, &str)>)
         -> Result<JsonReply, &'static str> {
         if let Some((out, close)) = self.0 {
@@ -36,6 +38,16 @@ impl JsonOutput<'_> {
         }
     }
 
+    /// Recover from an invalid dynamic header with an ordinary response.
+    pub fn send_or_else(self, status: u16, fields: &[(&str, &str)], header: Option<(&str, &str)>,
+        fallback: impl FnOnce(&'static str) -> Response) -> JsonReply {
+        match self.send(status, fields, header) {
+            Ok(reply) => reply,
+            Err(reason) => JsonReply(Some(fallback(reason))),
+        }
+    }
+
+    /// Return an owned response when the handler needs other response features.
     pub fn response(self, response: Response) -> JsonReply {
         JsonReply(Some(response))
     }
