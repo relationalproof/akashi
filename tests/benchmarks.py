@@ -166,6 +166,40 @@ class Backfill(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "workload"):
             direct_report.replay(first, second)
 
+    def test_published_tables_and_reference_server(self):
+        report = (self.folder / "README.md").read_text()
+        tables = direct_report.tables(self.folder, backfill=True)
+        self.assertEqual(list(tables), ["heap", "cpu", "replay", "timing", "paired", "peers"])
+        for table in tables.values():
+            self.assertIn(table, report)
+        self.assertIn("30 of 32 short pairs", tables["paired"])
+        self.assertIn("across pairs was -3.8%", tables["paired"])
+        stock = self.load("private8")
+        old = json.loads((BENCH / "direct-output/final-stock.json").read_text())
+        self.assertEqual(stock["sha256"]["baseline"], old["sha256"]["Akashi"])
+        for key in ("inputs_sha256", "matches"):
+            self.assertEqual(stock[key], old[key])
+        options = self.load("peers")["options"]
+        self.assertEqual([options[k] for k in ("clients", "warm_ms", "measure_ms", "rounds")],
+                         [32, 400, 1000, 6])
+        self.assertEqual([options["cpu"], options["clients_cpu"]], self.load("timing")["groups"][0])
+
+    def test_reports_reject_unrelated_servers(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            for file in self.folder.glob("*.json"):
+                (folder / file.name).write_bytes(file.read_bytes())
+            peers = self.load("peers")
+            peers["sha256"]["Akashi"] = self.load("private8")["sha256"]["baseline"]
+            (folder / "peers.json").write_text(json.dumps(peers))
+            with self.assertRaisesRegex(ValueError, "same stock server"):
+                direct_report.tables(folder, backfill=True)
+            wide = self.load("borrowed16")
+            wide["matches"]["201"] += 1
+            (folder / "borrowed16.json").write_text(json.dumps(wide))
+            with self.assertRaisesRegex(ValueError, "inconsistent equivalence"):
+                direct_report.tables(folder, backfill=True)
+
 
 class ResponseEncoding(unittest.TestCase):
     folder = BENCH / "response"

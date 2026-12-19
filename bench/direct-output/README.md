@@ -1,5 +1,7 @@
 # Direct JSON responses
 
+This study covers the original two-pass writer in [poc.28](https://github.com/relationalproof/akashi/tree/v0.1.0-poc.28). Use that tag to reproduce these measurements. The [single-pass follow-up](../backfill/README.md) compares the two implementations.
+
 **The warmed response writer made zero heap allocations and zero resizes in all 12 observed sends.** Three of four cases also had zero allocations across the entire in-process request, including HTTP parsing, routing, validation, and response encoding. The escaped Unicode title still needed one allocation and two resizes before the send began.
 
 The [Rason example](../../examples/rason/src/main.rt) opts into this API. Existing handlers can continue returning an owned `Response`. In our [loopback comparison](#http-over-loopback), fewer allocations did not produce a consistent throughput gain. No sustained run reached two million responses in a full second.

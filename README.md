@@ -192,7 +192,7 @@ app.post_json_into("/echo/:id", &[], |c, out| {
 
 `out.send(status, fields, header)` consumes the destination. It accepts one optional checked header. Use `out.send_or_else(..., fallback)` for a dynamic header that may fail validation, or `out.response(response)` for an ordinary response with more headers. HTTP routes without middleware can write directly into the current output buffer. In-process requests and routes with middleware still produce an owned `Response` that middleware can inspect or modify.
 
-The [Rason example](examples/rason/src/main.rt) uses `post_text_into` and `TextWriter` to write borrowed text before it expires. The [allocation study](bench/direct-output/README.md) covers warm buffers, payload escaping, and the cost of computing Content-Length before writing.
+The [Rason example](examples/rason/src/main.rt) uses `post_text_into` and `TextWriter` to write borrowed text before it expires. The [single-pass writer](bench/backfill/README.md) uses slice lengths to predict Content-Length, scans the strings once, and corrects the header if escaping adds bytes. When the byte count needs another decimal digit, the writer shifts the body one byte. A growing output buffer can allocate.
 
 ### Optional Rason decoder
 
@@ -431,7 +431,11 @@ In a [follow-up with adaptive reads](bench/adaptive/README.md), all four builds,
 
 The [response writer comparison](bench/response/README.md) found 17.8% lower paired CPU time for building and encoding JSON responses in isolation. At depth 32 the short HTTP trials showed 1.3% to 8.2% higher paired throughput across two server CPUs and two socket policies. Single-request results varied by CPU and run. No sustained trial reached two million responses per second.
 
-The [direct JSON output study](bench/direct-output/README.md) measured zero allocations or resizes in 12 warmed sends. Decoding escaped text still allocated. Paired CPU time per complete in-process request increased by 0.3% to 6.3% across four cases. Across 72 HTTP trials against poc.27, the new path showed no consistent throughput gain. Direct output is opt-in.
+The [poc.28 two-pass JSON study](bench/direct-output/README.md) measured zero allocations or resizes in 12 warmed sends. Decoding escaped text still allocated. Paired CPU time per complete in-process request increased by 0.3% to 6.3% across four cases. Across 72 HTTP trials against poc.27, the new path showed no consistent throughput gain. Direct output is opt-in.
+
+With [single-pass JSON encoding](bench/backfill/README.md), server CPU time per request fell in 30 of 32 short HTTP pairs against poc.28. The median reduction was 3.8%. Throughput varied by CPU and socket policy. All 18 observed warmed sends avoided allocations and resizes, including six where escaping added a decimal digit to Content-Length.
+
+In the [32-connection comparison](bench/backfill/README.md#framework-comparison), Akashi had the highest median JSON POST throughput among six server configurations with both load clients. Actix Web had the lowest median p99 with Go and Ohkami had the lowest with Rust. The results cover one busy loopback host.
 
 ### Socket setup and buffer reuse
 
