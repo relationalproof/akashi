@@ -67,21 +67,56 @@ Use the port printed by this process. The demo keeps no persistent state.
 
 - [App](src/app.rt) accepts static patterns and function pointers, including closures without captures. Invalid patterns panic during registration.
 - A trailing `:id` captures one nonempty segment. A trailing `/*` captures the remaining path, including an empty suffix. For example, `/users/*` matches `/users` and `/users/` but excludes `/usersX`. Read the capture with `c.param("*")`.
-- The HTTP layer removes the query string and preserves percent encoding. Each method has its own route table. The first matching route for that method wins. Handlers can read `c.method` and the raw bytes in `c.body`.
+- The router matches the path without the query string and preserves percent encoding. Each method has its own route table. The first matching route for that method wins. Handlers can read `c.method` and the raw bytes in `c.body`.
 - Global middleware runs in registration order, including on 404 responses. Calling `next.run(c)` consumes the continuation. Return a response directly to skip subsequent middleware and the handler.
 - The [JSON helper](src/json.rt) encodes objects with string keys and values. It escapes quotes, backslashes, and control characters.
+
+### Request data
+
+Try the demo's grouped route with the port printed by the CLI.
+
+```sh
+curl -H 'X-Request-ID: demo' 'http://127.0.0.1:12345/v1/items/42?q=A+B%26C&tag=x&tag=y'
+```
+
+The response is `{"id":"42","q":"A B&C","tags":"2","request_id":"demo"}`. Add `-H 'X-Demo-Block: yes'` to get a 403 from the group's middleware.
+
+| Context API | Behavior |
+|---|---|
+| `c.path` | Full path, including the group prefix |
+| `c.raw_query` | Borrowed text after the first `?`, empty when absent |
+| `c.query("q")` | First decoded value as `Option<String>` |
+| `c.queries("tag")` | All decoded values in order as `Vec<String>` |
+| `c.header("X-Request-ID")` | First value as a borrowed `Option<&str>`, ignoring ASCII case in the name |
+| `c.headers("X-Tag")` | All matching values in order as `Vec<&str>`, preserving commas within a field |
+
+[Query lookup](src/query.rt) is case-sensitive. Keys and values use form-style decoding, so `+` becomes a space and `%2B` becomes a literal plus. A key without a value yields an empty string. Malformed escapes stay literal. If decoding produces invalid UTF-8, the entire component keeps its original spelling. Both `service.dispatch` and `service.request` accept paths with queries. Direct calls supply no HTTP headers.
+
+### Route groups
+
+```rust
+app.group("/v1", |api| {
+    api.group("/users", |users| {
+        users.get("/:id", |c| c.text(c.param("id").unwrap()));
+    });
+});
+```
+
+This registers `GET /v1/users/:id`. Use literal prefixes with a leading slash and no trailing slash, empty segments, query string, or captures. A route of `/` in the `/v1` group matches `/v1/`. Nested groups inherit their parents' middleware. Middleware runs from the root to the winning group, and only global middleware runs for unmatched requests.
+
+Each group has a radix tree per method. Dispatch checks group prefixes in a linear pass and chooses the earliest registered match across all matching groups, including the root. `service.tree(method)` exposes only the root group's tree for router benchmarks.
 
 ## What the proofs cover
 
 | Component | Checked property |
 |---|---|
 | [Radix router](src/router.rt) | Building and searching the index preserves the [linear specification](specs/Lib.antt) for arbitrary typed route tables, paths, and depth limits. |
-| [HTTP parser](src/parser.rt) | The head boundary, request line, header fields, and decimal lengths follow the [AnTT byte-level specification](specs/Http.antt). After an incomplete scan, resuming from the returned delimiter state preserves the boundary for any suffix. |
+| [HTTP parser](src/parser.rt) | The head boundary, path and query split, header fields, ASCII case comparisons, and decimal lengths follow the [AnTT byte-level specification](specs/Http.antt). After an incomplete scan, resuming from the returned delimiter state preserves the boundary for any suffix. |
 | Body framing | A ready frame ends at the header offset plus the declared body length, within the available bytes. Incomplete and oversized frames are distinct. |
 
 The [partition proof](proofs/Lib.antt) shows that every matching prefix agrees with the request at each constrained bit. Short prefixes stay in both branches. The router falls back to a linear scan for small leaves, excessive duplication, indistinguishable prefixes, or exhausted depth. The default depth limit is 64.
 
-Rattle checks the total functions and their [loop invariants](proofs/Invariants.antt) under its toolchain and resource assumptions. The specifications describe a subset of HTTP/1.1. Pattern registration, middleware, response encoding, socket I/O, and scheduling rely on tests for functional correctness.
+Rattle checks the total functions and their [loop invariants](proofs/Invariants.antt) under its toolchain and resource assumptions. The specifications describe a subset of HTTP/1.1. Pattern registration, selection across groups, query decoding, context accessors, middleware, response encoding, socket I/O, and scheduling rely on tests for functional correctness.
 
 ## Scope
 
@@ -89,7 +124,7 @@ Rattle checks the total functions and their [loop invariants](proofs/Invariants.
 
 The [runtime](src/runtime.rt) uses 1–64 workers, one by default. Each worker has a loopback listener, an epoll instance, and its own connection table. Linux distributes connections using SO_REUSEPORT. A blocked writer retains unsent bytes and pauses reads. Workers check for 10 seconds of inactivity once per second and reject client descriptors at or above 4096.
 
-Each connection keeps its own [decoder](src/http.rt). It scans only newly arrived header bytes. If the body arrives in fragments, it saves the parsed method, path, connection policy, and framing information until the body is complete. The decoder resets before dispatching the next pipelined request. Tests cover the integration of the scanner and body framing with the socket loop.
+Each connection keeps its own [decoder](src/http.rt). It scans only newly arrived bytes for the end of the header block. The parser borrows field names, values, and connection tokens directly from the input buffer without heap allocation. When a body arrives in fragments, the decoder retains offsets into that buffer. Buffer growth, decoded query values, collections, and responses can still allocate. The decoder resets before dispatching the next pipelined request. Tests cover the integration of the scanner and body framing with the socket loop.
 
 The HTTP layer supports HTTP/1.1 keep-alive and pipelining with these limits.
 
