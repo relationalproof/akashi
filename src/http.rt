@@ -145,14 +145,29 @@ fn write_response(out: &mut Vec<u8>, response: Response, close: bool) -> io::Res
     }
     if response.header("content-type").is_none() {
         if response.is_json {
-            out.extend_from_slice(b"Content-Type: application/json\r\n");
+            out.extend_from_slice(b"Content-Type: application/json\r\nContent-Length: ");
         } else {
-            out.extend_from_slice(b"Content-Type: text/plain; charset=UTF-8\r\n");
+            out.extend_from_slice(b"Content-Type: text/plain; charset=UTF-8\r\nContent-Length: ");
         }
+    } else {
+        out.extend_from_slice(b"Content-Length: ");
     }
-    write!(out, "Content-Length: {}\r\n\r\n", body.len())?;
+    write_length(out, body.len());
     out.extend_from_slice(body);
     Ok(())
+}
+
+fn write_length(out: &mut Vec<u8>, mut length: usize) {
+    // A 64-bit byte count takes at most 20 decimal digits.
+    let mut tail = *b"00000000000000000000\r\n\r\n";
+    let mut start = tail.len() - 4;
+    loop {
+        start -= 1;
+        tail[start] = b'0' + (length % 10) as u8;
+        length /= 10;
+        if length == 0 { break; }
+    }
+    out.extend_from_slice(&tail[start..]);
 }
 
 #[test]
@@ -283,4 +298,36 @@ fn response_status_lines() {
         let prefix = format!("HTTP/1.1 {code} {reason}\r\nConnection: close\r\n");
         assert!(out.starts_with(prefix.as_bytes()));
     }
+}
+
+#[test]
+fn decimal_length_boundaries() {
+    let mut out = Vec::new();
+    let mut power = 1usize;
+    loop {
+        for length in [power - 1, power, power + 1, usize::MAX] {
+            out.clear();
+            out.extend_from_slice(b"prefix");
+            write_length(&mut out, length);
+            assert_eq!(&out[..], format!("prefix{length}\r\n\r\n").as_bytes());
+        }
+        if power > usize::MAX / 10 { break; }
+        power *= 10;
+    }
+}
+
+#[test]
+fn pipelined_response_lengths_count_utf8_bytes() {
+    let mut out = Vec::new();
+    let mut json = Response::new(201, "\"雪😀\"".to_string());
+    json.is_json = true;
+    write_response(&mut out, json, false).unwrap();
+    write_response(&mut out, Response::new(304, "ignored".to_string()), false).unwrap();
+    let mut custom = Response::new(200, "雪".to_string());
+    custom.set_header("cOnTeNt-TyPe", "x/custom").unwrap();
+    write_response(&mut out, custom, true).unwrap();
+    let expected = "HTTP/1.1 201 Created\r\nContent-Type: application/json\r\nContent-Length: 9\r\n\r\n\"雪😀\"\
+                    HTTP/1.1 304 Not Modified\r\n\r\n\
+                    HTTP/1.1 200 OK\r\nConnection: close\r\ncOnTeNt-TyPe: x/custom\r\nContent-Length: 3\r\n\r\n雪";
+    assert_eq!(&out[..], expected.as_bytes());
 }
