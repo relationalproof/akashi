@@ -44,6 +44,7 @@ import direct_report
 import paced
 import saturation
 import window_cross
+import window_cross_report
 import window_recheck
 import windows
 import windows_report
@@ -832,6 +833,15 @@ class WindowCross(unittest.TestCase):
             attempts.pop()
             with self.assertRaisesRegex(ValueError, "order"):
                 window_recheck.render(data, checks)
+
+    def test_best_peer_changes_between_matched_rounds(self):
+        groups = {"Akashi": [1, 2, 10], "A": [2, 8, 8], "B": [7, 2, 6]}
+        match = window_cross_report.match
+        self.assertEqual(match(groups, float), "+0.0% | 1/3")
+        self.assertEqual(match(groups, float, higher=True), "-75.0% | 1/3")
+        groups["B"].pop()
+        with self.assertRaises(ValueError):
+            match(groups, float)
 
     def test_invalid_preflight(self):
         for changes in [dict(completed=0), dict(completed=-1, error="timeout"),
