@@ -1,48 +1,50 @@
-# Akashi、Hono 與 Axum 實測
+# Akashi, Hono, and Axum benchmarks
 
-AMD RYZEN AI MAX+ 395 w/ Radeon 8060S，Linux 7.2.15-1-omarchy。伺服器固定在 CPU 5，負載產生器使用 CPU 8-13。主機另有工作執行。
+The benchmark ran on a shared AMD RYZEN AI MAX+ 395 w/ Radeon 8060S host running Linux 7.2.15-1-omarchy. Each server ran on CPU 5 and the Go client ran on CPUs 8-13. Other workloads were active. Check the throughput ranges when comparing servers.
 
-Node v26.13.1，Bun 1.5.0，Hono 5.0.3，@hono/node-server 2.1.13，Axum 0.8.9，cargo 1.99.1 (5f94df478 2026-08-27)，go version go1.27.3 linux/amd64。Akashi 使用 Rattle O3。
+Akashi used Rattle with O3 and one worker. We tested Hono 5.0.3 on Node v26.13.1 with @hono/node-server 2.1.13 and on Bun 1.5.0 with its native server. Axum 0.8.9 used a single-threaded Tokio runtime. The build tools were cargo 1.99.1 (5f94df478 2026-08-27) and go version go1.27.3 linux/amd64.
 
 ## HTTP/1.1 keep-alive
 
-每組測 5 輪，每輪暖身 750 ms，再量 1250 ms。量測期間完成 10,009,179 筆請求，每筆核對狀態碼和內容。表中各欄取單輪指標的中位數，範圍列出各輪吞吐量最低與最高值。
+Each configuration ran for 4 rounds with a 750 ms warmup and a 1250 ms measurement window. The client checked the status and body of all 7,706,039 measured GET requests. Each connection had one outstanding request. The table shows medians of the per-round metrics and the full throughput range.
 
-| 路由表 | 連線 | 伺服器 | req/s | req/s 範圍 | p50 μs | p99 μs |
+Overlapping routes put `/users/me`, `/users/:id`, and `/users/*` under the same prefix. Disjoint routes use `/me`, `/users/:id`, and `/files/*`. Both workloads include 404 responses.
+
+| Routes | Connections | Server | Req/s | Req/s range | p50 μs | p99 μs |
 |---|---:|---|---:|---:|---:|---:|
-| 分離 | 1 | Axum | 64,574 | 45,890–70,880 | 14.4 | 25.1 |
-| 分離 | 1 | Akashi | 62,632 | 38,354–75,454 | 15.1 | 27.3 |
-| 分離 | 1 | Hono-Bun | 59,618 | 39,667–68,362 | 15.5 | 30.8 |
-| 分離 | 1 | Hono-Node | 54,226 | 30,619–61,720 | 16.4 | 31.4 |
-| 分離 | 16 | Akashi | 187,126 | 112,960–212,711 | 82.2 | 207.0 |
-| 分離 | 16 | Axum | 157,386 | 95,426–197,374 | 101.0 | 185.8 |
-| 分離 | 16 | Hono-Bun | 152,538 | 107,250–179,234 | 91.9 | 259.5 |
-| 分離 | 16 | Hono-Node | 107,314 | 60,805–131,387 | 123.4 | 409.0 |
-| 重疊 | 1 | Akashi | 68,966 | 41,183–77,080 | 13.4 | 25.6 |
-| 重疊 | 1 | Axum | 58,542 | 39,866–69,187 | 15.7 | 26.9 |
-| 重疊 | 1 | Hono-Bun | 56,402 | 34,809–65,743 | 16.7 | 32.8 |
-| 重疊 | 1 | Hono-Node | 54,538 | 24,203–56,822 | 16.5 | 31.2 |
-| 重疊 | 16 | Akashi | 191,790 | 127,025–230,056 | 80.3 | 185.6 |
-| 重疊 | 16 | Axum | 167,056 | 87,337–185,543 | 87.3 | 217.3 |
-| 重疊 | 16 | Hono-Bun | 131,567 | 101,751–167,592 | 111.1 | 344.0 |
-| 重疊 | 16 | Hono-Node | 96,131 | 64,500–119,542 | 137.1 | 453.0 |
+| Disjoint | 1 | Akashi | 59,721 | 45,562–77,926 | 13.7 | 26.3 |
+| Disjoint | 1 | Hono-Node | 58,464 | 37,416–61,782 | 15.4 | 26.6 |
+| Disjoint | 1 | Axum | 51,921 | 40,872–65,094 | 15.1 | 40.6 |
+| Disjoint | 1 | Hono-Bun | 49,212 | 38,378–68,190 | 15.7 | 40.2 |
+| Disjoint | 16 | Akashi | 156,902 | 116,974–228,184 | 73.9 | 676.6 |
+| Disjoint | 16 | Axum | 123,172 | 97,876–196,878 | 91.3 | 1110.9 |
+| Disjoint | 16 | Hono-Node | 119,927 | 66,310–136,794 | 119.8 | 289.4 |
+| Disjoint | 16 | Hono-Bun | 108,446 | 84,214–157,952 | 100.5 | 1120.1 |
+| Overlapping | 1 | Akashi | 71,721 | 46,707–77,756 | 13.0 | 22.2 |
+| Overlapping | 1 | Axum | 66,260 | 48,200–74,069 | 14.4 | 21.9 |
+| Overlapping | 1 | Hono-Bun | 64,524 | 39,823–69,311 | 14.6 | 24.3 |
+| Overlapping | 1 | Hono-Node | 42,358 | 22,864–59,875 | 17.8 | 149.5 |
+| Overlapping | 16 | Akashi | 187,444 | 98,403–226,414 | 69.5 | 287.3 |
+| Overlapping | 16 | Axum | 182,365 | 80,338–194,054 | 83.7 | 149.8 |
+| Overlapping | 16 | Hono-Bun | 168,240 | 69,100–173,104 | 89.1 | 194.1 |
+| Overlapping | 16 | Hono-Node | 83,400 | 49,231–127,028 | 136.5 | 1152.1 |
 
-## 純匹配耗時
+## Router lookup time
 
-每輪 4,000,000 次查找，單位 ns/次。Axum 只比較 HTTP。
+Each round measured 4,000,000 lookups. Values are median nanoseconds per lookup. Akashi returns the first match. Hono can collect several matches for middleware. Axum participates only in the HTTP comparison.
 
-| 路由表 | Akashi | Hono-Node | Hono-Bun |
+| Routes | Akashi | Hono-Node | Hono-Bun |
 |---|---:|---:|---:|
-| 重疊 | 7.75 | 336.95 | 217.99 |
-| 分離 | 5.14 | 32.81 | 27.41 |
+| Overlapping | 4.84 | 493.73 | 169.97 |
+| Disjoint | 8.99 | 40.77 | 39.16 |
 
-## 固定路徑表大小與查找成本
+## Akashi lookup time by exact route count
 
-| 規則數 | 建樹 μs | 線性 ns/次 | Radix ns/次 |
+| Routes | Build μs | Linear ns/lookup | Radix ns/lookup |
 |---:|---:|---:|---:|
-| 10 | 3.82 | 9.97 | 6.69 |
-| 100 | 13.66 | 78.03 | 8.49 |
-| 1,000 | 94.74 | 594.43 | 8.73 |
-| 10,000 | 1,643.20 | 5,929.74 | 24.26 |
+| 10 | 3.11 | 13.87 | 10.71 |
+| 100 | 11.24 | 137.16 | 13.81 |
+| 1,000 | 93.77 | 1,031.45 | 17.22 |
+| 10,000 | 1,030.63 | 8,042.68 | 20.65 |
 
-[測量方式與限制](../README.md) · [HTTP 與純匹配原始數據](comparison.json) · [規模測試原始數據](scale.json)
+[Method and limitations](../README.md#benchmarks) · [HTTP and router trials](comparison.json) · [Scaling trials](scale.json)

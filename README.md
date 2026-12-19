@@ -112,14 +112,16 @@ The [socket tests](tests/runtime.py) cover the standalone example, body limits, 
 
 [Four-server comparison](bench/comparison.md) · [Raw HTTP trials](bench/comparison.json) · [Router scaling](bench/scale.json) · [Original linear baseline](bench/RESULTS.md)
 
-The checked-in numbers are historical measurements of the GET prototype before the verified parser and multi-worker changes. To benchmark your checkout, install Go 1.22 or later and taskset, then run the following commands.
+We measured GET requests against [Akashi 6f5605d](https://github.com/relationalproof/akashi/commit/6f5605d6f6c720e490c147a359f2132d8faff29a) on a shared host with one worker per Akashi process. The trials cover two route layouts and one or 16 concurrent connections. They do not measure multi-worker scaling or request bodies.
+
+To benchmark your checkout, install Go 1.22 or later and `taskset` in addition to the test dependencies.
 
 ```sh
 make scale
-make bench ARGS="--warm-ms 750 --measure-ms 1250"
+make bench ARGS="--rounds 4 --warm-ms 750 --measure-ms 1250"
 python3 bench/report.py > bench/comparison.md
 ```
 
-The [runner](bench/run.py) defaults to CPU 5 for each server and CPUs 8–13 for the Go client. Adjust with `--cpu` and `--clients-cpu`. Use `--out /tmp/akashi.json` to keep the checked-in HTTP results. The default comparison uses a single worker and rotates server order.
+The [runner](bench/run.py) defaults to CPU 5 for each server and CPUs 8–13 for the Go client. Adjust with `--cpu` and `--clients-cpu`. Use `--out /tmp/akashi.json` to keep the checked-in HTTP results. In four rounds, each server runs once in each position.
 
 Each workload mixes static hits, parameters, wildcard paths, and misses. The client checks every status and response body. The HTTP timings include client parsing and runtime overhead. Hono can collect multiple matches for middleware. Axum uses a fallback service for overlapping wildcards. The separate [scaling test](cli/src/scale.rt) compares Akashi's two lookup algorithms on fixed paths, checking every registered key before timing a repeated 128-request mix.
