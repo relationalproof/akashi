@@ -327,6 +327,12 @@ make cross ARGS="--clients 256 --out /tmp/servers.json"
 python3 -B bench/cross_report.py /tmp/servers.json
 ```
 
+### Rason and JSON string scanning
+
+The [optional Rason experiment](bench/rason/README.md) compares three decoders on complete in-process HTTP requests. With Akashi's syntax check in front of Rason, median paired CPU time fell 19.3% for a 1 KiB title and 30.3% for a record with 32 extra metadata entries. An invalid boolean title took 23.7% more CPU time because the adapter used the native error path. Direct decoding also accepts deeper documents than Akashi. The public endpoint retains its 64-container limit and has no Rason dependency.
+
+The public server now checks 32 bytes at a time when escaping JSON output and decoding escaped strings. Against poc.12, [paired instruction counts](bench/rason/simd.json) fell 3.5–3.6% in the standard workload at 256 connections. Throughput fell 6.4% with the Go client and rose 1.8% with Rust.
+
 ### Profiling Akashi
 
 Akashi now trims optional whitespace during HTTP framing only when Host, Connection or Content-Length needs it. Every header still passes syntax validation. In [two comparisons with poc.11](bench/costs/README.md#deferring-whitespace-trimming), the new parser retired fewer user instructions in all 48 pairs. Median paired reductions were 2.7–2.8%. The p99.9 changes reversed direction between runs.

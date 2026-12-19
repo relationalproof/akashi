@@ -11,6 +11,7 @@ import unittest
 
 BENCH = Path(__file__).resolve().parents[1] / "bench"
 sys.path.insert(0, str(BENCH))
+import rason
 from costs import PEERS, counters, schedule as cost_schedule
 from cost_report import render as render_cost
 from cross import DRIVERS, schedule as cross_schedule
@@ -251,6 +252,83 @@ worker 1 [5] 10.000004000: PERF_RECORD_SWITCH OUT"""))
                         "1.000000001: PERF_RECORD_SWITCH OUT\n0.000000002: PERF_RECORD_SWITCH IN"):
             with self.assertRaises(ValueError):
                 list(switches(records))
+
+
+class RasonAdapters(unittest.TestCase):
+    def test_snapshot_uses_recorded_sources(self):
+        with tempfile.TemporaryDirectory() as temp:
+            checkout = Path(temp) / "project"
+            dest = Path(temp) / "snapshot"
+            rason.git("init", "-q", str(checkout))
+            for name in ("src", "proofs", "specs", "bench"):
+                (checkout / name).mkdir()
+                (checkout / name / "sample").write_bytes(b"original")
+            rason.git("-C", str(checkout), "add", ".")
+            tree = rason.git("-C", str(checkout), "write-tree")
+            (checkout / "src/sample").write_bytes(b"changed")
+            (checkout / "src/extra").write_bytes(b"untracked")
+            rason.snapshot(checkout, tree, dest)
+            for name in ("src", "proofs", "specs"):
+                self.assertEqual((dest / name / "sample").read_bytes(), b"original")
+            self.assertFalse((dest / "src/extra").exists())
+            self.assertFalse((dest / "bench").exists())
+
+    def test_balanced_orders(self):
+        orders = list(rason.schedule(12))
+        self.assertEqual(len(orders), 36)
+        triples = [tuple(mode for _, mode in orders[i:i+3]) for i in range(0, 36, 3)]
+        self.assertEqual(len(set(triples)), 6)
+        for triple in triples:
+            self.assertCountEqual(triple, rason.MODES)
+            self.assertEqual(triples.count(triple), 2)
+        with self.assertRaises(ValueError):
+            list(rason.schedule(4))
+
+    def test_saved_timings(self):
+        folder = BENCH / "rason"
+        data = json.loads((folder / "decoders.json").read_text())
+        self.assertEqual(data["rounds"], 12)
+        self.assertIn(rason.render(data), (folder / "README.md").read_text())
+        self.assertEqual([len(c["JSON"].encode()) for c in rason.cases()], [23, 49, 1037, 15, 923])
+        for key, value in [("body", 1), ("step", 1), ("cpu_ns", 30), ("count", 0)]:
+            row = data["trials"][0]["samples"][0]
+            prior, row[key] = row[key], value
+            with self.assertRaises(ValueError):
+                rason.validate(data)
+            row[key] = prior
+        data["trials"].reverse()
+        with self.assertRaisesRegex(ValueError, "rotation"):
+            rason.validate(data)
+
+    def test_saved_heap(self):
+        folder = BENCH / "rason"
+        data = json.loads((folder / "heap.json").read_text())
+        cpu = json.loads((folder / "decoders.json").read_text())
+        previous = json.loads((BENCH / "phases/heap.json").read_text())
+        self.assertEqual(data["rason"], cpu["rason"])
+        self.assertIn(rason.render(data), (folder / "README.md").read_text())
+        heap = data["heap"]
+        self.assertEqual(heap["typed"][:4], previous["results"]["current"])
+        for mode in ("direct", "guarded"):
+            self.assertLess(heap[mode][-1]["requested_bytes"], heap["typed"][-1]["requested_bytes"])
+        heap["direct"][0]["requested_bytes"] += 1
+        with self.assertRaisesRegex(ValueError, "allocation totals"):
+            rason.render(data)
+
+    def test_scanner_comparison(self):
+        folder = BENCH / "rason"
+        report = (folder / "README.md").read_text()
+        cost = json.loads((folder / "simd.json").read_text())
+        event = json.loads((folder / "burst.json").read_text())
+        baseline = json.loads((BENCH / "costs/trim.json").read_text())
+        self.assertIn(render_cost(cost), report)
+        self.assertIn(render_cost(event), report)
+        self.assertEqual(cost["sha256"]["baseline"], baseline["sha256"]["Akashi"])
+        self.assertEqual(cost["sha256"]["Akashi"], event["sha256"]["Akashi"])
+        self.assertEqual(cost["options"]["rounds"], 12)
+        self.assertEqual(cost["options"]["clients"], 256)
+        old = json.loads((BENCH / "costs/burst1.json").read_text())
+        self.assertEqual(event["trials"]["Akashi"], old["trials"]["Akashi"])
 
 
 class ServerCosts(unittest.TestCase):
