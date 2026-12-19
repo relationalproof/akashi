@@ -1,0 +1,335 @@
+{
+  "sha256": {
+    "stock": "3c33aa9d1522178cc032265a98b0bd4669f2a19c9ed56bb788754c76db88ebb1",
+    "cap": "16f03b5f800de3e991ffd6961334c9e9b43dc3c0a333f44bc1e2a66e1a82f8d2",
+    "priority": "e8c08317bd747e375ece9c9fa30908f113a5482e579dae6ca242a2e7666df46b",
+    "Rust": "709855704e717c3a054ca8a11d498b9c5f519cb89eadad52ee648ddd71b83e60"
+  },
+  "servers": {
+    "stock": {
+      "order": [
+        {
+          "ready": "AB",
+          "served": "AB",
+          "sizes": [
+            136,
+            136
+          ]
+        },
+        {
+          "ready": "A",
+          "served": "A",
+          "sizes": [
+            6312
+          ]
+        },
+        {
+          "ready": "AB",
+          "served": "AB",
+          "sizes": [
+            136,
+            136
+          ]
+        },
+        {
+          "ready": "AB",
+          "served": "AB",
+          "sizes": [
+            136,
+            136
+          ]
+        },
+        {
+          "ready": "B",
+          "served": "B",
+          "sizes": [
+            6312
+          ]
+        },
+        {
+          "ready": "BA",
+          "served": "BA",
+          "sizes": [
+            136,
+            136
+          ]
+        },
+        {
+          "ready": "BA",
+          "served": "BA",
+          "sizes": [
+            6312,
+            6312
+          ]
+        },
+        {
+          "ready": "BA",
+          "served": "BA",
+          "sizes": [
+            136,
+            136
+          ]
+        }
+      ],
+      "calls": {
+        "1": {
+          "calls": {
+            "read": 128,
+            "sendto": 128
+          },
+          "retries": 0,
+          "read_bytes": 50496,
+          "written_bytes": 50432
+        },
+        "32": {
+          "calls": {
+            "read": 8,
+            "sendto": 8
+          },
+          "retries": 0,
+          "read_bytes": 50496,
+          "written_bytes": 50432
+        }
+      }
+    },
+    "cap": {
+      "order": [
+        {
+          "ready": "AB",
+          "served": "AB",
+          "sizes": [
+            136,
+            136
+          ]
+        },
+        {
+          "ready": "A",
+          "served": "A",
+          "sizes": [
+            2048
+          ]
+        },
+        {
+          "ready": "A",
+          "served": "A",
+          "sizes": [
+            2048
+          ]
+        },
+        {
+          "ready": "A",
+          "served": "A",
+          "sizes": [
+            2048
+          ]
+        },
+        {
+          "ready": "A",
+          "served": "A",
+          "sizes": [
+            168
+          ]
+        },
+        {
+          "ready": "AB",
+          "served": "AB",
+          "sizes": [
+            136,
+            136
+          ]
+        },
+        {
+          "ready": "AB",
+          "served": "AB",
+          "sizes": [
+            136,
+            136
+          ]
+        },
+        {
+          "ready": "B",
+          "served": "B",
+          "sizes": [
+            2048
+          ]
+        },
+        {
+          "ready": "B",
+          "served": "B",
+          "sizes": [
+            2048
+          ]
+        },
+        {
+          "ready": "B",
+          "served": "B",
+          "sizes": [
+            2048
+          ]
+        },
+        {
+          "ready": "B",
+          "served": "B",
+          "sizes": [
+            168
+          ]
+        },
+        {
+          "ready": "BA",
+          "served": "BA",
+          "sizes": [
+            136,
+            136
+          ]
+        },
+        {
+          "ready": "BA",
+          "served": "BA",
+          "sizes": [
+            2048,
+            2048
+          ]
+        },
+        {
+          "ready": "BA",
+          "served": "BA",
+          "sizes": [
+            2048,
+            2048
+          ]
+        },
+        {
+          "ready": "BA",
+          "served": "BA",
+          "sizes": [
+            2048,
+            2048
+          ]
+        },
+        {
+          "ready": "BA",
+          "served": "BA",
+          "sizes": [
+            168,
+            168
+          ]
+        },
+        {
+          "ready": "BA",
+          "served": "BA",
+          "sizes": [
+            136,
+            136
+          ]
+        }
+      ],
+      "calls": {
+        "1": {
+          "calls": {
+            "read": 128,
+            "sendto": 128
+          },
+          "retries": 0,
+          "read_bytes": 50496,
+          "written_bytes": 50432
+        },
+        "32": {
+          "calls": {
+            "read": 28,
+            "sendto": 28
+          },
+          "retries": 0,
+          "read_bytes": 50496,
+          "written_bytes": 50432
+        }
+      }
+    },
+    "priority": {
+      "order": [
+        {
+          "ready": "AB",
+          "served": "AB",
+          "sizes": [
+            136,
+            136
+          ]
+        },
+        {
+          "ready": "A",
+          "served": "A",
+          "sizes": [
+            6312
+          ]
+        },
+        {
+          "ready": "AB",
+          "served": "BA",
+          "sizes": [
+            136,
+            136
+          ]
+        },
+        {
+          "ready": "AB",
+          "served": "AB",
+          "sizes": [
+            136,
+            136
+          ]
+        },
+        {
+          "ready": "B",
+          "served": "B",
+          "sizes": [
+            6312
+          ]
+        },
+        {
+          "ready": "BA",
+          "served": "AB",
+          "sizes": [
+            136,
+            136
+          ]
+        },
+        {
+          "ready": "BA",
+          "served": "BA",
+          "sizes": [
+            6312,
+            6312
+          ]
+        },
+        {
+          "ready": "BA",
+          "served": "BA",
+          "sizes": [
+            136,
+            136
+          ]
+        }
+      ],
+      "calls": {
+        "1": {
+          "calls": {
+            "read": 128,
+            "sendto": 128
+          },
+          "retries": 0,
+          "read_bytes": 50496,
+          "written_bytes": 50432
+        },
+        "32": {
+          "calls": {
+            "read": 8,
+            "sendto": 8
+          },
+          "retries": 0,
+          "read_bytes": 50496,
+          "written_bytes": 50432
+        }
+      }
+    }
+  },
+  "strace": "strace -- version 7.3"
+}
