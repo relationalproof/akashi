@@ -34,6 +34,8 @@ struct Config {
     #[serde(default)]
     pipeline_cycle: bool,
     #[serde(default)]
+    pipeline_singles: Option<usize>,
+    #[serde(default)]
     pacer_cpu: Option<usize>,
     #[serde(default)]
     socket_map: Option<String>,
@@ -193,6 +195,13 @@ async fn main() -> io::Result<()> {
         || cfg.measure_ms == 0
         || cfg.cases.is_empty()
         || (cfg.pipeline_cycle && (cfg.pipeline != Some(32) || cfg.cases.len() != 4))
+        || cfg.pipeline_singles.is_some_and(|n| {
+            n == 0
+                || n > cfg.clients
+                || cfg.pipeline != Some(32)
+                || cfg.pipeline_cycle
+                || cfg.cases.len() != 4
+        })
         || cfg.meter
         || cfg.reuse_body
         || cfg.phases != cfg.trace

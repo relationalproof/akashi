@@ -59,6 +59,34 @@ fn record(seconds: &mut [usize], elapsed: Duration, depth: usize) {
 // burst tests reuse. Finish every six-step cycle before draining.
 const CYCLE: [usize; 6] = [32, 32, 1, 1, 1, 1];
 
+// Closed-loop latency belongs to one connection class. Mixing samples
+// would weight the two kinds of sockets by how often each can run.
+#[derive(Default)]
+struct Cohort {
+    samples: Vec<u64>,
+    batches: Vec<usize>,
+}
+
+impl Cohort {
+    fn add(&mut self, mut times: Vec<u64>) {
+        self.batches.push(times.len());
+        self.samples.append(&mut times);
+    }
+
+    fn summary(mut self, width: usize) -> serde_json::Value {
+        let n = self.samples.len();
+        if n == 0 {
+            return serde_json::Value::Null;
+        }
+        self.samples.sort_unstable();
+        serde_json::json!({
+            "depth":width, "count":n*width, "socket_batches":self.batches,
+            "p50_ns":self.samples[n/2], "p99_ns":self.samples[99*n/100],
+            "p999_ns":self.samples[999*n/1000], "max_ns":self.samples[n-1]
+        })
+    }
+}
+
 pub(super) async fn run(cfg: Config, depth: usize) -> io::Result<()> {
     if !(1..=64).contains(&depth) || cfg.rate.is_some() || cfg.trace || cfg.warm_ms != 0 {
         return Err(invalid(
@@ -87,8 +115,13 @@ pub(super) async fn run(cfg: Config, depth: usize) -> io::Result<()> {
         let (cases, wires, ready, mut clock) =
             (cases.clone(), wires.clone(), ready.clone(), clock.clone());
         let singles = singles.clone();
+        let width = if id < cfg.pipeline_singles.unwrap_or(0) {
+            1
+        } else {
+            depth
+        };
         tasks.push(tokio::spawn(async move {
-            let mut buf = vec![0; 8192 * depth];
+            let mut buf = vec![0; 8192 * width];
             let mut samples = Vec::new();
             let mut windows = vec![0; full];
             ready.wait().await;
@@ -101,7 +134,7 @@ pub(super) async fn run(cfg: Config, depth: usize) -> io::Result<()> {
                 let width = if cfg.pipeline_cycle {
                     CYCLE[phase]
                 } else {
-                    depth
+                    width
                 };
                 let wire = if width == 1 {
                     &singles[first]
@@ -133,15 +166,31 @@ pub(super) async fn run(cfg: Config, depth: usize) -> io::Result<()> {
     let mut high = 0;
     let mut samples = Vec::new();
     let mut seconds = vec![0; full];
-    for task in tasks {
+    let mut cohorts = [Cohort::default(), Cohort::default()];
+    for (id, task) in tasks.into_iter().enumerate() {
         let (mut times, done, windows) = task.await??;
         for (total, count) in seconds.iter_mut().zip(windows) {
             *total += count;
         }
         last = last.max(done);
+        if let Some(split) = cfg.pipeline_singles {
+            cohorts[usize::from(id >= split)].add(times);
+            continue;
+        }
         low = low.min(times.len());
         high = high.max(times.len());
         samples.append(&mut times);
+    }
+    if cfg.pipeline_singles.is_some() {
+        let [single, burst] = cohorts;
+        let count = single.samples.len() + burst.samples.len() * depth;
+        let result = json!({
+            "count":count, "seconds":seconds, "outside_seconds":count-seconds.iter().sum::<usize>(),
+            "elapsed_ns":(last-start).as_nanos() as u64,
+            "single":single.summary(1), "burst":burst.summary(depth)
+        });
+        println!("{result}");
+        return Ok(());
     }
     let n = samples.len();
     if cfg.pipeline_cycle {
@@ -172,6 +221,20 @@ pub(super) async fn run(cfg: Config, depth: usize) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cohort_tail_and_per_connection_progress() {
+        let mut group = Cohort::default();
+        assert!(Cohort::default().summary(32).is_null());
+        group.add((1..=995).rev().collect());
+        group.add((996..=1000).collect());
+        let summary = group.summary(32);
+        assert_eq!(summary["count"], 32000);
+        assert_eq!(summary["socket_batches"], json!([995, 5]));
+        assert_eq!(summary["p50_ns"], 501);
+        assert_eq!(summary["p99_ns"], 991);
+        assert_eq!(summary["p999_ns"], 1000);
+    }
 
     #[test]
     fn full_seconds_exclude_drain() {
