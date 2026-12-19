@@ -159,6 +159,32 @@ class Posts(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "incomplete"):
             list(schedule(SERVERS, 5, True))
 
+    def test_high_trial_accounting(self):
+        data = self.data
+        data["options"]["high"] = True
+        metrics = dict(p50_us=100.0, p99_us=200.0, p999_us=300.0)
+        data["trials"] = [
+            dict(round=i, clients=n, app=name, count=n * 10, min_count=9, max_count=11,
+                 rps=n * 10000 / data["options"]["measure_ms"], **metrics)
+            for i, n, name in schedule(data["servers"], 6, True)
+        ]
+        data["medians"] = {
+            str(n): {name: dict(rps=n * 10000 / data["options"]["measure_ms"], **metrics)
+                     for name in data["servers"]} for n in (64, 128, 256)
+        }
+        self.assertEqual(len(validate(data)), 18)
+        first = data["trials"][0]
+        for key, wrong, reason in [("p999_us", 199, "latency"), ("min_count", 0, "per-connection"),
+                                   ("min_count", 10, "per-connection"), ("max_count", 10, "per-connection")]:
+            with self.subTest(key=key, wrong=wrong):
+                data["trials"][0] = {**first, key: wrong}
+                with self.assertRaisesRegex(ValueError, reason):
+                    validate(data)
+        data["trials"][0] = first
+        data["medians"]["256"]["Akashi"]["p999_us"] = 0
+        with self.assertRaisesRegex(ValueError, "median"):
+            validate(data)
+
     def test_complete_report(self):
         self.assertEqual(len(validate(self.data)), 2 * len(self.data["servers"]))
 
