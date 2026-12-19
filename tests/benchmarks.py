@@ -15,6 +15,7 @@ BENCH = Path(__file__).resolve().parents[1] / "bench"
 sys.path.insert(0, str(BENCH))
 import balance
 import balance_report
+import connect
 import transport
 import transport_report
 import depth
@@ -44,6 +45,12 @@ class Transport(unittest.TestCase):
 
     def load(self, name):
         return json.loads((self.folder / f"{name}.json").read_text())
+
+    def test_connection_rotation(self):
+        self.assertEqual(list(connect.schedule(2, 8)), [(1, "base"), (1, "accept"), (2, "accept"), (2, "base")])
+        for rounds, count in [(3, 8), (2, 7), (0, 4)]:
+            with self.assertRaises(ValueError):
+                list(connect.schedule(rounds, count))
 
     def test_socket_setup_and_buffers(self):
         capture = self.load("buffers")

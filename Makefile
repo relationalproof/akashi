@@ -134,3 +134,7 @@ balance: rust-client rason-server
 .PHONY: transport
 transport: rason-server
 	python3 -B bench/transport.py $(ARGS)
+
+.PHONY: connect-costs
+connect-costs: rason-server
+	python3 -B bench/connect.py $(ARGS)
