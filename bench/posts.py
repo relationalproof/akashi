@@ -1,10 +1,12 @@
 """Exercise the same JSON requests, statuses and response bodies on Akashi, Hono, Axum, Ohkami, and Actix Web."""
 import argparse
+from hashlib import sha256
 import http.client
 import json
 import os
 from pathlib import Path
 import platform
+import shutil
 import subprocess
 
 from run import APPS, BUN, ROOT, load_client, measure, median, server
@@ -54,6 +56,20 @@ def check(port, app, cases):
         conn.close()
 
 
+def executables():
+    hashes = {}
+    for name, command in COMMANDS.items():
+        path = shutil.which(command[0])
+        if path is None:
+            raise FileNotFoundError(command[0])
+        with open(path, "rb") as binary:
+            digest = sha256()
+            for chunk in iter(lambda: binary.read(1024 * 1024), b""):
+                digest.update(chunk)
+            hashes[name] = digest.hexdigest()
+    return hashes
+
+
 def main():
     os.chdir(ROOT)
     parser = argparse.ArgumentParser()
@@ -84,6 +100,8 @@ def main():
     for line in deps.splitlines()[1:]:
         name, version, *_ = line.split()
         versions[name] = version.lstrip("v")
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    hashes = executables()
     trials = []
     with load_client() as client:
         for i in range(args.rounds):
@@ -100,7 +118,9 @@ def main():
     medians = {n: {app: median([{k: t[k] for k in ("rps", "p50_us", "p99_us")}
                                 for t in trials if t["app"] == app and t["clients"] == n])
                    for app in SERVERS} for n in CLIENTS}
-    report = dict(revision=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+    if hashes != executables():
+        raise ValueError("a server executable changed during the trials")
+    report = dict(revision=revision, sha256=hashes,
                   node=subprocess.check_output(["node", "-v"], text=True).strip(),
                   bun=subprocess.check_output([BUN, "--version"], text=True).strip(),
                   cargo=subprocess.check_output([cargo, "--version"], text=True).strip(),

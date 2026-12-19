@@ -165,6 +165,17 @@ class Posts(unittest.TestCase):
             (16, "b", "rps"): 1, (16, "b", "p99_us"): 1,
         })
 
+    def test_executable_hashes(self):
+        hashes = {app: "a" * 64 for app in self.data["servers"]}
+        self.data["sha256"] = hashes
+        validate(self.data)
+        hashes["Akashi"] = "truncated"
+        with self.assertRaisesRegex(ValueError, "executable"):
+            validate(self.data)
+        del hashes["Akashi"]
+        with self.assertRaisesRegex(ValueError, "executable"):
+            validate(self.data)
+
     def test_missing_server(self):
         self.data["servers"].pop()
         with self.assertRaisesRegex(ValueError, "missing or unexpected"):

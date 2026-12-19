@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter, defaultdict
 import json
+import re
 from math import isclose, isfinite
 from pathlib import Path
 from statistics import median
@@ -19,6 +20,10 @@ def validate(data):
         raise ValueError("missing or unexpected benchmark servers")
     if len(set(apps)) != len(apps) or rounds < 1 or rounds % len(apps):
         raise ValueError("unbalanced server list or round count")
+    if "sha256" in data:
+        hashes = data["sha256"]
+        if set(hashes) != expected_apps or not all(re.fullmatch("[0-9a-f]{64}", d) for d in hashes.values()):
+            raise ValueError("invalid server executable hashes")
     expected = []
     for i in range(rounds):
         shift = i % len(apps)
