@@ -36,8 +36,15 @@ struct Client {
     active: Instant,
 }
 
+enum Activity {
+    Close,
+    Blocked,
+    Progress,
+}
+
 impl Client {
-    fn ready(&mut self, ep: u32, fd: u32, service: &Service) -> io::Result<bool> {
+    fn ready(&mut self, ep: u32, fd: u32, service: &Service) -> io::Result<Activity> {
+        let mut activity = Activity::Blocked;
         let writing = self.sent < self.output.len();
         if !writing {
             // Grow only when a partial body fills the current buffer.
@@ -45,9 +52,13 @@ impl Client {
                 self.input.resize((self.filled + http::LIMIT).min(http::CAPACITY), 0);
             }
             let end = self.input.len().min(self.filled + http::LIMIT);
-            let n = self.stream.read(&mut self.input[self.filled..end])?;
-            if n == 0 { return Ok(false); }
-            self.active = Instant::now();
+            let n = match self.stream.read(&mut self.input[self.filled..end]) {
+                Err(e) if e.kind() == io::ErrorKind::WouldBlock
+                    || e.kind() == io::ErrorKind::Interrupted => return Ok(Activity::Blocked),
+                result => result?,
+            };
+            if n == 0 { return Ok(Activity::Close); }
+            activity = Activity::Progress;
             self.filled += n;
             let (used, close) = self.decoder.consume(service, &self.input[..self.filled], &mut self.output)?;
             self.input.copy_within(used..self.filled, 0);
@@ -56,15 +67,15 @@ impl Client {
         }
         while self.sent < self.output.len() {
             match self.stream.write(&self.output[self.sent..]) {
-                Ok(0) => return Ok(false),
+                Ok(0) => return Ok(Activity::Close),
                 Ok(n) => {
                     self.sent += n;
-                    self.active = Instant::now();
+                    activity = Activity::Progress;
                 }
                 Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
                 Err(e) if e.kind() == io::ErrorKind::WouldBlock => {
                     if !writing { watch(ep, fd, false, true)?; }
-                    return Ok(true);
+                    return Ok(activity);
                 }
                 Err(e) => return Err(e),
             }
@@ -72,7 +83,7 @@ impl Client {
         self.output.clear();
         self.sent = 0;
         if writing && !self.closing { watch(ep, fd, false, false)?; }
-        Ok(!self.closing)
+        Ok(if self.closing { Activity::Close } else { activity })
     }
 }
 
@@ -142,11 +153,13 @@ fn run(service: &Service, pair: (TcpListener, OwnedFd), stop: &AtomicBool) -> io
     let server = listener.as_raw_fd() as u32;
     let mut slots: Vec<Option<Client>> = (0..SLOTS).map(|_| None).collect();
     let mut events = [0u8; BATCH * EVENT];
+    let mut touched = [0usize; BATCH];
     let mut swept = Instant::now();
     while !stop.load(Ordering::Relaxed) {
         let count = linux::epoll_wait(ep, &mut events, BATCH as u32, 1000);
         if count == -4 { continue; }
         if count < 0 { return Err(io::Error::from_raw_os_error(-count as i32)); }
+        let mut used = 0;
         for i in 0..count as usize {
             let p = i * EVENT + 4;
             let fd = u32::from_le_bytes([events[p], events[p + 1], events[p + 2], events[p + 3]]);
@@ -173,20 +186,29 @@ fn run(service: &Service, pair: (TcpListener, OwnedFd), stop: &AtomicBool) -> io
             }
             let slot = &mut slots[fd as usize];
             if let Some(client) = slot {
-                let keep = match client.ready(ep, fd, service) {
-                    Ok(keep) => keep,
-                    Err(e) => e.kind() == io::ErrorKind::WouldBlock || e.kind() == io::ErrorKind::Interrupted,
-                };
-                if !keep { *slot = None; }
-            }
-        }
-        if swept.elapsed() >= Duration::from_secs(1) {
-            for slot in &mut slots {
-                if let Some(client) = slot {
-                    if client.active.elapsed() >= Duration::from_secs(10) { *slot = None; }
+                match client.ready(ep, fd, service) {
+                    Ok(Activity::Progress) => {
+                        touched[used] = fd as usize;
+                        used += 1;
+                    }
+                    Ok(Activity::Blocked) => {}
+                    Ok(Activity::Close) | Err(_) => *slot = None,
                 }
             }
-            swept = Instant::now();
+        }
+        // Timestamp successful I/O at batch completion. Readiness alone
+        // must not keep a stalled peer alive. At most BATCH clients moved.
+        let now = Instant::now();
+        for &key in &touched[..used] {
+            if let Some(client) = &mut slots[key] { client.active = now; }
+        }
+        if now.duration_since(swept) >= Duration::from_secs(1) {
+            for slot in &mut slots {
+                if let Some(client) = slot {
+                    if now.duration_since(client.active) >= Duration::from_secs(10) { *slot = None; }
+                }
+            }
+            swept = now;
         }
     }
     Ok(())
