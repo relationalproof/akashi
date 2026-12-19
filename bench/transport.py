@@ -1,0 +1,122 @@
+"""Measure fresh socket setup, burst syscalls and private buffer retention."""
+import argparse
+from contextlib import ExitStack
+from http.client import HTTPResponse
+import itertools
+import json
+import os
+from pathlib import Path
+import socket
+import time
+
+from costs import stats
+from posts import environment, executables, workload
+from run import ROOT, server
+from socket_events import probe
+
+BUILDS = ("base", "accept", "shared")
+
+
+def schedule(rounds):
+    if rounds < 1 or rounds % 6:
+        raise ValueError("use complete permutations of three builds")
+    orders = list(itertools.permutations(BUILDS))
+    for i in range(rounds):
+        for app in orders[i % len(orders)]:
+            yield i + 1, app
+
+
+def rss(proc):
+    for line in (proc / "smaps_rollup").read_text().splitlines():
+        if line.startswith("Rss:"):
+            return int(line.split()[1])
+    raise ValueError("missing RSS")
+
+
+def drained(proc, port, clients):
+    # No response exists for an incomplete request. Wait for delivery to
+    # userspace on every established socket before measuring retained buffers.
+    deadline = time.monotonic() + 5
+    while True:
+        rows = [line.split() for line in (proc / "net/tcp").read_text().splitlines()[1:]]
+        queued = [int(row[4].split(":")[1], 16) for row in rows
+                  if row[1] == f"0100007F:{port:04X}" and row[3] == "01"]
+        if len(queued) == clients and not any(queued):
+            return
+        if time.monotonic() >= deadline:
+            raise ValueError("some request bytes remain in the kernel")
+        time.sleep(.01)
+
+
+def receive(peers, case):
+    for peer in peers:
+        with HTTPResponse(peer) as response:
+            response.begin()
+            if (response.will_close or response.status != case["Status"]
+                    or response.read() != case["Body"].encode()):
+                raise ValueError("unexpected HTTP response")
+
+
+def snapshot(binary, args):
+    case = workload()[2]
+    payload = case["JSON"].encode()
+    with server(["taskset", "-c", args.cpu, binary, "json"], with_pid=True) as (port, pid), ExitStack() as stack:
+        proc = Path(f"/proc/{pid}")
+        wire = (f'POST {case["Path"]} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n'
+                f'Content-Type: application/json\r\nContent-Length: {len(payload)}\r\n\r\n').encode() + payload
+        before = stats(pid)[str(pid)][0]
+        peers = [stack.enter_context(socket.create_connection(("127.0.0.1", port), timeout=5))
+                 for _ in range(args.clients)]
+        deadline = time.monotonic() + 5
+        while sum(p.read_text().count("tfd:") for p in (proc / "fdinfo").iterdir()) != args.clients + 1:
+            if time.monotonic() >= deadline:
+                raise ValueError("incomplete accept batch")
+            time.sleep(.01)
+        idle = rss(proc)
+        for peer in peers:
+            peer.sendall(wire)
+        receive(peers, case)
+        after = stats(pid)[str(pid)][0]
+        complete = rss(proc)
+        for peer in peers:
+            peer.sendall(wire[:-1])
+        drained(proc, port, args.clients)
+        partial = rss(proc)
+        for peer in peers:
+            peer.sendall(wire[-1:])
+        receive(peers, case)
+        return dict(idle=idle, complete=complete, partial=partial, resumed=rss(proc),
+                    cpu_ns=after-before, responses=2*len(peers))
+
+
+def main():
+    os.chdir(ROOT)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--base", required=True, type=Path)
+    parser.add_argument("--accept", required=True, type=Path)
+    parser.add_argument("--shared", type=Path, default=Path("bazel-bin/examples/rason/rason_server"))
+    parser.add_argument("--clients", type=int, default=1024)
+    parser.add_argument("--cpu", default="14")
+    parser.add_argument("--rounds", type=int, default=6)
+    parser.add_argument("--out", required=True, type=Path)
+    args = parser.parse_args()
+    if not 1 <= args.clients <= 4000:
+        parser.error("use 1 to 4000 clients")
+    orders = list(schedule(args.rounds))
+    binaries = {name: str(vars(args)[name].resolve()) for name in BUILDS}
+    cmds = {name: [path] for name, path in binaries.items()}
+    info = dict(**environment(), sha256=executables(cmds), options=vars(args), trials=[], bursts={})
+    for number, app in orders:
+        load1 = os.getloadavg()[0]
+        row = snapshot(binaries[app], args)
+        info["trials"].append(dict(round=number, app=app, load1=load1, **row))
+        print(number, app, row, flush=True)
+    for app in BUILDS:
+        info["bursts"][app] = probe("Akashi", binaries[app], 32, 2, cold=True)
+    if executables(cmds) != info["sha256"]:
+        raise ValueError("server executable changed")
+    args.out.write_text(json.dumps(info, indent=2, default=str) + "\n")
+
+
+if __name__ == "__main__":
+    main()

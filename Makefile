@@ -130,3 +130,7 @@ paced-workers: rust-client rason-server
 .PHONY: balance
 balance: rust-client rason-server
 	python3 -B bench/balance.py $(ARGS)
+
+.PHONY: transport
+transport: rason-server
+	python3 -B bench/transport.py $(ARGS)
