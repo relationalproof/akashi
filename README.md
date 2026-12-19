@@ -156,6 +156,18 @@ Implement [`JsonEndpoint`](src/validation.rt) to define the fields, decode an ob
 
 The validator rejects duplicate declared fields and allows extra fields. Decode errors also return 400. To choose the response yourself, call `c.validated::<CreatePost>()` in a regular handler.
 
+If a handler only needs a title, it can read that field and choose separate responses for malformed JSON and a missing or mistyped title.
+
+```rust
+use akashi::{Json, Response};
+
+app.post("/title", |c| match c.json_field("title") {
+    Ok(Some(Json::String(title))) => c.json(&[("title", title.as_ref())]),
+    Ok(_) => Response::new(422, "expected a title string".to_string()),
+    Err(_) => Response::new(400, "invalid JSON".to_string()),
+});
+```
+
 - `akashi::valid_json(bytes)` checks UTF-8 and runs the [syntax recognizer](src/grammar.rt). The recognizer uses a fixed 64-byte array for closing delimiters and consumes each token as it arrives.
 - [`c.body_json()`](src/body.rt) parses the body on demand, regardless of the media type. It returns `Result<Json<'a>, &'static str>` tied to the request body and accepts up to 64 nested containers. The decoder builds values during the syntax scan and discards partial results on error. UTF-8 checks, escape decoding, and number validation can revisit individual tokens. `Json::Number` retains the exact number text. Object entries retain their original order, including duplicates. `document.get("title")` returns the first match.
 - [`c.json_field("title")`](src/body.rt) returns `Result<Option<Json<'a>>, &'static str>`. It builds only the first matching top-level value, comparing decoded keys just like `document.get("title")`. An explicit `null` gives `Ok(Some(Json::Null))`. A missing field or non-object root gives `Ok(None)`. Invalid JSON or UTF-8 anywhere in the body gives `Err`, even after a match. Each call scans the whole body, so use `body_json()` once for multiple fields. Use `post_json` for schema checks and duplicate field rejection.

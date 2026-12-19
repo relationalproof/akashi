@@ -224,3 +224,25 @@ fn borrowed_header_fields() {
         assert!(parser::head(input.as_bytes()).is_none());
     }
 }
+
+#[test]
+fn single_field_handler() {
+    let mut app = App::new();
+    app.post("/title", |c| match c.json_field("title") {
+        Ok(Some(Json::String(title))) => c.json(&[("title", title.as_ref())]),
+        Ok(_) => Response::new(422, "expected a title string".to_string()),
+        Err(_) => Response::new(400, "invalid JSON".to_string()),
+    });
+    let service = app.compile();
+    for (body, status, expected) in [
+        (r#"{"title":"hello"}"#, 200, r#"{"title":"hello"}"#),
+        (r#"{"meta":{"title":"nested"},"tit\u006ce":"a\nb","title":true}"#, 200, r#"{"title":"a\nb"}"#),
+        (r#"{"title":null}"#, 422, "expected a title string"),
+        (r#"{"other":"title"}"#, 422, "expected a title string"),
+        (r#"{"title":"first","other":}"#, 400, "invalid JSON"),
+    ] {
+        let response = service.request(Method::Post, "/title", body.as_bytes());
+        assert_eq!(response.status, status);
+        assert_eq!(response.body, expected);
+    }
+}
