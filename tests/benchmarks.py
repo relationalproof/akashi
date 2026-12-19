@@ -87,11 +87,12 @@ class Transport(unittest.TestCase):
 
     def test_borrowed_memory_and_builds(self):
         folder = BENCH / "borrowed"
+        report = (folder / "README.md").read_text()
         data = json.loads((folder / "buffers.json").read_text())
         ids = data["sha256"]
         self.assertEqual(ids["accept"], self.load("buffers")["sha256"]["accept"])
         self.assertEqual(data["options"]["clients"], 1024)
-        self.assertIn("78.2%", transport_report.render(data))
+        self.assertIn(transport_report.render(data), report)
         for name in ("parity", "costs"):
             capture = json.loads((folder / f"{name}.json").read_text())
             self.assertEqual(capture["sha256"]["Akashi"], ids["borrowed"])
@@ -101,7 +102,7 @@ class Transport(unittest.TestCase):
                 self.assertEqual(capture["matches"], reference["matches"])
             else:
                 self.assertEqual(capture["sha256"]["baseline"], ids["shared"])
-                self.assertIn("4,309,348 responses", render_cost(capture))
+                self.assertIn(render_cost(capture).strip(), report)
         data["options"]["borrowed"] = None
         with self.assertRaisesRegex(ValueError, "digest"):
             transport_report.render(data)
@@ -207,11 +208,12 @@ class Paced(unittest.TestCase):
 
     def test_borrowed_trials(self):
         folder = BENCH / "borrowed"
+        report = (folder / "README.md").read_text()
         ids = json.loads((folder / "buffers.json").read_text())["sha256"]
         client = json.loads((folder / "costs.json").read_text())["sha256"]["Rust"]
         expected = {"Akashi": ids["accept"], "intermediate": ids["shared"],
                     "candidate": ids["borrowed"], "Rust": client}
-        for mode, rounds in [("cpu", 12)]:
+        for mode, rounds in [("cpu", 12), ("pool", 6)]:
             groups, cores = [], {}
             for cpu, pool, pacer in [("14", "8-13", 8), ("6", "0-5", 0)]:
                 data = json.loads((folder / f"{mode}{cpu}.json").read_text())
@@ -223,7 +225,17 @@ class Paced(unittest.TestCase):
                 self.assertEqual((opts["warm_ms"], opts["measure_ms"]), (300, 1000))
                 groups.append((cpu, pool))
                 cores.update(data["cores"])
-                self.assertIn("Paired vs. intermediate", render_paced(data))
+                self.assertIn(render_paced(data), report)
+                for rate in opts["rates"]:
+                    rows = [r for r in data["trials"] if r["rate"] == rate]
+                    base = [r for r in rows if r["app"] == "Akashi"]
+                    candidate = [r for r in rows if r["app"] == "candidate"]
+                    pacing = "Dedicated" if opts["pacer_cpu"] is not None else "Shared"
+                    summary = f"| {cpu} | {pacing} | {rate:,} | {rounds} |"
+                    for key in ("cpu_ns", "p999_us", "wire_p999_us"):
+                        ratio = median(c[key] / b[key] for b, c in zip(base, candidate))
+                        summary += f" {ratio-1:+.1%} |"
+                    self.assertIn(summary, report)
                 data["trials"][0], data["trials"][1] = data["trials"][1], data["trials"][0]
                 with self.assertRaisesRegex(ValueError, "rotation"):
                     render_paced(data)

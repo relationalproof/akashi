@@ -404,7 +404,9 @@ An [experimental least-connections policy](bench/balance/README.md) distributed 
 
 Akashi now accepts nonblocking, close-on-exec sockets in one syscall. The change saves one `ioctl` per accepted connection. In [49,152 short connections](bench/transport/README.md#short-connections) the paired server CPU time per connection fell 3.1%. Persistent requests reuse the connection and see no further setup savings.
 
-The [RattleWire evaluation](bench/transport/README.md) also includes an experimental worker buffer pool. At 1,024 connected clients, median server RSS after a full POST on every socket fell from 10,744 to 1,064 KiB. With a partial POST on every socket it fell to 9,928 KiB. Scheduled p99.9 increased in five of six rate and placement comparisons, so the default runtime keeps per-connection buffers.
+The [RattleWire evaluation](bench/transport/README.md) inspired two experiments with worker buffers. The [borrowed-buffer version](bench/borrowed/README.md) reduced median process RSS from 10,624 to 1,034 KiB after 1,024 clients each completed a POST. With every client waiting on the last byte, RSS fell from 10,624 to 2,318 KiB.
+
+The borrowed build used less server CPU per request in 50 of 72 fixed-rate pairs. At 30,000 requests per second, scheduled p99.9 rose in all four CPU configurations. The [timing breakdown](bench/borrowed/README.md#scheduled-arrivals) includes client scheduling delays. Akashi keeps per-connection buffers by default.
 
 ### Profiling Akashi
 

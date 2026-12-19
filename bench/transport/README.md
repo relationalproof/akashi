@@ -4,6 +4,8 @@ We adopted **nonblocking accept4 with no peer address**. In 12 pairs with one JS
 
 We kept **worker buffer reuse** as a buildable experiment. It reduced median process RSS by 90.1% after 1,024 connected clients each completed a POST. With an incomplete request on every connection the reduction was 7.6%. Its scheduled p99.9 increased in five of six comparisons of rate and placement. The test host was busy and client release delays varied substantially.
 
+A [follow-up experiment](../borrowed/README.md) borrows the worker's buffers for complete requests and copies incomplete input into per-connection storage. It compares both designs with the default worker in the same rounds.
+
 ## What transfers to Akashi
 
 We reviewed [RattleWire at 1d659c2](https://github.com/relationalproof/RattleWire/tree/1d659c2c1cc577c8d8dcfa006880893d8e2fe39d) alongside Akashi. Akashi has no new dependency. Its decoder, handlers, request limits, timeouts and response format stay in place.
