@@ -50,7 +50,7 @@ func main() {
 	ready.Add(cfg.Clients)
 	gate := make(chan struct{})
 	done := make(chan []int64, cfg.Clients)
-	// Trace mode stores absolute start times and monotonic latencies. Emit
+	// Trace mode stores absolute start times and elapsed nanoseconds. Emit
 	// both only after all requests finish, keeping trace I/O out of the run.
 	type span [2]int64
 	traces := make([][]span, cfg.Clients)
@@ -98,8 +98,13 @@ func main() {
 				if !before.Before(start) {
 					ns := after.Sub(before).Nanoseconds()
 					if cfg.Trace {
-						if cfg.Phases && len(spans) == 0 {
-							headers[worker][1] = int64(index - worker - 1)
+						if cfg.Phases {
+							// Match both endpoints to the worker's realtime clock.
+							// A deschedule can separate the two clocks in time.Now.
+							ns = after.UnixNano() - before.UnixNano()
+							if len(spans) == 0 {
+								headers[worker][1] = int64(index - worker - 1)
+							}
 						}
 						spans = append(spans, span{before.UnixNano(), ns})
 					} else {
