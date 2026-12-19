@@ -107,8 +107,15 @@ func main() {
 	end = start.Add(duration)
 	close(gate)
 	var samples []int64
+	// Check participation after the timed interval, before merging latencies.
+	minCount, maxCount := -1, 0
 	for range cfg.Clients {
-		samples = append(samples, (<-done)...)
+		batch := <-done
+		if minCount < 0 || len(batch) < minCount {
+			minCount = len(batch)
+		}
+		maxCount = max(maxCount, len(batch))
+		samples = append(samples, batch...)
 	}
 	if cfg.Trace {
 		out := bufio.NewWriter(os.Stdout)
@@ -124,7 +131,9 @@ func main() {
 		log.Fatal("no measurements")
 	}
 	check(json.NewEncoder(os.Stdout).Encode(map[string]any{
-		"count": n, "rps": float64(n) / duration.Seconds(),
+		"min_count": minCount, "max_count": maxCount,
+		"p999_us": float64(samples[999*n/1000]) / 1000,
+		"count":   n, "rps": float64(n) / duration.Seconds(),
 		"p50_us": float64(samples[n/2]) / 1000, "p99_us": float64(samples[99*n/100]) / 1000,
 	}))
 }
