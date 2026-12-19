@@ -272,13 +272,13 @@ make verify       # Core checks, proof mutations and key lookups at four table s
 
 For `make check`, install Python 3, Go 1.22 or later, a Rust 2024 toolchain, Node.js, and npm. The first run installs the pinned Hono and Bun packages and builds the [Rust comparison servers](bench/rust/Cargo.toml) and [load client](bench/client/Cargo.toml) with their checked-in Cargo lockfiles. Set `CARGO` to select a Cargo executable.
 
-The [client tests](tests/load_clients.py) check the exact POST requests emitted by Go and Rust and verify that both clients reject a wrong status, an incorrect body and an unexpected connection close.
+The [client tests](tests/load_clients.py) check the exact POST requests emitted by Go and Rust and verify that both clients reject a wrong status, an incorrect body and an unexpected connection close. The paced tests hold a warmup response past the measurement window and check that overdue requests finish and that a second socket can make independent progress.
 
 The [integration tests](tests/runtime.py) cover the standalone example, OpenAPI export, CORS preflights, cross-worker request IDs, access logs, 200 seeded JSON round trips, redirects, repeated cookies, body limits, request fragmentation, pipelining under backpressure, 257 persistent connections with interleaved complete and partial POST bodies, idle cleanup, descriptor reuse, and worker distribution. The [mutation suite](tests/mutations.py) runs on temporary copies and checks that each change fails the expected proof.
 
 ## Benchmarks
 
-[JSON POST comparison](bench/posts.md) · [CPU and latency profiles](bench/profile.md) · [GET comparison](bench/comparison.md) · [Raw GET trials](bench/comparison.json) · [Router scaling](bench/scale.json) · [Original linear baseline](bench/RESULTS.md)
+[Fixed-rate latency](bench/paced/README.md) · [JSON POST comparison](bench/posts.md) · [CPU and latency profiles](bench/profile.md) · [GET comparison](bench/comparison.md) · [Raw GET trials](bench/comparison.json) · [Router scaling](bench/scale.json) · [Original linear baseline](bench/RESULTS.md)
 
 We measured GET requests against [Akashi 8637dc7](https://github.com/relationalproof/akashi/commit/8637dc712691393c5af10b812b6a3bb983c599cc) on a shared host with one worker per Akashi process. The trials cover two route layouts and one or 16 concurrent connections. These GET workloads use the root group. They do not measure nested groups, multi-parameter handlers, JSON decoding, or worker scaling. Other workloads were active during the trials, so differences from earlier runs cannot be attributed to individual code changes.
 
@@ -381,6 +381,14 @@ The public server now checks 32 bytes at a time when escaping JSON output and de
 In [two loopback experiments](bench/latency/README.md#cpu-placement-on-loopback), placing the load client and server on separate cores in the same L3 group improved throughput in all 64 pairs. The p99.9 fell in 29 of 32 pairs with Rust and 16 of 32 with Go. These results depend on the load client and CPU placement on this shared host.
 
 With [four workers instead of one](bench/latency/README.md#worker-scaling), median paired throughput rose 113.1% with Go and 104.0% with Rust. Median paired p99.9 rose 48.3% and 16.9%, respectively. These runs held concurrency constant, so faster responses increased the request rate.
+
+### Fixed-rate JSON latency
+
+In [two six-server runs](bench/paced/README.md) at 10,000 and 30,000 scheduled requests per second, the single-worker Rason example had the lowest median p50 and p99 in all four comparisons. At 30,000, Akashi's median p99.9 was 3.70 ms in the first run and 3.25 ms in the repeat. Akashi led at that rate in the first run and Ohkami led in the repeat. Both runs used 256 loopback connections on a shared host. The client counts time spent waiting to send and drains all scheduled work.
+
+An [epoll experiment](bench/paced/README.md#rechecking-epoll-before-sleeping) increased paired CPU time per request by 4.1–5.6% and reduced p99.9 in 6 of 16 pairs. Akashi keeps the original blocking wait.
+
+Run `make paced ARGS="--out /tmp/akashi-paced.json"` and `python3 -B bench/paced_report.py /tmp/akashi-paced.json` to measure and check a new run.
 
 ### Profiling Akashi
 

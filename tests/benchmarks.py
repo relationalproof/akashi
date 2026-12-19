@@ -51,6 +51,42 @@ class Paced(unittest.TestCase):
             with self.assertRaises(ValueError):
                 paced.validate({**data["options"], **changes}, data["cores"])
 
+    def test_recheck_pair(self):
+        baseline = self.load("servers")
+        pair = self.load("repoll")
+        parity = self.load("parity")
+        original = json.loads((BENCH / "single/parity.json").read_text())
+        for key in ("inputs_sha256", "matches"):
+            self.assertEqual(parity[key], original[key])
+        self.assertEqual(parity["sha256"]["baseline"], original["sha256"]["baseline"])
+        self.assertEqual(parity["sha256"]["Akashi"], pair["sha256"]["candidate"])
+        for name in ("Rust", "Akashi"):
+            self.assertEqual(baseline["sha256"][name], pair["sha256"][name])
+        for key in ("cpu", "clients_cpu", "clients", "warm_ms", "measure_ms", "rates"):
+            self.assertEqual(baseline["options"][key], pair["options"][key])
+        self.assertIn("640,000 measured responses", render_paced(pair))
+        pair["trials"][0]["cpu_ns"] = 0
+        with self.assertRaisesRegex(ValueError, "CPU measurement"):
+            render_paced(pair)
+
+    def test_paced_report(self):
+        report = (BENCH / "paced/README.md").read_text()
+        first = self.load("servers")
+        repeat = self.load("repeat")
+        self.assertEqual(first["sha256"], repeat["sha256"])
+        self.assertEqual(first["versions"], repeat["versions"])
+        reference = json.loads((BENCH / "latency/repeat.json").read_text())
+        self.assertEqual(first["sha256"]["Akashi"], reference["sha256"]["server"])
+        groups = []
+        for data in (first, repeat):
+            opts = data["options"]
+            groups.append((opts["cpu"], opts["clients_cpu"]))
+            self.assertEqual(opts["rates"], [10000, 30000])
+            self.assertEqual((opts["clients"], opts["warm_ms"], opts["measure_ms"]), (256, 300, 1000))
+        placement.validate_groups(groups, {**first["cores"], **repeat["cores"]})
+        for data in (first, repeat, self.load("repoll")):
+            self.assertIn(render_paced(data), report)
+
     def test_repoll_variant(self):
         src = (BENCH.parent / "src/runtime.rt").read_text()
         for count in (0, 65):
