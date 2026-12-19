@@ -43,6 +43,7 @@ import direct_output
 import direct_report
 import paced
 import saturation
+import sustained
 import window_cross
 import window_cross_report
 import window_recheck
@@ -787,6 +788,61 @@ class Balance(unittest.TestCase):
                               [(r, a) for r in (1, 2) for a in balance.BUILDS] * 3)
         with self.assertRaises(ValueError):
             list(balance.schedule(6, [1, 2]))
+
+
+class Sustained(unittest.TestCase):
+    def test_budget_boundaries_and_catch_up(self):
+        def row(mid, end, p99=10000):
+            return dict(count=20000, p99_us=p99, past_end=end, backlog=[{}, {"queued": mid}])
+
+        self.assertTrue(sustained.passes(row(100, 200)))
+        self.assertTrue(sustained.passes(row(500, 200)))
+        self.assertFalse(sustained.passes(row(99, 200)))    # second half fell behind
+        self.assertFalse(sustained.passes(row(500, 201)))   # too much left over
+        self.assertFalse(sustained.passes(row(0, 0, 10000.001)))
+
+    def simulate(self, limit, confirm):
+        probes = json.loads((BENCH / "window-cross/trials.json").read_text())["probes"]
+        search = sustained.plan(probes)
+        step = next(search)
+        steps = []
+        while True:
+            steps.append(step)
+            phase, _, _, rate, _ = step
+            try:
+                step = search.send(rate <= limit if phase == "screen" else confirm)
+            except StopIteration:
+                return steps
+
+    def test_search_at_every_grid_boundary(self):
+        for rate in [0, *sustained.GRID]:
+            with self.subTest(rate=rate):
+                seen = self.simulate(rate, True)
+                self.assertEqual([ms for phase, _, _, _, ms in seen if phase == "stress"], [5000, 20000])
+                self.assertFalse(any(s[0] == "fallback" for s in seen))
+                for depth in (1, 8):
+                    for name in window_cross.APPS:
+                        steps = [s for s in seen if s[1:3] == (name, depth)]
+                        if (name, depth) == ("Ohkami", 8):
+                            self.assertFalse(steps)
+                            continue
+                        rates = [s[3] for s in steps if s[0] == "screen"]
+                        self.assertIn(len(rates), (4, 5))
+                        self.assertEqual(len(set(rates)), len(rates))
+                        self.assertEqual(max([0] + [r for r in rates if r <= rate]), rate)
+                        confirmed = [s[3:] for s in steps if s[0] == "confirm"]
+                        self.assertEqual(confirmed, [(rate, 30000)] if rate else [])
+
+    def test_single_conservative_fallback(self):
+        for rate in sustained.GRID:
+            steps = self.simulate(rate, False)
+            fallbacks = [s for s in steps if s[0] == "fallback"]
+            self.assertEqual(len(fallbacks), 11 if rate > 5000 else 0)
+            for i, (phase, name, depth, offered, ms) in enumerate(steps):
+                if phase == "fallback":
+                    self.assertEqual(steps[i-1], ("confirm", name, depth, rate, 30000))
+                    self.assertEqual(ms, 30000)
+                    self.assertEqual(offered, max(r for r in sustained.GRID if r <= 0.75 * rate))
 
 
 class WindowCross(unittest.TestCase):
