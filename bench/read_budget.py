@@ -9,26 +9,26 @@ from paired import rotation
 from pipeline import DEPTHS, hashes, probe, trial
 from placement import topology, validate_groups
 from posts import check, environment, workload
-from read_budget_build import BUILDS
+from read_budget_build import BUILDS, builds
 from run import ROOT, server
 
 SUSTAINED = 10
 TARGET = 1_000_000
 
 
-def commands(folder):
-    return {name: [str((folder / name / "rason_server").resolve()), "json"] for name in BUILDS}
+def commands(folder, names=BUILDS):
+    return {name: [str((folder / name / "rason_server").resolve()), "json"] for name in names}
 
 
-def schedule(groups):
-    orders = rotation(BUILDS)
+def schedule(groups, names=BUILDS):
+    orders = rotation(names)
     for i, levels in enumerate(rotation(DEPTHS)):
         for depth in levels:
             for core, _ in groups:
                 for app in orders[(i + DEPTHS.index(depth)) % len(orders)]:
                     yield i + 1, core, depth, app, 1
     for index, (core, _) in enumerate(groups):
-        for app in (BUILDS if index == 0 else BUILDS[::-1]):
+        for app in (names if index == 0 else names[::-1]):
             yield 1, core, 32, app, SUSTAINED
 
 
@@ -38,13 +38,15 @@ def main():
     parser.add_argument("--bin", type=Path, required=True)
     parser.add_argument("--group", nargs=2, metavar=("SERVER", "CLIENTS"), action="append")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--adaptive", action="store_true", help="compare adaptive reads with three fixed controls")
     args = parser.parse_args()
+    names = builds(args.adaptive)
     groups = args.group or [("14", "8-13"), ("6", "0-5")]
     cores = topology(groups)
     validate_groups(groups, cores)
-    servers = commands(args.bin)
+    servers = commands(args.bin, names)
     data = dict(**environment(), groups=groups, cores=cores, clients=32, warm_ms=400,
-                sha256=hashes(servers), trials=[])
+                adaptive=args.adaptive, sha256=hashes(servers), trials=[])
     if len(set(data["sha256"].values())) != len(servers) + 1:
         raise ValueError("expected distinct builds")
     cases = workload()
@@ -56,7 +58,7 @@ def main():
                     result = probe(port, cases, depth, offset)
                     if result["completed"] != depth or result["error"]:
                         raise ValueError((app, depth, offset, result))
-    for number, core, depth, app, duration in schedule(groups):
+    for number, core, depth, app, duration in schedule(groups, names):
         options = SimpleNamespace(cpu=core, clients_cpu=dict(groups)[core], clients=data["clients"],
                                   warm_ms=data["warm_ms"], measure_ms=duration * 1000)
         load = os.getloadavg()[0]

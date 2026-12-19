@@ -8,7 +8,8 @@ import subprocess
 from paired import rotation
 from pipeline import DEPTHS, hashes
 from pipeline_io import COUNT, trace
-from read_budget import BUILDS, commands
+from read_budget import commands
+from read_budget_build import builds
 from run import ROOT
 from transport import snapshot
 
@@ -23,7 +24,8 @@ def main():
     args = parser.parse_args()
     timing = json.loads(args.timing.read_text())
     args.cpu, args.clients = timing["groups"][0][0], 1024
-    servers = commands(args.bin)
+    names = builds(timing.get("adaptive", False))
+    servers = commands(args.bin, names)
     ids = hashes(servers)
     if ids != timing["sha256"]:
         raise ValueError("timed executables changed")
@@ -33,7 +35,7 @@ def main():
     for name, command in servers.items():
         data["servers"][name] = trace(command, DEPTHS, args.strace)
         print(name, data["servers"][name]["32"], flush=True)
-    for number, order in enumerate(rotation(BUILDS), 1):
+    for number, order in enumerate(rotation(names), 1):
         for app in order:
             row = snapshot(servers[app][0], args, pipeline_depth=data["depth"])
             data["snapshots"].append(dict(round=number, app=app, **row))
