@@ -76,7 +76,7 @@ Use the port printed by this process. The demo keeps no persistent state.
 | Component | Checked property |
 |---|---|
 | [Radix router](src/router.rt) | Building and searching the index preserves the [linear specification](specs/Lib.antt) for arbitrary typed route tables, paths, and depth limits. |
-| [HTTP parser](src/parser.rt) | The head boundary, request line, header fields, and decimal lengths follow the [AnTT byte-level specification](specs/Http.antt). |
+| [HTTP parser](src/parser.rt) | The head boundary, request line, header fields, and decimal lengths follow the [AnTT byte-level specification](specs/Http.antt). After an incomplete scan, resuming from the returned delimiter state preserves the boundary for any suffix. |
 | Body framing | A ready frame ends at the header offset plus the declared body length, within the available bytes. Incomplete and oversized frames are distinct. |
 
 The [partition proof](proofs/Lib.antt) shows that every matching prefix agrees with the request at each constrained bit. Short prefixes stay in both branches. The router falls back to a linear scan for small leaves, excessive duplication, indistinguishable prefixes, or exhausted depth. The default depth limit is 64.
@@ -89,7 +89,9 @@ Rattle checks the total functions and their [loop invariants](proofs/Invariants.
 
 The [runtime](src/runtime.rt) uses 1–64 workers, one by default. Each worker has a loopback listener, an epoll instance, and its own connection table. Linux distributes connections using SO_REUSEPORT. A blocked writer retains unsent bytes and pauses reads. Workers check for 10 seconds of inactivity once per second and reject client descriptors at or above 4096.
 
-The [HTTP layer](src/http.rt) supports HTTP/1.1 keep-alive and pipelining with these limits.
+Each connection keeps its own [decoder](src/http.rt). It scans only newly arrived header bytes. If the body arrives in fragments, it saves the parsed method, path, connection policy, and framing information until the body is complete. The decoder resets before dispatching the next pipelined request. Tests cover the integration of the scanner and body framing with the socket loop.
+
+The HTTP layer supports HTTP/1.1 keep-alive and pipelining with these limits.
 
 - Requests must include exactly one nonempty `Host` header. The request line and headers together can occupy up to 8 KiB (431 above that limit).
 - POST and PUT require `Content-Length`, even for an empty body (411 if missing). DELETE allows an optional body with a declared length. GET accepts only an empty body.
@@ -125,3 +127,17 @@ python3 bench/report.py > bench/comparison.md
 The [runner](bench/run.py) defaults to CPU 5 for each server and CPUs 8–13 for the Go client. Adjust with `--cpu` and `--clients-cpu`. Use `--out /tmp/akashi.json` to keep the checked-in HTTP results. In four rounds, each server runs once in each position.
 
 Each workload mixes static hits, parameters, wildcard paths, and misses. The client checks every status and response body. The HTTP timings include client parsing and runtime overhead. Hono can collect multiple matches for middleware. Axum uses a fallback service for overlapping wildcards. The separate [scaling test](cli/src/scale.rt) compares Akashi's two lookup algorithms on fixed paths, checking every registered key before timing a repeated 128-request mix.
+
+### Fragmented requests
+
+Run `make fragments` with the first preview commit available in your Git history. The [driver](bench/fragments.py) builds two temporary O3 binaries and alternates their order for six rounds on CPU 5. Use `ARGS="--cpu 2 --out /tmp/fragments.json"` to choose another CPU and output file.
+
+The [in-process benchmark](bench/fragments.rt) feeds each decoder a growing POST request in fixed increments. It checks how many bytes the decoder consumes and compares every complete response byte for byte. Each timed batch lasts at least 50 ms. The table reports median time per request, including dispatch and response encoding. It excludes socket I/O.
+
+| Header bytes | Body bytes | Bytes per read | First preview | [3a8ba4c](https://github.com/relationalproof/akashi/commit/3a8ba4cf858fbc4356fc42ab6decf019e415587d) |
+|---:|---:|---:|---:|---:|
+| 56 | 0 | One read | 0.34 µs | 0.23 µs |
+| 7,956 | 0 | 8 | 2,671.54 µs | 25.24 µs |
+| 7,960 | 65,536 | 128 | 10,916.71 µs | 25.31 µs |
+
+The [raw trials](bench/fragments.json) show substantial variation on the shared host. The single-read ranges overlap. The fragmented cases isolate the cost of repeatedly scanning and parsing an unusually long header.

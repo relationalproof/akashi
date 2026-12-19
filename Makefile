@@ -41,3 +41,7 @@ axum:
 .PHONY: verify
 verify: check mutations
 	@for n in 10 100 1000 10000; do bazel-bin/cli/akashi_cli scale $$n >/dev/null || exit 1; done
+
+.PHONY: fragments
+fragments:
+	python3 bench/fragments.py $(ARGS)
