@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+from statistics import median
 
 from cost_report import check_hashes
 from cross_report import render as peers
@@ -83,6 +84,29 @@ def replay(first, second):
     return cpu(second, backfill=True)
 
 
+def paired_cpu(timing):
+    # http() checks the round order, workload, and one-second windows.
+    costs = {}
+    for r in timing["trials"]:
+        if r["duration"] == 1:
+            app, version = r["app"].rsplit("-", 1)
+            key = r["core"], r["depth"], app, r["round"], version
+            costs[key] = r["cpu_ns"] / r["count"]
+    rows, all_changes = [], []
+    for core, _ in timing["groups"]:
+        for depth in (1, 32):
+            for policy in ("stock", "wide"):
+                changes = [costs[core, depth, policy, i, "new"] / costs[core, depth, policy, i, "old"] - 1
+                           for i in range(1, 5)]
+                all_changes.extend(changes)
+                rows.append(f"| {core} | {depth} | {policy} | {median(changes):+.1%} | "
+                            f"{sum(c < 0 for c in changes)}/{len(changes)} |")
+    return "\n".join([
+        f"Server CPU time per request fell in {sum(c < 0 for c in all_changes)} of {len(all_changes)} "
+        f"short pairs. The median change across pairs was {median(all_changes):+.1%}.", "",
+        "| CPU | Depth | Policy | Paired CPU change | Lower CPU |", "|---:|---:|---|---:|---:|", *rows])
+
+
 def tables(folder, backfill=False):
     def load(name):
         return json.loads((folder / f"{name}.json").read_text())
@@ -95,6 +119,7 @@ def tables(folder, backfill=False):
         result["replay"] = replay(first, load("replay"))
     result["timing"] = http(timing)
     if backfill:
+        result["paired"] = paired_cpu(timing)
         stock, wide, cross = load("private8"), load("borrowed16"), load("peers")
         for key in ("inputs_sha256", "matches"):
             if stock[key] != wide[key]:
