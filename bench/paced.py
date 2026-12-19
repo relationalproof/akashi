@@ -1,0 +1,104 @@
+"""Offer the same scheduled JSON arrivals to each HTTP server."""
+import argparse
+import json
+import os
+from pathlib import Path
+import subprocess
+
+from cross import RUST
+from paired import rotation
+from placement import cpu_list, topology
+from posts import COMMANDS, SERVERS, check, environment, executables, workload
+from run import ROOT, server
+
+PAIR = ("Akashi", "candidate")
+
+
+def schedule(rounds, rates, paired):
+    apps = PAIR if paired else SERVERS
+    if rounds <= 0 or rounds % len(apps) or len(rates) != 2 or not 0 < rates[0] < rates[1]:
+        raise ValueError("expected two increasing rates and complete rotations")
+    orders = rotation(apps)
+    for i in range(rounds):
+        for rate in (rates if i % 2 == 0 else rates[::-1]):
+            for app in orders[i % len(apps)]:
+                yield i + 1, rate, app
+
+
+def validate(opts, cores):
+    pool = cpu_list(opts["clients_cpu"])
+    used = set()
+    for core in [int(opts["cpu"]), *pool]:
+        siblings = set(cpu_list(cores[str(core)]["siblings"]))
+        if core not in siblings or siblings & used:
+            raise ValueError("overlapping physical cores")
+        used.update(siblings)
+    if len(pool) < 2 or opts["clients"] <= 0 or opts["warm_ms"] < 0 or opts["measure_ms"] <= 0:
+        raise ValueError("need separate pacing and I/O cores, connections and a measurement window")
+    for rate in opts["rates"]:
+        for window in ("warm_ms", "measure_ms"):
+            count, remainder = divmod(rate * opts[window], 1000)
+            if remainder or count > 10000000 or (window == "measure_ms" and count < opts["clients"]):
+                raise ValueError("invalid arrival count")
+
+
+def trial(command, app, rate, args, cases):
+    with server(["taskset", "-c", args.cpu, *command, "json"], with_pid=True) as (port, pid):
+        check(port, app, cases)
+        cfg = dict(Port=port, Clients=args.clients, Cases=cases, WarmMS=args.warm_ms,
+                   MeasureMS=args.measure_ms, Rate=rate, Meter=False, ReuseBody=False)
+        threads = len(cpu_list(args.clients_cpu)) - 1
+        # Only compare schedstat for the single-threaded Akashi pair.
+        stats = Path(f"/proc/{pid}/schedstat")
+        if args.candidate:
+            before = int(stats.read_text().split()[0])
+        sample = json.loads(subprocess.check_output(
+            ["taskset", "-c", args.clients_cpu, RUST], input=json.dumps(cfg), text=True,
+            env=dict(os.environ, TOKIO_WORKER_THREADS=str(threads)),
+            timeout=15 + (args.warm_ms + args.measure_ms) / 1000))
+        if args.candidate:
+            if len(list(Path(f"/proc/{pid}/task").iterdir())) != 1:
+                raise ValueError("expected one server thread")
+            sample["cpu_ns"] = int(stats.read_text().split()[0]) - before
+    return sample
+
+
+def main():
+    os.chdir(ROOT)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cpu", default="14")
+    parser.add_argument("--clients-cpu", default="8-13")
+    parser.add_argument("--clients", type=int, default=256)
+    parser.add_argument("--rounds", type=int, default=6)
+    parser.add_argument("--rates", type=int, nargs=2, default=[10000, 30000])
+    parser.add_argument("--warm-ms", type=int, default=300)
+    parser.add_argument("--measure-ms", type=int, default=1000)
+    parser.add_argument("--candidate", type=Path, help="pair another build with the Rason example")
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    cores = topology([(args.cpu, args.clients_cpu)])
+    validate(vars(args), cores)
+    orders = list(schedule(args.rounds, args.rates, args.candidate))
+    servers = {"Akashi": ["bazel-bin/examples/rason/rason_server"]}
+    if args.candidate:
+        servers["candidate"] = [str(args.candidate.resolve())]
+    else:
+        servers = {**COMMANDS, **servers}
+    commands = {**servers, "Rust": [RUST]}
+    hashes = executables(commands)
+    if args.candidate and hashes["candidate"] == hashes["Akashi"]:
+        parser.error("identical Akashi binaries")
+    cases = workload()
+    data = dict(**environment(), options=vars(args), sha256=hashes, cores=cores, trials=[])
+    for number, rate, app in orders:
+        load = os.getloadavg()[0]
+        sample = trial(servers[app], app, rate, args, cases)
+        data["trials"].append(dict(round=number, rate=rate, app=app, load1=load, **sample))
+        print(number, rate, app, sample["p999_us"], sample["past_end"], flush=True)
+    if executables(commands) != hashes:
+        raise ValueError("a benchmark executable changed during the run")
+    args.out.write_text(json.dumps(data, indent=2, default=str) + "\n")
+
+
+if __name__ == "__main__":
+    main()
