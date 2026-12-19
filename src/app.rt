@@ -50,7 +50,37 @@ pub struct Response {
     pub body: String,
 }
 
+// The HTTP parser has already checked the field block. Preserve repeated
+// fields separately, including values containing commas or additional colons.
+fn find_header<'a>(mut fields: &'a [u8], key: &str) -> Option<(&'a str, &'a [u8])> {
+    use crate::parser::{cut, same_name, trim};
+    while !fields.is_empty() {
+        let (line, tail) = cut(fields, 13);
+        if line.is_empty() { break; }
+        fields = tail.strip_prefix(b"\n")?;
+        let (name, raw) = cut(line, b':');
+        if same_name(name, key.as_bytes()) {
+            return Some((std::str::from_utf8(trim(raw)).ok()?, fields));
+        }
+    }
+    None
+}
+
 impl Context<'_> {
+    pub fn header(&self, key: &str) -> Option<&str> {
+        find_header(self.fields, key).map(|pair| pair.0)
+    }
+
+    pub fn headers(&self, key: &str) -> Vec<&str> {
+        let mut values = Vec::new();
+        let mut rest = self.fields;
+        while let Some((value, next)) = find_header(rest, key) {
+            values.push(value);
+            rest = next;
+        }
+        values
+    }
+
     pub fn param(&self, key: &str) -> Option<&str> {
         if !self.name.is_empty() && self.name == key { Some(self.value) } else { None }
     }

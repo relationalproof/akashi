@@ -57,7 +57,7 @@ fn span(bytes: &[u8], sep: u8) -> usize
 }
 
 #[total]
-fn cut(bytes: &[u8], sep: u8) -> (&[u8], &[u8])
+pub fn cut(bytes: &[u8], sep: u8) -> (&[u8], &[u8])
     ensures front { result.0.now ≡ http.before bytes.now sep }
     ensures back { result.1.now ≡ http.after bytes.now sep }
 {
@@ -111,7 +111,7 @@ pub fn request_line(line: &[u8]) -> Option<(Method, &[u8], &[u8], usize)>
 }
 
 #[total]
-fn trim(bytes: &[u8]) -> &[u8]
+pub fn trim(bytes: &[u8]) -> &[u8]
     ensures { result.now ≡ http.trim bytes.now }
 {
     let mut lo = 0;

@@ -196,3 +196,35 @@ fn partial_head_and_body_at_capacity() {
     assert!(out.ends_with(b"complete"));
     assert!(matches!(decoder, Decoder::Head { scanned: 0, state: 0 }));
 }
+
+#[test]
+fn request_fields_stay_with_their_frame() {
+    let mut app = crate::App::new();
+    app.use_middleware(|c, next| {
+        assert_eq!(c.header("HOST"), Some("local"));
+        assert_eq!(c.header("x-missing"), None);
+        next.run(c)
+    });
+    app.post("/check", |c| {
+        assert_eq!(c.query("name").unwrap(), "A B");
+        assert_eq!(c.header("X-TAG"), Some("A, B:C"));
+        assert_eq!(c.headers("x-tag"), vec!["A, B:C", "two", ""]);
+        assert_eq!(c.header("Content-Length"), Some("3"));
+        assert_eq!(c.body, b"abc");
+        c.text("first")
+    });
+    app.get("/check", |c| {
+        assert!(c.headers("X-Tag").is_empty());
+        assert!(c.query("name").is_none());
+        c.text("second")
+    });
+    let service = app.compile();
+    let head = b"POST /check?name=A+B HTTP/1.1\r\nHost: local\r\nX-Tag: \tA, B:C \t\r\nx-tag:two\r\nX-TAG:\r\nContent-Length: 3\r\n\r\n";
+    let mut decoder = Decoder::new();
+    let mut out = Vec::new();
+    assert_eq!(decoder.consume(&service, head, &mut out).unwrap(), (0, false));
+    let mut request = head.to_vec();
+    request.extend_from_slice(b"abcGET /check HTTP/1.1\r\nHost: local\r\n\r\n");
+    assert_eq!(decoder.consume(&service, &request, &mut out).unwrap(), (request.len(), false));
+    assert!(out.ends_with(b"second"));
+}
