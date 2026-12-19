@@ -88,3 +88,7 @@ rust-client:
 .PHONY: cross
 cross: rust-bench rust-client build node_modules/.package-lock.json
 	python3 -B bench/cross.py $(ARGS)
+
+.PHONY: costs
+costs: rust-bench rust-client build node_modules/.package-lock.json
+	python3 -B bench/costs.py $(ARGS)
