@@ -1,5 +1,6 @@
 """Socket regressions for single and multi-worker epoll loops, using only loopback."""
 import concurrent.futures
+from contextlib import contextmanager
 from pathlib import Path
 import http.client
 import json
@@ -394,15 +395,14 @@ class Runtime(unittest.TestCase):
                 with sock.makefile("rb") as source:
                     self.assertTrue(source.read().endswith(b"\r\n\r\nabc"))
 
-    def queue_input(self, sock, payload, half_close):
-        # Deliver the bytes and optional FIN before the worker sees readiness.
+    @contextmanager
+    def paused_worker(self):
+        # Queue all data and FINs before the worker sees readiness.
         self.server.send_signal(signal.SIGSTOP)
         try:
             _, status = os.waitpid(self.server.pid, os.WUNTRACED)
             self.assertTrue(os.WIFSTOPPED(status))
-            sock.sendall(payload)
-            if half_close:
-                sock.shutdown(socket.SHUT_WR)
+            yield
         finally:
             self.server.send_signal(signal.SIGCONT)
 
@@ -411,7 +411,9 @@ class Runtime(unittest.TestCase):
         expected = self.health().replace(b"Connection: close\r\n", b"")
         for suffix in (b"", b"GET /partial"):
             with self.subTest(suffix=suffix), self.connect() as sock:
-                self.queue_input(sock, request + suffix, True)
+                with self.paused_worker():
+                    sock.sendall(request + suffix)
+                    sock.shutdown(socket.SHUT_WR)
                 with sock.makefile("rb") as source:
                     self.assertEqual(source.read(), expected)
 
@@ -420,10 +422,29 @@ class Runtime(unittest.TestCase):
         expected = self.health().replace(b"Connection: close\r\n", b"")
         count = 3 * 8192 // len(request) + 1
         with self.connect() as sock, sock.makefile("rb") as source:
-            self.queue_input(sock, request * count, False)
+            with self.paused_worker():
+                sock.sendall(request * count)
             self.assertEqual(source.read(len(expected) * count), expected * count)
             sock.sendall(request)
             self.assertEqual(source.read(len(expected)), expected)
+
+    def test_more_ready_peers_than_batch_slots(self):
+        # More than two full epoll batches. Establish every connection first
+        # so all sockets are already watched when their requests arrive.
+        peers = []
+        for i in range(137):
+            conn = http.client.HTTPConnection(*self.addr, timeout=5)
+            self.addCleanup(conn.close)
+            conn.request("GET", "/health")
+            self.assertEqual(conn.getresponse().read(), b"ok")
+            peers.append(conn)
+        for turn in range(2):
+            with self.paused_worker():
+                for i, conn in enumerate(peers):
+                    conn.request("GET", f"/users/{turn}-{i}")
+            for i, conn in enumerate(peers):
+                self.assertEqual(conn.getresponse().read(), f"{turn}-{i}".encode())
+            peers.reverse()
 
     def test_idle_cleanup(self):
         with self.connect() as idle, self.connect() as active:
