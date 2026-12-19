@@ -12,7 +12,7 @@ from Rattle.akashi.specs.Http use bounds, lowercase, valid, digits
 from RattleGenerated.Prelude use ◌≤◌
 from Rattle.akashi.crate.given use parser-graphic-given
 from Rattle.akashi.specs.Http use graphic
-from Rattle.akashi.crate.given use parser-boundary-given, parser-span-given
+from Rattle.akashi.crate.given use parser-scan-given, parser-span-given
 from Rattle.akashi.specs.Http use boundary, span
 from RattleGenerated.Prelude use length
 from RattleGenerated.Prelude use List, ℕ, ◌+◌
@@ -52,10 +52,12 @@ router-build-size _ depth = depth
 abbrev pub router-search-size : RefValue Index → RefValue (List ℕ) → ℕ
 router-search-size tree _ = size tree.now
 
-abbrev pub parser-boundary {𝓁} : parser-boundary-given {𝓁, _}
-parser-boundary = record {
+abbrev pub parser-scan {𝓁} : parser-scan-given {𝓁, _}
+parser-scan = record {
     loop-byte = λ now. (now.n + length now.byte-iterator ≡ length now.bytes.now)
-        × (boundary now.byte-iterator now.state now.n ≡ boundary now.bytes.now 0 0);
+        × (boundary now.byte-iterator now.state now.n ≡ boundary now.bytes.now now.initial 0)
+        × ((tail : List ℕ) → boundary (now.byte-iterator ++ tail) now.state now.n
+            ≡ boundary (now.bytes.now ++ tail) now.initial 0);
 }
 
 abbrev pub parser-span {𝓁} : parser-span-given {𝓁, _}

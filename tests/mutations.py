@@ -17,7 +17,8 @@ ROUTER = [
 ]
 
 PARSER = [
-    ("boundary", "state == 4", "state == 3"),
+    ("scan", "state == 4", "state == 3"),
+    ("scan", "(None, state)", "(None, 0)"),
     ("request_line", "cut(target, b'?').0", "target"),
     ("apply", "host || value.is_empty()", "value.is_empty()"),
     ("decimal", "value * 10", "value * 9"),

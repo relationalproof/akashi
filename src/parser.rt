@@ -15,20 +15,32 @@ fn advance(state: u8, byte: u8) -> u8
     0
 }
 
-// The first complete head, including its final empty line.
+// An incomplete scan returns the delimiter state needed for any future suffix.
+// The offset of a match is relative to this chunk.
 #[total]
-pub fn boundary(bytes: &[u8]) -> Option<usize>
-    ensures { result ≡ http.boundary bytes.now 0 0 }
-    ensures bound { (n : ℕ) → result ≡ Some n → (0 < n) × (n ≤ length bytes.now) }
+pub fn scan(bytes: &[u8], initial: u8) -> (Option<usize>, u8)
+    ensures { result.0 ≡ http.boundary bytes.now initial 0 }
+    ensures bound { (n : ℕ) → result.0 ≡ Some n → (0 < n) × (n ≤ length bytes.now) }
+    ensures resume {
+        result.0 ≡ None → (tail : List ℕ) →
+        http.boundary (bytes.now ++ tail) initial 0 ≡ http.boundary tail result.1 (length bytes.now)
+    }
 {
-    let mut state = 0;
+    let mut state = initial;
     let mut n = 0;
     for &byte in bytes {
         n += 1;
         state = advance(state, byte);
-        if state == 4 { return Some(n); }
+        if state == 4 { return (Some(n), 0); }
     }
-    None
+    (None, state)
+}
+
+#[total]
+pub fn boundary(bytes: &[u8]) -> Option<usize>
+    ensures { result ≡ http.boundary bytes.now 0 0 }
+{
+    scan(bytes, 0).0
 }
 
 #[total]

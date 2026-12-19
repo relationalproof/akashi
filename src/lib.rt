@@ -119,6 +119,30 @@ fn header_boundary() {
 }
 
 #[test]
+fn scan_across_chunks() {
+    for input in [&b"\r\n\r\n"[..], b"abc\r\r\n\r\nbody", b"x\r\n\r", b"\r\n\r\n\r\n\r\n"] {
+        let expected = parser::boundary(input);
+        for i in 0..=input.len() {
+            for j in i..=input.len() {
+                let mut state = 0;
+                let mut found = None;
+                let mut used = 0;
+                for chunk in [&input[..i], &input[i..j], &input[j..]] {
+                    let (end, next) = parser::scan(chunk, state);
+                    if let Some(n) = end {
+                        found = Some(used + n);
+                        break;
+                    }
+                    state = next;
+                    used += chunk.len();
+                }
+                assert_eq!(found, expected);
+            }
+        }
+    }
+}
+
+#[test]
 fn request_tokens() {
     use parser::{decimal, request_line, Method};
     assert!(matches!(request_line(b"GET / HTTP/1.1"), Some((Method::Get, _))));
