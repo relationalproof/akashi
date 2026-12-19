@@ -99,6 +99,29 @@ class Runtime(unittest.TestCase):
             self.assertEqual(response.getheader("Content-Type"), "application/json")
             self.assertEqual(json.loads(response.read()), data)
 
+    def test_grouped_request_context(self):
+        conn = http.client.HTTPConnection(*self.addr, timeout=4)
+        self.addCleanup(conn.close)
+        conn.request("GET", "/v1/items/42?q=A+B%26C&q=skip&tag=x&tag=y", headers={"X-Request-ID": "demo"})
+        response = conn.getresponse()
+        self.assertEqual(response.status, 200)
+        self.assertEqual(json.loads(response.read()),
+                         {"id": "42", "q": "A B&C", "tags": "2", "request_id": "demo"})
+        for path, status, body in [
+            ("/v1/items/a", 403, b"blocked"),
+            ("/v10/items/a", 404, b"not found"),
+            ("/v1/unknown", 404, b"not found"),
+            ("/health", 200, b"ok"),
+        ]:
+            conn.request("GET", path, headers={"X-DEMO-block": "yes"})
+            response = conn.getresponse()
+            self.assertEqual(response.status, status)
+            self.assertEqual(response.read(), body)
+        conn.request("GET", "/v1/items/a")
+        response = conn.getresponse()
+        self.assertEqual(response.status, 200)
+        self.assertEqual(json.loads(response.read()), {"id": "a", "q": "", "tags": "0", "request_id": ""})
+
     def test_mixed_pipeline(self):
         with self.connect() as sock, sock.makefile("rb") as source:
             sock.sendall(b"PUT /api/a HTTP/1.1\r\nHost: x\r\nContent-Length: 7\r\n\r\na\r\n\r\n")

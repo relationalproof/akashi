@@ -53,6 +53,22 @@ fn main() -> io::Result<()> {
             }
             next.run(c)
         });
+        app.group("/v1", |api| {
+            api.use_middleware(|c, next| {
+                if c.header("x-demo-block") == Some("yes") {
+                    let mut denied = c.text("blocked");
+                    denied.status = 403;
+                    return denied;
+                }
+                next.run(c)
+            });
+            api.get("/items/:id", |c| {
+                let q = c.query("q").unwrap_or_default();
+                let tags = c.queries("tag").len().to_string();
+                c.json(&[("id", c.param("id").unwrap()), ("q", &q), ("tags", &tags),
+                    ("request_id", c.header("x-request-id").unwrap_or(""))])
+            });
+        });
         app.post("/api/:id", |c| {
             let mut r = c.json(&[("id", c.param("id").unwrap()), ("bytes", &c.body.len().to_string())]);
             r.status = 201;
