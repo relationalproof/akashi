@@ -145,6 +145,94 @@ class LoadClients(unittest.TestCase):
         expected = wire.encode() + body
         self.assertEqual(source.read(len(expected)), expected)
 
+    def test_window_returns_one_slot_per_reply_across_warmup(self):
+        cases = workload()
+        frames = []
+        for case in cases:
+            body = case["Body"].encode()
+            head = f'HTTP/1.1 {case["Status"]} Result\r\nContent-Length: {len(body)}\r\n\r\n'
+            frames.append(head.encode() + body)
+        with ExitStack() as stack:
+            listener = stack.enter_context(socket.create_server(("127.0.0.1", 0)))
+            listener.settimeout(5)
+            port = listener.getsockname()[1]
+            cfg = dict(Port=port, Clients=1, Cases=cases, WarmMS=1, MeasureMS=4, Rate=1000,
+                       Meter=False, ReuseBody=False, Window=2, Trace=True, Phases=True)
+            proc = stack.enter_context(subprocess.Popen([RUST], stdin=subprocess.PIPE, stdout=subprocess.PIPE))
+            stack.callback(proc.kill)
+            proc.stdin.write(json.dumps(cfg).encode())
+            proc.stdin.close()
+            sock = stack.enter_context(listener.accept()[0])
+            sock.settimeout(5)
+            source = stack.enter_context(sock.makefile("rb"))
+            self.check_request(source, cases[0], port)
+            self.check_request(source, cases[1], port)
+            # Hold the final byte of the warmup frame beyond all five deadlines.
+            sock.sendall(frames[0][:-1])
+            sock.settimeout(.03)
+            with self.assertRaises(socket.timeout):
+                sock.recv(1)
+            sock.settimeout(5)
+            sock.sendall(frames[0][-1:])
+            self.check_request(source, cases[2], port)
+            sock.sendall(frames[1] + frames[2][:9])
+            self.check_request(source, cases[3], port)
+            sock.sendall(frames[2][9:])
+            self.check_request(source, cases[0], port)
+            sock.sendall(frames[3] + frames[0])
+            self.assertEqual(proc.wait(timeout=5), 0)
+            result = json.load(proc.stdout)
+            self.assertEqual(result["window"], 2)
+            self.assertEqual(result["send_occupancy"], [0, 4])
+            self.assertEqual(result["past_end"], 4)
+            self.assertLessEqual(result["backlog"][-1]["in_flight"], 1)
+            [(_, rows)] = result["timeline"]
+            self.assertEqual(len(rows), 4)
+            for i, marks in enumerate(rows):
+                self.assertEqual(marks, sorted(marks))
+                self.assertEqual(marks[0] - rows[0][0], i * 1_000_000)
+                if i >= 2:
+                    self.assertEqual(marks[2], max(marks[1], rows[i-2][-1]))
+            self.assertGreater(rows[1][2] - rows[1][0], 20_000_000)
+
+    def test_window_rejects_wrong_order_and_truncated_frames(self):
+        cases = workload()
+        second = cases[1]["Body"].encode()
+        reordered = f"HTTP/1.1 201 OK\r\nContent-Length: {len(second)}\r\n\r\n".encode() + second
+        for bad in (reordered, b"HTTP/1.1 201 OK\r\nContent-Length: 1\r\n\r\n",
+                    b"HTTP/1.1 201 OK\r\nContent-Length: 1\r\n\r\nx",
+                    b"HTTP/1.1 400 Bad\r\nContent-Length: 0\r\n\r\n",
+                    b"HTTP/1.1 201 OK\r\nContent-Length: 8192\r\n\r\n"):
+            with self.subTest(bad=bad), ExitStack() as stack:
+                listener = stack.enter_context(socket.create_server(("127.0.0.1", 0)))
+                listener.settimeout(5)
+                port = listener.getsockname()[1]
+                cfg = dict(Port=port, Clients=1, Cases=cases, WarmMS=0, MeasureMS=2, Rate=1000,
+                           Window=2, Meter=False, ReuseBody=False)
+                proc = stack.enter_context(subprocess.Popen([RUST], stdin=subprocess.PIPE,
+                                           stdout=subprocess.PIPE, stderr=subprocess.PIPE))
+                stack.callback(proc.kill)
+                proc.stdin.write(json.dumps(cfg).encode())
+                proc.stdin.close()
+                sock = stack.enter_context(listener.accept()[0])
+                sock.settimeout(5)
+                source = stack.enter_context(sock.makefile("rb"))
+                for case in cases[:2]:
+                    self.check_request(source, case, port)
+                sock.sendall(bad)
+                sock.shutdown(socket.SHUT_WR)
+                self.assertNotEqual(proc.wait(timeout=5), 0)
+                self.assertEqual(proc.stdout.read(), b"")
+
+    def test_invalid_paced_window(self):
+        cfg = dict(Port=1, Clients=1, Cases=workload(), WarmMS=0, MeasureMS=2, Rate=1000,
+                   Window=2, Meter=False, ReuseBody=False)
+        for changes in (dict(Window=0), dict(Window=65), dict(Rate=None), dict(Pipeline=2)):
+            proc = subprocess.run([RUST], input=json.dumps({**cfg, **changes}), text=True,
+                                  capture_output=True, timeout=5)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("unsupported benchmark configuration", proc.stderr)
+
     def test_paced_sockets_drain_independently(self):
         cases = workload()
         with socket.create_server(("127.0.0.1", 0)) as listener:
