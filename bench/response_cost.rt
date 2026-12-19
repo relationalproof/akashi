@@ -1,0 +1,58 @@
+// CPU cost of producing four JSON responses, with no socket or request parsing.
+fn prepared(status: u16, body: String) -> Response {
+    let mut reply = Response::new(status, body);
+    reply.is_json = true;
+    if status == 201 { reply.set_header("X-Route", "user-post").unwrap(); }
+    reply
+}
+
+fn sample(label: &str, mut cycle: impl FnMut()) {
+    let mut cycles = 1;
+    loop {
+        let start = cpu_ns();
+        for _ in 0..cycles { cycle(); }
+        let elapsed = cpu_ns() - start;
+        if elapsed >= 30000000 {
+            println!("{label} {elapsed} {}", cycles * 4);
+            break;
+        }
+        cycles *= 2;
+    }
+}
+
+fn costs(cases: &[(u16, &[(&str, &str)], &[u8])]) {
+    let mut out = Vec::new();
+    let mut replies = Vec::new();
+    for &(status, fields, expected) in cases {
+        let reply = prepared(status, json::object(fields));
+        out.clear();
+        write_response(&mut out, &reply, false).unwrap();
+        assert_eq!(&out[..], expected);
+        replies.push(reply);
+    }
+    sample("json", || {
+        for &(_, fields, _) in black_box(cases) {
+            black_box(json::object(fields));
+        }
+    });
+    sample("header", || {
+        for &(status, _, _) in black_box(cases) {
+            black_box(prepared(status, String::new()));
+        }
+    });
+    sample("wire", || {
+        for reply in black_box(&replies) {
+            out.clear();
+            write_response(&mut out, reply, false).unwrap();
+            black_box(&out[..]);
+        }
+    });
+    sample("combined", || {
+        for &(status, fields, _) in black_box(cases) {
+            let reply = prepared(status, json::object(fields));
+            out.clear();
+            write_response(&mut out, &reply, false).unwrap();
+            black_box(&out[..]);
+        }
+    });
+}
