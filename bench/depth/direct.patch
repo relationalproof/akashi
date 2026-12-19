@@ -1,0 +1,18 @@
+diff --git a/src/parser/direct.rt b/src/parser/direct.rt
+index 518c776..e066f52 100644
+--- a/src/parser/direct.rt
++++ b/src/parser/direct.rt
+@@ -67,2 +67,8 @@ impl<'a> Text<'a> {
+ pub fn from_slice<'a, T: Decode<'a>>(input: &'a [u8]) -> Result<T, Error> {
++    from_slice_with_max_depth(input, MAX_DEPTH)
++}
++
++/// Limit the number of simultaneously open arrays and objects, including
++/// skipped values. Zero permits scalars only. MAX_DEPTH remains a hard cap.
++pub fn from_slice_with_max_depth<'a, T: Decode<'a>>(input: &'a [u8], max_depth: u8) -> Result<T, Error> {
+     let mut p = Parser { input, pos: 0 };
+@@ -72,3 +78,3 @@ pub fn from_slice<'a, T: Decode<'a>>(input: &'a [u8]) -> Result<T, Error> {
+     };
+-    let value = p.direct_value(MAX_DEPTH, &mut keys)?;
++    let value = p.direct_value(max_depth.min(MAX_DEPTH), &mut keys)?;
+     p.space();

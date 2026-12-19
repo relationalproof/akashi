@@ -1,12 +1,12 @@
-// Optional benchmark only. The unguarded path accepts deeper unknown
-// fields than Akashi. Neither adapter is linked into the public server.
+// Optional experiment. Both adapters count the root and all skipped containers.
+use rason::direct::{Text, from_slice_with_max_depth};
 #[derive(rason::Decode)]
 struct Record<T> {
     title: T,
 }
 
 fn direct(c: &Context) -> Response {
-    let Ok(record) = rason::direct::from_slice::<Record<rason::direct::Text>>(c.body) else {
+    let Ok(record) = from_slice_with_max_depth::<Record<Text>>(c.body, 64) else {
         // Retain the CLI's detailed error messages for rejected inputs.
         return validation::dispatch::<CreatePost>(c);
     };
@@ -27,25 +27,28 @@ fn guarded(c: &Context) -> Response {
 }
 
 // Exercise the schema and error paths outside the timed interval.
-fn check_modes(service: &Service, unguarded: bool) {
+fn check_modes(service: &Service) {
     let post = |input: &[u8]| service.request(Method::Post, "/v1/users/42/posts/7", input);
     let raw = br#"{"title":"plain","extra":{"n":1e400}}"#;
-    let row = rason::direct::from_slice::<Record<rason::direct::Text>>(raw).unwrap();
+    let row = from_slice_with_max_depth::<Record<Text>>(raw, 64).unwrap();
     assert!(matches!(row.title, rason::direct::Text::Borrowed(_)));
     assert_eq!(post(raw).status, 201);
     let escaped = br#"{"\u0074itle":"\ud83d\ude00"}"#;
-    let row = rason::direct::from_slice::<Record<rason::direct::Text>>(escaped).unwrap();
+    let row = from_slice_with_max_depth::<Record<Text>>(escaped, 64).unwrap();
     assert!(matches!(row.title, rason::direct::Text::Decoded(_)));
     assert_eq!(post(escaped).body, r#"{"user":"42","post":"7","title":"😀"}"#);
     for bad in [r#"{"title":"ok","\u0074itle":"bad"}"#, r#"{"title":"ok","x":[1,]}"#,
                 r#"{"title":"\ud800"}"#, r#"{"title":"ok"} null"#, "{}", "[]"] {
-        assert!(rason::direct::from_slice::<Record<rason::direct::Text>>(bad.as_bytes()).is_err());
+        assert!(from_slice_with_max_depth::<Record<Text>>(bad.as_bytes(), 64).is_err());
         assert_eq!(post(bad.as_bytes()).status, 400);
     }
     assert_eq!(post(b"{\"title\":\"ok\",\"x\":\"\xff\"}").status, 400);
     for depth in [64, 65, 127, 128] {
         let nested = format!("{{\"title\":\"ok\",\"x\":{}0{}}}", "[".repeat(depth-1), "]".repeat(depth-1));
-        let accepted = if unguarded { depth <= 127 } else { depth <= 64 };
+        let accepted = depth <= 64;
+        let result = from_slice_with_max_depth::<Record<Text>>(nested.as_bytes(), 64);
+        if accepted { assert!(result.is_ok()); }
+        else { assert!(matches!(result, Err(rason::Error::DepthLimit))); }
         assert_eq!(post(nested.as_bytes()).status, if accepted { 201 } else { 400 });
     }
 }

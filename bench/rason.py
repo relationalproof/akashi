@@ -26,11 +26,15 @@ def cases():
 def driver():
     source = typed.driver(cases())
     source = source.replace("let service = api.compile();", """let service = api.compile();
-    check_modes(&service, std::env::args().nth(1).unwrap() == "direct");""")
+    check_modes(&service);
+    if std::env::args().nth(1).unwrap() == "json" {
+        serve(&service).unwrap();
+        return;
+    }""")
     route = next(line for line in source.splitlines() if "api.group(" in line)
     register = '''    match std::env::args().nth(1).unwrap().as_str() {
         "typed" => { %s }
-        "direct" => api.group("/v1", |v| v.post("/users/:id/posts/:post_id", direct)),
+        "direct" | "json" => api.group("/v1", |v| v.post("/users/:id/posts/:post_id", direct)),
         "guarded" => api.group("/v1", |v| v.post("/users/:id/posts/:post_id", guarded)),
         _ => panic!("unknown decoder"),
     }''' % route.strip()
@@ -48,18 +52,33 @@ def snapshot(checkout, revision, dest):
         target.write_bytes(subprocess.check_output([*repo, "show", f"{revision}:{name}"]))
 
 
+def depth_api(lib):
+    # Only patch the known source in the disposable copy. A checkout with
+    # the API already available can be built directly.
+    source = lib / "src/parser/direct.rt"
+    if b"pub fn from_slice_with_max_depth<" in source.read_bytes():
+        return None
+    if sha256(source.read_bytes()).hexdigest() != "59cdae8224797c0dffaaf58a525360a87ab430741e909b5a48a67914fed31458":
+        raise ValueError("use Rason 93c85bd or a revision with direct::from_slice_with_max_depth")
+    patch = ROOT / "bench/depth/direct.patch"
+    subprocess.run(["git", "apply", "--no-index", "--directory", str(lib.resolve().relative_to(ROOT)), str(patch)], check=True)
+    return sha256(patch.read_bytes()).hexdigest()
+
+
 def compile_probe(root, checkout, revision, heap=False):
     lib = root / "rason"
     lib.mkdir()
     snapshot(checkout, revision, lib)
+    patch = depth_api(lib)
     (lib / "BUILD.bazel").write_text(
         'load("@rattle//bazel:rules.bzl", "rattle_library")\n'
         'rattle_library(name = "rason", visibility = ["//visibility:public"], deps = ["@rattle//library/std"])\n')
     main = root / "driver.rt"
     main.write_text(driver())
     meter = Path("bench/allocations.rt" if heap else "bench/measure.rt")
-    return build(root / "driver", None, main, meter=meter, codegen="baseline" if heap else "o3",
-                 extra_dep=f"//{lib}:rason")
+    exe = build(root / "driver", None, main, meter=meter, codegen="baseline" if heap else "o3",
+                extra_dep=f"//{lib}:rason")
+    return exe, patch
 
 
 def schedule(rounds):
@@ -158,6 +177,7 @@ def main():
     parser.add_argument("--cpu", default="5")
     parser.add_argument("--rounds", type=int, default=12)
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--server-out", type=Path, help="save the measured O3 executable for socket trials")
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
     if args.report:
@@ -165,6 +185,8 @@ def main():
         return
     if not args.checkout or not args.out:
         parser.error("specify --checkout and --out or use --report")
+    if args.server_out and (args.heap or args.server_out.exists() or args.out.resolve() == args.server_out.resolve()):
+        parser.error("--server-out requires a new path distinct from --out and a timing build")
     list(schedule(args.rounds))
     checkout = args.checkout.resolve()
     revision = git("-C", str(checkout), "rev-parse", "--verify", "--end-of-options",
@@ -172,8 +194,13 @@ def main():
     if git("status", "--porcelain", "--", "src", "specs", "proofs", "cli/src"):
         parser.error(f"uncommitted sources in {ROOT}")
     with tempfile.TemporaryDirectory(prefix="probe_", dir=ROOT) as temp:
-        exe = compile_probe(Path(temp).relative_to(ROOT), checkout, revision, args.heap)
+        exe, patch = compile_probe(Path(temp).relative_to(ROOT), checkout, revision, args.heap)
         data = heap_probe(exe, revision) if args.heap else measure(exe, args.cpu, args.rounds, revision)
+        data.update(max_depth=64, patch_sha256=patch)
+        if args.server_out:
+            with args.server_out.open("xb") as dest:
+                dest.write(exe.read_bytes())
+            args.server_out.chmod(0o755)
     print(render(data))
     args.out.write_text(json.dumps(data, indent=2) + "\n")
 
