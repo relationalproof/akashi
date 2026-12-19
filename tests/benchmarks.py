@@ -156,9 +156,19 @@ class JsonProfiles(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "alternating"):
             list(paired_rows(data))
 
+    def test_published_pair_tables(self):
+        report = (BENCH / "tail/README.md").read_text()
+        for version in ("plain", "reserved"):
+            rows = []
+            for benchmark in ("codec", "profile"):
+                data = json.loads((BENCH / f"tail/{version}-{benchmark}.json").read_text())
+                rows.extend(paired_rows(data))
+            self.assertIn("\n".join(rows), report)
+
     def test_scheduler_accounting(self):
         for filename in ("profile-json.json", "profile.json", "tail/profile.json",
-                         "tail/poll-experiment.json", "tail/syntax-only.json", "tail/plain-profile.json"):
+                         "tail/poll-experiment.json", "tail/syntax-only.json", "tail/plain-profile.json",
+                         "tail/reserved-profile.json"):
             data = json.loads((BENCH / filename).read_text())
             self.assertEqual(len(list(paired_rows(data))), 4)
             opts = data["options"]
@@ -180,7 +190,8 @@ class JsonProfiles(unittest.TestCase):
                     self.assertEqual(value, median(r[key] for r in rows if r["binary"] == label))
 
     def test_codec_accounting(self):
-        for filename in ("codec-wall.json", "codec.json", "tail/codec.json", "tail/plain-codec.json"):
+        for filename in ("codec-wall.json", "codec.json", "tail/codec.json", "tail/plain-codec.json",
+                         "tail/reserved-codec.json"):
             data = json.loads((BENCH / filename).read_text())
             if filename != "codec-wall.json":
                 self.assertEqual(len(list(paired_rows(data))), 3)

@@ -274,7 +274,7 @@ python3 bench/posts_report.py /tmp/posts.json
 
 ### Profiling Akashi
 
-The [streaming JSON report](bench/tail/README.md) compares the decoder at `230ff37` with poc.4. A 1 KiB ASCII title used 18.5% less CPU time per in-process echo request by median paired change. Short requests and end-to-end throughput showed mixed results. The report includes the per-round data and a guide to tracing slow requests with `make tail`. Use `make allocations` to check the [heap requests](bench/tail/README.md#heap-allocations-per-echo-request) after the subsequent change to escaped strings.
+The [streaming JSON report](bench/tail/README.md) compares `005af48` with poc.4. For in-process echo requests, median paired CPU time fell 20.6% for an escaped Unicode title and 23.5% for a 1 KiB ASCII title. HTTP throughput and p99 showed mixed results. Use `make tail` to trace slow requests and `make allocations` to check [heap requests](bench/tail/README.md#heap-allocations-per-echo-request).
 
 Run `make profile` to sample CPU time, Linux runnable wait, and client latency for the JSON POST workload. Run `make fragments ARGS="--codec --rounds 10 --out /tmp/codec.json"` to compare in-process JSON echo requests against revision `5983836` without sockets. The [profiling guide](bench/profile.md) explains how to compare two builds and reproduce the measurements.
 

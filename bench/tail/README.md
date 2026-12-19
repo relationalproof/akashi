@@ -1,14 +1,34 @@
 # Streaming JSON and tail latency
 
-The clearest gain was in the in-process echo of a 1 KiB ASCII title. It used less thread CPU time in nine of ten paired rounds. End-to-end throughput improved in only four pairs, and the short echo case used more CPU in seven pairs. These measurements do not establish an HTTP throughput win.
+Echoing a 1 KiB ASCII title used less CPU in 19 of 20 pairs across two comparisons with poc.4. The latest build also used less CPU on all ten escaped-string pairs. Throughput and p99 over HTTP were much less consistent.
 
 ## Comparing the builds
 
-The baseline is [f2d39c3](https://github.com/relationalproof/akashi/commit/f2d39c3). The [new decoder](https://github.com/relationalproof/akashi/commit/230ff37) builds values during the syntax scan. Inside strings, ordinary bytes leave the parser in the same state. The loop handles those bytes directly and checks control characters, quotes, and escapes against the same grammar.
+The baseline is [f2d39c3](https://github.com/relationalproof/akashi/commit/f2d39c3). The [streaming decoder](https://github.com/relationalproof/akashi/commit/230ff37) builds values during the syntax scan. Inside strings, ordinary bytes leave the parser in the same state. The loop handles those bytes directly and checks control characters, quotes, and escapes against the same grammar.
 
-The [in-process trials](plain-codec.json) cover three complete HTTP echo requests, including parsing, routing, field lookup, JSON escaping, response formatting, and checking the output bytes. Each sample uses at least 50 ms of thread CPU time. The [loopback trials](plain-profile.json) use the [validated POST mix](../posts.py) with 16 connections, one worker, 300 ms of warmup, and a one-second measurement. The two workloads use different handlers.
+The in-process trials cover three complete HTTP echo requests, including parsing, routing, field lookup, JSON escaping, response formatting, and checking the output bytes. Each sample uses at least 50 ms of thread CPU time. The loopback trials use the [validated POST mix](../posts.py) with 16 connections, one worker, 300 ms of warmup, and a one-second measurement. The two workloads use different handlers.
 
 Both comparisons ran ten pairs on a shared Linux host. The builds alternated which one ran first. CPU 5 ran the server or echo test, and CPUs 8–13 ran the loopback client. Baseline and current columns show separate medians. The change column takes the median of the ten current-to-baseline ratios, then subtracts one. Each pair compares two runs close together in time. Host load can shift even within a pair.
+
+### With capacity reserved for decoded strings
+
+[Build 005af48](https://github.com/relationalproof/akashi/commit/005af48) reserves space for each escaped string based on the encoded token length. The [echo trials](reserved-codec.json) and [HTTP trials](reserved-profile.json) compare this build with poc.4.
+
+| Metric | Baseline | Current | Median paired change | Improved pairs |
+|---|---:|---:|---:|---:|
+| 17 bytes, CPU ns | 210.27 | 204.44 | -1.0% | 8/10 |
+| 460 bytes, CPU ns | 1,418.40 | 1,128.06 | -20.6% | 10/10 |
+| 1036 bytes, CPU ns | 1,297.49 | 994.59 | -23.5% | 10/10 |
+| CPU µs/request | 4.11 | 3.96 | -2.5% | 8/10 |
+| Requests/s | 145,072.50 | 143,272.00 | +4.9% | 6/10 |
+| p50 µs | 99.61 | 94.52 | -5.9% | 7/10 |
+| p99 µs | 391.03 | 590.73 | +6.4% | 5/10 |
+
+End-to-end throughput rose in six pairs. Its median paired change was +4.9%, but the separate medians moved in the opposite direction. Half the pairs had lower p99. These data do not establish a consistent HTTP improvement.
+
+### Before reserving capacity
+
+The [earlier echo trials](plain-codec.json) and [earlier HTTP trials](plain-profile.json) compare [230ff37](https://github.com/relationalproof/akashi/commit/230ff37) with poc.4. Host conditions changed between the two comparisons. Neither comparison isolates the effect of reserving capacity.
 
 | Metric | Baseline | Current | Median paired change | Improved pairs |
 |---|---:|---:|---:|---:|
@@ -26,7 +46,7 @@ For example, dividing the two throughput medians suggests a 1.9% gain, while the
 
 - An [epoll polling experiment](poll-experiment.json) tried up to 16 nonblocking polls after batches of at least two events. Median throughput fell from 185,528 to 181,132 requests/s and only four of eight pairs had lower p99. We removed the prototype.
 - [Streaming syntax alone](syntax-only.json) removed the token buffer while keeping a separate value decoder. Throughput and p99 each improved in three of eight pairs.
-- [Building values during the scan](https://github.com/relationalproof/akashi/commit/273361f) lowered median CPU time for all three [echo cases](codec.json). [HTTP throughput](profile.json) improved in three of ten pairs, and p99 improved in seven. The final comparison above also includes the plain string optimization.
+- [Building values during the scan](https://github.com/relationalproof/akashi/commit/273361f) lowered median CPU time for all three [echo cases](codec.json). [HTTP throughput](profile.json) improved in three of ten pairs, and p99 improved in seven. Both comparisons above also include the plain string optimization.
 
 Each experiment used its own baseline run. The changing host load limits comparisons across experiments.
 
@@ -55,7 +75,7 @@ The [GDB script](../allocations.gdb) tracks the default Rattle heap in a single-
 | 460 bytes | 5 | 4 | 7 | 1 | 2,573 | 1,871 |
 | 1,036 bytes | 4 | 3 | 0 | 0 | 1,277 | 1,269 |
 
-The [initial trace](before-reserve.json) shows one fewer 8-byte allocation per request after removing the token buffer. The escaped string still grew six times during decoding. [Revision c028f9f](https://github.com/relationalproof/akashi/commit/c028f9f) reserves the encoded length between the quotes up front. The [follow-up trace](allocations.json) shows a single 448-byte allocation for that string. The response still grows from 397 to 794 bytes. Reserving the full token can leave unused capacity when many Unicode escapes decode to short strings. The timings above predate this reservation change.
+The [initial trace](before-reserve.json) shows one fewer 8-byte allocation per request after removing the token buffer. The escaped string still grew six times during decoding. [Revision c028f9f](https://github.com/relationalproof/akashi/commit/c028f9f) reserves the encoded length between the quotes up front. The [follow-up trace](allocations.json) shows a single 448-byte allocation for that string. The response still grows from 397 to 794 bytes. Reserving the full token can leave unused capacity when many Unicode escapes decode to short strings.
 
 ## Reproduce
 
