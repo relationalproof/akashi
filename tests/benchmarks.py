@@ -22,6 +22,9 @@ import transport_report
 import timeline_join
 import timeline_report
 import write_report
+import pipeline
+import pipeline_io
+import pipeline_report
 import depth
 import paced
 import paced_workers
@@ -42,6 +45,34 @@ from paired import compare, rotation, rows as paired_rows
 from posts import SERVERS, schedule
 from posts_report import leaders, render, summary_table, validate
 from tail import analyze, switches
+
+
+class Pipeline(unittest.TestCase):
+    folder = BENCH / "pipeline"
+
+    def test_socket_call_filter(self):
+        peer = "5<TCP:[127.0.0.1:19200->127.0.0.1:34000]>"
+        lines = [f"read({peer}, ..., 80) = 30", f"writev({peer}, [...], 2) = 45",
+                 f"read({peer}, ..., 80) = -1 EAGAIN", f"read({peer}, ..., 80) = 0",
+                 f'sendto({peer.replace("34000", "34001")}, ...) = 90']
+        result = pipeline_io.decode(lines, 19200, 34000, 30, 45)
+        self.assertEqual(result["calls"], {"read": 1, "writev": 1})
+        self.assertEqual(result["retries"], 1)
+        with self.assertRaisesRegex(ValueError, "incomplete socket trace"):
+            pipeline_io.decode(lines, 19200, 34000, 30, 46)
+
+    def test_rotation_after_incomplete_pipeline(self):
+        checks = {app: {str(d): [dict(error=None, completed=d)] * 3 for d in pipeline.PROBES}
+                  for app in pipeline.SERVERS}
+        checks["Ohkami"]["4"][1] = dict(error="timeout", completed=1)
+        trials = list(pipeline.schedule(checks))
+        for depth in pipeline.DEPTHS:
+            names = [app for _, d, app in trials if d == depth]
+            expected = set(pipeline.SERVERS)
+            if depth == 4:
+                expected.remove("Ohkami")
+            for i in range(len(expected)):
+                self.assertCountEqual(names[i::len(expected)], expected)
 
 
 class Transport(unittest.TestCase):
