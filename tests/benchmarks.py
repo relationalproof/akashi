@@ -19,6 +19,8 @@ import balance_report
 import connect
 import transport
 import transport_report
+import timeline_join
+import timeline_report
 import depth
 import paced
 import paced_workers
@@ -459,6 +461,46 @@ class Latency(unittest.TestCase):
                 for client in DRIVERS:
                     self.assertEqual(data["sha256"][client], phase["clients_sha256"][client])
             self.assertIn(render_latency(data), report)
+
+
+class Timeline(unittest.TestCase):
+    def setUp(self):
+        # One warmup on port 1. Measured arrivals visit ports 2, 1, 2.
+        self.traces = [(1, [[105, 106, 106, 150, 220]]),
+                       (2, [[100, 101, 101, 105, 150], [110, 112, 150, 216, 300]])]
+        self.worker = b"".join(struct.pack("<7Q", *record) for record in [
+            (1, 0, 5, 10, 15, 20, 25), (2, 98, 110, 120, 130, 140, 160),
+            (1, 161, 169, 170, 180, 190, 215), (2, 218, 222, 225, 230, 240, 250)])
+        self.events = [(165, 175, True), (175, 207, False), (240, 245, True)]
+        self.row = dict(rate=200000000, count=3, warm_count=1,
+                        tail999=dict(count=1, cutoff_ns=190, total_ns=190, release_ns=2,
+                                     busy_ns=38, dispatch_ns=66))
+
+    def result(self):
+        return timeline_join.summarize(self.traces, self.worker, self.events, self.row, 2)
+
+    def test_switches_and_independent_cutoffs(self):
+        result = self.result()
+        self.assertEqual(result["scheduled_ns"], dict(release=2, busy=38, dispatch=66, before_wait=2,
+                         epoll=4, batch=3, read=5, handler=10, write=10, receive=50))
+        self.assertEqual((result["both"], result["clipped"]), (0, 1))
+        self.assertEqual(result["worker_p999_ns"], 45)
+        self.assertEqual(result["preempt_ns"], dict(read=5, handler=0, write=0))
+        self.assertEqual(result["other_off_ns"], dict(read=5, handler=10, write=17))
+        self.assertEqual(result["active_p999_ns"], 40)
+        self.assertEqual(result["active_ns"], dict(read=10, handler=10, write=20))
+
+    def test_bad_timelines(self):
+        for field, value in [("events", []), ("events", self.events[::-1]),
+                             ("worker", self.worker[56:]), ("traces", self.traces[::-1])]:
+            with self.subTest(field=field), patch.object(self, field, value), self.assertRaises(ValueError):
+                self.result()
+        self.traces[0][1][0][0] += 1
+        with self.assertRaisesRegex(ValueError, "socket schedule"):
+            self.result()
+        self.traces[0][1][0][3] = 189
+        with self.assertRaisesRegex(ValueError, "chronology"):
+            self.result()
 
 
 class Phases(unittest.TestCase):
