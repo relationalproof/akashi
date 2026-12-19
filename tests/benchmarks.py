@@ -845,6 +845,99 @@ class WindowCross(unittest.TestCase):
         with self.assertRaises(ValueError):
             match(groups, float)
 
+    folder = BENCH / "window-cross"
+
+    def load(self, name="trials"):
+        return json.loads((self.folder / f"{name}.json").read_text())
+
+    def test_cross_server_builds_and_rotation(self):
+        data = self.load()
+        window_cross.audit(data)
+        self.assertEqual((data["warm_ms"], data["measure_ms"], data["groups"]), (75, 250, self.groups))
+        earlier = json.loads((BENCH / "windows/trials.json").read_text())
+        for name in ("Akashi", "Rust"):
+            self.assertEqual(data["sha256"][name], earlier["sha256"][name])
+        self.assertEqual(len(data["trials"]), 344)
+        self.assertEqual(sum(row["count"] for row in data["trials"]), 25_800_000)
+        for d in window_cross.DEPTHS:
+            expected = set(window_cross.APPS)
+            if d != 1:
+                expected.remove("Ohkami")
+            self.assertEqual(set(pipeline.eligible(data["probes"], d)), expected)
+        first, second, *rest = data["trials"]
+        for change in (dict(trials=[second, first, *rest]), dict(trials=rest), dict(sha256={}),
+                       dict(resumed_after=[345]), dict(measure_ms=0), dict(clients=65)):
+            with self.assertRaises(ValueError):
+                window_cross.audit({**data, **change})
+        for change in (dict(count=1), dict(clients=32), dict(window=8), dict(send_occupancy=[0]),
+                       dict(cpu_ns=0), dict(past_end=first["past_end"]+1)):
+            with self.assertRaises(ValueError):
+                window_cross.audit(dict(data, trials=[{**first, **change}, second, *rest]))
+
+    def test_restore_remains_a_prefix(self):
+        data = self.load()
+        saved = dict(data, trials=data["trials"][:7], resumed_after=[])
+        fresh = dict(data, trials=[])
+        window_cross.restore(saved, fresh)
+        self.assertEqual(fresh["trials"], data["trials"][:7])
+        self.assertEqual(fresh["resumed_after"], [7])
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            window_cross.audit(fresh)
+        for changes in (dict(warm_ms=0), dict(sha256={}), dict(groups=self.groups[::-1]),
+                        dict(trials=saved["trials"][1:])):
+            with self.assertRaises(ValueError):
+                window_cross.restore({**saved, **changes}, fresh)
+
+    def test_published_comparison_and_recheck(self):
+        from xml.etree import ElementTree
+        data, recheck = self.load(), self.load("recheck")
+        text = (self.folder / "README.md").read_text()
+        for table in window_cross_report.tables(data):
+            self.assertIn(table, text)
+        self.assertIn(window_recheck.render(data, recheck), text)
+        self.assertEqual(len(recheck["attempts"]), 8)
+        graphic = window_cross_report.chart(data)
+        self.assertEqual(graphic, (self.folder / "comparison.svg").read_text())
+        labels = list(ElementTree.fromstring(graphic).iter("{http://www.w3.org/2000/svg}title"))
+        self.assertEqual(len(labels), 1 + (6+5+5)*2*2*2)
+        # Independently select the lowest latency for each matched set.
+        matched = {}
+        for r in data["trials"]:
+            key = r["rate"], r["window"], r["round"], r["core"]
+            matched.setdefault(key, {})[r["app"]] = r["p999_us"]
+        self.assertEqual(len(matched), 64)
+        for rate, depth in window_cross.CELLS:
+            ratios = []
+            for (offered, window, _, _), values in matched.items():
+                if (rate, depth) == (offered, window):
+                    ratios.append(values["Akashi"] / min(t for name, t in values.items() if name != "Akashi"))
+            line = (f"| {rate:,} | {depth} | {len(ratios)//2} | {median(ratios)-1:+.1%} | "
+                    f"{sum(v < 1 for v in ratios)}/{len(ratios)} |")
+            self.assertIn(line, text)
+
+    def test_published_leads_by_round_and_cpu(self):
+        data = self.load()
+        for metric, best, expected in ((lambda row: row["p999_us"], min, 59),
+                                       (saturation_report.full_rate, max, 58),
+                                       (windows_report.cpu, min, 63)):
+            rounds, cells = {}, {}
+            for row in data["trials"]:
+                cell = row["rate"], row["window"], row["core"]
+                app, value = row["app"], metric(row)
+                rounds.setdefault((*cell, row["round"]), {})[app] = value
+                cells.setdefault(cell, {}).setdefault(app, []).append(value)
+
+            def leads(values):
+                peer = best(v for name, v in values.items() if name != "Akashi")
+                ref = values["Akashi"]
+                return ref != peer and best(ref, peer) == ref
+
+            self.assertEqual(len(rounds), 64)
+            self.assertEqual(sum(leads(values) for values in rounds.values()), expected)
+            self.assertEqual(len(cells), 12)
+            for cell, values in cells.items():
+                self.assertTrue(leads({k: median(v) for k, v in values.items()}), cell)
+
     def test_invalid_preflight(self):
         for changes in [dict(completed=0), dict(completed=-1, error="timeout"),
                         dict(completed=4, error="partial"), dict(completed=2, error="")]:

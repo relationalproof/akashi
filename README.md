@@ -417,6 +417,10 @@ Run `make paced ARGS="--out /tmp/akashi-paced.json"` and `python3 -B bench/paced
 
 ### Scheduled HTTP/1.1 pipelines
 
+In a [cross-framework comparison of 64 persistent sockets](bench/window-cross/README.md), Akashi had the highest median full-run throughput and lowest median scheduled p99.9 across all 12 combinations of rate, depth and CPU, among the servers eligible at each depth. The comparison included Hono on Node.js and Bun, Axum with TCP_NODELAY, Actix Web and Ohkami. Ohkami passed the pipeline check only at depth 1. Akashi led on p99.9 in 59 of 64 matched rounds and on throughput in 58.
+
+At 400,000 scheduled POSTs/s and depth 8, Akashi delivered 397,781 and 397,121 responses/s on the two CPU groups. It met the overload criteria in 2 of 10 trials, versus 11 of 12 at depth 1. These 250 ms windows measure short bursts on a shared host. The longer Akashi-only run below recorded substantially higher tail latency. Run `make window-cross ARGS="--out /tmp/window-cross.json"` to repeat the comparison.
+
 The [sliding window experiment](bench/windows/README.md) compared 32, 64 and 256 sockets at depths 1, 4 and 8 with the same single-worker Akashi server. At 200,000 scheduled POSTs/s, 64 sockets at depth 4 had the lowest median p99.9 on both CPUs (3.70 and 4.20 ms). It beat both 256-socket depth-one controls in 14 of 20 pairs at the same total limit of 256 requests in flight.
 
 At 400,000 scheduled POSTs/s, moving from depth 1 to 8 on 64 sockets reduced paired p99.9 by a median 78.9% and server CPU time per request by 37.8%. The deeper window still met the overload criteria in 9 of 20 trials. These shared-host results depend on the client's ability to send more than one request before a reply. Run `make windows ARGS="--out /tmp/windows.json"` for the 200,000 requests/s comparison.
