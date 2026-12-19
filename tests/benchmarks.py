@@ -78,6 +78,17 @@ class DirectOutput(unittest.TestCase):
         injected = trace.replace("BEGIN JSON SEND", "METER alloc 8\nBEGIN JSON SEND\nMETER resize 16", 1)
         self.assertEqual(direct_output.after_send(injected)[0], dict(allocations=0, resizes=1))
 
+    def test_backfill_cases_cross_decimal_boundaries(self):
+        cases = direct_output.backfill_cases()
+        self.assertEqual(cases[:4], direct_output.workload())
+        for case, raw, wire in zip(cases[4:], (99, 999), (100, 1004), strict=True):
+            title = json.loads(case["JSON"])["title"]
+            self.assertEqual(json.loads(case["Body"]), dict(user="42", post="7", title=title))
+            self.assertEqual(len(case["Body"].encode()), wire)
+            self.assertEqual(len('{"user":"42","post":"7","title":""}') + len(title.encode()), raw)
+        self.assertEqual(direct_output.driver(None, cases).count("let m = measure("), 6)
+        self.assertEqual(direct_report.comparison(True)[2], [len(c["JSON"].encode()) for c in cases])
+
     def test_saved_heap_and_equivalence(self):
         data = self.load("heap")
         self.assertEqual(data["after_send"], [dict(allocations=0, resizes=0)]*12)

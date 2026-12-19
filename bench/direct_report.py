@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from cost_report import check_hashes
+from direct_output import backfill_cases
 from paired import compare
 from response_report import http
 from typed import sizes
@@ -12,22 +13,32 @@ NAMES = ("owned", "direct")
 LABELS = ("Short title", "Escaped Unicode", "1 KiB ASCII", "Schema error")
 
 
-def heap(data):
-    check_hashes(data, NAMES)
+def comparison(backfill):
+    if backfill:
+        names = ("two-pass", "single-pass")
+        labels = LABELS + ("99 → 100 bytes", "999 → 1,004 bytes")
+        return names, labels, [len(case["JSON"].encode()) for case in backfill_cases()]
+    return NAMES, LABELS, sizes()
+
+
+def heap(data, backfill=False):
+    names, labels, expected = comparison(backfill)
+    check_hashes(data, names)
     cases = data["results"]
-    if set(cases) != set(NAMES) or len(data["after_send"]) != 3 * len(LABELS):
+    if set(cases) != set(names) or len(data["after_send"]) != 3 * len(labels):
         raise ValueError("incomplete heap trace")
     for rows in cases.values():
-        if [r["body_bytes"] for r in rows] != sizes():
+        if [r["body_bytes"] for r in rows] != expected:
             raise ValueError("unexpected heap workload")
         for row in rows:
             calls = row["allocations"] + row["resizes"]
             if any(n <= 0 for n in calls) or sum(calls) != row["requested_bytes"]:
                 raise ValueError("invalid heap totals")
-    lines = ["| Case | Owned calls | Direct calls | Owned bytes | Direct bytes | After send begins |",
+    a, b = (name.capitalize() for name in names)
+    lines = [f"| Case | {a} calls | {b} calls | {a} bytes | {b} bytes | After send begins |",
              "|---|---:|---:|---:|---:|---:|"]
-    for i, label in enumerate(LABELS):
-        old, new = (cases[name][i] for name in NAMES)
+    for i, label in enumerate(labels):
+        old, new = (cases[name][i] for name in names)
         sends = data["after_send"][3*i:3*i+3]
         if any(r != sends[0] for r in sends):
             raise ValueError("inconsistent response samples")
@@ -41,31 +52,35 @@ def heap(data):
     return "\n".join(lines)
 
 
-def cpu(data):
-    check_hashes(data, NAMES)
+def cpu(data, backfill=False):
+    names, labels, expected = comparison(backfill)
+    check_hashes(data, names)
     runs = data["results"]
-    order = [(i, name) for i in range(1, 7) for name in (NAMES if i % 2 else NAMES[::-1])]
+    order = [(i, name) for i in range(1, 7) for name in (names if i % 2 else names[::-1])]
     if [(r["round"], r["app"]) for r in runs] != order:
         raise ValueError("incomplete CPU pairs")
     for row in runs:
-        if [c["body_bytes"] for c in row["cases"]] != sizes():
+        if [c["body_bytes"] for c in row["cases"]] != expected:
             raise ValueError("unexpected CPU workload")
         if any(c["cpu_ns"] < 50_000_000 or c["requests"] < 1 for c in row["cases"]):
             raise ValueError("invalid CPU sample")
-    lines = ["| Case | Owned ns/request | Direct ns/request | Paired change | Lower CPU |",
+    a, b = (name.capitalize() for name in names)
+    lines = [f"| Case | {a} ns/request | {b} ns/request | Paired change | Lower CPU |",
              "|---|---:|---:|---:|---:|"]
-    for i, label in enumerate(LABELS):
+    for i, label in enumerate(labels):
         def samples(name):
             cases = [r["cases"][i] for r in runs if r["app"] == name]
             return [c["cpu_ns"]/c["requests"] for c in cases]
-        lines.append(compare(label, samples("owned"), samples("direct"), 6))
+        lines.append(compare(label, samples(names[0]), samples(names[1]), 6))
     return "\n".join(lines)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
+    parser.add_argument("--backfill", action="store_true")
     args = parser.parse_args()
     for name, render in (("heap", heap), ("cpu", cpu), ("timing", http)):
-        print(render(json.loads((args.folder / f"{name}.json").read_text())))
+        data = json.loads((args.folder / f"{name}.json").read_text())
+        print(render(data) if name == "timing" else render(data, backfill=args.backfill))
         print()
