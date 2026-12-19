@@ -3,6 +3,7 @@ package main
 
 import (
 	"bufio"
+	"encoding/binary"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -24,6 +25,7 @@ type sample struct {
 type config struct {
 	Port, Clients, WarmMS, MeasureMS int
 	Cases                            []sample
+	Trace                            bool
 }
 
 func check(err error) {
@@ -48,14 +50,23 @@ func main() {
 	ready.Add(cfg.Clients)
 	gate := make(chan struct{})
 	done := make(chan []int64, cfg.Clients)
+	// Trace mode stores absolute start times and monotonic latencies. Emit
+	// both only after all requests finish, keeping trace I/O out of the run.
+	type span [2]int64
+	traces := make([][]span, cfg.Clients)
 	var start, end time.Time
 	for i := 0; i < cfg.Clients; i++ {
-		go func(index int) {
+		go func(worker int) {
+			index := worker
 			conn, err := net.DialTimeout("tcp", addr, 3*time.Second)
 			check(err)
 			defer conn.Close()
 			reader := bufio.NewReader(conn)
 			samples := make([]int64, 0, 200000/cfg.Clients*cfg.MeasureMS/1000)
+			var spans []span
+			if cfg.Trace {
+				spans = make([]span, 0, cap(samples))
+			}
 			ready.Done()
 			<-gate
 			check(conn.SetDeadline(end.Add(3 * time.Second)))
@@ -78,9 +89,15 @@ func main() {
 					break
 				}
 				if !before.Before(start) {
-					samples = append(samples, after.Sub(before).Nanoseconds())
+					ns := after.Sub(before).Nanoseconds()
+					if cfg.Trace {
+						spans = append(spans, span{before.UnixNano(), ns})
+					} else {
+						samples = append(samples, ns)
+					}
 				}
 			}
+			traces[worker] = spans
 			done <- samples
 		}(i)
 	}
@@ -92,6 +109,14 @@ func main() {
 	var samples []int64
 	for range cfg.Clients {
 		samples = append(samples, (<-done)...)
+	}
+	if cfg.Trace {
+		out := bufio.NewWriter(os.Stdout)
+		for _, spans := range traces {
+			check(binary.Write(out, binary.LittleEndian, spans))
+		}
+		check(out.Flush())
+		return
 	}
 	slices.Sort(samples)
 	n := len(samples)

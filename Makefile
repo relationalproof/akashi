@@ -61,3 +61,7 @@ posts: rust-bench build node_modules/.package-lock.json
 .PHONY: profile
 profile: build
 	python3 -B bench/profile.py $(ARGS)
+
+.PHONY: tail
+tail: build
+	python3 -B bench/tail.py $(ARGS)
