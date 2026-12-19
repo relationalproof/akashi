@@ -8,40 +8,68 @@
 Akashi is an experimental HTTP framework written in [Rattle](https://github.com/anthropics/rattle). It pairs a small, Hono-inspired API with a compressed binary radix tree. A machine-checked proof shows that the tree returns the same first handler and captured bytes as a scan in registration order.
 
 ```rust
-let mut app = app::App::new();
-app.get("/health", |c| c.text("ok"));
-app.get("/api/:id", |c| c.json(&[("id", c.param("id").unwrap())]));
-runtime::serve_workers(&app.compile(), 4)
+#![dialect(Rust)]
+
+use akashi::{App, serve_workers};
+
+fn main() -> std::io::Result<()> {
+    let mut app = App::new();
+    app.get("/health", |c| c.text("ok"));
+    app.get("/api/:id", |c| c.json(&[("id", c.param("id").unwrap())]));
+    app.post("/size", |c| c.text(&c.body.len().to_string()));
+    serve_workers(&app.compile(), 2)
+}
 ```
 
 ## Quick start
 
-Use x86-64 Linux. Clone [Rattle](https://github.com/anthropics/rattle) next to Akashi and follow its [compiler build instructions](https://github.com/anthropics/rattle/blob/main/rattle/README.md#building-from-source). The local Bazel override expects the compiler at `../rattle/rattle/build/rattle`. The Makefile looks for Bazel 9.3.1 in that directory or on your PATH. Set `BAZEL` to override it.
+Use x86-64 Linux with AVX2. Clone [Rattle](https://github.com/anthropics/rattle) next to Akashi and follow its [compiler build instructions](https://github.com/anthropics/rattle/blob/main/rattle/README.md#building-from-source). We tested with [Rattle 3237c14](https://github.com/anthropics/rattle/commit/3237c1496bb7566637d2bacf51c67d8c984d4e56). The local Bazel override expects the compiler at `../rattle/rattle/build/rattle`. The Makefile looks for Bazel 9.3.1 in that directory or on your PATH. Set `BAZEL` to override it.
+
+Build and run the [example above](examples/hello/src/main.rt).
+
+```sh
+make hello
+bazel-bin/examples/hello/hello
+```
+
+The server listens on 127.0.0.1 and prints its port. In another terminal, replace 12345 with that number.
+
+```sh
+curl -i 'http://127.0.0.1:12345/api/42?tab=info'
+curl -i -d 'abc' http://127.0.0.1:12345/size
+```
+
+The first call returns `{"id":"42"}`. The second returns `3`, the body length in bytes. Stop the server with Ctrl+C.
+
+To use Akashi in another Rattle binary in this workspace, add `"//:akashi"` and `"@rattle//library/std"` to its [Bazel dependencies](examples/hello/BUILD.bazel). Call `app.compile()` once. You can also call `service.request(Method::Post, "/size", b"abc")` directly with a path and body to test a handler without a socket.
+
+## Try the demo
+
+The [demo](cli/src/main.rt) adds middleware, wildcards, and four methods on the same path.
 
 ```sh
 make build
 bazel-bin/cli/akashi_cli demo --workers 4
 ```
 
-The server binds to loopback and prints its port. In another terminal, replace 12345 with that number.
+Use the port printed by this process. The demo keeps no persistent state.
 
-```sh
-curl -i 'http://127.0.0.1:12345/api/42?tab=info'
-curl -i http://127.0.0.1:12345/api/blocked
-curl -i http://127.0.0.1:12345/users/42/posts
-```
-
-The first request returns `{"id":"42","path":"/api/42"}`. Middleware returns 403 for the second. The third hits the wildcard route. Stop the server with Ctrl+C.
+| Request | Response |
+|---|---|
+| `GET /api/42` | 200 with `{"id":"42","path":"/api/42"}` |
+| `POST /api/42` with `abc` | 201 with `{"id":"42","bytes":"3"}` |
+| `PUT /api/42` | 200 with the UTF-8 body or `binary` for invalid UTF-8 |
+| `DELETE /api/42` | 200 with `{"deleted":"42"}` |
+| `GET /api/blocked` | 403 from middleware |
+| `GET /users/42/posts` | 200 with `fallback` from the wildcard route |
 
 ## Routing and middleware
 
 - [App](src/app.rt) accepts static patterns and function pointers, including closures without captures. Invalid patterns panic during registration.
 - A trailing `:id` captures one nonempty segment. A trailing `/*` captures the remaining path, including an empty suffix. For example, `/users/*` matches `/users` and `/users/` but excludes `/usersX`. Read the capture with `c.param("*")`.
-- The HTTP layer removes the query string and preserves percent encoding. The first matching route wins.
+- The HTTP layer removes the query string and preserves percent encoding. Each method has its own route table. The first matching route for that method wins. Handlers can read `c.method` and the raw bytes in `c.body`.
 - Global middleware runs in registration order, including on 404 responses. Calling `next.run(c)` consumes the continuation. Return a response directly to skip subsequent middleware and the handler.
 - The [JSON helper](src/json.rt) encodes objects with string keys and values. It escapes quotes, backslashes, and control characters.
-
-See the [demo](cli/src/main.rt) for a complete example.
 
 ## What the proofs cover
 
@@ -61,7 +89,11 @@ Rattle checks the total functions and their [loop invariants](proofs/Invariants.
 
 The [runtime](src/runtime.rt) uses 1–64 workers, one by default. Each worker has a loopback listener, an epoll instance, and its own connection table. Linux distributes connections using SO_REUSEPORT. A blocked writer retains unsent bytes and pauses reads. Workers check for 10 seconds of inactivity once per second and reject client descriptors at or above 4096.
 
-The current server accepts bodyless HTTP/1.1 GET requests with one nonempty Host header. The request line and headers together are limited to 8 KiB. Keep-alive and pipelining are supported.
+The [HTTP layer](src/http.rt) supports HTTP/1.1 keep-alive and pipelining with these limits.
+
+- Requests must include exactly one nonempty `Host` header. The request line and headers together can occupy up to 8 KiB (431 above that limit).
+- POST and PUT require `Content-Length`, even for an empty body (411 if missing). DELETE allows an optional body with a declared length. GET accepts only an empty body.
+- Bodies can contain up to 64 KiB (413 above that limit). The server rejects duplicate lengths, `Transfer-Encoding`, and `Expect` with 400 and closes the connection.
 
 ## Tests
 
@@ -74,7 +106,7 @@ make verify     # All checks plus exhaustive key lookups at four table sizes
 
 For `make check`, install Python 3, a Rust 2024 toolchain, Node.js, and npm. The first run installs the pinned Hono and Bun packages and builds Axum. Set `CARGO` to select a Cargo executable.
 
-The [socket tests](tests/runtime.py) cover request fragmentation, pipelining under backpressure, idle cleanup, descriptor reuse, and worker distribution. The [mutation suite](tests/mutations.py) runs on temporary copies and checks that each change fails the expected proof.
+The [socket tests](tests/runtime.py) cover the standalone example, body limits, request fragmentation, pipelining under backpressure, idle cleanup, descriptor reuse, and worker distribution. The [mutation suite](tests/mutations.py) runs on temporary copies and checks that each change fails the expected proof.
 
 ## Benchmarks
 
