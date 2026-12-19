@@ -66,7 +66,8 @@ Use the port printed by this process. The demo keeps no persistent state.
 ## Routing and middleware
 
 - [App](src/app.rt) accepts static patterns and function pointers, including closures without captures. Invalid patterns panic during registration.
-- A trailing `:id` captures one nonempty segment. A trailing `/*` captures the remaining path, including an empty suffix. For example, `/users/*` matches `/users` and `/users/` but excludes `/usersX`. Read the capture with `c.param("*")`.
+- Each `:name` captures one nonempty segment. For `/users/:id/posts/:post_id`, use `c.param("id")` and `c.param("post_id")`. Names must be unique within a pattern and contain only ASCII letters, digits, or underscores. Use separate patterns for named parameters and wildcards.
+- A trailing `/*` captures the remaining path, including an empty suffix. For example, `/users/*` matches `/users` and `/users/` but excludes `/usersX`. Read the capture with `c.param("*")`.
 - The router matches the path without the query string and preserves percent encoding. Each method has its own route table. The first matching route for that method wins. Handlers can read `c.method` and the raw bytes in `c.body`.
 - Global middleware runs in registration order, including on 404 responses. Calling `next.run(c)` consumes the continuation. Return a response directly to skip subsequent middleware and the handler.
 - The [JSON helper](src/json.rt) encodes objects with string keys and values. It escapes quotes, backslashes, and control characters.
@@ -106,17 +107,35 @@ This registers `GET /v1/users/:id`. Use literal prefixes with a leading slash an
 
 Each group has a radix tree per method. Dispatch checks group prefixes in a linear pass and chooses the earliest registered match across all matching groups, including the root. `service.tree(method)` exposes only the root group's tree for router benchmarks.
 
+### JSON requests and custom responses
+
+The demo reads two path parameters and a JSON body, then returns a 201 response with an `X-Route` header.
+
+```sh
+curl -i -H 'Content-Type: application/json' -d '{"title":"First post"}' \
+  http://127.0.0.1:12345/v1/users/42/posts/7
+```
+
+The response body is `{"user":"42","post":"7","title":"First post"}`. The demo returns 400 if it cannot read a string title.
+
+- [`c.body_json()`](src/body.rt) parses the body on demand, regardless of the media type. It returns `Result<Json, &'static str>` and accepts up to 64 nested containers. The parser checks string escapes, UTF-8, and number syntax. `Json::Number` retains the exact number text. Object entries retain their original order, including duplicates. `document.get("title")` returns the first match.
+- Create a [response](src/response.rt) with `c.text(...)`, `c.json(...)`, or `Response::new(status, body)`. Existing callers that construct `Response` with a struct literal must switch to a constructor because the header list is private.
+- `response.set_header(name, value)` replaces all matching values. `response.append_header(name, value)` adds another field. Both return a result and reject invalid names, control characters other than horizontal tabs, non-ASCII values, and server-managed framing headers. Set `Content-Type` to override the default. The server omits the body for 204 and 304 responses.
+- `c.redirect("/v1/items/42")` returns a result containing a 302 response. `response.set_cookie("theme", "light")` appends a host-only cookie with `Path=/`, `HttpOnly`, and `SameSite=Lax`. Try `curl -i http://127.0.0.1:12345/v1/start` to see two separate `Set-Cookie` fields.
+
 ## What the proofs cover
 
 | Component | Checked property |
 |---|---|
 | [Radix router](src/router.rt) | Building and searching the index preserves the [linear specification](specs/Lib.antt) for arbitrary typed route tables, paths, and depth limits. |
+| [Group selection](proofs/Lib.antt) | Each compiled group contributes its first hit if the prefix matches at a path boundary. The selected handler has the lowest registration ID among those hits. |
+| [Multi-segment matching](specs/Lib.antt) | After the literal prefix, the matcher checks each literal and nonempty parameter segment against the byte-level specification. |
 | [HTTP parser](src/parser.rt) | The head boundary, path and query split, header fields, ASCII case comparisons, and decimal lengths follow the [AnTT byte-level specification](specs/Http.antt). After an incomplete scan, resuming from the returned delimiter state preserves the boundary for any suffix. |
 | Body framing | A ready frame ends at the header offset plus the declared body length, within the available bytes. Incomplete and oversized frames are distinct. |
 
 The [partition proof](proofs/Lib.antt) shows that every matching prefix agrees with the request at each constrained bit. Short prefixes stay in both branches. The router falls back to a linear scan for small leaves, excessive duplication, indistinguishable prefixes, or exhausted depth. The default depth limit is 64.
 
-Rattle checks the total functions and their [loop invariants](proofs/Invariants.antt) under its toolchain and resource assumptions. The specifications describe a subset of HTTP/1.1. Pattern registration, selection across groups, query decoding, context accessors, middleware, response encoding, socket I/O, and scheduling rely on tests for functional correctness.
+Rattle checks the total functions and their [loop invariants](proofs/Invariants.antt) under its toolchain and resource assumptions. The specifications describe a subset of HTTP/1.1. Pattern registration, ID assignment, named capture access, query and JSON decoding, middleware, response encoding, socket I/O, and scheduling rely on tests for functional correctness.
 
 ## Scope
 
@@ -137,7 +156,7 @@ The HTTP layer supports HTTP/1.1 keep-alive and pipelining with these limits.
 ```sh
 make test       # Rattle unit tests
 make check      # Unit tests, socket regressions, and HTTP comparisons
-make mutations  # Verify that fourteen deliberate defects fail proof checking
+make mutations  # Verify that seventeen deliberate defects fail proof checking
 make verify     # All checks plus exhaustive key lookups at four table sizes
 ```
 
