@@ -1,0 +1,4065 @@
+{
+  "revision": "9665170e812b1f33f50110342301d3607ec9c70b",
+  "node": "v26.13.1",
+  "bun": "1.5.0",
+  "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+  "go": "go version go1.27.3 linux/amd64",
+  "versions": {
+    "@hono/node-server": "2.1.13",
+    "hono": "5.0.3",
+    "actix-web": "4.24.2",
+    "axum": "0.8.9",
+    "ohkami": "0.24.10",
+    "serde": "1.0.230",
+    "serde_json": "1.0.157",
+    "tokio": "1.54.1"
+  },
+  "kernel": "7.2.15-1-omarchy",
+  "experiment": "paced-workers",
+  "options": {
+    "cpu": "2-5",
+    "clients_cpu": "8-13",
+    "clients": 256,
+    "pacer_cpu": null,
+    "rounds": 8,
+    "rates": [
+      30000,
+      90000
+    ],
+    "warm_ms": 300,
+    "measure_ms": 1000,
+    "out": "bench/pacing/workers.json"
+  },
+  "sha256": {
+    "Akashi": "300f7164bd658a696cb037e4eca8a0019e6edd0e8386e340616ab31e135a00b5",
+    "Rust": "670bea8605effe3139d33bbc63ec7afb7ea5f4545e8b7a4eb362be6b7a83945a"
+  },
+  "cores": {
+    "2": {
+      "l3": "0-7,16-23",
+      "siblings": "2,18"
+    },
+    "8": {
+      "l3": "8-15,24-31",
+      "siblings": "8,24"
+    },
+    "9": {
+      "l3": "8-15,24-31",
+      "siblings": "9,25"
+    },
+    "10": {
+      "l3": "8-15,24-31",
+      "siblings": "10,26"
+    },
+    "11": {
+      "l3": "8-15,24-31",
+      "siblings": "11,27"
+    },
+    "12": {
+      "l3": "8-15,24-31",
+      "siblings": "12,28"
+    },
+    "13": {
+      "l3": "8-15,24-31",
+      "siblings": "13,29"
+    },
+    "3": {
+      "l3": "0-7,16-23",
+      "siblings": "3,19"
+    },
+    "4": {
+      "l3": "0-7,16-23",
+      "siblings": "4,20"
+    },
+    "5": {
+      "l3": "0-7,16-23",
+      "siblings": "5,21"
+    }
+  },
+  "trials": [
+    {
+      "round": 1,
+      "rate": 30000,
+      "app": "one",
+      "load1": 44.125,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 11.014,
+      "lag_p50_us": 33.781,
+      "lag_p999_us": 2703.789,
+      "lag_p99_us": 1864.178,
+      "p50_us": 146.122,
+      "p999_us": 4471.144,
+      "p99_us": 2702.676,
+      "past_end": 1,
+      "release_p50_us": 0.059,
+      "release_p999_us": 1457.527,
+      "release_p99_us": 1022.883,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 4471144,
+        "dispatch_ns": 930068,
+        "release_ns": 8755671,
+        "response_ns": 133499776,
+        "total_ns": 143185515
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 44.714,
+      "wire_p999_us": 4112.902,
+      "wire_p99_us": 1891.441,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        296719199
+      ]
+    },
+    {
+      "round": 1,
+      "rate": 30000,
+      "app": "two",
+      "load1": 42.83349609375,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 1162.345,
+      "lag_p50_us": 38.389,
+      "lag_p999_us": 2797.692,
+      "lag_p99_us": 1836.692,
+      "p50_us": 129.43,
+      "p999_us": 3847.608,
+      "p99_us": 2691.993,
+      "past_end": 38,
+      "release_p50_us": 0.056,
+      "release_p999_us": 2613.468,
+      "release_p99_us": 1125.865,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 3847608,
+        "dispatch_ns": 30272469,
+        "release_ns": 14333701,
+        "response_ns": 77277329,
+        "total_ns": 121883499
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 49.343,
+      "wire_p999_us": 2826.898,
+      "wire_p99_us": 2013.931,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        161891734,
+        154684112
+      ]
+    },
+    {
+      "round": 1,
+      "rate": 30000,
+      "app": "pinned",
+      "load1": 42.83349609375,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 8.357,
+      "lag_p50_us": 38.256,
+      "lag_p999_us": 3254.047,
+      "lag_p99_us": 2229.148,
+      "p50_us": 123.616,
+      "p999_us": 4861.105,
+      "p99_us": 2702.452,
+      "past_end": 1,
+      "release_p50_us": 0.063,
+      "release_p999_us": 2523.734,
+      "release_p99_us": 1563.492,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 4861105,
+        "dispatch_ns": 51617152,
+        "release_ns": 54094816,
+        "response_ns": 52739349,
+        "total_ns": 158451317
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 40.786,
+      "wire_p999_us": 2767.366,
+      "wire_p99_us": 1601.517,
+      "server_masks": [
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ]
+      ],
+      "worker_ns": [
+        99888110,
+        86376618,
+        93418851,
+        99819347
+      ]
+    },
+    {
+      "round": 1,
+      "rate": 30000,
+      "app": "four",
+      "load1": 42.83349609375,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 963.07,
+      "lag_p50_us": 49.463,
+      "lag_p999_us": 2939.489,
+      "lag_p99_us": 1939.401,
+      "p50_us": 140.917,
+      "p999_us": 3675.98,
+      "p99_us": 2552.275,
+      "past_end": 25,
+      "release_p50_us": 0.055,
+      "release_p999_us": 2160.69,
+      "release_p99_us": 1119.228,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 3675980,
+        "dispatch_ns": 54313334,
+        "release_ns": 12891442,
+        "response_ns": 48014176,
+        "total_ns": 115218952
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 48.431,
+      "wire_p999_us": 2549.026,
+      "wire_p99_us": 1431.588,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        76576512,
+        87561510,
+        80081050,
+        92203987
+      ]
+    },
+    {
+      "round": 1,
+      "rate": 90000,
+      "app": "one",
+      "load1": 42.83349609375,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 4103.665,
+      "lag_p50_us": 1098.589,
+      "lag_p999_us": 20942.908,
+      "lag_p99_us": 14287.132,
+      "p50_us": 2962.754,
+      "p999_us": 23786.801,
+      "p99_us": 17056.498,
+      "past_end": 107,
+      "release_p50_us": 12.058,
+      "release_p999_us": 7914.995,
+      "release_p99_us": 6097.963,
+      "tail999": {
+        "busy_ns": 1806022831,
+        "count": 90,
+        "cutoff_ns": 23786801,
+        "dispatch_ns": 58385,
+        "release_ns": 75246240,
+        "response_ns": 358609454,
+        "total_ns": 2239936910
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 1443.951,
+      "wire_p999_us": 10298.035,
+      "wire_p99_us": 6653.622,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        670309502
+      ]
+    },
+    {
+      "round": 1,
+      "rate": 90000,
+      "app": "two",
+      "load1": 43.64794921875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 5673.402,
+      "lag_p50_us": 1818.07,
+      "lag_p999_us": 27619.829,
+      "lag_p99_us": 23567.672,
+      "p50_us": 2955.995,
+      "p999_us": 30378.061,
+      "p99_us": 25883.792,
+      "past_end": 246,
+      "release_p50_us": 271.534,
+      "release_p999_us": 19514.013,
+      "release_p99_us": 14402.935,
+      "tail999": {
+        "busy_ns": 2003851302,
+        "count": 90,
+        "cutoff_ns": 30378061,
+        "dispatch_ns": 54913203,
+        "release_ns": 410839637,
+        "response_ns": 327067737,
+        "total_ns": 2796671879
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 773.011,
+      "wire_p999_us": 8793.46,
+      "wire_p99_us": 5331.981,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        375863238,
+        344923398
+      ]
+    },
+    {
+      "round": 1,
+      "rate": 90000,
+      "app": "pinned",
+      "load1": 43.64794921875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 12472.056,
+      "lag_p50_us": 1434.95,
+      "lag_p999_us": 29348.561,
+      "lag_p99_us": 21445.411,
+      "p50_us": 2230.717,
+      "p999_us": 32038.611,
+      "p99_us": 23884.139,
+      "past_end": 1341,
+      "release_p50_us": 248.424,
+      "release_p999_us": 18235.972,
+      "release_p99_us": 15490.749,
+      "tail999": {
+        "busy_ns": 2354382486,
+        "count": 90,
+        "cutoff_ns": 32038611,
+        "dispatch_ns": 26783222,
+        "release_ns": 383936531,
+        "response_ns": 371751709,
+        "total_ns": 3136853948
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 399.119,
+      "wire_p999_us": 11034.357,
+      "wire_p99_us": 5931.166,
+      "server_masks": [
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ]
+      ],
+      "worker_ns": [
+        197985767,
+        219150040,
+        210460030,
+        206918919
+      ]
+    },
+    {
+      "round": 1,
+      "rate": 90000,
+      "app": "four",
+      "load1": 43.64794921875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 2090.473,
+      "lag_p50_us": 121.004,
+      "lag_p999_us": 5833.806,
+      "lag_p99_us": 3619.962,
+      "p50_us": 475.983,
+      "p999_us": 7815.101,
+      "p99_us": 4982.926,
+      "past_end": 44,
+      "release_p50_us": 0.288,
+      "release_p999_us": 4827.279,
+      "release_p99_us": 1895.178,
+      "tail999": {
+        "busy_ns": 100357826,
+        "count": 90,
+        "cutoff_ns": 7815101,
+        "dispatch_ns": 90358727,
+        "release_ns": 323062401,
+        "response_ns": 251385050,
+        "total_ns": 765164004
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 209.393,
+      "wire_p999_us": 4566.895,
+      "wire_p99_us": 3170.293,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        201063805,
+        183568556,
+        209451958,
+        204779979
+      ]
+    },
+    {
+      "round": 2,
+      "rate": 90000,
+      "app": "two",
+      "load1": 43.64794921875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 28870.092,
+      "lag_p50_us": 742.063,
+      "lag_p999_us": 31076.113,
+      "lag_p99_us": 24277.646,
+      "p50_us": 1858.715,
+      "p999_us": 33919.815,
+      "p99_us": 27184.07,
+      "past_end": 2073,
+      "release_p50_us": 36.059,
+      "release_p999_us": 13671.524,
+      "release_p99_us": 9024.483,
+      "tail999": {
+        "busy_ns": 2776565232,
+        "count": 90,
+        "cutoff_ns": 33919815,
+        "dispatch_ns": 46607,
+        "release_ns": 1950565,
+        "response_ns": 428887953,
+        "total_ns": 3207450357
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 709.603,
+      "wire_p999_us": 12173.306,
+      "wire_p99_us": 7876.138,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        353813109,
+        363081432
+      ]
+    },
+    {
+      "round": 2,
+      "rate": 90000,
+      "app": "four",
+      "load1": 44.47705078125,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 2849.908,
+      "lag_p50_us": 953.763,
+      "lag_p999_us": 21518.339,
+      "lag_p99_us": 13630.586,
+      "p50_us": 1843.149,
+      "p999_us": 24362.432,
+      "p99_us": 16470.867,
+      "past_end": 260,
+      "release_p50_us": 28.925,
+      "release_p999_us": 6641.235,
+      "release_p99_us": 5262.128,
+      "tail999": {
+        "busy_ns": 2041504410,
+        "count": 90,
+        "cutoff_ns": 24362432,
+        "dispatch_ns": 6215193,
+        "release_ns": 10342221,
+        "response_ns": 325026262,
+        "total_ns": 2383088086
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 465.123,
+      "wire_p999_us": 11773.334,
+      "wire_p99_us": 6464.036,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        219925032,
+        181198690,
+        195300432,
+        200182370
+      ]
+    },
+    {
+      "round": 2,
+      "rate": 90000,
+      "app": "one",
+      "load1": 44.47705078125,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 3688.583,
+      "lag_p50_us": 296.208,
+      "lag_p999_us": 80943.881,
+      "lag_p99_us": 73013.689,
+      "p50_us": 1318.091,
+      "p999_us": 83608.099,
+      "p99_us": 75411.056,
+      "past_end": 13,
+      "release_p50_us": 1.518,
+      "release_p999_us": 1824.873,
+      "release_p99_us": 1282.039,
+      "tail999": {
+        "busy_ns": 7426221414,
+        "count": 90,
+        "cutoff_ns": 83608099,
+        "dispatch_ns": 37132,
+        "release_ns": 9177205,
+        "response_ns": 287054068,
+        "total_ns": 7722489819
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 922.231,
+      "wire_p999_us": 8408.818,
+      "wire_p99_us": 4189.266,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        631267761
+      ]
+    },
+    {
+      "round": 2,
+      "rate": 90000,
+      "app": "pinned",
+      "load1": 44.47705078125,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 522.357,
+      "lag_p50_us": 249.874,
+      "lag_p999_us": 8829.213,
+      "lag_p99_us": 4567.286,
+      "p50_us": 515.554,
+      "p999_us": 10261.058,
+      "p99_us": 5627.259,
+      "past_end": 2,
+      "release_p50_us": 0.058,
+      "release_p999_us": 4079.177,
+      "release_p99_us": 2531.161,
+      "tail999": {
+        "busy_ns": 155385425,
+        "count": 90,
+        "cutoff_ns": 10261058,
+        "dispatch_ns": 440111355,
+        "release_ns": 248345880,
+        "response_ns": 188846463,
+        "total_ns": 1032689123
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 102.412,
+      "wire_p999_us": 4166.503,
+      "wire_p99_us": 2360.401,
+      "server_masks": [
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ]
+      ],
+      "worker_ns": [
+        213167561,
+        199348089,
+        219641691,
+        151019586
+      ]
+    },
+    {
+      "round": 2,
+      "rate": 30000,
+      "app": "two",
+      "load1": 43.8779296875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 23.821,
+      "lag_p50_us": 4.784,
+      "lag_p999_us": 1867.189,
+      "lag_p99_us": 1251.319,
+      "p50_us": 30.577,
+      "p999_us": 3672.552,
+      "p99_us": 2094.307,
+      "past_end": 1,
+      "release_p50_us": 0.045,
+      "release_p999_us": 664.139,
+      "release_p99_us": 115.751,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 3672552,
+        "dispatch_ns": 35320937,
+        "release_ns": 1681,
+        "response_ns": 84290106,
+        "total_ns": 119612724
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 25.729,
+      "wire_p999_us": 2999.101,
+      "wire_p99_us": 1618.759,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        166750937,
+        163975096
+      ]
+    },
+    {
+      "round": 2,
+      "rate": 30000,
+      "app": "four",
+      "load1": 43.8779296875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 40.211,
+      "lag_p50_us": 4.932,
+      "lag_p999_us": 2051.29,
+      "lag_p99_us": 1314.078,
+      "p50_us": 32.329,
+      "p999_us": 2867.146,
+      "p99_us": 1979.939,
+      "past_end": 1,
+      "release_p50_us": 0.046,
+      "release_p999_us": 941.602,
+      "release_p99_us": 194.62,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 2867146,
+        "dispatch_ns": 46265777,
+        "release_ns": 1193336,
+        "response_ns": 42900685,
+        "total_ns": 90359798
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 26.991,
+      "wire_p999_us": 2087.108,
+      "wire_p99_us": 1291.094,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        93149147,
+        83545480,
+        91545897,
+        86529885
+      ]
+    },
+    {
+      "round": 2,
+      "rate": 30000,
+      "app": "one",
+      "load1": 43.8779296875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 74.815,
+      "lag_p50_us": 3.2,
+      "lag_p999_us": 1460.11,
+      "lag_p99_us": 627.601,
+      "p50_us": 26.781,
+      "p999_us": 2492.386,
+      "p99_us": 1406.153,
+      "past_end": 1,
+      "release_p50_us": 0.042,
+      "release_p999_us": 465.634,
+      "release_p99_us": 19.007,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 2492386,
+        "dispatch_ns": 16831431,
+        "release_ns": 17065,
+        "response_ns": 65368152,
+        "total_ns": 82216648
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 23.334,
+      "wire_p999_us": 2283.327,
+      "wire_p99_us": 1112.94,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        306468788
+      ]
+    },
+    {
+      "round": 2,
+      "rate": 30000,
+      "app": "pinned",
+      "load1": 43.8779296875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 236.829,
+      "lag_p50_us": 4.578,
+      "lag_p999_us": 4010.514,
+      "lag_p99_us": 1742.126,
+      "p50_us": 31.041,
+      "p999_us": 4652.727,
+      "p99_us": 2323.642,
+      "past_end": 5,
+      "release_p50_us": 0.043,
+      "release_p999_us": 1477.16,
+      "release_p99_us": 312.006,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 4652727,
+        "dispatch_ns": 87597148,
+        "release_ns": 1380,
+        "response_ns": 61201782,
+        "total_ns": 148800310
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 26.249,
+      "wire_p999_us": 2581.597,
+      "wire_p99_us": 1407.863,
+      "server_masks": [
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ]
+      ],
+      "worker_ns": [
+        95547555,
+        85690649,
+        85821270,
+        88705893
+      ]
+    },
+    {
+      "round": 3,
+      "rate": 30000,
+      "app": "four",
+      "load1": 45.24951171875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 2.7190000000000003,
+      "lag_p50_us": 4.586,
+      "lag_p999_us": 1920.758,
+      "lag_p99_us": 1321.323,
+      "p50_us": 29.651,
+      "p999_us": 2869.944,
+      "p99_us": 1889.032,
+      "past_end": 1,
+      "release_p50_us": 0.044,
+      "release_p999_us": 581.246,
+      "release_p99_us": 93.996,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 2869944,
+        "dispatch_ns": 23021244,
+        "release_ns": 117645,
+        "response_ns": 76968696,
+        "total_ns": 100107585
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 24.867,
+      "wire_p999_us": 2541.832,
+      "wire_p99_us": 1248.374,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        73674584,
+        77296283,
+        100371721,
+        73005696
+      ]
+    },
+    {
+      "round": 3,
+      "rate": 30000,
+      "app": "pinned",
+      "load1": 45.24951171875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 356.75300000000004,
+      "lag_p50_us": 4.67,
+      "lag_p999_us": 2079.083,
+      "lag_p99_us": 1002.679,
+      "p50_us": 31.057,
+      "p999_us": 2394.577,
+      "p99_us": 1420.43,
+      "past_end": 7,
+      "release_p50_us": 0.047,
+      "release_p999_us": 308.397,
+      "release_p99_us": 46.576,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 2394577,
+        "dispatch_ns": 48609869,
+        "release_ns": 749109,
+        "response_ns": 32118180,
+        "total_ns": 81477158
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 25.578,
+      "wire_p999_us": 2002.93,
+      "wire_p99_us": 837.763,
+      "server_masks": [
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ]
+      ],
+      "worker_ns": [
+        80321041,
+        91756343,
+        111057727,
+        94849195
+      ]
+    },
+    {
+      "round": 3,
+      "rate": 30000,
+      "app": "two",
+      "load1": 45.24951171875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 6.034,
+      "lag_p50_us": 4.911,
+      "lag_p999_us": 2142.737,
+      "lag_p99_us": 1503.829,
+      "p50_us": 30.016,
+      "p999_us": 3292.741,
+      "p99_us": 2294.564,
+      "past_end": 1,
+      "release_p50_us": 0.046,
+      "release_p999_us": 994.503,
+      "release_p99_us": 233.724,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 3292741,
+        "dispatch_ns": 27754379,
+        "release_ns": 2870287,
+        "response_ns": 77922676,
+        "total_ns": 108547342
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 24.786,
+      "wire_p999_us": 2706.783,
+      "wire_p99_us": 1650.468,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        155695387,
+        159676939
+      ]
+    },
+    {
+      "round": 3,
+      "rate": 30000,
+      "app": "one",
+      "load1": 45.24951171875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 790.0160000000001,
+      "lag_p50_us": 4.011,
+      "lag_p999_us": 1914.165,
+      "lag_p99_us": 1338.886,
+      "p50_us": 29.437,
+      "p999_us": 2390.708,
+      "p99_us": 1744.5,
+      "past_end": 1,
+      "release_p50_us": 0.042,
+      "release_p999_us": 352.61,
+      "release_p99_us": 52.729,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 2390708,
+        "dispatch_ns": 33699089,
+        "release_ns": 3704421,
+        "response_ns": 38844985,
+        "total_ns": 76248495
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 25.107,
+      "wire_p999_us": 1973.956,
+      "wire_p99_us": 1075.219,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        304979787
+      ]
+    },
+    {
+      "round": 3,
+      "rate": 90000,
+      "app": "four",
+      "load1": 44.4287109375,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 452.862,
+      "lag_p50_us": 2.313,
+      "lag_p999_us": 2831.804,
+      "lag_p99_us": 1130.553,
+      "p50_us": 22.328,
+      "p999_us": 3721.023,
+      "p99_us": 1719.834,
+      "past_end": 2,
+      "release_p50_us": 0.041,
+      "release_p999_us": 2463.833,
+      "release_p99_us": 114.3,
+      "tail999": {
+        "busy_ns": 3495523,
+        "count": 90,
+        "cutoff_ns": 3721023,
+        "dispatch_ns": 28286195,
+        "release_ns": 203305465,
+        "response_ns": 141667210,
+        "total_ns": 376754393
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 20.068,
+      "wire_p999_us": 2032.436,
+      "wire_p99_us": 762.151,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        222385314,
+        158729857,
+        209979802,
+        186098407
+      ]
+    },
+    {
+      "round": 3,
+      "rate": 90000,
+      "app": "pinned",
+      "load1": 44.4287109375,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 843.1940000000001,
+      "lag_p50_us": 3.125,
+      "lag_p999_us": 10605.407,
+      "lag_p99_us": 4730.944,
+      "p50_us": 36.358,
+      "p999_us": 11009.832,
+      "p99_us": 4857.436,
+      "past_end": 2,
+      "release_p50_us": 0.044,
+      "release_p999_us": 5666.962,
+      "release_p99_us": 3351.38,
+      "tail999": {
+        "busy_ns": 459129901,
+        "count": 90,
+        "cutoff_ns": 11009832,
+        "dispatch_ns": 378730953,
+        "release_ns": 325778494,
+        "response_ns": 62503285,
+        "total_ns": 1226142633
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 29.135,
+      "wire_p999_us": 2824.302,
+      "wire_p99_us": 1604.432,
+      "server_masks": [
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ]
+      ],
+      "worker_ns": [
+        208343902,
+        177790153,
+        218871398,
+        178797639
+      ]
+    },
+    {
+      "round": 3,
+      "rate": 90000,
+      "app": "two",
+      "load1": 44.4287109375,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 768.2220000000001,
+      "lag_p50_us": 2.406,
+      "lag_p999_us": 1802.101,
+      "lag_p99_us": 1137.647,
+      "p50_us": 23.663,
+      "p999_us": 3341.63,
+      "p99_us": 1884.075,
+      "past_end": 43,
+      "release_p50_us": 0.042,
+      "release_p999_us": 959.784,
+      "release_p99_us": 89.173,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 90,
+        "cutoff_ns": 3341630,
+        "dispatch_ns": 66882289,
+        "release_ns": 6497,
+        "response_ns": 253352544,
+        "total_ns": 320241330
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 21.2,
+      "wire_p999_us": 2332.249,
+      "wire_p99_us": 1329.807,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        357836713,
+        369859446
+      ]
+    },
+    {
+      "round": 3,
+      "rate": 90000,
+      "app": "one",
+      "load1": 43.27294921875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 963.0179999999999,
+      "lag_p50_us": 2.884,
+      "lag_p999_us": 5319.231,
+      "lag_p99_us": 2606.737,
+      "p50_us": 158.468,
+      "p999_us": 7345.547,
+      "p99_us": 4219.539,
+      "past_end": 64,
+      "release_p50_us": 0.044,
+      "release_p999_us": 4687.343,
+      "release_p99_us": 822.844,
+      "tail999": {
+        "busy_ns": 182991229,
+        "count": 90,
+        "cutoff_ns": 7345547,
+        "dispatch_ns": 73024690,
+        "release_ns": 209855809,
+        "response_ns": 222928233,
+        "total_ns": 688799961
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 125.326,
+      "wire_p999_us": 3632.761,
+      "wire_p99_us": 2745.305,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        704056106
+      ]
+    },
+    {
+      "round": 4,
+      "rate": 90000,
+      "app": "pinned",
+      "load1": 43.27294921875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 481.633,
+      "lag_p50_us": 2.048,
+      "lag_p999_us": 936.91,
+      "lag_p99_us": 80.205,
+      "p50_us": 19.304,
+      "p999_us": 1476.992,
+      "p99_us": 728.905,
+      "past_end": 2,
+      "release_p50_us": 0.039,
+      "release_p999_us": 3.013,
+      "release_p99_us": 0.059,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 90,
+        "cutoff_ns": 1476992,
+        "dispatch_ns": 61820655,
+        "release_ns": 4016,
+        "response_ns": 82981095,
+        "total_ns": 144805766
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 17.212,
+      "wire_p999_us": 1243.625,
+      "wire_p99_us": 600.056,
+      "server_masks": [
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ]
+      ],
+      "worker_ns": [
+        180855511,
+        162330533,
+        182293677,
+        189877849
+      ]
+    },
+    {
+      "round": 4,
+      "rate": 90000,
+      "app": "one",
+      "load1": 43.27294921875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 362.669,
+      "lag_p50_us": 2.062,
+      "lag_p999_us": 1048.422,
+      "lag_p99_us": 71.29,
+      "p50_us": 18.325,
+      "p999_us": 1442.244,
+      "p99_us": 688.807,
+      "past_end": 6,
+      "release_p50_us": 0.04,
+      "release_p999_us": 13.844,
+      "release_p99_us": 0.204,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 90,
+        "cutoff_ns": 1442244,
+        "dispatch_ns": 105151874,
+        "release_ns": 21962,
+        "response_ns": 38113061,
+        "total_ns": 143286897
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 16.18,
+      "wire_p999_us": 911.672,
+      "wire_p99_us": 460.144,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        643632805
+      ]
+    },
+    {
+      "round": 4,
+      "rate": 90000,
+      "app": "four",
+      "load1": 43.27294921875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 128.419,
+      "lag_p50_us": 2.406,
+      "lag_p999_us": 2592.321,
+      "lag_p99_us": 1874.599,
+      "p50_us": 25.267,
+      "p999_us": 4301.568,
+      "p99_us": 2479.625,
+      "past_end": 2,
+      "release_p50_us": 0.042,
+      "release_p999_us": 2258.098,
+      "release_p99_us": 1126.27,
+      "tail999": {
+        "busy_ns": 32271581,
+        "count": 90,
+        "cutoff_ns": 4301568,
+        "dispatch_ns": 85981712,
+        "release_ns": 48838391,
+        "response_ns": 308957414,
+        "total_ns": 476049098
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 22.593,
+      "wire_p999_us": 3419.19,
+      "wire_p99_us": 1425.587,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        215562603,
+        176312521,
+        186320602,
+        234694361
+      ]
+    },
+    {
+      "round": 4,
+      "rate": 90000,
+      "app": "two",
+      "load1": 41.9697265625,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 730.659,
+      "lag_p50_us": 2.373,
+      "lag_p999_us": 2198.718,
+      "lag_p99_us": 1208.437,
+      "p50_us": 23.74,
+      "p999_us": 3453.842,
+      "p99_us": 2315.379,
+      "past_end": 55,
+      "release_p50_us": 0.042,
+      "release_p999_us": 1194.598,
+      "release_p99_us": 502.866,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 90,
+        "cutoff_ns": 3453842,
+        "dispatch_ns": 28726887,
+        "release_ns": 934951,
+        "response_ns": 307525919,
+        "total_ns": 337187757
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 21.19,
+      "wire_p999_us": 3371.751,
+      "wire_p99_us": 1517.379,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        412525281,
+        337592679
+      ]
+    },
+    {
+      "round": 4,
+      "rate": 30000,
+      "app": "pinned",
+      "load1": 41.9697265625,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 693.299,
+      "lag_p50_us": 4.259,
+      "lag_p999_us": 2059.138,
+      "lag_p99_us": 1444.943,
+      "p50_us": 34.825,
+      "p999_us": 2709.477,
+      "p99_us": 1868.495,
+      "past_end": 3,
+      "release_p50_us": 0.043,
+      "release_p999_us": 476.797,
+      "release_p99_us": 131.951,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 2709477,
+        "dispatch_ns": 26657251,
+        "release_ns": 369766,
+        "response_ns": 70393935,
+        "total_ns": 97420952
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 29.455,
+      "wire_p999_us": 2363.418,
+      "wire_p99_us": 1374.531,
+      "server_masks": [
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ]
+      ],
+      "worker_ns": [
+        105758280,
+        89684508,
+        89975045,
+        98735193
+      ]
+    },
+    {
+      "round": 4,
+      "rate": 30000,
+      "app": "one",
+      "load1": 41.9697265625,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 87.65,
+      "lag_p50_us": 4.941,
+      "lag_p999_us": 2099.519,
+      "lag_p99_us": 1510.179,
+      "p50_us": 36.571,
+      "p999_us": 2910.244,
+      "p99_us": 2182.836,
+      "past_end": 1,
+      "release_p50_us": 0.045,
+      "release_p999_us": 681.113,
+      "release_p99_us": 283.352,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 2910244,
+        "dispatch_ns": 38058356,
+        "release_ns": 2336670,
+        "response_ns": 56693393,
+        "total_ns": 97088419
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 28.935,
+      "wire_p999_us": 2687.586,
+      "wire_p99_us": 1772.769,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        310671187
+      ]
+    },
+    {
+      "round": 4,
+      "rate": 30000,
+      "app": "four",
+      "load1": 41.9697265625,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 1050.799,
+      "lag_p50_us": 5.043,
+      "lag_p999_us": 2358.83,
+      "lag_p99_us": 1753.323,
+      "p50_us": 33.082,
+      "p999_us": 3186.264,
+      "p99_us": 2109.189,
+      "past_end": 2,
+      "release_p50_us": 0.051,
+      "release_p999_us": 2348.952,
+      "release_p99_us": 1639.643,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 3186264,
+        "dispatch_ns": 13687636,
+        "release_ns": 1318,
+        "response_ns": 98432882,
+        "total_ns": 112121836
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 26.781,
+      "wire_p999_us": 3071.747,
+      "wire_p99_us": 1455.512,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        97116580,
+        78854531,
+        108150758,
+        83709793
+      ]
+    },
+    {
+      "round": 4,
+      "rate": 30000,
+      "app": "two",
+      "load1": 42.05224609375,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 3.7720000000000002,
+      "lag_p50_us": 4.848,
+      "lag_p999_us": 2097.86,
+      "lag_p99_us": 1349.104,
+      "p50_us": 31.774,
+      "p999_us": 3377.572,
+      "p99_us": 2234.706,
+      "past_end": 1,
+      "release_p50_us": 0.046,
+      "release_p999_us": 804.786,
+      "release_p99_us": 253.497,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 3377572,
+        "dispatch_ns": 32761501,
+        "release_ns": 138389,
+        "response_ns": 75140319,
+        "total_ns": 108040209
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 26.329,
+      "wire_p999_us": 2910.084,
+      "wire_p99_us": 1711.053,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        176547485,
+        158788848
+      ]
+    },
+    {
+      "round": 5,
+      "rate": 90000,
+      "app": "one",
+      "load1": 42.05224609375,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 2547.998,
+      "lag_p50_us": 85.42,
+      "lag_p999_us": 14955.925,
+      "lag_p99_us": 10819.425,
+      "p50_us": 1104.914,
+      "p999_us": 17799.639,
+      "p99_us": 13472.359,
+      "past_end": 7,
+      "release_p50_us": 0.048,
+      "release_p999_us": 8194.241,
+      "release_p99_us": 5024.73,
+      "tail999": {
+        "busy_ns": 1032876564,
+        "count": 90,
+        "cutoff_ns": 17799639,
+        "dispatch_ns": 33172193,
+        "release_ns": 196903865,
+        "response_ns": 450919237,
+        "total_ns": 1713871859
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 602.592,
+      "wire_p999_us": 7908.999,
+      "wire_p99_us": 5092.521,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        674703689
+      ]
+    },
+    {
+      "round": 5,
+      "rate": 90000,
+      "app": "two",
+      "load1": 42.05224609375,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 1630.184,
+      "lag_p50_us": 17.175,
+      "lag_p999_us": 9067.283,
+      "lag_p99_us": 6368.921,
+      "p50_us": 478.174,
+      "p999_us": 11911.366,
+      "p99_us": 9212.834,
+      "past_end": 80,
+      "release_p50_us": 0.047,
+      "release_p999_us": 5294.554,
+      "release_p99_us": 2715.252,
+      "tail999": {
+        "busy_ns": 763488762,
+        "count": 90,
+        "cutoff_ns": 11911366,
+        "dispatch_ns": 40325,
+        "release_ns": 3315752,
+        "response_ns": 353120866,
+        "total_ns": 1119965705
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 232.457,
+      "wire_p999_us": 6008.28,
+      "wire_p99_us": 4481.825,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        357016588,
+        393111176
+      ]
+    },
+    {
+      "round": 5,
+      "rate": 90000,
+      "app": "pinned",
+      "load1": 41.2470703125,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 2249.4669999999996,
+      "lag_p50_us": 132.037,
+      "lag_p999_us": 13321.895,
+      "lag_p99_us": 9884.626,
+      "p50_us": 464.079,
+      "p999_us": 15372.933,
+      "p99_us": 11047.692,
+      "past_end": 15,
+      "release_p50_us": 0.051,
+      "release_p999_us": 9398.616,
+      "release_p99_us": 6144.805,
+      "tail999": {
+        "busy_ns": 771153681,
+        "count": 90,
+        "cutoff_ns": 15372933,
+        "dispatch_ns": 163248421,
+        "release_ns": 205716968,
+        "response_ns": 376344746,
+        "total_ns": 1516463816
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 101.441,
+      "wire_p999_us": 5866.214,
+      "wire_p99_us": 2932.245,
+      "server_masks": [
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ]
+      ],
+      "worker_ns": [
+        233744529,
+        198219935,
+        230818485,
+        203441121
+      ]
+    },
+    {
+      "round": 5,
+      "rate": 90000,
+      "app": "four",
+      "load1": 41.2470703125,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 6576.389999999999,
+      "lag_p50_us": 706.805,
+      "lag_p999_us": 17259.513,
+      "lag_p99_us": 13513.749,
+      "p50_us": 1325.634,
+      "p999_us": 18574.458,
+      "p99_us": 14356.808,
+      "past_end": 394,
+      "release_p50_us": 3.633,
+      "release_p999_us": 13717.725,
+      "release_p99_us": 10921.827,
+      "tail999": {
+        "busy_ns": 68027343,
+        "count": 90,
+        "cutoff_ns": 18574458,
+        "dispatch_ns": 491295863,
+        "release_ns": 1034399726,
+        "response_ns": 171386170,
+        "total_ns": 1765109102
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 273.924,
+      "wire_p999_us": 6015.123,
+      "wire_p99_us": 3788.463,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        186411854,
+        201047234,
+        172602483,
+        193666930
+      ]
+    },
+    {
+      "round": 5,
+      "rate": 30000,
+      "app": "one",
+      "load1": 41.2470703125,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 3114.801,
+      "lag_p50_us": 5.295,
+      "lag_p999_us": 2590.841,
+      "lag_p99_us": 1565.332,
+      "p50_us": 33.734,
+      "p999_us": 3406.061,
+      "p99_us": 2276.276,
+      "past_end": 7,
+      "release_p50_us": 0.046,
+      "release_p999_us": 1284.99,
+      "release_p99_us": 601.144,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 3406061,
+        "dispatch_ns": 32461604,
+        "release_ns": 18655504,
+        "response_ns": 59758429,
+        "total_ns": 110875537
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 27.051,
+      "wire_p999_us": 2994.472,
+      "wire_p99_us": 1657.282,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        301141150
+      ]
+    },
+    {
+      "round": 5,
+      "rate": 30000,
+      "app": "two",
+      "load1": 41.2470703125,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 8.798,
+      "lag_p50_us": 5.871,
+      "lag_p999_us": 2424.73,
+      "lag_p99_us": 1776.252,
+      "p50_us": 35.181,
+      "p999_us": 4012.622,
+      "p99_us": 2685.984,
+      "past_end": 1,
+      "release_p50_us": 0.046,
+      "release_p999_us": 1681.867,
+      "release_p99_us": 521.001,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 4012622,
+        "dispatch_ns": 48845078,
+        "release_ns": 18798,
+        "response_ns": 92043966,
+        "total_ns": 140907842
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 28.093,
+      "wire_p999_us": 3359.217,
+      "wire_p99_us": 2098.45,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        157747706,
+        165238778
+      ]
+    },
+    {
+      "round": 5,
+      "rate": 30000,
+      "app": "pinned",
+      "load1": 41.9482421875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 3015.382,
+      "lag_p50_us": 6.011,
+      "lag_p999_us": 2241.835,
+      "lag_p99_us": 1200.173,
+      "p50_us": 40.719,
+      "p999_us": 3447.454,
+      "p99_us": 1876.57,
+      "past_end": 2,
+      "release_p50_us": 0.047,
+      "release_p999_us": 1293.586,
+      "release_p99_us": 419.896,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 3447454,
+        "dispatch_ns": 24862470,
+        "release_ns": 16107829,
+        "response_ns": 71026761,
+        "total_ns": 111997060
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 32.12,
+      "wire_p999_us": 2644.475,
+      "wire_p99_us": 1392.334,
+      "server_masks": [
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ]
+      ],
+      "worker_ns": [
+        91079827,
+        101904442,
+        119850497,
+        109447851
+      ]
+    },
+    {
+      "round": 5,
+      "rate": 30000,
+      "app": "four",
+      "load1": 41.9482421875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 86.92299999999999,
+      "lag_p50_us": 4.338,
+      "lag_p999_us": 1923.487,
+      "lag_p99_us": 1243.033,
+      "p50_us": 31.487,
+      "p999_us": 2876.967,
+      "p99_us": 1803.249,
+      "past_end": 1,
+      "release_p50_us": 0.044,
+      "release_p999_us": 560.195,
+      "release_p99_us": 128.084,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 2876967,
+        "dispatch_ns": 42534537,
+        "release_ns": 7516,
+        "response_ns": 55924354,
+        "total_ns": 98466407
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 26.59,
+      "wire_p999_us": 2259.393,
+      "wire_p99_us": 1209.591,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        87519237,
+        85522003,
+        83665063,
+        108062887
+      ]
+    },
+    {
+      "round": 6,
+      "rate": 30000,
+      "app": "two",
+      "load1": 41.9482421875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 572.3240000000001,
+      "lag_p50_us": 3.234,
+      "lag_p999_us": 1632.558,
+      "lag_p99_us": 831.109,
+      "p50_us": 28.068,
+      "p999_us": 2137.906,
+      "p99_us": 1263.696,
+      "past_end": 1,
+      "release_p50_us": 0.041,
+      "release_p999_us": 120.442,
+      "release_p99_us": 3.445,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 2137906,
+        "dispatch_ns": 33144528,
+        "release_ns": 31412,
+        "response_ns": 43494052,
+        "total_ns": 76669992
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 24.597,
+      "wire_p999_us": 1693.3,
+      "wire_p99_us": 661.673,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        172012348,
+        176623106
+      ]
+    },
+    {
+      "round": 6,
+      "rate": 30000,
+      "app": "four",
+      "load1": 41.9482421875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 168.376,
+      "lag_p50_us": 3.459,
+      "lag_p999_us": 1875.234,
+      "lag_p99_us": 1241.154,
+      "p50_us": 30.763,
+      "p999_us": 2870.845,
+      "p99_us": 1861.23,
+      "past_end": 1,
+      "release_p50_us": 0.041,
+      "release_p999_us": 207.644,
+      "release_p99_us": 7.939,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 2870845,
+        "dispatch_ns": 14891556,
+        "release_ns": 4083,
+        "response_ns": 81895439,
+        "total_ns": 96791078
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 26.8,
+      "wire_p999_us": 2737.55,
+      "wire_p99_us": 1305.541,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        76029652,
+        96866167,
+        84729259,
+        100609370
+      ]
+    },
+    {
+      "round": 6,
+      "rate": 30000,
+      "app": "one",
+      "load1": 40.5107421875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 675.648,
+      "lag_p50_us": 5.774,
+      "lag_p999_us": 10166.167,
+      "lag_p99_us": 2985.526,
+      "p50_us": 110.613,
+      "p999_us": 12150.856,
+      "p99_us": 5715.367,
+      "past_end": 1,
+      "release_p50_us": 0.044,
+      "release_p999_us": 6623.125,
+      "release_p99_us": 1133.664,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 12150856,
+        "dispatch_ns": 92580311,
+        "release_ns": 198958326,
+        "response_ns": 91970888,
+        "total_ns": 383509525
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 66.765,
+      "wire_p999_us": 5824.326,
+      "wire_p99_us": 4018.966,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        312757389
+      ]
+    },
+    {
+      "round": 6,
+      "rate": 30000,
+      "app": "pinned",
+      "load1": 40.5107421875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 994.7059999999999,
+      "lag_p50_us": 6.211,
+      "lag_p999_us": 9996.132,
+      "lag_p99_us": 5175.325,
+      "p50_us": 46.42,
+      "p999_us": 11265.818,
+      "p99_us": 6499.288,
+      "past_end": 5,
+      "release_p50_us": 0.044,
+      "release_p999_us": 9587.935,
+      "release_p99_us": 4055.875,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 11265818,
+        "dispatch_ns": 11831524,
+        "release_ns": 288796896,
+        "response_ns": 52801785,
+        "total_ns": 353430205
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 35.847,
+      "wire_p999_us": 4840.678,
+      "wire_p99_us": 2265.804,
+      "server_masks": [
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ]
+      ],
+      "worker_ns": [
+        127511730,
+        109003179,
+        105996333,
+        85388349
+      ]
+    },
+    {
+      "round": 6,
+      "rate": 90000,
+      "app": "two",
+      "load1": 40.5107421875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 377.24600000000004,
+      "lag_p50_us": 2.952,
+      "lag_p999_us": 6992.376,
+      "lag_p99_us": 3432.566,
+      "p50_us": 37.098,
+      "p999_us": 8635.72,
+      "p99_us": 4510.129,
+      "past_end": 4,
+      "release_p50_us": 0.043,
+      "release_p999_us": 3821.911,
+      "release_p99_us": 2253.756,
+      "tail999": {
+        "busy_ns": 356814274,
+        "count": 90,
+        "cutoff_ns": 8635720,
+        "dispatch_ns": 133877970,
+        "release_ns": 159598270,
+        "response_ns": 253837979,
+        "total_ns": 904128493
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 30.367,
+      "wire_p999_us": 5083.264,
+      "wire_p99_us": 2314.255,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        377834641,
+        358130902
+      ]
+    },
+    {
+      "round": 6,
+      "rate": 90000,
+      "app": "four",
+      "load1": 39.4287109375,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 468.387,
+      "lag_p50_us": 4.125,
+      "lag_p999_us": 5178.747,
+      "lag_p99_us": 1628.29,
+      "p50_us": 71.911,
+      "p999_us": 7267.059,
+      "p99_us": 3364.913,
+      "past_end": 2,
+      "release_p50_us": 0.044,
+      "release_p999_us": 507.967,
+      "release_p99_us": 2.514,
+      "tail999": {
+        "busy_ns": 250639355,
+        "count": 90,
+        "cutoff_ns": 7267059,
+        "dispatch_ns": 56817257,
+        "release_ns": 4667,
+        "response_ns": 516071348,
+        "total_ns": 823532627
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 61.966,
+      "wire_p999_us": 5765.405,
+      "wire_p99_us": 2602.536,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        183078032,
+        206173839,
+        204349096,
+        237154315
+      ]
+    },
+    {
+      "round": 6,
+      "rate": 90000,
+      "app": "one",
+      "load1": 39.4287109375,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 552.905,
+      "lag_p50_us": 4.237,
+      "lag_p999_us": 12793.496,
+      "lag_p99_us": 8569.753,
+      "p50_us": 265.31,
+      "p999_us": 13806.787,
+      "p99_us": 9760.896,
+      "past_end": 3,
+      "release_p50_us": 0.045,
+      "release_p999_us": 8503.952,
+      "release_p99_us": 6753.246,
+      "tail999": {
+        "busy_ns": 27547561,
+        "count": 90,
+        "cutoff_ns": 13806787,
+        "dispatch_ns": 599060280,
+        "release_ns": 601969924,
+        "response_ns": 106262436,
+        "total_ns": 1334840201
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 153.879,
+      "wire_p999_us": 5236.692,
+      "wire_p99_us": 3005.012,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        674113144
+      ]
+    },
+    {
+      "round": 6,
+      "rate": 90000,
+      "app": "pinned",
+      "load1": 39.4287109375,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 854.751,
+      "lag_p50_us": 2.781,
+      "lag_p999_us": 5792.553,
+      "lag_p99_us": 2687.666,
+      "p50_us": 32.255,
+      "p999_us": 6299.472,
+      "p99_us": 3461.836,
+      "past_end": 7,
+      "release_p50_us": 0.043,
+      "release_p999_us": 4854.264,
+      "release_p99_us": 2136.764,
+      "tail999": {
+        "busy_ns": 4668665,
+        "count": 90,
+        "cutoff_ns": 6299472,
+        "dispatch_ns": 154077578,
+        "release_ns": 404394980,
+        "response_ns": 56058546,
+        "total_ns": 619199769
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 25.598,
+      "wire_p999_us": 2697.865,
+      "wire_p99_us": 1652.552,
+      "server_masks": [
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ]
+      ],
+      "worker_ns": [
+        213569252,
+        198977078,
+        212617597,
+        179091622
+      ]
+    },
+    {
+      "round": 7,
+      "rate": 90000,
+      "app": "four",
+      "load1": 39.4287109375,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 1459.487,
+      "lag_p50_us": 2.406,
+      "lag_p999_us": 4394.706,
+      "lag_p99_us": 2512.024,
+      "p50_us": 23.845,
+      "p999_us": 4804.384,
+      "p99_us": 3683.515,
+      "past_end": 99,
+      "release_p50_us": 0.043,
+      "release_p999_us": 4242.755,
+      "release_p99_us": 2034.595,
+      "tail999": {
+        "busy_ns": 8924376,
+        "count": 90,
+        "cutoff_ns": 4804384,
+        "dispatch_ns": 164101784,
+        "release_ns": 181207255,
+        "response_ns": 116363103,
+        "total_ns": 470596518
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 21.31,
+      "wire_p999_us": 3179.68,
+      "wire_p99_us": 2058.956,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        182840579,
+        171482727,
+        189271622,
+        242561448
+      ]
+    },
+    {
+      "round": 7,
+      "rate": 90000,
+      "app": "pinned",
+      "load1": 37.95263671875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 1628.893,
+      "lag_p50_us": 2.555,
+      "lag_p999_us": 2522.031,
+      "lag_p99_us": 1704.89,
+      "p50_us": 28.573,
+      "p999_us": 3751.651,
+      "p99_us": 2544.135,
+      "past_end": 61,
+      "release_p50_us": 0.042,
+      "release_p999_us": 1020.371,
+      "release_p99_us": 463.181,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 90,
+        "cutoff_ns": 3751651,
+        "dispatch_ns": 186642057,
+        "release_ns": 6632185,
+        "response_ns": 182155542,
+        "total_ns": 375429784
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 24.837,
+      "wire_p999_us": 2980.506,
+      "wire_p99_us": 1541.464,
+      "server_masks": [
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ]
+      ],
+      "worker_ns": [
+        256365660,
+        214494001,
+        148965413,
+        189537100
+      ]
+    },
+    {
+      "round": 7,
+      "rate": 90000,
+      "app": "two",
+      "load1": 37.95263671875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 428.76,
+      "lag_p50_us": 2.539,
+      "lag_p999_us": 2528.946,
+      "lag_p99_us": 1130.355,
+      "p50_us": 29.511,
+      "p999_us": 3370.976,
+      "p99_us": 2082.906,
+      "past_end": 4,
+      "release_p50_us": 0.043,
+      "release_p999_us": 153.621,
+      "release_p99_us": 2.049,
+      "tail999": {
+        "busy_ns": 5085097,
+        "count": 90,
+        "cutoff_ns": 3370976,
+        "dispatch_ns": 183934851,
+        "release_ns": 5095,
+        "response_ns": 183267303,
+        "total_ns": 372292346
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 26.139,
+      "wire_p999_us": 2661.798,
+      "wire_p99_us": 1566.12,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        378970400,
+        410206910
+      ]
+    },
+    {
+      "round": 7,
+      "rate": 90000,
+      "app": "one",
+      "load1": 37.95263671875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 57.031000000000006,
+      "lag_p50_us": 2.323,
+      "lag_p999_us": 2178.607,
+      "lag_p99_us": 1232.227,
+      "p50_us": 23.348,
+      "p999_us": 3554.445,
+      "p99_us": 2166.598,
+      "past_end": 2,
+      "release_p50_us": 0.041,
+      "release_p999_us": 1454.455,
+      "release_p99_us": 161.594,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 90,
+        "cutoff_ns": 3554445,
+        "dispatch_ns": 197365786,
+        "release_ns": 24352661,
+        "response_ns": 135933447,
+        "total_ns": 357651894
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 20.85,
+      "wire_p999_us": 2679.361,
+      "wire_p99_us": 1556.142,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        677923984
+      ]
+    },
+    {
+      "round": 7,
+      "rate": 30000,
+      "app": "four",
+      "load1": 37.95263671875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 343.709,
+      "lag_p50_us": 2.938,
+      "lag_p999_us": 1555.182,
+      "lag_p99_us": 816.089,
+      "p50_us": 26.604,
+      "p999_us": 2540.27,
+      "p99_us": 1228.21,
+      "past_end": 1,
+      "release_p50_us": 0.04,
+      "release_p999_us": 140.968,
+      "release_p99_us": 0.476,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 2540270,
+        "dispatch_ns": 21859664,
+        "release_ns": 283740,
+        "response_ns": 66444036,
+        "total_ns": 88587440
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 23.494,
+      "wire_p999_us": 2175.715,
+      "wire_p99_us": 564.389,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        94998293,
+        85660133,
+        86649930,
+        75843123
+      ]
+    },
+    {
+      "round": 7,
+      "rate": 30000,
+      "app": "pinned",
+      "load1": 36.2744140625,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 1.456,
+      "lag_p50_us": 3.165,
+      "lag_p999_us": 1729.861,
+      "lag_p99_us": 919.311,
+      "p50_us": 30.114,
+      "p999_us": 2223.658,
+      "p99_us": 1423.416,
+      "past_end": 1,
+      "release_p50_us": 0.041,
+      "release_p999_us": 39.914,
+      "release_p99_us": 1.402,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 2223658,
+        "dispatch_ns": 30732241,
+        "release_ns": 1239,
+        "response_ns": 50759679,
+        "total_ns": 81493159
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 26.349,
+      "wire_p999_us": 1963.627,
+      "wire_p99_us": 1027.549,
+      "server_masks": [
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ]
+      ],
+      "worker_ns": [
+        93830603,
+        85148177,
+        82716122,
+        95817070
+      ]
+    },
+    {
+      "round": 7,
+      "rate": 30000,
+      "app": "two",
+      "load1": 36.2744140625,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 117.984,
+      "lag_p50_us": 3.48,
+      "lag_p999_us": 1925.443,
+      "lag_p99_us": 1262.988,
+      "p50_us": 28.584,
+      "p999_us": 2964.0,
+      "p99_us": 1849.098,
+      "past_end": 1,
+      "release_p50_us": 0.041,
+      "release_p999_us": 353.001,
+      "release_p99_us": 20.082,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 2964000,
+        "dispatch_ns": 45716723,
+        "release_ns": 6939,
+        "response_ns": 53389314,
+        "total_ns": 99112976
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 24.647,
+      "wire_p999_us": 2144.897,
+      "wire_p99_us": 1255.437,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        148503495,
+        180626498
+      ]
+    },
+    {
+      "round": 7,
+      "rate": 30000,
+      "app": "one",
+      "load1": 36.2744140625,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 42.422000000000004,
+      "lag_p50_us": 5.18,
+      "lag_p999_us": 3268.004,
+      "lag_p99_us": 1742.15,
+      "p50_us": 33.1,
+      "p999_us": 3664.505,
+      "p99_us": 2313.418,
+      "past_end": 5,
+      "release_p50_us": 0.045,
+      "release_p999_us": 2154.582,
+      "release_p99_us": 930.092,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 3664505,
+        "dispatch_ns": 74559435,
+        "release_ns": 13666327,
+        "response_ns": 29184455,
+        "total_ns": 117410217
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 26.78,
+      "wire_p999_us": 2414.102,
+      "wire_p99_us": 1769.613,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        316491889
+      ]
+    },
+    {
+      "round": 8,
+      "rate": 30000,
+      "app": "pinned",
+      "load1": 37.37353515625,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 1.514,
+      "lag_p50_us": 6.329,
+      "lag_p999_us": 8404.96,
+      "lag_p99_us": 2108.675,
+      "p50_us": 40.074,
+      "p999_us": 8769.66,
+      "p99_us": 2829.497,
+      "past_end": 1,
+      "release_p50_us": 0.047,
+      "release_p999_us": 1356.309,
+      "release_p99_us": 568.547,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 8769660,
+        "dispatch_ns": 186092460,
+        "release_ns": 1345,
+        "response_ns": 86023849,
+        "total_ns": 272117654
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 31.198,
+      "wire_p999_us": 7877.4,
+      "wire_p99_us": 1750.727,
+      "server_masks": [
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ]
+      ],
+      "worker_ns": [
+        99108221,
+        111024258,
+        96500694,
+        106410359
+      ]
+    },
+    {
+      "round": 8,
+      "rate": 30000,
+      "app": "one",
+      "load1": 37.37353515625,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 1335.839,
+      "lag_p50_us": 5.292,
+      "lag_p999_us": 2186.8,
+      "lag_p99_us": 1483.223,
+      "p50_us": 32.336,
+      "p999_us": 3181.062,
+      "p99_us": 2125.944,
+      "past_end": 33,
+      "release_p50_us": 0.045,
+      "release_p999_us": 962.456,
+      "release_p99_us": 227.724,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 3181062,
+        "dispatch_ns": 36381507,
+        "release_ns": 1345,
+        "response_ns": 67960215,
+        "total_ns": 104343067
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 26.53,
+      "wire_p999_us": 2484.164,
+      "wire_p99_us": 1693.229,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        315542661
+      ]
+    },
+    {
+      "round": 8,
+      "rate": 30000,
+      "app": "four",
+      "load1": 37.37353515625,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 98.595,
+      "lag_p50_us": 3.504,
+      "lag_p999_us": 2199.43,
+      "lag_p99_us": 1231.751,
+      "p50_us": 29.231,
+      "p999_us": 3146.861,
+      "p99_us": 1585.496,
+      "past_end": 1,
+      "release_p50_us": 0.042,
+      "release_p999_us": 893.765,
+      "release_p99_us": 106.316,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 3146861,
+        "dispatch_ns": 50758728,
+        "release_ns": 10302156,
+        "response_ns": 45011822,
+        "total_ns": 106072706
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 25.218,
+      "wire_p999_us": 1795.221,
+      "wire_p99_us": 627.218,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        72244522,
+        95578983,
+        93841812,
+        95673080
+      ]
+    },
+    {
+      "round": 8,
+      "rate": 30000,
+      "app": "two",
+      "load1": 37.37353515625,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 1051.7949999999998,
+      "lag_p50_us": 3.25,
+      "lag_p999_us": 5753.469,
+      "lag_p99_us": 1692.023,
+      "p50_us": 28.114,
+      "p999_us": 6164.533,
+      "p99_us": 2426.398,
+      "past_end": 14,
+      "release_p50_us": 0.042,
+      "release_p999_us": 4941.384,
+      "release_p99_us": 231.813,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 6164533,
+        "dispatch_ns": 26313632,
+        "release_ns": 161416229,
+        "response_ns": 10153493,
+        "total_ns": 197883354
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 24.656,
+      "wire_p999_us": 2350.323,
+      "wire_p99_us": 1645.81,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        168204221,
+        168190428
+      ]
+    },
+    {
+      "round": 8,
+      "rate": 90000,
+      "app": "pinned",
+      "load1": 36.46240234375,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 516.008,
+      "lag_p50_us": 2.199,
+      "lag_p999_us": 2360.975,
+      "lag_p99_us": 977.955,
+      "p50_us": 21.444,
+      "p999_us": 2783.578,
+      "p99_us": 1637.977,
+      "past_end": 18,
+      "release_p50_us": 0.04,
+      "release_p999_us": 426.099,
+      "release_p99_us": 6.267,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 90,
+        "cutoff_ns": 2783578,
+        "dispatch_ns": 143638984,
+        "release_ns": 17703,
+        "response_ns": 129026656,
+        "total_ns": 272683343
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 19.136,
+      "wire_p999_us": 2309.596,
+      "wire_p99_us": 1230.7,
+      "server_masks": [
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ]
+      ],
+      "worker_ns": [
+        206849008,
+        183468479,
+        174011238,
+        176980902
+      ]
+    },
+    {
+      "round": 8,
+      "rate": 90000,
+      "app": "one",
+      "load1": 36.46240234375,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 326.893,
+      "lag_p50_us": 2.265,
+      "lag_p999_us": 2209.411,
+      "lag_p99_us": 1167.631,
+      "p50_us": 22.959,
+      "p999_us": 3379.036,
+      "p99_us": 2272.182,
+      "past_end": 5,
+      "release_p50_us": 0.041,
+      "release_p999_us": 488.841,
+      "release_p99_us": 5.408,
+      "tail999": {
+        "busy_ns": 2205141,
+        "count": 90,
+        "cutoff_ns": 3379036,
+        "dispatch_ns": 131967972,
+        "release_ns": 12758194,
+        "response_ns": 174373840,
+        "total_ns": 321305147
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 20.619,
+      "wire_p999_us": 2821.076,
+      "wire_p99_us": 1664.836,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        655947524
+      ]
+    },
+    {
+      "round": 8,
+      "rate": 90000,
+      "app": "four",
+      "load1": 36.46240234375,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 259.626,
+      "lag_p50_us": 2.382,
+      "lag_p999_us": 1613.557,
+      "lag_p99_us": 811.555,
+      "p50_us": 25.164,
+      "p999_us": 3150.109,
+      "p99_us": 1821.912,
+      "past_end": 2,
+      "release_p50_us": 0.042,
+      "release_p999_us": 574.826,
+      "release_p99_us": 147.248,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 90,
+        "cutoff_ns": 3150109,
+        "dispatch_ns": 65538218,
+        "release_ns": 276412,
+        "response_ns": 247102741,
+        "total_ns": 312917371
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 22.733,
+      "wire_p999_us": 2605.061,
+      "wire_p99_us": 1465.832,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        195541349,
+        228329143,
+        217427437,
+        199538742
+      ]
+    },
+    {
+      "round": 8,
+      "rate": 90000,
+      "app": "two",
+      "load1": 36.46240234375,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 90000,
+      "drain_us": 1280.452,
+      "lag_p50_us": 2.503,
+      "lag_p999_us": 2474.343,
+      "lag_p99_us": 1680.191,
+      "p50_us": 28.215,
+      "p999_us": 3416.701,
+      "p99_us": 2433.602,
+      "past_end": 2,
+      "release_p50_us": 0.042,
+      "release_p999_us": 1161.103,
+      "release_p99_us": 191.624,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 90,
+        "cutoff_ns": 3416701,
+        "dispatch_ns": 152082002,
+        "release_ns": 11453223,
+        "response_ns": 206002358,
+        "total_ns": 369537583
+      },
+      "threads": 5,
+      "warm_count": 27000,
+      "wire_p50_us": 24.776,
+      "wire_p999_us": 2554.325,
+      "wire_p99_us": 1632.245,
+      "server_masks": [
+        [
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "worker_ns": [
+        367879846,
+        389587185
+      ]
+    }
+  ]
+}
