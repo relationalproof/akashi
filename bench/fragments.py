@@ -63,11 +63,16 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--codec", action="store_true", help="measure JSON echo with complete requests")
     parser.add_argument("--field", action="store_true", help="compare JSON field lookup with full decoding at HEAD")
+    parser.add_argument("--baseline-field", action="store_true", help="use json_field on both sides of a revision comparison")
     parser.add_argument("--baseline", help="local Git revision with a compatible decoder")
     parser.add_argument("--cpu", default="5")
     parser.add_argument("--rounds", type=int, default=6)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    if args.baseline_field:
+        if not args.baseline:
+            parser.error("--baseline-field needs a baseline revision with json_field")
+        args.field = True
     if args.field:
         args.codec = True
         args.baseline = args.baseline or "HEAD"
@@ -85,7 +90,10 @@ def main():
     results = {}
     with tempfile.TemporaryDirectory(prefix="fragment_", dir=".") as temp:
         folder = Path(temp).relative_to(ROOT)
-        commands = [(label, build(folder / label, baseline, driver)), ("current", build(folder / "current", None, driver, field=args.field))]
+        commands = [
+            (label, build(folder / label, baseline, driver, field=args.baseline_field)),
+            ("current", build(folder / "current", None, driver, field=args.field)),
+        ]
         for i in range(args.rounds):
             for key, exe in commands:
                 output = subprocess.check_output(["taskset", "-c", args.cpu, exe], text=True, timeout=30)
@@ -111,7 +119,8 @@ def main():
         print(head, body, step, medians, cpu_medians)
         rows.append(dict(head_bytes=head, body_bytes=body, step=step, median_ns=medians, median_cpu_ns=cpu_medians, trials=trials))
     dirty = bool(git("status", "--porcelain", "--", "src", "proofs", "specs"))
-    report = dict(workload=workload, field=args.field, current=git("rev-parse", "HEAD"), modified=dirty,
+    report = dict(workload=workload, field=args.field, baseline_field=args.baseline_field,
+                  current=git("rev-parse", "HEAD"), modified=dirty,
                   cpu=args.cpu, rounds=args.rounds, results=rows)
     report[label] = baseline
     args.out.write_text(json.dumps(report, indent=2) + "\n")
