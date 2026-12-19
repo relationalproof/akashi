@@ -51,6 +51,17 @@ pub(crate) fn check_schema(fields: &[Field]) {
     }
 }
 
+// Each scalar occupies 1 to 4 UTF-8 bytes. Count only when the byte
+// bounds leave the result ambiguous, including close to either limit.
+fn text_length(text: &str, lo: usize, hi: usize) -> bool {
+    let bytes = text.len();
+    let fewest = bytes.div_ceil(4);
+    if bytes < lo || fewest > hi { return false; }
+    if lo <= fewest && bytes <= hi { return true; }
+    let count = text.chars().count();
+    lo <= count && count <= hi
+}
+
 fn check(doc: &Json, fields: &[Field]) -> Result<(), (&'static str, &'static str)> {
     let Json::Object(entries) = doc else { return Err(("", "expected a JSON object")); };
     for field in fields {
@@ -62,8 +73,7 @@ fn check(doc: &Json, fields: &[Field]) -> Result<(), (&'static str, &'static str
             match field.kind {
                 FieldKind::Text(lo, hi) => {
                     let text = value.as_str().ok_or((field.name, "expected a string"))?;
-                    let n = text.chars().count();
-                    if n < lo || n > hi { return Err((field.name, "string length out of range")); }
+                    if !text_length(text, lo, hi) { return Err((field.name, "string length out of range")); }
                 }
                 FieldKind::Integer(lo, hi) => {
                     let n = value.as_i64().ok_or((field.name, "expected an integer"))?;
@@ -142,5 +152,19 @@ fn typed_requests() {
         let r = s.request(crate::Method::Post, "/items", doc.as_bytes());
         assert_eq!(r.status, 400);
         assert!(crate::valid_json(r.body.as_bytes()));
+    }
+}
+
+#[test]
+fn text_bounds_match_scalar_count() {
+    for text in ["", "a", "abcd", "abcde", "é", "台灣", "😀", "a😀b", "e\u{301}", "😀😀😀😀", "aé台😀"] {
+        let count = text.chars().count();
+        for lo in 0..=text.len() + 1 {
+            for hi in lo..=text.len() + 1 {
+                assert_eq!(text_length(text, lo, hi), lo <= count && count <= hi);
+            }
+        }
+        assert!(text_length(text, count, usize::MAX));
+        assert!(!text_length(text, usize::MAX, usize::MAX));
     }
 }
