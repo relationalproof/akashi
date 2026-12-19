@@ -238,9 +238,14 @@ impl App {
     }
 
     pub fn post_json<T: JsonEndpoint + 'static>(&mut self, pattern: &'static str) {
-        let fields = T::fields();
+        self.post_json_with(pattern, T::fields(), validation::dispatch::<T>);
+    }
+
+    /// Register a custom JSON handler and its OpenAPI fields. The handler
+    /// owns request decoding and validation against the declared schema.
+    pub fn post_json_with(&mut self, pattern: &'static str, fields: &'static [Field], handler: Handler) {
         validation::check_schema(fields);
-        self.post(pattern, validation::dispatch::<T>);
+        self.post(pattern, handler);
         self.operations.last_mut().unwrap().fields = Some(fields);
     }
 

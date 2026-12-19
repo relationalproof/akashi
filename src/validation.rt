@@ -62,6 +62,13 @@ fn text_length(text: &str, lo: usize, hi: usize) -> bool {
     lo <= count && count <= hi
 }
 
+impl FieldKind {
+    /// Check a decoded string against the field's Unicode scalar bounds.
+    pub fn accepts_text(self, text: &str) -> bool {
+        matches!(self, FieldKind::Text(lo, hi) if text_length(text, lo, hi))
+    }
+}
+
 fn check(doc: &Json, fields: &[Field]) -> Result<(), (&'static str, &'static str)> {
     let Json::Object(entries) = doc else { return Err(("", "expected a JSON object")); };
     for field in fields {
@@ -71,9 +78,9 @@ fn check(doc: &Json, fields: &[Field]) -> Result<(), (&'static str, &'static str
             if found { return Err((field.name, "duplicate field")); }
             found = true;
             match field.kind {
-                FieldKind::Text(lo, hi) => {
+                FieldKind::Text(_, _) => {
                     let text = value.as_str().ok_or((field.name, "expected a string"))?;
-                    if !text_length(text, lo, hi) { return Err((field.name, "string length out of range")); }
+                    if !field.kind.accepts_text(text) { return Err((field.name, "string length out of range")); }
                 }
                 FieldKind::Integer(lo, hi) => {
                     let n = value.as_i64().ok_or((field.name, "expected an integer"))?;
@@ -90,6 +97,12 @@ fn check(doc: &Json, fields: &[Field]) -> Result<(), (&'static str, &'static str
 }
 
 impl Context<'_> {
+    pub fn json_error(&self, field: &str, message: &str) -> Response {
+        let mut response = self.json(&[("error", message), ("field", field)]);
+        response.status = 400;
+        response
+    }
+
     pub fn validated<T: JsonEndpoint>(&self) -> Result<T, (&'static str, &'static str)> {
         let doc = self.body_json().map_err(|message| ("", message))?;
         check(&doc, T::fields())?;
@@ -100,11 +113,7 @@ impl Context<'_> {
 pub(crate) fn dispatch<T: JsonEndpoint>(c: &Context) -> Response {
     match c.validated::<T>() {
         Ok(value) => value.handle(c),
-        Err((field, message)) => {
-            let mut response = c.json(&[("error", message), ("field", field)]);
-            response.status = 400;
-            response
-        }
+        Err((field, message)) => c.json_error(field, message),
     }
 }
 
@@ -167,4 +176,19 @@ fn text_bounds_match_scalar_count() {
         assert!(text_length(text, count, usize::MAX));
         assert!(!text_length(text, usize::MAX, usize::MAX));
     }
+}
+
+#[test]
+fn custom_json_handler_keeps_schema_and_owns_validation() {
+    let mut native = crate::App::new();
+    native.post_json::<Item>("/items");
+    let mut custom = crate::App::new();
+    custom.post_json_with("/items", &ITEM_FIELDS, |c| c.json_error("name", "required field"));
+    assert_eq!(native.openapi("Items", "1").unwrap(), custom.openapi("Items", "1").unwrap());
+    let reply = custom.compile().request(crate::Method::Post, "/items", b"garbage");
+    assert_eq!(reply.status, 400);
+    assert_eq!(reply.body, r#"{"error":"required field","field":"name"}"#);
+    assert!(ITEM_FIELDS[0].kind.accepts_text("台灣😀"));
+    assert!(!ITEM_FIELDS[0].kind.accepts_text("台灣😀!"));
+    assert!(!ITEM_FIELDS[1].kind.accepts_text("0"));
 }
