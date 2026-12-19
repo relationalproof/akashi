@@ -222,6 +222,18 @@ worker 1 [5] 10.000004000: PERF_RECORD_SWITCH OUT"""))
         self.assertEqual(row["slow_majority_other"], 1)
         self.assertEqual(row["slow_majority_off_cpu"], 2)
 
+    def test_p999_uses_all_ties_and_only_clipped_switch_overlaps(self):
+        short = [(0, 90)] * 1997
+        row = analyze(short + [(100, 100), (400, 100), (700, 110)],
+                      [(80, 160, True), (450, 510, False), (715, 760, True)], 1, 1)
+        self.assertEqual(row["p999_us"], 0.1)
+        self.assertEqual(row["p999_count"], 3)
+        self.assertEqual(row["p999_ns"], 310)
+        self.assertEqual(row["p999_forced_ns"], 105)
+        self.assertEqual(row["p999_off_ns"], 155)
+        self.assertEqual(row["p999_majority_off_cpu"], 2)
+        self.assertEqual(row["slow"], 0)
+
     def test_mixed_switches(self):
         row = analyze([(0, 2000)], [(0, 600, True), (1200, 1600, False)], 1, 1)
         self.assertEqual(row["slow_majority_off_cpu"], 1)

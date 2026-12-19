@@ -1,6 +1,6 @@
 """Align loopback request intervals with a single Akashi worker's perf switches."""
 import argparse
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from hashlib import sha256
 import json
 import os
@@ -46,13 +46,12 @@ def switches(text):
 def analyze(spans, intervals, duration_ms, threshold_us):
     # Interval ends are ordered. Binary search skips switches before a request.
     ends = [end for _, end, _ in intervals]
-    lengths = []
+    samples = []
     aligned = False
     slow = overlap = majority = other_switch = mostly_other = mostly_off = preempted = 0
     for start, ns in spans:
         if ns <= 0:
             raise ValueError("invalid duration")
-        lengths.append(ns)
         stop = start + ns
         if intervals and start < ends[-1] and stop > intervals[0][0]:
             aligned = True
@@ -66,6 +65,7 @@ def analyze(spans, intervals, duration_ms, threshold_us):
             else:
                 other += amount
             i += 1
+        samples.append((ns, forced, other))
         preempted += forced > 0
         if ns >= threshold_us * 1000:
             slow += 1
@@ -74,14 +74,21 @@ def analyze(spans, intervals, duration_ms, threshold_us):
             other_switch += other > 0
             mostly_other += 2 * other >= ns
             mostly_off += 2 * (forced + other) >= ns
-    if not lengths:
+    if not samples:
         raise ValueError("no requests")
     if not aligned:
         raise ValueError("switch times and client timestamps do not overlap")
-    lengths.sort()
-    n = len(lengths)
-    return dict(count=n, rps=n * 1000 / duration_ms, p50_us=lengths[n // 2] / 1000,
-                p99_us=lengths[99 * n // 100] / 1000, preempted=preempted, slow=slow,
+    # Include every tie at the client percentile, even across the cutoff.
+    samples.sort()
+    n = len(samples)
+    cutoff = samples[999 * n // 1000][0]
+    tail = samples[bisect_left(samples, (cutoff,)):]
+    return dict(count=n, rps=n * 1000 / duration_ms, p50_us=samples[n // 2][0] / 1000,
+                p99_us=samples[99 * n // 100][0] / 1000, p999_us=cutoff / 1000,
+                p999_count=len(tail), p999_ns=sum(ns for ns, _, _ in tail),
+                p999_off_ns=sum(f + o for _, f, o in tail), p999_forced_ns=sum(f for _, f, _ in tail),
+                p999_majority_off_cpu=sum(2 * (f + o) >= ns for ns, f, o in tail),
+                preempted=preempted, slow=slow,
                 slow_preempted=overlap, slow_majority_preempted=majority, slow_other_switch=other_switch,
                 slow_majority_other=mostly_other, slow_majority_off_cpu=mostly_off)
 
