@@ -7,6 +7,8 @@ import statistics
 import subprocess
 import tempfile
 
+import typed
+
 ECHO_SIZES = [17, 460, 1036, 87]
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "f938a456f4c6dc773692a81efbc82401f43cb985"  # v0.1.0-poc.1
@@ -51,9 +53,9 @@ def build(folder, baseline, driver, *, meter=Path("bench/measure.rt"), field=Fal
     with main.open("a") as src:
         src.write(ADAPTER if baseline == BASE else "\nuse http::Decoder;\n")
         src.write(meter.read_text())
-        if driver.name == "codec.rt":
+        if driver and driver.name == "codec.rt":
             src.write(Path("bench/field.rt" if field else "bench/echo.rt").read_text())
-        src.write(driver.read_text())
+        src.write(driver.read_text() if driver else typed.driver())
     subprocess.run([BAZEL, "build", f"//{folder}:akashi"], check=True)
     return Path("bazel-bin") / folder / "akashi"
 
@@ -61,6 +63,7 @@ def build(folder, baseline, driver, *, meter=Path("bench/measure.rt"), field=Fal
 def main():
     os.chdir(ROOT)
     parser = argparse.ArgumentParser()
+    parser.add_argument("--typed", action="store_true", help="measure the four validated POST cases")
     parser.add_argument("--codec", action="store_true", help="measure JSON echo with complete requests")
     parser.add_argument("--field", action="store_true", help="compare JSON field lookup with full decoding at HEAD")
     parser.add_argument("--baseline-field", action="store_true", help="use json_field on both sides of a revision comparison")
@@ -69,6 +72,8 @@ def main():
     parser.add_argument("--rounds", type=int, default=6)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    if args.typed and (args.codec or args.field or args.baseline_field):
+        parser.error("--typed selects its own POST handler")
     if args.baseline_field:
         if not args.baseline:
             parser.error("--baseline-field needs a baseline revision with json_field")
@@ -77,8 +82,10 @@ def main():
         args.codec = True
         args.baseline = args.baseline or "HEAD"
         args.out = args.out or Path("bench/field.json")
-    workload = "codec" if args.codec else "fragments"
-    driver = Path(f"bench/{workload}.rt")
+    workload = "typed" if args.typed else "codec" if args.codec else "fragments"
+    driver = None if args.typed else Path(f"bench/{workload}.rt")
+    if args.typed and args.baseline is None:
+        args.baseline = "089f440"
     if args.baseline is None:
         args.baseline = "59838364a217672e89fbbc8e367f9041626def8a" if args.codec else BASE
     if args.out is None:
@@ -102,8 +109,8 @@ def main():
                     case = results.setdefault((head, body, step), {label: [], "current": []})
                     case[key].append(dict(elapsed_ns=elapsed, cpu_ns=cpu, requests=count))
             commands.reverse()
-    if args.codec:
-        if [body for _, body, _ in results] != ECHO_SIZES:
+    if args.codec or args.typed:
+        if [body for _, body, _ in results] != (typed.sizes() if args.typed else ECHO_SIZES):
             raise ValueError("unexpected JSON echo cases")
     elif len(results) != 3:
         raise ValueError("expected three matching input shapes")

@@ -25,7 +25,7 @@ def compare(name, baseline, current, rounds, higher=False):
 
 
 def rows(data):
-    if data.get("workload") == "codec":
+    if data.get("workload") in ("codec", "typed"):
         for result in data["results"]:
             def samples(label):
                 return [t["cpu_ns"] / t["requests"] for t in result["trials"][label]]

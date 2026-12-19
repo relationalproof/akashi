@@ -6,10 +6,11 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+import typed
 from fragments import ECHO_SIZES, ROOT, build, git
 
 
-def parse(text):
+def parse(text, sizes=ECHO_SIZES):
     cases = []
     samples = []
     active = None
@@ -47,33 +48,38 @@ def parse(text):
             cases.append(dict(body_bytes=body, allocations=allocated, resizes=resized,
                               requested_bytes=sum(allocated) + sum(resized)))
             samples = []
-    if active is not None or samples or [r["body_bytes"] for r in cases] != ECHO_SIZES:
+    if active is not None or samples or [r["body_bytes"] for r in cases] != sizes:
         raise ValueError("incomplete JSON cases")
     return cases
 
 
-def measure(folder, baseline, field=False):
-    exe = build(folder, baseline, Path("bench/codec.rt"), meter=Path("bench/allocations.rt"), field=field)
+def measure(folder, baseline, field=False, post=False):
+    exe = build(folder, baseline, None if post else Path("bench/codec.rt"), meter=Path("bench/allocations.rt"), field=field)
     command = ["gdb", "-nx", "-batch", "-iex", "set debuginfod enabled off",
                "-x", "bench/allocations.gdb", exe]
-    return parse(subprocess.check_output(command, text=True, timeout=30))
+    return parse(subprocess.check_output(command, text=True, timeout=30), typed.sizes() if post else ECHO_SIZES)
 
 
 def main():
     os.chdir(ROOT)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline")
+    parser.add_argument("--typed", action="store_true", help="measure the four validated POST cases")
     parser.add_argument("--field", action="store_true", help="compare JSON field lookup with full decoding at HEAD")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    if args.typed and args.field:
+        parser.error("--typed selects its own POST handler")
+    if args.typed and args.baseline is None:
+        args.baseline = "089f440"
     if args.baseline is None:
         args.baseline = "HEAD" if args.field else "f2d39c3"
     baseline = git("rev-parse", "--verify", "--end-of-options", args.baseline + "^{commit}")
     with tempfile.TemporaryDirectory(prefix="fragment_", dir=".") as temp:
         folder = Path(temp).relative_to(ROOT)
-        results = {name: measure(folder / name, revision, field=args.field and name == "current")
+        results = {name: measure(folder / name, revision, field=args.field and name == "current", post=args.typed)
                    for name, revision in (("baseline", baseline), ("current", None))}
-    report = dict(baseline=baseline, field=args.field, current=git("rev-parse", "HEAD"),
+    report = dict(baseline=baseline, typed=args.typed, field=args.field, current=git("rev-parse", "HEAD"),
                   modified=bool(git("status", "--porcelain", "--", "src", "proofs", "specs")),
                   results=results)
     output = json.dumps(report, indent=2)
