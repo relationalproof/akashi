@@ -13,6 +13,8 @@ from unittest.mock import patch
 
 BENCH = Path(__file__).resolve().parents[1] / "bench"
 sys.path.insert(0, str(BENCH))
+import balance
+import balance_report
 import depth
 import paced
 import paced_workers
@@ -33,6 +35,43 @@ from paired import compare, rotation, rows as paired_rows
 from posts import SERVERS, schedule
 from posts_report import leaders, render, summary_table, validate
 from tail import analyze, switches
+
+
+class Balance(unittest.TestCase):
+    def test_join_epoll_to_client(self):
+        tcp = ("header\n"
+               "0: 0100007F:1234 0100007F:0011 01 - - - - - 100\n"
+               "1: 0100007F:1234 0100007F:0022 01 - - - - - 200\n"
+               "2: 0100007F:5678 0100007F:0033 01 - - - - - 300\n")
+        pollers = ["tfd: 11 events: 19 ino:c8 sdev:a", "", "tfd: 12 events: 19 ino:64", "tfd: 3 ino:12c"]
+        self.assertEqual(balance.match([17, 34], tcp, pollers, 0x1234), [2, 0])
+        self.assertIsNone(balance.match([51], tcp, pollers, 0x1234))
+        with self.assertRaises(ValueError):
+            balance.match([17, 17], tcp, pollers, 0x1234)
+        pollers[1] = pollers[2]
+        with self.assertRaises(ValueError):
+            balance.match([17], tcp, pollers, 0x1234)
+
+    def test_case_distribution_after_partial_warmup(self):
+        owners = [0, 0, 3, 2, 1, 2, 3, 0]
+        lengths = [3, 11, 128, 1]
+        for rotate in (True, False):
+            for warm in (0, 3, 8, 27):
+                requests, volume = [0] * 4, [0] * 4
+                for i in range(warm, warm + 95):
+                    owner = owners[i % len(owners)]
+                    case = (i + (i // len(owners) if rotate else 0)) % len(lengths)
+                    requests[owner] += 1
+                    volume[owner] += lengths[case]
+                self.assertEqual(balance_report.distribution(owners, warm, 95, lengths, rotate),
+                                 (requests, volume))
+
+    def test_balance_order(self):
+        trials = list(balance.schedule(12, [1, 2]))
+        self.assertCountEqual([(rate, app) for _, rate, app in trials[::4]],
+                              [(r, a) for r in (1, 2) for a in balance.BUILDS] * 3)
+        with self.assertRaises(ValueError):
+            list(balance.schedule(6, [1, 2]))
 
 
 class Paced(unittest.TestCase):
