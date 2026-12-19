@@ -8,6 +8,8 @@ from Rattle.core.specs.Lemmas.Traits.CmpLists use same_if_list_eq
 from Rattle.core.specs.Sequences.Search use starts_with
 from RattleGenerated.Prelude use
     Bool, List, [], eqb, false, length, take, true, ℕ, ◌∷◌, ◌≡◌, ◌<◌, ◌≤◌, ◌⊎◌, inl, inr
+from Rattle.akashi.specs use Mount, Hit, grouped, candidate, earlier
+from RattleGenerated.Prelude use None, Some, ◌&&◌, leb
 from Rattle.akashi.specs use first, select, keep, right, Route, matches
 from native.List use get_or-take, length-take
 from std.List use append-nil, append_assoc
@@ -36,3 +38,32 @@ pub router-build-returns-in-Some {𝓁} : router-build-returns-in-Some-goal {�
 router-build-returns-in-Some known p =
     grind (selection known.args.routes p known.in-Some.field-0.0 known.in-Some.field-0.1,
         known.build-left.ensures.value p, known.build-right.ensures.value p)
+
+-- None ranks after every actual hit. The final choice ranks at least
+-- as early as every candidate, even when groups overlap.
+abbrev pub precedes : Hit → Hit → Bool
+precedes _ None = true
+precedes None (Some _) = false
+precedes (Some x) (Some y) = leb x.0 y.0
+
+abbrev pub minimum : Hit → List Mount → List ℕ → Bool
+minimum _ [] _ = true
+minimum h (g ∷ gs) p = precedes h (candidate g p) && minimum h gs p
+
+pub both : (r a b : Hit) → precedes r (earlier a b) ≡ true
+    → (precedes r a ≡ true) × (precedes r b ≡ true)
+both None None None h = grind
+both None None (Some _) h = grind
+both None (Some _) None h = grind
+both None (Some _) (Some _) h = grind
+both (Some _) None _ h = grind
+both (Some _) (Some _) None h = grind
+both (Some _) (Some _) (Some _) h = grind
+
+pub group-minimum : (gs : List Mount) (p : List ℕ) (a : Hit) →
+    (precedes (grouped gs p a) a ≡ true) × (minimum (grouped gs p a) gs p ≡ true)
+group-minimum [] _ None = grind
+group-minimum [] _ (Some _) = grind
+group-minimum (g ∷ gs) p a =
+    let ih = group-minimum gs p (earlier a (candidate g p)) in
+    grind (both (grouped gs p (earlier a (candidate g p))) a (candidate g p) ih.0)

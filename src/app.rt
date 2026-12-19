@@ -42,18 +42,13 @@ impl Group {
 pub struct App {
     groups: Vec<Group>,
     current: usize,
-    handlers: Vec<(&'static str, Handler)>,
-}
-
-struct CompiledGroup {
-    prefix: String,
-    trees: [Tree<'static>; 4],
-    middleware: Vec<Middleware>,
+    handlers: Vec<(&'static str, Handler, usize)>,
 }
 
 pub struct Service {
-    groups: Vec<CompiledGroup>,
-    handlers: Vec<(&'static str, Handler)>,
+    tables: [Vec<router::Mount>; 4],
+    handlers: Vec<(&'static str, Handler, usize)>,
+    middleware: Vec<Vec<Middleware>>,
 }
 
 pub struct Context<'a> {
@@ -177,7 +172,7 @@ impl App {
 
     fn register(&mut self, method: Method, pattern: &'static str, handler: Handler) {
         let (prefix, kind, name) = parse(pattern).expect("unsupported route pattern");
-        self.handlers.push((name, handler));
+        self.handlers.push((name, handler, self.current));
         self.groups[self.current].routes[slot(method)].push((prefix.as_bytes(), kind, self.handlers.len()));
     }
 
@@ -198,31 +193,27 @@ impl App {
     }
 
     pub fn compile(self) -> Service {
-        let mut groups: Vec<CompiledGroup> = Vec::new();
+        let mut tables: [Vec<router::Mount>; 4] = [Vec::new(), Vec::new(), Vec::new(), Vec::new()];
+        let mut middleware: Vec<Vec<Middleware>> = Vec::new();
         for group in self.groups {
-            let [get, post, put, delete] = group.routes;
-            let mut middleware = match group.parent {
+            let mut chain = match group.parent {
                 None => Vec::new(),
-                Some(parent) => groups[parent].middleware.clone(),
+                Some(parent) => middleware[parent].clone(),
             };
-            middleware.extend_from_slice(&group.middleware);
-            groups.push(CompiledGroup {
-                prefix: group.prefix,
-                trees: [
-                    router::build(get, 64), router::build(post, 64),
-                    router::build(put, 64), router::build(delete, 64),
-                ],
-                middleware,
-            });
+            chain.extend_from_slice(&group.middleware);
+            middleware.push(chain);
+            for (i, routes) in group.routes.into_iter().enumerate() {
+                tables[i].push((group.prefix.as_bytes().to_vec(), router::build(routes, 64)));
+            }
         }
-        Service { groups, handlers: self.handlers }
+        Service { tables, handlers: self.handlers, middleware }
     }
 }
 
 impl Service {
     // The root table is exposed for the router-only benchmark.
     pub fn tree(&self, method: Method) -> &Tree<'static> {
-        &self.groups[0].trees[slot(method)]
+        &self.tables[slot(method)][0].1
     }
 
     pub fn dispatch(&self, path: &str) -> Response {
@@ -236,29 +227,15 @@ impl Service {
 
     pub(crate) fn request_parts(&self, method: Method, path: &str, raw_query: &str,
         fields: &[u8], body: &[u8]) -> Response {
-        // Each table returns its earliest registration. IDs span all groups,
-        // so the lowest matching ID also wins across overlapping prefixes.
-        let index = slot(method);
-        let mut owner = &self.groups[0];
-        let mut hit = router::search(&owner.trees[index], path.as_bytes());
-        for group in &self.groups[1..] {
-            let Some(rest) = path.strip_prefix(group.prefix.as_str()) else { continue; };
-            if !rest.is_empty() && !rest.starts_with('/') { continue; }
-            if let Some((id, capture)) = router::search(&group.trees[index], rest.as_bytes()) {
-                if hit.is_none() || id < hit.unwrap().0 {
-                    owner = group;
-                    hit = Some((id, capture));
-                }
-            }
-        }
-        let (handler, name, value): (Handler, &str, &str) = match hit {
+        let hit = router::grouped(&self.tables[slot(method)], path.as_bytes());
+        let (handler, name, value, owner): (Handler, &str, &str, usize) = match hit {
             Some((id, capture)) => {
-                let (name, handler) = self.handlers[id - 1];
-                (handler, name, std::str::from_utf8(capture).unwrap())
+                let (name, handler, group) = self.handlers[id - 1];
+                (handler, name, std::str::from_utf8(capture).unwrap(), group)
             }
-            None => (not_found, "", ""),
+            None => (not_found, "", "", 0),
         };
-        Next { chain: &owner.middleware, handler }.run(&Context {
+        Next { chain: &self.middleware[owner], handler }.run(&Context {
             path, name, value, method, body, raw_query, fields,
         })
     }

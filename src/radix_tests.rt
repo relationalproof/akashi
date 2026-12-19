@@ -44,3 +44,19 @@ fn byte_domain_and_permutations() {
         }
     }
 }
+
+#[test]
+fn group_priority_is_independent_of_prefix_order() {
+    let mut groups = vec![
+        (b"/v1".to_vec(), build(vec![(b"/items", Kind::Param, 7)], 64)),
+        (b"".to_vec(), build(vec![(b"/v1", Kind::Wildcard, 6)], 64)),
+        (b"/v1/items".to_vec(), build(vec![(b"", Kind::Param, 3)], 64)),
+    ];
+    for _ in 0..3 {
+        assert_eq!(crate::router::grouped(&groups, b"/v1/items/42"), Some((3, &b"42"[..])));
+        assert_eq!(crate::router::grouped(&groups, b"/v1/items/a/b"), Some((6, &b"items/a/b"[..])));
+        assert_eq!(crate::router::grouped(&groups, b"/v10/items/42"), None);
+        let first = groups.remove(0);
+        groups.push(first);
+    }
+}

@@ -181,3 +181,47 @@ pub fn search<'a>(tree: &Tree, path: &'a [u8]) -> Option<(usize, &'a [u8])>
         }
     }
 }
+
+// Group prefixes are owned so nested registrations need no leaked storage.
+pub type Mount = (Vec<u8>, Tree<'static>);
+type Hit<'a> = Option<(usize, &'a [u8])>;
+
+#[total]
+fn candidate<'a>(group: &Mount, path: &'a [u8]) -> Hit<'a>
+    ensures {
+        (elim result [ None ↦ None | Some hit ↦ Some (hit.0, hit.1.now) ])
+            ≡ specs.candidate group.now path.now
+    }
+{
+    if !matches(path, &group.0, Kind::Wildcard) { return None; }
+    search(&group.1, path.split_at(group.0.len()).1)
+}
+
+#[total]
+fn earlier<'a>(best: Hit<'a>, next: Hit<'a>) -> Hit<'a>
+    ensures {
+        (elim result [ None ↦ None | Some hit ↦ Some (hit.0, hit.1.now) ])
+            ≡ specs.earlier (elim best [ None ↦ None | Some hit ↦ Some (hit.0, hit.1.now) ])
+                (elim next [ None ↦ None | Some hit ↦ Some (hit.0, hit.1.now) ])
+    }
+{
+    match (best, next) {
+        (None, _) => next,
+        (_, None) => best,
+        (Some(a), Some(b)) => if b.0 < a.0 { next } else { best },
+    }
+}
+
+#[total]
+pub fn grouped<'a>(groups: &[Mount], path: &'a [u8]) -> Hit<'a>
+    ensures {
+        (elim result [ None ↦ None | Some hit ↦ Some (hit.0, hit.1.now) ])
+            ≡ specs.grouped groups.now path.now None
+    }
+{
+    let mut best = None;
+    for group in groups {
+        best = earlier(best, candidate(group, path));
+    }
+    best
+}

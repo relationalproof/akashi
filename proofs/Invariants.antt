@@ -1,6 +1,10 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
+from Rattle.akashi.crate.given use router-grouped-given
+from Rattle.akashi.specs use grouped
+from RattleGenerated.Prelude use Some
+
 from Rattle.akashi.crate.given use parser-headers-given
 from Rattle.akashi.specs.Http use headers
 from RattleGenerated.Prelude use false, cond, None
@@ -106,4 +110,11 @@ parser-headers = record {
         × (now.end + cond now.cr 1 0 + length now.byte-iterator ≡ length now.bytes.now)
         × (headers now.byte-iterator now.bytes.now now.start now.end now.cr now.state
             ≡ headers now.bytes.now now.bytes.now 0 0 false (false, false, None));
+}
+
+abbrev pub router-grouped {𝓁} : router-grouped-given {𝓁, _}
+router-grouped = record {
+    loop-group = λ now. grouped now.group-iterator now.path.now
+        (elim now.best [ None ↦ None | Some hit ↦ Some (hit.0, hit.1.now) ])
+        ≡ grouped now.groups.now now.path.now None;
 }

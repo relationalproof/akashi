@@ -52,3 +52,23 @@ pub data Index : Type 0 where
 abbrev pub run : Index → List ℕ → Option (ℕ × List ℕ)
 run (leaf rs) p = first p rs
 run (fork i m l h) p = cond (right p i m) (run h p) (run l p)
+
+-- A compiled method table contains one prefix and radix index per group.
+abbrev pub Mount : Type 0
+Mount = List ℕ × Index
+
+abbrev pub Hit : Type 0
+Hit = Option (ℕ × List ℕ)
+
+abbrev pub candidate : Mount → List ℕ → Hit
+candidate g path =
+    cond (matches path g.0 Wildcard) (run g.1 (drop (length g.0) path)) None
+
+abbrev pub earlier : Hit → Hit → Hit
+earlier None x = x
+earlier (Some a) None = Some a
+earlier (Some a) (Some b) = cond (ltb b.0 a.0) (Some b) (Some a)
+
+abbrev pub grouped : List Mount → List ℕ → Hit → Hit
+grouped [] _ best = best
+grouped (g ∷ gs) path best = grouped gs path (earlier best (candidate g path))
