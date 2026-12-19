@@ -100,6 +100,23 @@ fn affinity(pacer: Option<usize>) -> io::Result<serde_json::Value> {
     Ok(json!({"pacer": main, "workers": workers}))
 }
 
+// Keep the connection snapshot outside warmup and timing. A short-lived local
+// control socket carries ports in arrival order. The driver returns one worker
+// index per socket, allowing tail attribution after all responses have drained.
+fn owners(path: &str, ports: &[u16]) -> io::Result<Vec<usize>> {
+    use std::net::Shutdown;
+    use std::os::unix::net::UnixStream;
+    let socket = UnixStream::connect(path)?;
+    socket.set_read_timeout(Some(Duration::from_secs(10)))?;
+    serde_json::to_writer(&socket, ports)?;
+    socket.shutdown(Shutdown::Write)?;
+    let ids: Vec<usize> = serde_json::from_reader(socket)?;
+    if ids.len() != ports.len() || ids.iter().any(|&i| i >= 64) {
+        return Err(invalid("invalid worker map"));
+    }
+    Ok(ids)
+}
+
 pub(super) async fn run(cfg: Config, rate: u64) -> io::Result<()> {
     let warm = count(rate, cfg.warm_ms)?;
     let n = count(rate, cfg.measure_ms)?;
@@ -115,11 +132,15 @@ pub(super) async fn run(cfg: Config, rate: u64) -> io::Result<()> {
             .collect::<Vec<_>>(),
     );
     let ready = Arc::new(Barrier::new(cfg.clients + 1));
+    let mut ports = Vec::new();
     let mut queues = Vec::new();
     let mut tasks = Vec::new();
     for _ in 0..cfg.clients {
         let mut stream = TcpStream::connect((std::net::Ipv4Addr::LOCALHOST, cfg.port)).await?;
         stream.set_nodelay(true)?;
+        if cfg.socket_map.is_some() {
+            ports.push(stream.local_addr()?.port());
+        }
         let (tx, mut rx) = mpsc::unbounded_channel::<Arrival>();
         queues.push(tx);
         let ready = ready.clone();
@@ -154,6 +175,10 @@ pub(super) async fn run(cfg: Config, rate: u64) -> io::Result<()> {
     }
     let mut release = Vec::with_capacity(n);
     ready.wait().await;
+    let mapping = cfg
+        .socket_map
+        .map(|path| owners(&path, &ports))
+        .transpose()?;
     let masks = affinity(cfg.pacer_cpu)?;
     let start = Instant::now();
     let end = start + offset(warm + n, rate);
@@ -180,8 +205,12 @@ pub(super) async fn run(cfg: Config, rate: u64) -> io::Result<()> {
     }
     drop(queues);
     let mut samples = Vec::with_capacity(n);
+    let mut ends = Vec::new();
     for task in tasks {
         samples.append(&mut task.await??);
+        if mapping.is_some() {
+            ends.push(samples.len());
+        }
     }
     if samples.len() != n {
         return Err(invalid("incomplete arrival schedule"));
@@ -203,6 +232,19 @@ pub(super) async fn run(cfg: Config, rate: u64) -> io::Result<()> {
     }
     result["affinity"] = masks;
     result["tail999"] = tail(&samples);
+    if let Some(ids) = mapping {
+        let cutoff = Duration::from_nanos(result["tail999"]["cutoff_ns"].as_u64().unwrap());
+        let mut by_worker = [0_usize; 64];
+        let mut start = 0;
+        for (id, end) in ids.into_iter().zip(ends) {
+            by_worker[id] += samples[start..end]
+                .iter()
+                .filter(|s| s.done - s.due >= cutoff)
+                .count();
+            start = end;
+        }
+        result["tail_by_worker"] = json!(&by_worker[..]);
+    }
     result["warm_count"] = json!(warm);
     result["past_end"] = json!(samples.iter().filter(|s| s.done >= end).count());
     let last = samples.iter().map(|s| s.done).max().unwrap();
