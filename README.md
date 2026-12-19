@@ -390,6 +390,12 @@ An [epoll experiment](bench/paced/README.md#rechecking-epoll-before-sleeping) in
 
 Run `make paced ARGS="--out /tmp/akashi-paced.json"` and `python3 -B bench/paced_report.py /tmp/akashi-paced.json` to measure and check a new run.
 
+### Pacing and worker placement
+
+In [32 pairs on two CPU groups](bench/pacing/README.md), separating the pacing thread from the client's I/O workers lowered scheduled p99.9 in seven pairs. The client still shares its CPU pool by default. In a separate [six-server comparison with split client CPUs](bench/pacing/README.md#six-servers-with-a-separate-pacing-cpu), Akashi had the lowest median p99.9 at 10,000 scheduled requests per second. Axum led at 30,000.
+
+With [fixed rates and four workers](bench/pacing/README.md#scheduled-load-with-multiple-workers), paired p99.9 fell 8.3% at 30,000 scheduled requests per second and 27.1% at 90,000 relative to one worker. Server CPU time per request rose 14.0% and 21.2%, respectively. These shared-host measurements include time queued before the socket write. Run `make paced-workers ARGS="--out /tmp/akashi-workers.json"` to repeat the worker comparison.
+
 ### Profiling Akashi
 
 Akashi now trims optional whitespace during HTTP framing only when Host, Connection or Content-Length needs it. Every header still passes syntax validation. In [two comparisons with poc.11](bench/costs/README.md#deferring-whitespace-trimming), the new parser retired fewer user instructions in all 48 pairs. Median paired reductions were 2.7–2.8%. The p99.9 changes reversed direction between runs.

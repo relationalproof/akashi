@@ -39,6 +39,29 @@ class Paced(unittest.TestCase):
     def load(self, name):
         return json.loads((BENCH / "paced" / f"{name}.json").read_text())
 
+    def test_pacing_captures(self):
+        root = BENCH / "pacing"
+        report = (root / "README.md").read_text()
+        first, repeat, servers, workers = [
+            json.loads((root / f"{name}.json").read_text())
+            for name in ("pairs", "repeat", "servers", "workers")]
+        self.assertEqual(first["sha256"]["Akashi"], self.load("servers")["sha256"]["Akashi"])
+        groups = [(r["options"]["cpu"], r["options"]["clients_cpu"]) for r in (first, repeat)]
+        placement.validate_groups(groups, {**first["cores"], **repeat["cores"]})
+        for data in (first, repeat, servers, workers):
+            self.assertIn(render_paced(data), report)
+            opts = data["options"]
+            self.assertEqual((opts["clients"], opts["warm_ms"], opts["measure_ms"]), (256, 300, 1000))
+            self.assertEqual(opts["rates"], [30000, 90000] if data is workers else [10000, 30000])
+            self.assertEqual(first["sha256"], {k: data["sha256"][k] for k in ("Akashi", "Rust")})
+        for name in ("cpu", "pacer_cpu", "clients_cpu"):
+            self.assertEqual(first["options"][name], servers["options"][name])
+        self.assertIsNone(workers["options"]["pacer_cpu"])
+        pinned = next(r for r in workers["trials"] if r["app"] == "pinned")
+        pinned["server_masks"][0] = pinned["server_masks"][1]
+        with self.assertRaisesRegex(ValueError, "worker measurements"):
+            render_paced(workers)
+
     def test_worker_startup(self):
         with patch.object(paced_workers, "stats", side_effect=[{"9": []}, {"10": [], "9": []}]):
             self.assertEqual(paced_workers.wait_for_workers(9, 2), ["9", "10"])
