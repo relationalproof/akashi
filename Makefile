@@ -57,3 +57,7 @@ workers: build
 .PHONY: posts
 posts: rust-bench build node_modules/.package-lock.json
 	python3 -B bench/posts.py $(ARGS)
+
+.PHONY: profile
+profile: build
+	python3 -B bench/profile.py $(ARGS)

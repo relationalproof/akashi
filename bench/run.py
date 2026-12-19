@@ -30,12 +30,13 @@ def workload(table):
 
 
 @contextlib.contextmanager
-def server(command):
+def server(command, *, with_pid=False):
     with sp.Popen(command, stdout=sp.PIPE, text=True) as p:
         try:
             if not select.select([p.stdout], [], [], 10)[0]:
                 raise TimeoutError(command)
-            yield int(p.stdout.readline())
+            port = int(p.stdout.readline())
+            yield (port, p.pid) if with_pid else port
         finally:
             p.terminate()
             try:
