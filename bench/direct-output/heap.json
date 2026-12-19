@@ -1,0 +1,136 @@
+{
+  "baseline": "a64c6cfd1d655ec87f5f2b5b8648575c19b5c0ff",
+  "revision": "7811f35e57f58c4878666f8086e83961ba56dd22",
+  "results": {
+    "owned": [
+      {
+        "body_bytes": 23,
+        "allocations": [
+          46,
+          7,
+          9
+        ],
+        "resizes": [],
+        "requested_bytes": 62
+      },
+      {
+        "body_bytes": 49,
+        "allocations": [
+          8,
+          55,
+          7,
+          9
+        ],
+        "resizes": [
+          16,
+          32,
+          110
+        ],
+        "requested_bytes": 237
+      },
+      {
+        "body_bytes": 1037,
+        "allocations": [
+          1060,
+          7,
+          9
+        ],
+        "resizes": [],
+        "requested_bytes": 1076
+      },
+      {
+        "body_bytes": 15,
+        "allocations": [
+          46
+        ],
+        "resizes": [],
+        "requested_bytes": 46
+      }
+    ],
+    "direct": [
+      {
+        "body_bytes": 23,
+        "allocations": [],
+        "resizes": [],
+        "requested_bytes": 0
+      },
+      {
+        "body_bytes": 49,
+        "allocations": [
+          8
+        ],
+        "resizes": [
+          16,
+          32
+        ],
+        "requested_bytes": 56
+      },
+      {
+        "body_bytes": 1037,
+        "allocations": [],
+        "resizes": [],
+        "requested_bytes": 0
+      },
+      {
+        "body_bytes": 15,
+        "allocations": [],
+        "resizes": [],
+        "requested_bytes": 0
+      }
+    ]
+  },
+  "sha256": {
+    "owned": "975dc820d55792251ac20ee5a3e9d2b15a07c8e960f08771195995f0646ccc20",
+    "direct": "ad6a084d0bc7722c8ef187dc4d186e2e8c8677d8d12d7a1e9a2740084fe074ce"
+  },
+  "after_send": [
+    {
+      "allocations": 0,
+      "resizes": 0
+    },
+    {
+      "allocations": 0,
+      "resizes": 0
+    },
+    {
+      "allocations": 0,
+      "resizes": 0
+    },
+    {
+      "allocations": 0,
+      "resizes": 0
+    },
+    {
+      "allocations": 0,
+      "resizes": 0
+    },
+    {
+      "allocations": 0,
+      "resizes": 0
+    },
+    {
+      "allocations": 0,
+      "resizes": 0
+    },
+    {
+      "allocations": 0,
+      "resizes": 0
+    },
+    {
+      "allocations": 0,
+      "resizes": 0
+    },
+    {
+      "allocations": 0,
+      "resizes": 0
+    },
+    {
+      "allocations": 0,
+      "resizes": 0
+    },
+    {
+      "allocations": 0,
+      "resizes": 0
+    }
+  ]
+}
