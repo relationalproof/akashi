@@ -94,7 +94,7 @@ def trial(exe, client, args):
         trace = Path(tmp) / "switches.data"
         config = dict(Port=port, Clients=args.clients, WarmMS=args.warm_ms,
                       MeasureMS=args.measure_ms, Trace=True, Cases=cases)
-        command = ["perf", "record", "-q", "--switch-events", "-e", "dummy:u", "--clockid", "realtime",
+        command = ["perf", "record", "-m", "64", "--switch-events", "-e", "dummy:u", "--clockid", "realtime",
                    "-p", str(pid), "-o", trace, "--", "taskset", "-c", args.clients_cpu, client]
         raw = subprocess.check_output(command, input=json.dumps(config).encode(),
                                       timeout=15 + (args.warm_ms + args.measure_ms) / 1000)
