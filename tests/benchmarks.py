@@ -50,6 +50,44 @@ from tail import analyze, switches
 class Pipeline(unittest.TestCase):
     folder = BENCH / "pipeline"
 
+    def test_saved_runs(self):
+        def load(name):
+            return json.loads((self.folder / f"{name}.json").read_text())
+
+        report = (self.folder / "README.md").read_text()
+        main = load("trials")
+        for name, trace in [("trials", "io"), ("flush", "flush-io")]:
+            data, events = load(name), load(trace)
+            self.assertIn(pipeline_report.render(data, events), report)
+            for binary in ("Rust", "Akashi"):
+                self.assertEqual(main["sha256"][binary], data["sha256"][binary])
+            opts = data["options"]
+            self.assertEqual((opts["clients"], opts["warm_ms"], opts["measure_ms"]), (32, 400, 1000))
+            self.assertEqual((opts["cpu"], opts["clients_cpu"]), ("14", "8-13"))
+            self.assertEqual(events["requests"], 128)
+            for socket in events["servers"].values():
+                self.assertEqual({entry["read_bytes"] for entry in socket.values()}, {50496})
+            for d, sends in zip(pipeline.DEPTHS, (128, 32, 8, 8)):
+                calls = events["servers"]["Akashi"][str(d)]["calls"]
+                self.assertEqual(calls, {"read": sends, "sendto": sends})
+            data["trials"][0]["count"] -= 1
+            with self.assertRaisesRegex(ValueError, "measurements"):
+                pipeline_report.validate(data, events)
+        self.assertEqual([d for d in pipeline.PROBES if "Ohkami" in pipeline.eligible(main["probes"], d)], [1])
+        main["trials"].reverse()
+        with self.assertRaisesRegex(ValueError, "rotation"):
+            pipeline_report.validate(main, load("io"))
+
+    def test_flush_orders(self):
+        checks = {app: {str(d): [dict(error=None, completed=d)] * 3 for d in pipeline.PROBES}
+                  for app in pipeline.FLUSH}
+        trials = list(pipeline.schedule(checks, flush=True))
+        for depth in pipeline.DEPTHS:
+            orders = [tuple(app for r, d, app in trials if d == depth and r == i) for i in range(1, 7)]
+            self.assertEqual(len(set(orders)), 6)
+            for order in orders:
+                self.assertCountEqual(order, pipeline.FLUSH)
+
     def test_socket_call_filter(self):
         peer = "5<TCP:[127.0.0.1:19200->127.0.0.1:34000]>"
         lines = [f"read({peer}, ..., 80) = 30", f"writev({peer}, [...], 2) = 45",

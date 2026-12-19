@@ -400,6 +400,12 @@ With [fixed rates and four workers](bench/pacing/README.md#scheduled-load-with-m
 
 An [experimental least-connections policy](bench/balance/README.md) distributed 256 sockets evenly across four workers in all 48 trials. The peak worker share of CPU time fell in 43 of 48 pairs. Scheduled p99.9 fell in 24 pairs and total CPU time per request fell in 20. At 90,000 scheduled requests per second, paired p99.9 fell 9.8% with a fixed payload per socket and rose 22.0% when each socket cycled through all four payloads. The default runtime keeps connections on the accepting worker.
 
+### HTTP/1.1 pipelining
+
+In the [pipeline comparison](bench/pipeline/README.md), Akashi had the highest throughput in all 21 rounds on one server CPU and 32 persistent connections. With 16 JSON POSTs per batch, Akashi reached a median 643,251 requests/s, up from 192,961 at depth 1. The p99 for a complete batch rose from 1.37 to 3.30 ms. Ohkami completed the sequential workload but returned only the first response in the deeper preflights.
+
+In a [second sweep with Hyper flush aggregation](bench/pipeline/README.md#axum-with-hyper-flush-aggregation), Akashi and Axum both emitted one write per 16 requests in the socket trace. At that depth, median throughput was 821,987 requests/s for Akashi and 342,371 for Axum with aggregation enabled. Host load differed between the two sweeps.
+
 ### Socket setup and buffer reuse
 
 Akashi now accepts nonblocking, close-on-exec sockets in one syscall. The change saves one `ioctl` per accepted connection. In [49,152 short connections](bench/transport/README.md#short-connections) the paired server CPU time per connection fell 3.1%. Persistent requests reuse the connection and see no further setup savings.
