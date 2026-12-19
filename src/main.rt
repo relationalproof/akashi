@@ -76,6 +76,13 @@ fn main() -> io::Result<()> {
             }
             next.run(c)
         });
+        app.post("/api/:id", |c| {
+            let mut r = c.json(&[("id", c.param("id").unwrap()), ("bytes", &c.body.len().to_string())]);
+            r.status = 201;
+            r
+        });
+        app.put("/api/:id", |c| c.text(std::str::from_utf8(c.body).unwrap_or("binary")));
+        app.delete("/api/:id", |c| c.json(&[("deleted", c.param("id").unwrap())]));
         app.get("/api/:id", |c| c.json(&[("id", c.param("id").unwrap()), ("path", c.path)]));
     }
     let service = app.compile();

@@ -1,30 +1,50 @@
-// Consume complete GET requests, leaving an incomplete suffix for the next read.
+// Consume complete HTTP/1.1 requests, leaving an incomplete suffix for the next read.
 use std::io::{self, Write};
 
-use crate::parser::{boundary, head, Method};
+use crate::parser::{boundary, frame, head, Frame, Method};
 
 pub const LIMIT: usize = 8192;
+pub const CAPACITY: usize = LIMIT + 65536;
+
+fn reject(out: &mut Vec<u8>, reason: &str, len: usize) -> io::Result<(usize, bool)> {
+    write!(out, "HTTP/1.1 {reason}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n")?;
+    Ok((len, true))
+}
 
 pub fn consume(service: &crate::app::Service, bytes: &[u8], out: &mut Vec<u8>) -> io::Result<(usize, bool)> {
     let mut used = 0;
     while used < bytes.len() {
         let rest = &bytes[used..];
-        let Some(end) = boundary(rest) else {
-            if rest.len() == LIMIT {
-                out.extend_from_slice(b"HTTP/1.1 431 Request Header Fields Too Large\r\nConnection: close\r\nContent-Length: 0\r\n\r\n");
-                return Ok((bytes.len(), true));
+        let Some(end) = boundary(&rest[..rest.len().min(LIMIT)]) else {
+            if rest.len() >= LIMIT {
+                return reject(out, "431 Request Header Fields Too Large", bytes.len());
             }
             break;
         };
-        used += end;
-        let Some((Method::Get, path, close, None)) = head(&rest[..end]) else {
-            out.extend_from_slice(b"HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length: 0\r\n\r\n");
-            return Ok((bytes.len(), true));
+        let Some((method, path, close, declared)) = head(&rest[..end]) else {
+            return reject(out, "400 Bad Request", bytes.len());
         };
-        let response = service.dispatch(std::str::from_utf8(path).unwrap());
+        if matches!(method, Method::Post | Method::Put) && declared.is_none() {
+            return reject(out, "411 Length Required", bytes.len());
+        }
+        let size = declared.unwrap_or(0);
+        if matches!(method, Method::Get) && size != 0 {
+            return reject(out, "400 Bad Request", bytes.len());
+        }
+        let next = match frame(rest.len(), end, size) {
+            Frame::TooLarge => return reject(out, "413 Content Too Large", bytes.len()),
+            Frame::Pending => break,
+            Frame::Ready(next) => next,
+        };
+        let Ok(path) = std::str::from_utf8(path) else {
+            return reject(out, "400 Bad Request", bytes.len());
+        };
+        let response = service.request(method, path, &rest[end..next]);
+        used += next;
         let body = response.body.as_bytes();
         let reason = match response.status {
             200 => "OK",
+            201 => "Created",
             403 => "Forbidden",
             404 => "Not Found",
             _ => "Unknown",

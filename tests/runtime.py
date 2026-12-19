@@ -80,6 +80,73 @@ class Runtime(unittest.TestCase):
             self.assertEqual(response.getheader("Content-Type"), "application/json")
             self.assertEqual(json.loads(response.read()), data)
 
+    def test_mixed_pipeline(self):
+        with self.connect() as sock, sock.makefile("rb") as source:
+            sock.sendall(b"PUT /api/a HTTP/1.1\r\nHost: x\r\nContent-Length: 7\r\n\r\na\r\n\r\n")
+            self.health()
+            sock.settimeout(0.1)
+            with self.assertRaises(socket.timeout):
+                sock.recv(1)
+            sock.settimeout(5)
+            sock.sendall(
+                b"\x00b"
+                b"POST /api/b HTTP/1.1\r\nHost: x\r\nContent-Length: 0\r\n\r\n"
+                b"DELETE /api/c HTTP/1.1\r\nHost: x\r\nContent-Length: 2\r\n\r\n\xffx"
+                b"GET /health HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n"
+            )
+            for status, body in [(200, b"a\r\n\r\n\x00b"), (201, b'{"id":"b","bytes":"0"}'),
+                                 (200, b'{"deleted":"c"}'), (200, b"ok")]:
+                self.assertEqual(source.readline().split()[1], str(status).encode())
+                headers = http.client.parse_headers(source)
+                self.assertEqual(source.read(int(headers["Content-Length"])), body)
+            self.assertEqual(source.read(), b"")
+
+    def test_method_dispatch_and_limits(self):
+        conn = http.client.HTTPConnection(*self.addr, timeout=4)
+        self.addCleanup(conn.close)
+        for method, path, body, status, result in [
+            ("POST", "/api/a", b"\x00\xff" * 32768, 201, b'{"id":"a","bytes":"65536"}'),
+            ("PUT", "/api/a", b"b" * 65536, 200, b"b" * 65536),
+            ("POST", "/api/blocked", b"skip", 403, b'{"error":"denied"}'),
+            ("DELETE", "/api/a", None, 200, b'{"deleted":"a"}'),
+            ("DELETE", "/health", None, 404, None),
+            ("GET", "/health", None, 200, b"ok"),
+        ]:
+            conn.request(method, path, body)
+            response = conn.getresponse()
+            self.assertEqual(response.status, status)
+            payload = response.read()
+            if result is not None:
+                self.assertEqual(payload, result)
+
+    def test_bad_framing_closes_connection(self):
+        for method, headers, status in [
+            ("POST", "", 411), ("PUT", "", 411),
+            ("POST", "Content-Length: 65537", 413),
+            ("PUT", "Content-Length: " + "9" * 50, 413),
+            ("POST", "Content-Length: 0\r\ncontent-length: 0", 400),
+            ("POST", "Content-Length: +1", 400),
+            ("PUT", "Transfer-Encoding: chunked\r\nContent-Length: 0", 400),
+            ("POST", "Expect: 100-continue\r\nContent-Length: 1", 400),
+            ("GET", "Content-Length: 1", 400),
+            ("GET", "X: " + "a" * 8192, 431),
+        ]:
+            with self.subTest(method=method, status=status), self.connect() as sock:
+                request = f"{method} /api/a HTTP/1.1\r\nHost: x\r\n"
+                if headers:
+                    request += headers + "\r\n"
+                sock.sendall(request.encode() + b"\r\n")
+                with sock.makefile("rb") as source:
+                    self.assertEqual(source.readline().split()[1], str(status).encode())
+                    self.assertEqual(http.client.parse_headers(source)["Connection"], "close")
+                    try:
+                        self.assertEqual(source.read(), b"")
+                    except ConnectionResetError:
+                        # Linux can reset on close if the oversized header has unread bytes.
+                        if status != 431:
+                            raise
+        self.health()
+
     def test_fragmentation_and_churn(self):
         proc = Path(f"/proc/{self.server.pid}")
         baseline = len(list((proc / "fd").iterdir()))
@@ -97,7 +164,7 @@ class Runtime(unittest.TestCase):
 
     def test_reject_and_recover(self):
         requests = [
-            b"POST / HTTP/1.1\r\nHost: x",
+            b"PATCH / HTTP/1.1\r\nHost: x",
             b"GET / HTTP/1.0\r\nHost: x",
             b"GET /a b HTTP/1.1\r\nHost: x",
             b"GET relative HTTP/1.1\r\nHost: x",

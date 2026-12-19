@@ -104,7 +104,7 @@ apply key value s =
         (cond (s.0 || eqb (length value) 0) None (Some (true, s.1, s.2)))
     (cond (same key [ 99, 111, 110, 110, 101, 99, 116, 105, 111, 110 ])
         (Some (s.0, s.1 || closes value [], s.2))
-    (cond (same key [ 116, 114, 97, 110, 115, 102, 101, 114, 45, 101, 110, 99, 111, 100, 105, 110, 103 ]) None
+    (cond (same key [ 101, 120, 112, 101, 99, 116 ] || same key [ 116, 114, 97, 110, 115, 102, 101, 114, 45, 101, 110, 99, 111, 100, 105, 110, 103 ]) None
     (cond (same key [ 99, 111, 110, 116, 101, 110, 116, 45, 108, 101, 110, 103, 116, 104 ])
         (elim s.2 [ Some _ ↦ None | None ↦
             elim (decimal value) [ None ↦ None | Some n ↦ Some (s.0, s.1, Some n) ] ])

@@ -39,7 +39,12 @@ impl Client {
     fn ready(&mut self, ep: u32, fd: u32, service: &Service) -> io::Result<bool> {
         let writing = self.sent < self.output.len();
         if !writing {
-            let n = self.stream.read(&mut self.input[self.filled..])?;
+            // Grow only when a partial body fills the current buffer.
+            if self.filled == self.input.len() {
+                self.input.resize((self.filled + http::LIMIT).min(http::CAPACITY), 0);
+            }
+            let end = self.input.len().min(self.filled + http::LIMIT);
+            let n = self.stream.read(&mut self.input[self.filled..end])?;
             if n == 0 { return Ok(false); }
             self.active = Instant::now();
             self.filled += n;

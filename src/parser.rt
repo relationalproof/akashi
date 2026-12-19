@@ -201,7 +201,7 @@ fn apply(key: &[u8], value: &[u8], state: State) -> Option<State>
     if key == &b"connection"[..] {
         return Some((host, close || closes(value), size));
     }
-    if key == &b"transfer-encoding"[..] { return None; }
+    if key == &b"transfer-encoding"[..] || key == &b"expect"[..] { return None; }
     if key == &b"content-length"[..] {
         if size.is_some() { return None; }
         return match decimal(value) {
