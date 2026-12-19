@@ -1,0 +1,1414 @@
+{
+  "revision": "71cccc2759fdf1874eca44083d2c3745a3eef2af",
+  "node": "v26.13.1",
+  "bun": "1.5.0",
+  "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+  "go": "go version go1.27.3 linux/amd64",
+  "versions": {
+    "@hono/node-server": "2.1.13",
+    "hono": "5.0.3",
+    "actix-web": "4.24.2",
+    "axum": "0.8.9",
+    "ohkami": "0.24.10",
+    "serde": "1.0.230",
+    "serde_json": "1.0.157",
+    "tokio": "1.54.1"
+  },
+  "kernel": "7.2.15-1-omarchy",
+  "options": {
+    "cpu": "14",
+    "clients_cpu": "8-13",
+    "pacer_cpu": 8,
+    "compare_pacer": true,
+    "clients": 256,
+    "rounds": 8,
+    "rates": [
+      10000,
+      30000
+    ],
+    "warm_ms": 300,
+    "measure_ms": 1000,
+    "candidate": null,
+    "out": "bench/pacing/pairs.json"
+  },
+  "sha256": {
+    "Akashi": "300f7164bd658a696cb037e4eca8a0019e6edd0e8386e340616ab31e135a00b5",
+    "Rust": "670bea8605effe3139d33bbc63ec7afb7ea5f4545e8b7a4eb362be6b7a83945a"
+  },
+  "cores": {
+    "14": {
+      "l3": "8-15,24-31",
+      "siblings": "14,30"
+    },
+    "8": {
+      "l3": "8-15,24-31",
+      "siblings": "8,24"
+    },
+    "9": {
+      "l3": "8-15,24-31",
+      "siblings": "9,25"
+    },
+    "10": {
+      "l3": "8-15,24-31",
+      "siblings": "10,26"
+    },
+    "11": {
+      "l3": "8-15,24-31",
+      "siblings": "11,27"
+    },
+    "12": {
+      "l3": "8-15,24-31",
+      "siblings": "12,28"
+    },
+    "13": {
+      "l3": "8-15,24-31",
+      "siblings": "13,29"
+    }
+  },
+  "trials": [
+    {
+      "round": 1,
+      "rate": 10000,
+      "app": "shared",
+      "load1": 9.5,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 10000,
+      "drain_us": 0.0,
+      "lag_p50_us": 7.445,
+      "lag_p999_us": 2067.064,
+      "lag_p99_us": 1070.562,
+      "p50_us": 55.346,
+      "p999_us": 2574.723,
+      "p99_us": 1644.572,
+      "past_end": 0,
+      "release_p50_us": 0.048,
+      "release_p999_us": 1360.611,
+      "release_p99_us": 796.498,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 2574723,
+        "dispatch_ns": 13316784,
+        "release_ns": 144909,
+        "response_ns": 15207853,
+        "total_ns": 28669546
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 22.211,
+      "wire_p999_us": 2042.305,
+      "wire_p99_us": 1188.672
+    },
+    {
+      "round": 1,
+      "rate": 10000,
+      "app": "split",
+      "load1": 9.5,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "count": 10000,
+      "drain_us": 238.735,
+      "lag_p50_us": 11.237,
+      "lag_p999_us": 2015.892,
+      "lag_p99_us": 1167.41,
+      "p50_us": 52.613,
+      "p999_us": 2827.533,
+      "p99_us": 1625.642,
+      "past_end": 1,
+      "release_p50_us": 0.05,
+      "release_p999_us": 835.932,
+      "release_p99_us": 273.695,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 2827533,
+        "dispatch_ns": 2346225,
+        "release_ns": 2474037,
+        "response_ns": 27023699,
+        "total_ns": 31843961
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 22.993,
+      "wire_p999_us": 2705.77,
+      "wire_p99_us": 1083.444
+    },
+    {
+      "round": 1,
+      "rate": 30000,
+      "app": "shared",
+      "load1": 13.6240234375,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 751.686,
+      "lag_p50_us": 36.824,
+      "lag_p999_us": 2329.106,
+      "lag_p99_us": 1693.677,
+      "p50_us": 167.276,
+      "p999_us": 3231.453,
+      "p99_us": 2310.067,
+      "past_end": 26,
+      "release_p50_us": 0.057,
+      "release_p999_us": 1287.27,
+      "release_p99_us": 916.679,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 3231453,
+        "dispatch_ns": 16234181,
+        "release_ns": 2983953,
+        "response_ns": 86661068,
+        "total_ns": 105879202
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 40.917,
+      "wire_p999_us": 2657.069,
+      "wire_p99_us": 1750.757
+    },
+    {
+      "round": 1,
+      "rate": 30000,
+      "app": "split",
+      "load1": 13.6240234375,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 588.88,
+      "lag_p50_us": 19.325,
+      "lag_p999_us": 4017.038,
+      "lag_p99_us": 2159.113,
+      "p50_us": 166.168,
+      "p999_us": 4690.885,
+      "p99_us": 2899.958,
+      "past_end": 1,
+      "release_p50_us": 0.055,
+      "release_p999_us": 2803.315,
+      "release_p99_us": 1053.5,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 4690885,
+        "dispatch_ns": 77230392,
+        "release_ns": 31499887,
+        "response_ns": 48513953,
+        "total_ns": 157244232
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 69.621,
+      "wire_p999_us": 2905.085,
+      "wire_p99_us": 1958.026
+    },
+    {
+      "round": 2,
+      "rate": 10000,
+      "app": "split",
+      "load1": 13.6240234375,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "count": 10000,
+      "drain_us": 1234.8120000000001,
+      "lag_p50_us": 9.609,
+      "lag_p999_us": 2582.776,
+      "lag_p99_us": 1514.403,
+      "p50_us": 38.494,
+      "p999_us": 3203.983,
+      "p99_us": 2149.8,
+      "past_end": 5,
+      "release_p50_us": 0.055,
+      "release_p999_us": 2355.168,
+      "release_p99_us": 957.262,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 3203983,
+        "dispatch_ns": 7134594,
+        "release_ns": 15257605,
+        "response_ns": 12155175,
+        "total_ns": 34547374
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 24.136,
+      "wire_p999_us": 2451.603,
+      "wire_p99_us": 1609.352
+    },
+    {
+      "round": 2,
+      "rate": 10000,
+      "app": "shared",
+      "load1": 13.6240234375,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 10000,
+      "drain_us": 472.199,
+      "lag_p50_us": 8.456,
+      "lag_p999_us": 2098.944,
+      "lag_p99_us": 1315.919,
+      "p50_us": 36.103,
+      "p999_us": 2434.422,
+      "p99_us": 1609.618,
+      "past_end": 1,
+      "release_p50_us": 0.051,
+      "release_p999_us": 1789.928,
+      "release_p99_us": 627.479,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 2434422,
+        "dispatch_ns": 3705388,
+        "release_ns": 16907793,
+        "response_ns": 6423481,
+        "total_ns": 27036662
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 22.262,
+      "wire_p999_us": 1987.121,
+      "wire_p99_us": 953.561
+    },
+    {
+      "round": 2,
+      "rate": 30000,
+      "app": "split",
+      "load1": 17.09765625,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 290.928,
+      "lag_p50_us": 8.719,
+      "lag_p999_us": 4802.58,
+      "lag_p99_us": 2068.872,
+      "p50_us": 50.315,
+      "p999_us": 5133.771,
+      "p99_us": 3234.79,
+      "past_end": 1,
+      "release_p50_us": 0.054,
+      "release_p999_us": 4616.401,
+      "release_p99_us": 571.964,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 5133771,
+        "dispatch_ns": 7428258,
+        "release_ns": 151537080,
+        "response_ns": 10802810,
+        "total_ns": 169768148
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 22.041,
+      "wire_p999_us": 3403.551,
+      "wire_p99_us": 2120.712
+    },
+    {
+      "round": 2,
+      "rate": 30000,
+      "app": "shared",
+      "load1": 17.09765625,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 0.0,
+      "lag_p50_us": 7.34,
+      "lag_p999_us": 2329.349,
+      "lag_p99_us": 1632.186,
+      "p50_us": 69.667,
+      "p999_us": 3017.184,
+      "p99_us": 2195.171,
+      "past_end": 0,
+      "release_p50_us": 0.05,
+      "release_p999_us": 1385.631,
+      "release_p99_us": 812.4,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 3017184,
+        "dispatch_ns": 33599557,
+        "release_ns": 2102139,
+        "response_ns": 67947810,
+        "total_ns": 103649506
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 23.815,
+      "wire_p999_us": 2775.431,
+      "wire_p99_us": 1358.14
+    },
+    {
+      "round": 3,
+      "rate": 30000,
+      "app": "shared",
+      "load1": 17.09765625,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 773.271,
+      "lag_p50_us": 20.154,
+      "lag_p999_us": 2814.979,
+      "lag_p99_us": 1604.093,
+      "p50_us": 88.767,
+      "p999_us": 3501.086,
+      "p99_us": 2047.055,
+      "past_end": 8,
+      "release_p50_us": 0.053,
+      "release_p999_us": 1894.734,
+      "release_p99_us": 803.186,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 3501086,
+        "dispatch_ns": 86107941,
+        "release_ns": 2215062,
+        "response_ns": 22808866,
+        "total_ns": 111131869
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 32.541,
+      "wire_p999_us": 1997.44,
+      "wire_p99_us": 1155.069
+    },
+    {
+      "round": 3,
+      "rate": 30000,
+      "app": "split",
+      "load1": 17.09765625,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 2180.624,
+      "lag_p50_us": 20.497,
+      "lag_p999_us": 2218.268,
+      "lag_p99_us": 1370.462,
+      "p50_us": 99.522,
+      "p999_us": 3387.392,
+      "p99_us": 2072.313,
+      "past_end": 6,
+      "release_p50_us": 0.053,
+      "release_p999_us": 1551.781,
+      "release_p99_us": 573.181,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 3387392,
+        "dispatch_ns": 8532564,
+        "release_ns": 4238813,
+        "response_ns": 95993384,
+        "total_ns": 108764761
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 41.888,
+      "wire_p999_us": 3279.468,
+      "wire_p99_us": 1482.934
+    },
+    {
+      "round": 3,
+      "rate": 10000,
+      "app": "shared",
+      "load1": 19.33203125,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 10000,
+      "drain_us": 487.94399999999996,
+      "lag_p50_us": 7.167,
+      "lag_p999_us": 1728.802,
+      "lag_p99_us": 911.392,
+      "p50_us": 38.691,
+      "p999_us": 2111.649,
+      "p99_us": 1224.135,
+      "past_end": 2,
+      "release_p50_us": 0.045,
+      "release_p999_us": 1594.67,
+      "release_p99_us": 621.94,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 2111649,
+        "dispatch_ns": 2116363,
+        "release_ns": 1029876,
+        "response_ns": 21612971,
+        "total_ns": 24759210
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 20.819,
+      "wire_p999_us": 1647.734,
+      "wire_p99_us": 897.646
+    },
+    {
+      "round": 3,
+      "rate": 10000,
+      "app": "split",
+      "load1": 19.33203125,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "count": 10000,
+      "drain_us": 1606.7740000000001,
+      "lag_p50_us": 8.996,
+      "lag_p999_us": 1788.572,
+      "lag_p99_us": 921.049,
+      "p50_us": 34.093,
+      "p999_us": 1973.992,
+      "p99_us": 1145.271,
+      "past_end": 3,
+      "release_p50_us": 0.049,
+      "release_p999_us": 937.51,
+      "release_p99_us": 241.185,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 1973992,
+        "dispatch_ns": 15237842,
+        "release_ns": 74942,
+        "response_ns": 5729509,
+        "total_ns": 21042293
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 19.808,
+      "wire_p999_us": 1308.397,
+      "wire_p99_us": 515.949
+    },
+    {
+      "round": 4,
+      "rate": 30000,
+      "app": "split",
+      "load1": 19.33203125,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 142.764,
+      "lag_p50_us": 16.12,
+      "lag_p999_us": 1722.686,
+      "lag_p99_us": 978.422,
+      "p50_us": 55.966,
+      "p999_us": 2228.989,
+      "p99_us": 1368.575,
+      "past_end": 1,
+      "release_p50_us": 0.056,
+      "release_p999_us": 801.448,
+      "release_p99_us": 200.596,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 2228989,
+        "dispatch_ns": 36227088,
+        "release_ns": 1933103,
+        "response_ns": 34975033,
+        "total_ns": 73135224
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 22.241,
+      "wire_p999_us": 1890.059,
+      "wire_p99_us": 1061.053
+    },
+    {
+      "round": 4,
+      "rate": 30000,
+      "app": "shared",
+      "load1": 19.8662109375,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 194.25,
+      "lag_p50_us": 4.433,
+      "lag_p999_us": 3087.713,
+      "lag_p99_us": 1938.157,
+      "p50_us": 19.122,
+      "p999_us": 4373.583,
+      "p99_us": 2230.613,
+      "past_end": 1,
+      "release_p50_us": 0.044,
+      "release_p999_us": 2812.261,
+      "release_p99_us": 1616.389,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 4373583,
+        "dispatch_ns": 1210582,
+        "release_ns": 40760555,
+        "response_ns": 112953727,
+        "total_ns": 154924864
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 11.462,
+      "wire_p999_us": 3765.44,
+      "wire_p99_us": 1216.204
+    },
+    {
+      "round": 4,
+      "rate": 10000,
+      "app": "split",
+      "load1": 19.8662109375,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "count": 10000,
+      "drain_us": 384.166,
+      "lag_p50_us": 3.575,
+      "lag_p999_us": 424.124,
+      "lag_p99_us": 12.535,
+      "p50_us": 19.408,
+      "p999_us": 1164.255,
+      "p99_us": 432.398,
+      "past_end": 1,
+      "release_p50_us": 0.039,
+      "release_p999_us": 0.068,
+      "release_p99_us": 0.059,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 1164255,
+        "dispatch_ns": 3309594,
+        "release_ns": 419,
+        "response_ns": 9177362,
+        "total_ns": 12487375
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 15.71,
+      "wire_p999_us": 1031.066,
+      "wire_p99_us": 373.602
+    },
+    {
+      "round": 4,
+      "rate": 10000,
+      "app": "shared",
+      "load1": 19.8662109375,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 10000,
+      "drain_us": 127.33300000000001,
+      "lag_p50_us": 3.55,
+      "lag_p999_us": 57.737,
+      "lag_p99_us": 8.969,
+      "p50_us": 18.645,
+      "p999_us": 918.437,
+      "p99_us": 194.222,
+      "past_end": 1,
+      "release_p50_us": 0.04,
+      "release_p999_us": 0.084,
+      "release_p99_us": 0.062,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 918437,
+        "dispatch_ns": 42881,
+        "release_ns": 430,
+        "response_ns": 13360597,
+        "total_ns": 13403908
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 14.978,
+      "wire_p999_us": 914.547,
+      "wire_p99_us": 188.544
+    },
+    {
+      "round": 5,
+      "rate": 10000,
+      "app": "shared",
+      "load1": 19.8662109375,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 10000,
+      "drain_us": 34.006,
+      "lag_p50_us": 3.187,
+      "lag_p999_us": 18.567,
+      "lag_p99_us": 7.679,
+      "p50_us": 14.36,
+      "p999_us": 361.602,
+      "p99_us": 36.786,
+      "past_end": 1,
+      "release_p50_us": 0.039,
+      "release_p999_us": 0.089,
+      "release_p99_us": 0.057,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 361602,
+        "dispatch_ns": 34055,
+        "release_ns": 462,
+        "response_ns": 5758000,
+        "total_ns": 5792517
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 11.191,
+      "wire_p999_us": 358.133,
+      "wire_p99_us": 30.848
+    },
+    {
+      "round": 5,
+      "rate": 10000,
+      "app": "split",
+      "load1": 18.43505859375,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "count": 10000,
+      "drain_us": 228.02,
+      "lag_p50_us": 3.742,
+      "lag_p999_us": 375.999,
+      "lag_p99_us": 18.449,
+      "p50_us": 20.149,
+      "p999_us": 792.434,
+      "p99_us": 229.019,
+      "past_end": 1,
+      "release_p50_us": 0.04,
+      "release_p999_us": 10.961,
+      "release_p99_us": 3.971,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 792434,
+        "dispatch_ns": 3788074,
+        "release_ns": 553,
+        "response_ns": 5555770,
+        "total_ns": 9344397
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 16.191,
+      "wire_p999_us": 696.007,
+      "wire_p99_us": 158.808
+    },
+    {
+      "round": 5,
+      "rate": 30000,
+      "app": "shared",
+      "load1": 18.43505859375,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 328.207,
+      "lag_p50_us": 2.533,
+      "lag_p999_us": 657.882,
+      "lag_p99_us": 101.432,
+      "p50_us": 15.827,
+      "p999_us": 1350.408,
+      "p99_us": 532.805,
+      "past_end": 1,
+      "release_p50_us": 0.04,
+      "release_p999_us": 6.735,
+      "release_p99_us": 0.064,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 1350408,
+        "dispatch_ns": 419748,
+        "release_ns": 1230,
+        "response_ns": 44799167,
+        "total_ns": 45220145
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 13.245,
+      "wire_p999_us": 1322.393,
+      "wire_p99_us": 416.111
+    },
+    {
+      "round": 5,
+      "rate": 30000,
+      "app": "split",
+      "load1": 18.43505859375,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 0.0,
+      "lag_p50_us": 2.424,
+      "lag_p999_us": 382.438,
+      "lag_p99_us": 9.892,
+      "p50_us": 14.138,
+      "p999_us": 1411.997,
+      "p99_us": 595.383,
+      "past_end": 0,
+      "release_p50_us": 0.041,
+      "release_p999_us": 0.071,
+      "release_p99_us": 0.065,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 1411997,
+        "dispatch_ns": 88328,
+        "release_ns": 1407,
+        "response_ns": 50527148,
+        "total_ns": 50616883
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 11.612,
+      "wire_p999_us": 1408.906,
+      "wire_p99_us": 573.086
+    },
+    {
+      "round": 6,
+      "rate": 10000,
+      "app": "split",
+      "load1": 18.43505859375,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "count": 10000,
+      "drain_us": 43.852,
+      "lag_p50_us": 4.561,
+      "lag_p999_us": 1059.783,
+      "lag_p99_us": 861.367,
+      "p50_us": 24.478,
+      "p999_us": 1613.755,
+      "p99_us": 1073.448,
+      "past_end": 1,
+      "release_p50_us": 0.041,
+      "release_p999_us": 0.078,
+      "release_p99_us": 0.062,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 1613755,
+        "dispatch_ns": 3444956,
+        "release_ns": 418,
+        "response_ns": 13775898,
+        "total_ns": 17221272
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 18.816,
+      "wire_p999_us": 1437.409,
+      "wire_p99_us": 854.755
+    },
+    {
+      "round": 6,
+      "rate": 10000,
+      "app": "shared",
+      "load1": 18.560546875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 10000,
+      "drain_us": 37.528999999999996,
+      "lag_p50_us": 3.661,
+      "lag_p999_us": 840.84,
+      "lag_p99_us": 50.775,
+      "p50_us": 19.433,
+      "p999_us": 1373.334,
+      "p99_us": 588.773,
+      "past_end": 1,
+      "release_p50_us": 0.04,
+      "release_p999_us": 0.111,
+      "release_p99_us": 0.059,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 1373334,
+        "dispatch_ns": 2237151,
+        "release_ns": 402,
+        "response_ns": 13806614,
+        "total_ns": 16044167
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 15.8,
+      "wire_p999_us": 1271.687,
+      "wire_p99_us": 477.145
+    },
+    {
+      "round": 6,
+      "rate": 30000,
+      "app": "split",
+      "load1": 18.560546875,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 381.91499999999996,
+      "lag_p50_us": 2.563,
+      "lag_p999_us": 1350.768,
+      "lag_p99_us": 460.471,
+      "p50_us": 15.86,
+      "p999_us": 1972.257,
+      "p99_us": 917.721,
+      "past_end": 1,
+      "release_p50_us": 0.04,
+      "release_p999_us": 6.693,
+      "release_p99_us": 0.065,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 1972257,
+        "dispatch_ns": 20044976,
+        "release_ns": 1349,
+        "response_ns": 43860348,
+        "total_ns": 63906673
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 13.155,
+      "wire_p999_us": 1663.774,
+      "wire_p99_us": 681.279
+    },
+    {
+      "round": 6,
+      "rate": 30000,
+      "app": "shared",
+      "load1": 18.560546875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 202.98700000000002,
+      "lag_p50_us": 3.139,
+      "lag_p999_us": 1532.026,
+      "lag_p99_us": 757.187,
+      "p50_us": 21.156,
+      "p999_us": 3770.962,
+      "p99_us": 1529.415,
+      "past_end": 1,
+      "release_p50_us": 0.041,
+      "release_p999_us": 70.38,
+      "release_p99_us": 0.068,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 3770962,
+        "dispatch_ns": 5745266,
+        "release_ns": 1259,
+        "response_ns": 123342119,
+        "total_ns": 129088644
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 17.563,
+      "wire_p999_us": 3743.559,
+      "wire_p99_us": 1274.693
+    },
+    {
+      "round": 7,
+      "rate": 30000,
+      "app": "shared",
+      "load1": 18.560546875,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 170.776,
+      "lag_p50_us": 2.741,
+      "lag_p999_us": 998.489,
+      "lag_p99_us": 153.576,
+      "p50_us": 18.27,
+      "p999_us": 1132.144,
+      "p99_us": 565.739,
+      "past_end": 1,
+      "release_p50_us": 0.04,
+      "release_p999_us": 29.209,
+      "release_p99_us": 0.091,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 1132144,
+        "dispatch_ns": 50722927,
+        "release_ns": 1183,
+        "response_ns": 3111586,
+        "total_ns": 53835696
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 15.218,
+      "wire_p999_us": 918.414,
+      "wire_p99_us": 379.282
+    },
+    {
+      "round": 7,
+      "rate": 30000,
+      "app": "split",
+      "load1": 18.67626953125,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 71.69900000000001,
+      "lag_p50_us": 3.923,
+      "lag_p999_us": 1446.262,
+      "lag_p99_us": 498.574,
+      "p50_us": 20.772,
+      "p999_us": 1838.275,
+      "p99_us": 1021.643,
+      "past_end": 1,
+      "release_p50_us": 0.041,
+      "release_p999_us": 0.079,
+      "release_p99_us": 0.066,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 1838275,
+        "dispatch_ns": 33068541,
+        "release_ns": 16482,
+        "response_ns": 27854547,
+        "total_ns": 60939570
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 16.631,
+      "wire_p999_us": 1501.709,
+      "wire_p99_us": 888.729
+    },
+    {
+      "round": 7,
+      "rate": 10000,
+      "app": "shared",
+      "load1": 18.67626953125,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 10000,
+      "drain_us": 575.615,
+      "lag_p50_us": 5.524,
+      "lag_p999_us": 1780.892,
+      "lag_p99_us": 1058.669,
+      "p50_us": 27.884,
+      "p999_us": 1983.452,
+      "p99_us": 1428.309,
+      "past_end": 1,
+      "release_p50_us": 0.041,
+      "release_p999_us": 389.839,
+      "release_p99_us": 0.068,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 1983452,
+        "dispatch_ns": 15996974,
+        "release_ns": 428,
+        "response_ns": 5448131,
+        "total_ns": 21445533
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 21.982,
+      "wire_p999_us": 1559.558,
+      "wire_p99_us": 1062.205
+    },
+    {
+      "round": 7,
+      "rate": 10000,
+      "app": "split",
+      "load1": 18.67626953125,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "count": 10000,
+      "drain_us": 87.377,
+      "lag_p50_us": 4.696,
+      "lag_p999_us": 1518.532,
+      "lag_p99_us": 836.165,
+      "p50_us": 25.903,
+      "p999_us": 1986.627,
+      "p99_us": 1294.715,
+      "past_end": 5,
+      "release_p50_us": 0.041,
+      "release_p999_us": 209.483,
+      "release_p99_us": 0.065,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 1986627,
+        "dispatch_ns": 9430286,
+        "release_ns": 385,
+        "response_ns": 12730304,
+        "total_ns": 22160975
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 20.96,
+      "wire_p999_us": 1723.566,
+      "wire_p99_us": 1040.524
+    },
+    {
+      "round": 8,
+      "rate": 30000,
+      "app": "split",
+      "load1": 18.94287109375,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 539.595,
+      "lag_p50_us": 4.758,
+      "lag_p999_us": 2102.412,
+      "lag_p99_us": 1183.994,
+      "p50_us": 24.471,
+      "p999_us": 3401.905,
+      "p99_us": 1953.975,
+      "past_end": 1,
+      "release_p50_us": 0.045,
+      "release_p999_us": 311.959,
+      "release_p99_us": 0.069,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 3401905,
+        "dispatch_ns": 74007078,
+        "release_ns": 1346,
+        "response_ns": 36518688,
+        "total_ns": 110527112
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 19.246,
+      "wire_p999_us": 2378.125,
+      "wire_p99_us": 1610.565
+    },
+    {
+      "round": 8,
+      "rate": 30000,
+      "app": "shared",
+      "load1": 18.94287109375,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 30000,
+      "drain_us": 535.667,
+      "lag_p50_us": 4.314,
+      "lag_p999_us": 2143.314,
+      "lag_p99_us": 1272.805,
+      "p50_us": 22.822,
+      "p999_us": 2956.176,
+      "p99_us": 2061.476,
+      "past_end": 1,
+      "release_p50_us": 0.042,
+      "release_p999_us": 1053.96,
+      "release_p99_us": 145.385,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 2956176,
+        "dispatch_ns": 37991544,
+        "release_ns": 6305698,
+        "response_ns": 49926708,
+        "total_ns": 94223950
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 18.034,
+      "wire_p999_us": 2593.83,
+      "wire_p99_us": 1260.556
+    },
+    {
+      "round": 8,
+      "rate": 10000,
+      "app": "split",
+      "load1": 18.94287109375,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "count": 10000,
+      "drain_us": 1298.218,
+      "lag_p50_us": 6.65,
+      "lag_p999_us": 2752.841,
+      "lag_p99_us": 1485.178,
+      "p50_us": 34.057,
+      "p999_us": 3381.776,
+      "p99_us": 1901.231,
+      "past_end": 1,
+      "release_p50_us": 0.044,
+      "release_p999_us": 2416.021,
+      "release_p99_us": 714.968,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 3381776,
+        "dispatch_ns": 2400927,
+        "release_ns": 23638834,
+        "response_ns": 11293114,
+        "total_ns": 37332875
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 26.359,
+      "wire_p999_us": 2247.23,
+      "wire_p99_us": 1244.016
+    },
+    {
+      "round": 8,
+      "rate": 10000,
+      "app": "shared",
+      "load1": 18.94287109375,
+      "affinity": {
+        "pacer": "8-13",
+        "workers": [
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13",
+          "8-13"
+        ]
+      },
+      "count": 10000,
+      "drain_us": 218.55,
+      "lag_p50_us": 7.014,
+      "lag_p999_us": 1987.894,
+      "lag_p99_us": 1252.679,
+      "p50_us": 32.496,
+      "p999_us": 2769.139,
+      "p99_us": 1774.439,
+      "past_end": 1,
+      "release_p50_us": 0.044,
+      "release_p999_us": 959.082,
+      "release_p99_us": 37.866,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 2769139,
+        "dispatch_ns": 6144056,
+        "release_ns": 440,
+        "response_ns": 23211480,
+        "total_ns": 29355976
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 24.997,
+      "wire_p999_us": 2279.65,
+      "wire_p99_us": 1176.86
+    }
+  ]
+}
