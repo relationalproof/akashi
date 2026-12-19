@@ -1,9 +1,9 @@
 {
-  "akashi": "6840887767f55dd38f81708538e3c7d14be52855",
+  "akashi": "c98d3e189a298b17728b55ed112240ab2dd0ed01",
   "rason": "96748fa0135b6da351e4d7d0b33d03a34d70b303",
   "cpu": "5",
   "rounds": 12,
-  "sha256": "c057ad16cd8be93ad49e658b36d9fc48ae69190c53a791bdf704f127eb83cdf5",
+  "sha256": "e377f0aee6dbbd92b43eec324397d3d0a8a83c526b5126256acec119d3cff3cc",
   "trials": [
     {
       "round": 1,
@@ -13,40 +13,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 84652617,
-          "cpu_ns": 84120554,
+          "elapsed_ns": 185439391,
+          "cpu_ns": 91029397,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 60306621,
-          "cpu_ns": 59922750,
+          "elapsed_ns": 128533766,
+          "cpu_ns": 61748096,
           "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 94258667,
-          "cpu_ns": 92702751,
+          "elapsed_ns": 208526965,
+          "cpu_ns": 97643188,
           "count": 65536
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 57066299,
-          "cpu_ns": 56716604,
+          "elapsed_ns": 168438152,
+          "cpu_ns": 64655561,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 75533902,
-          "cpu_ns": 75007722,
+          "elapsed_ns": 256674212,
+          "cpu_ns": 85231164,
           "count": 16384
         }
       ]
@@ -59,41 +59,41 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 89561540,
-          "cpu_ns": 82611175,
+          "elapsed_ns": 159429784,
+          "cpu_ns": 75407727,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 108367598,
-          "cpu_ns": 96754829,
-          "count": 131072
+          "elapsed_ns": 156265756,
+          "cpu_ns": 51661564,
+          "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 102210552,
-          "cpu_ns": 89447611,
+          "elapsed_ns": 156877965,
+          "cpu_ns": 79143346,
           "count": 131072
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 95557183,
-          "cpu_ns": 72743408,
+          "elapsed_ns": 143459088,
+          "cpu_ns": 64252790,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 53998831,
-          "cpu_ns": 53437865,
-          "count": 32768
+          "elapsed_ns": 324023511,
+          "cpu_ns": 115279504,
+          "count": 65536
         }
       ]
     },
@@ -105,40 +105,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 92017390,
-          "cpu_ns": 91578657,
+          "elapsed_ns": 200175430,
+          "cpu_ns": 87395881,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 50480097,
-          "cpu_ns": 50282859,
+          "elapsed_ns": 125951228,
+          "cpu_ns": 57317327,
           "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 94253857,
-          "cpu_ns": 80973012,
+          "elapsed_ns": 178448420,
+          "cpu_ns": 80833041,
           "count": 65536
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 81546417,
-          "cpu_ns": 81030890,
+          "elapsed_ns": 201626173,
+          "cpu_ns": 74830531,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 62312386,
-          "cpu_ns": 62084550,
+          "elapsed_ns": 159018472,
+          "cpu_ns": 58544355,
           "count": 16384
         }
       ]
@@ -151,40 +151,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 95461304,
-          "cpu_ns": 94959848,
+          "elapsed_ns": 185766225,
+          "cpu_ns": 88000659,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 65781306,
-          "cpu_ns": 65567152,
+          "elapsed_ns": 119653217,
+          "cpu_ns": 62950311,
           "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 53781845,
-          "cpu_ns": 53521118,
+          "elapsed_ns": 116919937,
+          "cpu_ns": 52117677,
           "count": 32768
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 70247329,
-          "cpu_ns": 69845148,
+          "elapsed_ns": 184827934,
+          "cpu_ns": 66711800,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 87493038,
-          "cpu_ns": 87096396,
+          "elapsed_ns": 226086412,
+          "cpu_ns": 86456269,
           "count": 16384
         }
       ]
@@ -197,40 +197,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 84289986,
-          "cpu_ns": 83404249,
+          "elapsed_ns": 201250848,
+          "cpu_ns": 83332202,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 64381690,
-          "cpu_ns": 64094939,
+          "elapsed_ns": 135723690,
+          "cpu_ns": 61274711,
           "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 86039420,
-          "cpu_ns": 85794169,
+          "elapsed_ns": 199385587,
+          "cpu_ns": 80164658,
           "count": 65536
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 87277864,
-          "cpu_ns": 86846348,
+          "elapsed_ns": 173918869,
+          "cpu_ns": 74147933,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 63959107,
-          "cpu_ns": 63686215,
+          "elapsed_ns": 141851011,
+          "cpu_ns": 60399676,
           "count": 16384
         }
       ]
@@ -243,40 +243,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 87893900,
-          "cpu_ns": 75778705,
+          "elapsed_ns": 134244464,
+          "cpu_ns": 73793950,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 56604352,
-          "cpu_ns": 56188659,
-          "count": 65536
+          "elapsed_ns": 213954832,
+          "cpu_ns": 105065125,
+          "count": 131072
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 52603072,
-          "cpu_ns": 52343308,
-          "count": 65536
+          "elapsed_ns": 201030304,
+          "cpu_ns": 88394984,
+          "count": 131072
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 88192721,
-          "cpu_ns": 86901586,
+          "elapsed_ns": 187873020,
+          "cpu_ns": 71939046,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 56256730,
-          "cpu_ns": 56034774,
+          "elapsed_ns": 213234350,
+          "cpu_ns": 53712315,
           "count": 32768
         }
       ]
@@ -289,40 +289,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 73470088,
-          "cpu_ns": 72937133,
+          "elapsed_ns": 210049743,
+          "cpu_ns": 78792696,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 59437891,
-          "cpu_ns": 59130446,
-          "count": 65536
+          "elapsed_ns": 322192604,
+          "cpu_ns": 99303013,
+          "count": 131072
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 52097233,
-          "cpu_ns": 51927891,
-          "count": 65536
+          "elapsed_ns": 153176518,
+          "cpu_ns": 78021233,
+          "count": 131072
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 87653148,
-          "cpu_ns": 87469532,
+          "elapsed_ns": 139541807,
+          "cpu_ns": 72450534,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 61461599,
-          "cpu_ns": 61299675,
+          "elapsed_ns": 139159288,
+          "cpu_ns": 53365712,
           "count": 32768
         }
       ]
@@ -335,40 +335,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 56491731,
-          "cpu_ns": 52047861,
-          "count": 65536
+          "elapsed_ns": 179561920,
+          "cpu_ns": 89757688,
+          "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 95418644,
-          "cpu_ns": 68798318,
+          "elapsed_ns": 126019837,
+          "cpu_ns": 59256274,
           "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 55780135,
-          "cpu_ns": 55617613,
-          "count": 32768
+          "elapsed_ns": 216494780,
+          "cpu_ns": 90825314,
+          "count": 65536
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 193121495,
-          "cpu_ns": 67432381,
+          "elapsed_ns": 198440694,
+          "cpu_ns": 60703702,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 241910458,
-          "cpu_ns": 86692963,
+          "elapsed_ns": 205261035,
+          "cpu_ns": 85637025,
           "count": 16384
         }
       ]
@@ -381,40 +381,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 132930521,
-          "cpu_ns": 89747513,
+          "elapsed_ns": 159554438,
+          "cpu_ns": 79845629,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 66336809,
-          "cpu_ns": 64972255,
+          "elapsed_ns": 159527798,
+          "cpu_ns": 56208236,
           "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 98873077,
-          "cpu_ns": 83164271,
+          "elapsed_ns": 287807617,
+          "cpu_ns": 80521286,
           "count": 65536
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 93716769,
-          "cpu_ns": 76322454,
+          "elapsed_ns": 148865155,
+          "cpu_ns": 79673488,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 74994729,
-          "cpu_ns": 63800561,
+          "elapsed_ns": 133595345,
+          "cpu_ns": 60033264,
           "count": 16384
         }
       ]
@@ -427,40 +427,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 65352192,
-          "cpu_ns": 64705025,
+          "elapsed_ns": 153313895,
+          "cpu_ns": 74715620,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 100433026,
-          "cpu_ns": 99734976,
-          "count": 131072
+          "elapsed_ns": 116150853,
+          "cpu_ns": 53021994,
+          "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 81480994,
-          "cpu_ns": 80115569,
+          "elapsed_ns": 160368866,
+          "cpu_ns": 78697244,
           "count": 131072
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 67216290,
-          "cpu_ns": 66611310,
+          "elapsed_ns": 114834473,
+          "cpu_ns": 50653784,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 54243030,
-          "cpu_ns": 54074365,
+          "elapsed_ns": 153825095,
+          "cpu_ns": 55338312,
           "count": 32768
         }
       ]
@@ -473,40 +473,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 87382199,
-          "cpu_ns": 85019321,
+          "elapsed_ns": 164287100,
+          "cpu_ns": 70771201,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 52751230,
-          "cpu_ns": 52535642,
+          "elapsed_ns": 242872217,
+          "cpu_ns": 62351162,
           "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 88549301,
-          "cpu_ns": 79014746,
+          "elapsed_ns": 262344685,
+          "cpu_ns": 73132752,
           "count": 65536
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 121488304,
-          "cpu_ns": 79289633,
+          "elapsed_ns": 161260179,
+          "cpu_ns": 69520678,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 73355654,
-          "cpu_ns": 59529978,
+          "elapsed_ns": 169794939,
+          "cpu_ns": 58204235,
           "count": 16384
         }
       ]
@@ -519,40 +519,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 104632097,
-          "cpu_ns": 86226653,
+          "elapsed_ns": 172193851,
+          "cpu_ns": 72175854,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 59535173,
-          "cpu_ns": 56702867,
+          "elapsed_ns": 124769831,
+          "cpu_ns": 51957004,
           "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 92121715,
-          "cpu_ns": 90650498,
+          "elapsed_ns": 196129325,
+          "cpu_ns": 83774572,
           "count": 65536
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 64040990,
-          "cpu_ns": 61482201,
-          "count": 131072
+          "elapsed_ns": 207376886,
+          "cpu_ns": 99472855,
+          "count": 262144
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 57826496,
-          "cpu_ns": 57101306,
+          "elapsed_ns": 141904912,
+          "cpu_ns": 67971915,
           "count": 16384
         }
       ]
@@ -565,41 +565,41 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 111362549,
-          "cpu_ns": 87501314,
+          "elapsed_ns": 121490085,
+          "cpu_ns": 58258804,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 86787003,
-          "cpu_ns": 59936012,
+          "elapsed_ns": 124487942,
+          "cpu_ns": 56011737,
           "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 95504435,
-          "cpu_ns": 76952932,
+          "elapsed_ns": 147236618,
+          "cpu_ns": 61258041,
           "count": 65536
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 76338912,
-          "cpu_ns": 73982755,
-          "count": 131072
+          "elapsed_ns": 299862943,
+          "cpu_ns": 113618645,
+          "count": 262144
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 85036938,
-          "cpu_ns": 58716917,
-          "count": 16384
+          "elapsed_ns": 156570687,
+          "cpu_ns": 76587969,
+          "count": 32768
         }
       ]
     },
@@ -611,40 +611,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 74371680,
-          "cpu_ns": 73764744,
+          "elapsed_ns": 80392469,
+          "cpu_ns": 78820680,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 57049798,
-          "cpu_ns": 56456216,
+          "elapsed_ns": 56483153,
+          "cpu_ns": 54968558,
           "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 50825777,
-          "cpu_ns": 50450532,
-          "count": 32768
+          "elapsed_ns": 103853182,
+          "cpu_ns": 95963922,
+          "count": 65536
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 60988681,
-          "cpu_ns": 60724127,
+          "elapsed_ns": 59660738,
+          "cpu_ns": 58063278,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 72290685,
-          "cpu_ns": 71010440,
+          "elapsed_ns": 81947057,
+          "cpu_ns": 80258490,
           "count": 16384
         }
       ]
@@ -657,40 +657,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 72865213,
-          "cpu_ns": 71204841,
+          "elapsed_ns": 72676828,
+          "cpu_ns": 69312361,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 100329832,
-          "cpu_ns": 100044710,
+          "elapsed_ns": 105339823,
+          "cpu_ns": 98441211,
           "count": 131072
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 122589080,
-          "cpu_ns": 81825638,
+          "elapsed_ns": 87102202,
+          "cpu_ns": 84790552,
           "count": 131072
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 61220045,
-          "cpu_ns": 55718318,
+          "elapsed_ns": 69907790,
+          "cpu_ns": 68061056,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 52867940,
-          "cpu_ns": 51273196,
+          "elapsed_ns": 52810480,
+          "cpu_ns": 50747360,
           "count": 32768
         }
       ]
@@ -703,40 +703,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 87964433,
-          "cpu_ns": 84525157,
+          "elapsed_ns": 84199344,
+          "cpu_ns": 81940473,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 52314120,
-          "cpu_ns": 50752886,
+          "elapsed_ns": 58498686,
+          "cpu_ns": 58253706,
           "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 65495580,
-          "cpu_ns": 65011624,
+          "elapsed_ns": 77752764,
+          "cpu_ns": 77279154,
           "count": 65536
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 84224383,
-          "cpu_ns": 64394569,
+          "elapsed_ns": 80845088,
+          "cpu_ns": 79467511,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 56046605,
-          "cpu_ns": 52770723,
+          "elapsed_ns": 55569659,
+          "cpu_ns": 55366529,
           "count": 16384
         }
       ]
@@ -749,40 +749,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 111396764,
-          "cpu_ns": 91794196,
+          "elapsed_ns": 70842294,
+          "cpu_ns": 67369970,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 198809871,
-          "cpu_ns": 98725704,
+          "elapsed_ns": 94264054,
+          "cpu_ns": 90808888,
           "count": 131072
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 114120235,
-          "cpu_ns": 83309974,
+          "elapsed_ns": 106801837,
+          "cpu_ns": 84073548,
           "count": 131072
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 71166254,
-          "cpu_ns": 65129300,
+          "elapsed_ns": 62628287,
+          "cpu_ns": 60805082,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 108763491,
-          "cpu_ns": 103810053,
+          "elapsed_ns": 101975868,
+          "cpu_ns": 101453745,
           "count": 65536
         }
       ]
@@ -795,40 +795,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 128531403,
-          "cpu_ns": 86058026,
+          "elapsed_ns": 75602269,
+          "cpu_ns": 74780183,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 60418451,
-          "cpu_ns": 55751303,
+          "elapsed_ns": 54820863,
+          "cpu_ns": 54335869,
           "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 95417071,
-          "cpu_ns": 86094996,
+          "elapsed_ns": 100088837,
+          "cpu_ns": 98220739,
           "count": 65536
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 77590411,
-          "cpu_ns": 59115650,
+          "elapsed_ns": 67477318,
+          "cpu_ns": 67067286,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 163218008,
-          "cpu_ns": 83024975,
+          "elapsed_ns": 96653670,
+          "cpu_ns": 79731420,
           "count": 16384
         }
       ]
@@ -841,40 +841,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 81661592,
-          "cpu_ns": 80111714,
+          "elapsed_ns": 88399197,
+          "cpu_ns": 86960655,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 116694587,
-          "cpu_ns": 63837722,
+          "elapsed_ns": 53233645,
+          "cpu_ns": 52973172,
           "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 148870298,
-          "cpu_ns": 87399313,
+          "elapsed_ns": 93976415,
+          "cpu_ns": 92614221,
           "count": 65536
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 78148368,
-          "cpu_ns": 59127002,
+          "elapsed_ns": 66733843,
+          "cpu_ns": 61185653,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 116560124,
-          "cpu_ns": 83175389,
+          "elapsed_ns": 95524570,
+          "cpu_ns": 87872625,
           "count": 16384
         }
       ]
@@ -887,41 +887,41 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 77736556,
-          "cpu_ns": 74163247,
+          "elapsed_ns": 88717173,
+          "cpu_ns": 80883267,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 85202949,
-          "cpu_ns": 83905390,
+          "elapsed_ns": 95305409,
+          "cpu_ns": 90594265,
           "count": 131072
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 152977847,
-          "cpu_ns": 88641345,
+          "elapsed_ns": 74194376,
+          "cpu_ns": 70545423,
           "count": 131072
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 96910223,
-          "cpu_ns": 66201654,
+          "elapsed_ns": 77301046,
+          "cpu_ns": 67672341,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 81843945,
-          "cpu_ns": 52766062,
-          "count": 32768
+          "elapsed_ns": 97958529,
+          "cpu_ns": 95177328,
+          "count": 65536
         }
       ]
     },
@@ -933,40 +933,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 79838370,
-          "cpu_ns": 73997869,
+          "elapsed_ns": 76222121,
+          "cpu_ns": 75945675,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 61442714,
-          "cpu_ns": 61179829,
+          "elapsed_ns": 54631829,
+          "cpu_ns": 54429501,
           "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 83746916,
-          "cpu_ns": 83393661,
+          "elapsed_ns": 78703018,
+          "cpu_ns": 78241033,
           "count": 65536
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 149383011,
-          "cpu_ns": 79983814,
+          "elapsed_ns": 73633202,
+          "cpu_ns": 71666845,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 205698311,
-          "cpu_ns": 61195196,
+          "elapsed_ns": 58553499,
+          "cpu_ns": 58303747,
           "count": 16384
         }
       ]
@@ -979,40 +979,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 107564610,
-          "cpu_ns": 90725435,
+          "elapsed_ns": 63293906,
+          "cpu_ns": 63100625,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 72575058,
-          "cpu_ns": 63761330,
+          "elapsed_ns": 56367717,
+          "cpu_ns": 53821983,
           "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 113017074,
-          "cpu_ns": 93658017,
+          "elapsed_ns": 99252497,
+          "cpu_ns": 97252498,
           "count": 65536
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 84742345,
-          "cpu_ns": 60857202,
+          "elapsed_ns": 55018494,
+          "cpu_ns": 54731448,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 101506000,
-          "cpu_ns": 81655747,
+          "elapsed_ns": 82706062,
+          "cpu_ns": 78009404,
           "count": 16384
         }
       ]
@@ -1025,40 +1025,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 102027669,
-          "cpu_ns": 91678862,
+          "elapsed_ns": 76432726,
+          "cpu_ns": 75354074,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 103074503,
-          "cpu_ns": 60569420,
+          "elapsed_ns": 58775005,
+          "cpu_ns": 58567894,
           "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 141295441,
-          "cpu_ns": 80481912,
+          "elapsed_ns": 75136684,
+          "cpu_ns": 74209533,
           "count": 65536
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 71999488,
-          "cpu_ns": 67217817,
+          "elapsed_ns": 88895979,
+          "cpu_ns": 79788882,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 78423735,
-          "cpu_ns": 61167203,
+          "elapsed_ns": 65676738,
+          "cpu_ns": 60850528,
           "count": 16384
         }
       ]
@@ -1071,40 +1071,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 98289532,
-          "cpu_ns": 81698372,
+          "elapsed_ns": 84633299,
+          "cpu_ns": 79958165,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 55234831,
-          "cpu_ns": 50571289,
-          "count": 65536
+          "elapsed_ns": 107925014,
+          "cpu_ns": 103164061,
+          "count": 131072
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 178564101,
-          "cpu_ns": 89344988,
+          "elapsed_ns": 95560047,
+          "cpu_ns": 93320096,
           "count": 131072
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 101347742,
-          "cpu_ns": 70315333,
+          "elapsed_ns": 73607654,
+          "cpu_ns": 70789984,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 54506715,
-          "cpu_ns": 54128150,
+          "elapsed_ns": 53192096,
+          "cpu_ns": 52813493,
           "count": 32768
         }
       ]
@@ -1117,41 +1117,41 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 81261752,
-          "cpu_ns": 80534638,
+          "elapsed_ns": 79639356,
+          "cpu_ns": 76956609,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 57210250,
-          "cpu_ns": 50143291,
+          "elapsed_ns": 53637472,
+          "cpu_ns": 51084911,
           "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 90043455,
-          "cpu_ns": 89691862,
+          "elapsed_ns": 85888635,
+          "cpu_ns": 82082985,
           "count": 131072
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 73455851,
-          "cpu_ns": 60328751,
+          "elapsed_ns": 75077703,
+          "cpu_ns": 71221306,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 123552809,
-          "cpu_ns": 101661665,
-          "count": 65536
+          "elapsed_ns": 60472641,
+          "cpu_ns": 58370404,
+          "count": 32768
         }
       ]
     },
@@ -1163,40 +1163,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 86815857,
-          "cpu_ns": 84512785,
+          "elapsed_ns": 101150950,
+          "cpu_ns": 93248456,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 62138789,
-          "cpu_ns": 61736577,
+          "elapsed_ns": 72586557,
+          "cpu_ns": 68588930,
           "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 124633909,
-          "cpu_ns": 91130586,
-          "count": 65536
+          "elapsed_ns": 71054833,
+          "cpu_ns": 50972753,
+          "count": 32768
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 74787631,
-          "cpu_ns": 66190494,
+          "elapsed_ns": 71357010,
+          "cpu_ns": 60772213,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 90746915,
-          "cpu_ns": 83953735,
+          "elapsed_ns": 104195645,
+          "cpu_ns": 87175314,
           "count": 16384
         }
       ]
@@ -1209,40 +1209,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 81498106,
-          "cpu_ns": 81076648,
+          "elapsed_ns": 93597393,
+          "cpu_ns": 89052986,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 58076956,
-          "cpu_ns": 57905126,
+          "elapsed_ns": 89387692,
+          "cpu_ns": 61373811,
           "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 80144315,
-          "cpu_ns": 70611613,
+          "elapsed_ns": 115375808,
+          "cpu_ns": 84340169,
           "count": 65536
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 91958499,
-          "cpu_ns": 91625668,
+          "elapsed_ns": 99800586,
+          "cpu_ns": 84481409,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 66585947,
-          "cpu_ns": 65114448,
+          "elapsed_ns": 62133328,
+          "cpu_ns": 60560812,
           "count": 16384
         }
       ]
@@ -1255,40 +1255,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 130691428,
-          "cpu_ns": 83324592,
+          "elapsed_ns": 124943717,
+          "cpu_ns": 78282682,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 126198705,
-          "cpu_ns": 52641846,
+          "elapsed_ns": 63995243,
+          "cpu_ns": 50556440,
           "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 103790457,
-          "cpu_ns": 87960458,
+          "elapsed_ns": 120174806,
+          "cpu_ns": 89230659,
           "count": 131072
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 80881979,
-          "cpu_ns": 78874351,
+          "elapsed_ns": 80828277,
+          "cpu_ns": 71648144,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 65490561,
-          "cpu_ns": 53890766,
+          "elapsed_ns": 71846248,
+          "cpu_ns": 52591146,
           "count": 32768
         }
       ]
@@ -1301,40 +1301,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 144925174,
-          "cpu_ns": 85741748,
+          "elapsed_ns": 94718517,
+          "cpu_ns": 84477873,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 319861666,
-          "cpu_ns": 60158470,
+          "elapsed_ns": 75705863,
+          "cpu_ns": 63444576,
           "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 96787272,
-          "cpu_ns": 78941304,
+          "elapsed_ns": 97045976,
+          "cpu_ns": 82451464,
           "count": 65536
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 102497169,
-          "cpu_ns": 77468202,
+          "elapsed_ns": 86862953,
+          "cpu_ns": 78068801,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 70974163,
-          "cpu_ns": 60765019,
+          "elapsed_ns": 60115962,
+          "cpu_ns": 55584817,
           "count": 16384
         }
       ]
@@ -1347,40 +1347,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 89492651,
-          "cpu_ns": 86193662,
+          "elapsed_ns": 85265104,
+          "cpu_ns": 79488032,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 74131439,
-          "cpu_ns": 61982091,
+          "elapsed_ns": 61394100,
+          "cpu_ns": 61067498,
           "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 85536655,
-          "cpu_ns": 82725920,
+          "elapsed_ns": 91596407,
+          "cpu_ns": 87593920,
           "count": 65536
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 78442791,
-          "cpu_ns": 66093608,
+          "elapsed_ns": 58737665,
+          "cpu_ns": 53610068,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 86101366,
-          "cpu_ns": 81754804,
+          "elapsed_ns": 75993181,
+          "cpu_ns": 75638658,
           "count": 16384
         }
       ]
@@ -1393,40 +1393,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 92593371,
-          "cpu_ns": 86948574,
+          "elapsed_ns": 92379848,
+          "cpu_ns": 84130615,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 60323132,
-          "cpu_ns": 58024684,
+          "elapsed_ns": 61646615,
+          "cpu_ns": 58364998,
           "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 76608147,
-          "cpu_ns": 73243608,
+          "elapsed_ns": 71289303,
+          "cpu_ns": 71084159,
           "count": 65536
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 80610620,
-          "cpu_ns": 72792418,
+          "elapsed_ns": 79794396,
+          "cpu_ns": 79590902,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 67355281,
-          "cpu_ns": 62851125,
+          "elapsed_ns": 57275119,
+          "cpu_ns": 57053220,
           "count": 16384
         }
       ]
@@ -1439,40 +1439,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 94988846,
-          "cpu_ns": 89164174,
+          "elapsed_ns": 91761326,
+          "cpu_ns": 91452290,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 59024705,
-          "cpu_ns": 58782306,
+          "elapsed_ns": 63817088,
+          "cpu_ns": 63550733,
           "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 97743377,
-          "cpu_ns": 92479477,
-          "count": 65536
+          "elapsed_ns": 55006382,
+          "cpu_ns": 54732055,
+          "count": 32768
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 63853207,
-          "cpu_ns": 54232187,
+          "elapsed_ns": 65324547,
+          "cpu_ns": 65073109,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 130507052,
-          "cpu_ns": 78775280,
+          "elapsed_ns": 85553576,
+          "cpu_ns": 82027453,
           "count": 16384
         }
       ]
@@ -1485,40 +1485,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 72010107,
-          "cpu_ns": 71534788,
+          "elapsed_ns": 75682017,
+          "cpu_ns": 74995801,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 55653457,
-          "cpu_ns": 54050444,
+          "elapsed_ns": 53163182,
+          "cpu_ns": 52678105,
           "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 113869754,
-          "cpu_ns": 93368516,
+          "elapsed_ns": 100790224,
+          "cpu_ns": 94380455,
           "count": 131072
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 78831260,
-          "cpu_ns": 73586733,
+          "elapsed_ns": 80141718,
+          "cpu_ns": 76939170,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 64489372,
-          "cpu_ns": 54951656,
+          "elapsed_ns": 60666105,
+          "cpu_ns": 56303976,
           "count": 32768
         }
       ]
@@ -1531,40 +1531,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 96863305,
-          "cpu_ns": 88344527,
+          "elapsed_ns": 90736764,
+          "cpu_ns": 87226238,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 73046653,
-          "cpu_ns": 61894298,
+          "elapsed_ns": 64923205,
+          "cpu_ns": 61238265,
           "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 104563899,
-          "cpu_ns": 83810611,
+          "elapsed_ns": 81190927,
+          "cpu_ns": 77646791,
           "count": 65536
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 161058545,
-          "cpu_ns": 82600936,
+          "elapsed_ns": 83571325,
+          "cpu_ns": 82663644,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 92255707,
-          "cpu_ns": 61985040,
+          "elapsed_ns": 61383390,
+          "cpu_ns": 61049366,
           "count": 16384
         }
       ]
@@ -1577,40 +1577,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 88795442,
-          "cpu_ns": 80467366,
+          "elapsed_ns": 84778481,
+          "cpu_ns": 84487550,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 65064451,
-          "cpu_ns": 57274165,
+          "elapsed_ns": 57011234,
+          "cpu_ns": 56490138,
           "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 108300572,
-          "cpu_ns": 95652942,
+          "elapsed_ns": 88158375,
+          "cpu_ns": 85640384,
           "count": 131072
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 82489557,
-          "cpu_ns": 78222939,
+          "elapsed_ns": 72091288,
+          "cpu_ns": 71823185,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 70525902,
-          "cpu_ns": 54954045,
+          "elapsed_ns": 56055059,
+          "cpu_ns": 55870102,
           "count": 32768
         }
       ]
@@ -1623,40 +1623,40 @@
           "head": 99,
           "body": 23,
           "step": 122,
-          "elapsed_ns": 121597990,
-          "cpu_ns": 88170337,
+          "elapsed_ns": 78807844,
+          "cpu_ns": 78430008,
           "count": 131072
         },
         {
           "head": 99,
           "body": 49,
           "step": 148,
-          "elapsed_ns": 80700659,
-          "cpu_ns": 64596222,
+          "elapsed_ns": 65859571,
+          "cpu_ns": 63795108,
           "count": 65536
         },
         {
           "head": 101,
           "body": 1037,
           "step": 1138,
-          "elapsed_ns": 122419101,
-          "cpu_ns": 100442609,
-          "count": 65536
+          "elapsed_ns": 50449298,
+          "cpu_ns": 50133353,
+          "count": 32768
         },
         {
           "head": 99,
           "body": 15,
           "step": 114,
-          "elapsed_ns": 84538753,
-          "cpu_ns": 61769274,
+          "elapsed_ns": 74357572,
+          "cpu_ns": 66070710,
           "count": 131072
         },
         {
           "head": 100,
           "body": 923,
           "step": 1023,
-          "elapsed_ns": 89031214,
-          "cpu_ns": 84512350,
+          "elapsed_ns": 92570506,
+          "cpu_ns": 84093413,
           "count": 16384
         }
       ]
