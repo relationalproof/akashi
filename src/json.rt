@@ -1,10 +1,23 @@
+use std::simd::prelude::{SimdPartialEq, SimdPartialOrd, u8x32};
+
 // Only quote, backslash and ASCII controls interrupt a literal UTF-8 run.
-// Add inside seven-bit lanes so no carry can reach the next byte. The high
-// bit marks >= 32 after adding 96, and nonzero after adding 127. Restore
-// high bits from the input since non-ASCII bytes never need escaping.
 #[inline]
 pub(crate) fn plain_len(mut bytes: &[u8]) -> usize {
     let len = bytes.len();
+    // As in Rason's string scanner, find the first special byte across
+    // 32 lanes. A UTF-8 scalar may straddle blocks. Only ASCII can stop us.
+    while let Some((chunk, rest)) = bytes.split_first_chunk::<32>() {
+        let block = u8x32::from_slice(chunk);
+        let stops = block.simd_eq(u8x32::splat(b'"'))
+            | block.simd_eq(u8x32::splat(b'\\'))
+            | block.simd_lt(u8x32::splat(32));
+        if let Some(index) = stops.first_set() {
+            return len - bytes.len() + index;
+        }
+        bytes = rest;
+    }
+    // For short runs, add inside seven-bit lanes so no carry reaches
+    // the next byte. Restore high bits since non-ASCII bytes pass.
     let high = 0x8080808080808080u64;
     let low = !high;
     while let Some((chunk, rest)) = bytes.split_first_chunk::<8>() {
@@ -75,7 +88,7 @@ fn escapes() {
 #[test]
 fn plain_runs_match_byte_scan() {
     for fill in [32u8, 127, 128, 162, 220, 255] {
-        let mut data = [fill; 25];
+        let mut data = [fill; 97];
         for i in 0..data.len() {
             for b in 0..=255u8 {
                 data[i] = b;
@@ -85,7 +98,18 @@ fn plain_runs_match_byte_scan() {
             data[i] = fill;
         }
     }
-    for n in 0..33 {
-        assert_eq!(plain_len(&[65; 33][..n]), n);
+    for n in 0..98 {
+        assert_eq!(plain_len(&[65; 97][..n]), n);
+    }
+}
+
+#[test]
+fn unicode_and_escapes_across_blocks() {
+    for n in 0..97 {
+        let prefix = "x".repeat(n);
+        let text = format!("{prefix}雪😀\n\\\"\0{prefix}");
+        let encoded = object(&[("k", &text)]);
+        let expected = format!("{{\"k\":\"{prefix}雪😀\\n\\\\\\\"\\u0000{prefix}\"}}");
+        assert_eq!(encoded, expected);
     }
 }
