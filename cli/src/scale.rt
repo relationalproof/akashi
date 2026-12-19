@@ -1,6 +1,6 @@
 // Timed paths are prepared up front. Every registered route is also checked
 // against linear lookup once, outside the measurements.
-use crate::router::{self, Kind, Route, Tree};
+use akashi::router::{self, Kind, Route, Tree};
 use std::hint::black_box;
 use std::time::Instant;
 

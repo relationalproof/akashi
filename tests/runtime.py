@@ -12,13 +12,13 @@ import unittest
 class Workers(unittest.TestCase):
     def test_invalid_counts(self):
         for count in ["0", "65", "abc"]:
-            run = subprocess.run(["bazel-bin/akashi", "demo", "--workers", count],
+            run = subprocess.run(["bazel-bin/cli/akashi_cli", "demo", "--workers", count],
                                  capture_output=True, timeout=4)
             self.assertNotEqual(run.returncode, 0)
             self.assertEqual(run.stdout, b"")
 
     def test_distribution(self):
-        with subprocess.Popen(["bazel-bin/akashi", "demo", "--workers", "4"],
+        with subprocess.Popen(["bazel-bin/cli/akashi_cli", "demo", "--workers", "4"],
                               stdout=subprocess.PIPE) as server:
             clients = []
             try:
@@ -49,7 +49,7 @@ class Workers(unittest.TestCase):
 
 class Runtime(unittest.TestCase):
     def setUp(self):
-        self.server = subprocess.Popen(["bazel-bin/akashi", "demo"], stdout=subprocess.PIPE)
+        self.server = subprocess.Popen(["bazel-bin/cli/akashi_cli", "demo"], stdout=subprocess.PIPE)
         self.addCleanup(self.server.__exit__, None, None, None)
         self.addCleanup(self.server.terminate)
         self.addr = ("127.0.0.1", int(self.server.stdout.readline()))

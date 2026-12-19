@@ -5,12 +5,14 @@ mod json;
 mod http;
 mod parser;
 mod runtime;
-mod router;
-mod scale;
+pub mod router;
 
+pub use app::{App, Context, Handler, Middleware, Next, Response, Service};
+pub use parser::Method;
+pub use runtime::{serve, serve_workers};
+
+#[cfg(test)]
 use router::{Kind, Route, lookup};
-use std::io;
-use std::time::Instant;
 
 #[cfg(test)]
 static ROUTES: [Route<'static>; 5] = [
@@ -29,81 +31,6 @@ static DISJOINT: [Route<'static>; 5] = [
     (b"/users", Kind::Param, 4),
     (b"/files", Kind::Wildcard, 5),
 ];
-
-fn application(overlap: bool) -> app::App {
-    let mut app = app::App::new();
-    app.get("/", |c| c.text("Hello, Akashi!"));
-    app.get("/health", |c| c.text("ok"));
-    app.get(if overlap { "/users/me" } else { "/me" }, |c| c.text("me"));
-    app.get("/users/:id", |c| c.text(c.param("id").unwrap()));
-    app.get(if overlap { "/users/*" } else { "/files/*" }, |c| c.text("fallback"));
-    app
-}
-
-fn batch(routes: &[Route], paths: &[&[u8]], repeats: usize) -> usize {
-    let mut sum = 0;
-    for _ in 0..repeats {
-        for &path in paths {
-            if let Some((id, _)) = lookup(routes, path) {
-                sum += id;
-            }
-        }
-    }
-    sum
-}
-
-fn main() -> io::Result<()> {
-    let mut args = std::env::args().skip(1);
-    let mut demo = false;
-    let overlap = match args.next() {
-        None => true,
-        Some(mode) if mode == "demo" => { demo = true; true }
-        Some(mode) if mode == "scale" => {
-            scale::measure(args.next().unwrap().parse().unwrap());
-            return Ok(());
-        }
-        Some(table) if table == "overlap" => true,
-        Some(table) if table == "disjoint" => false,
-        _ => panic!("expected overlap or disjoint"),
-    };
-    let mut app = application(overlap);
-    if demo {
-        app.use_middleware(|c, next| {
-            if c.path == "/api/blocked" {
-                let mut denied = c.json(&[("error", "denied")]);
-                denied.status = 403;
-                return denied;
-            }
-            next.run(c)
-        });
-        app.post("/api/:id", |c| {
-            let mut r = c.json(&[("id", c.param("id").unwrap()), ("bytes", &c.body.len().to_string())]);
-            r.status = 201;
-            r
-        });
-        app.put("/api/:id", |c| c.text(std::str::from_utf8(c.body).unwrap_or("binary")));
-        app.delete("/api/:id", |c| c.json(&[("deleted", c.param("id").unwrap())]));
-        app.get("/api/:id", |c| c.json(&[("id", c.param("id").unwrap()), ("path", c.path)]));
-    }
-    let service = app.compile();
-    if let Some(mode) = args.next() {
-        if mode == "--workers" {
-            let count = args.next().and_then(|s| s.parse().ok()).unwrap_or(0);
-            return runtime::serve_workers(&service, count);
-        }
-        assert!(mode == "router");
-        let repeats = args.next().unwrap().parse::<usize>().unwrap();
-        let inputs: Vec<String> = args.collect();
-        let paths: Vec<&[u8]> = inputs.iter().map(|s| s.as_bytes()).collect();
-        let tree = std::hint::black_box(service.tree(parser::Method::Get));
-        std::hint::black_box(scale::batch(tree, &paths, 20000));
-        let start = Instant::now();
-        let sum = scale::batch(tree, &paths, repeats);
-        println!("{} {}", start.elapsed().as_nanos(), sum);
-        return Ok(());
-    }
-    runtime::serve(&service)
-}
 
 #[test]
 fn registration_order() {

@@ -20,7 +20,7 @@ Use x86-64 Linux. Clone [Rattle](https://github.com/anthropics/rattle) next to A
 
 ```sh
 make build
-bazel-bin/akashi demo --workers 4
+bazel-bin/cli/akashi_cli demo --workers 4
 ```
 
 The server binds to loopback and prints its port. In another terminal, replace 12345 with that number.
@@ -41,7 +41,7 @@ The first request returns `{"id":"42","path":"/api/42"}`. Middleware returns 403
 - Global middleware runs in registration order, including on 404 responses. Calling `next.run(c)` consumes the continuation. Return a response directly to skip subsequent middleware and the handler.
 - The [JSON helper](src/json.rt) encodes objects with string keys and values. It escapes quotes, backslashes, and control characters.
 
-See the [demo](src/main.rt) for a complete example.
+See the [demo](cli/src/main.rt) for a complete example.
 
 ## What the proofs cover
 
@@ -90,4 +90,4 @@ python3 bench/report.py > bench/comparison.md
 
 The [runner](bench/run.py) defaults to CPU 5 for each server and CPUs 8–13 for the Go client. Adjust with `--cpu` and `--clients-cpu`. Use `--out /tmp/akashi.json` to keep the checked-in HTTP results. The default comparison uses a single worker and rotates server order.
 
-Each workload mixes static hits, parameters, wildcard paths, and misses. The client checks every status and response body. The HTTP timings include client parsing and runtime overhead. Hono can collect multiple matches for middleware. Axum uses a fallback service for overlapping wildcards. The separate [scaling test](src/scale.rt) compares Akashi's two lookup algorithms on fixed paths, checking every registered key before timing a repeated 128-request mix.
+Each workload mixes static hits, parameters, wildcard paths, and misses. The client checks every status and response body. The HTTP timings include client parsing and runtime overhead. Hono can collect multiple matches for middleware. Axum uses a fallback service for overlapping wildcards. The separate [scaling test](cli/src/scale.rt) compares Akashi's two lookup algorithms on fixed paths, checking every registered key before timing a repeated 128-request mix.

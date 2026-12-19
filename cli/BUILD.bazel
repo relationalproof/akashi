@@ -1,0 +1,8 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "akashi_cli",
+    o3 = True,
+    const_eval = True,
+    deps = ["//:akashi", "@rattle//library/std"],
+)

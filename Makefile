@@ -6,10 +6,10 @@ export BAZEL GO CARGO
 .PHONY: build run test mutations check bench
 
 build:
-	$(BAZEL) build //:akashi
+	$(BAZEL) build //cli:akashi_cli
 
 run: build
-	bazel-bin/akashi
+	bazel-bin/cli/akashi_cli
 
 test:
 	$(BAZEL) test //:akashi_test --test_output=errors
@@ -37,4 +37,4 @@ axum:
 
 .PHONY: verify
 verify: check mutations
-	@for n in 10 100 1000 10000; do bazel-bin/akashi scale $$n >/dev/null || exit 1; done
+	@for n in 10 100 1000 10000; do bazel-bin/cli/akashi_cli scale $$n >/dev/null || exit 1; done

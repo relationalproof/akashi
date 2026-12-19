@@ -13,7 +13,7 @@ report = {}
 for n in (10, 100, 1000, 10000):
     trials = []
     for _ in range(args.rounds):
-        line = subprocess.check_output(["taskset", "-c", args.cpu, "bazel-bin/akashi", "scale", str(n)])
+        line = subprocess.check_output(["taskset", "-c", args.cpu, "bazel-bin/cli/akashi_cli", "scale", str(n)])
         build, linear, radix, checksum = map(int, line.split())
         expected = sum((j * 7919) % n + 1 for j in range(128) if j % 4 != 3)
         if checksum != expected:
