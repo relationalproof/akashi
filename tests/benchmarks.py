@@ -42,6 +42,8 @@ import scheduling_probe
 import direct_output
 import direct_report
 import paced
+import saturation
+import saturation_report
 import paced_workers
 import repoll
 from paced_report import render as render_paced
@@ -779,6 +781,65 @@ class Balance(unittest.TestCase):
                               [(r, a) for r in (1, 2) for a in balance.BUILDS] * 3)
         with self.assertRaises(ValueError):
             list(balance.schedule(6, [1, 2]))
+
+
+class Saturation(unittest.TestCase):
+    def test_balanced_positions_and_reversed_replay(self):
+        trials = saturation.schedule()
+        self.assertEqual(len(trials), 186)
+        self.assertEqual(saturation.schedule(True), trials[::-1])
+        for rates, apps in saturation.BANDS:
+            for rate in rates:
+                group = [(number, app) for number, r, app in trials if rate == r]
+                for i in range(len(apps)):
+                    self.assertCountEqual([app for n, app in group if n == i + 1], apps)
+                    self.assertCountEqual([app for _, app in group[i::len(apps)]], apps)
+
+    @staticmethod
+    def trial(half, end):
+        snapshots = [dict(queued=n, unreleased=0, in_flight=0) for n in (half // 2, half, (half + end) // 2, end)]
+        return dict(count=10000, past_end=end, backlog=snapshots)
+
+    def test_thresholds_and_catchup(self):
+        for half, end, expected in [(0, 500, False), (251, 501, False), (250, 501, True),
+                                    (1000, 600, False), (5000, 10000, True)]:
+            with self.subTest(half=half, end=end):
+                row = self.trial(half, end)
+                saturation_report.check_backlog(row, 256)
+                self.assertEqual(saturation.overloaded(row), expected)
+                self.assertEqual(saturation_report.progress(row), (5000 - end + half) / 5000)
+        groups = {(10000, "A"): [self.trial(0, 800), self.trial(0, 200)]}
+        self.assertEqual(saturation_report.first_majority(groups, "A"), "None")
+        groups[30000, "A"] = [self.trial(0, 800)]
+        self.assertEqual(saturation_report.first_majority(groups, "A"), "30,000")
+
+    def test_impossible_queue_history(self):
+        for field, value in [("unreleased", -1), ("queued", 2501), ("unreleased", 2501),
+                             ("in_flight", 257), ("queued", 1.0), ("other", 0)]:
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                row = self.trial(0, 0)
+                row["backlog"][1][field] = value
+                saturation_report.check_backlog(row, 256)
+        row = self.trial(100, 120)
+        row["past_end"] += 1
+        with self.assertRaisesRegex(ValueError, "drain"):
+            saturation_report.check_backlog(row, 256)
+        row["backlog"].pop()
+        with self.assertRaisesRegex(ValueError, "four"):
+            saturation_report.check_backlog(row, 256)
+
+    def test_shared_l3_and_whole_cases(self):
+        data = json.loads((BENCH / "paced/servers.json").read_text())
+        opts = dict(data["options"], reverse=False, rates=saturation.RATES, pacer_cpu=8)
+        cores = data["cores"]
+        saturation.validate(opts, cores)
+        for changes in [dict(clients=255), dict(measure_ms=99), dict(warm_ms=301),
+                        dict(pacer_cpu=14), dict(pacer_cpu=None), dict(rates=[10000])]:
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                saturation.validate({**opts, **changes}, cores)
+        cores["8"]["l3"] = "8-11"
+        with self.assertRaisesRegex(ValueError, "share L3"):
+            saturation.validate(opts, cores)
 
 
 class Paced(unittest.TestCase):
