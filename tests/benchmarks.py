@@ -42,6 +42,42 @@ class Allocations(unittest.TestCase):
                     self.assertGreater(min(sizes), 0)
                     self.assertEqual(sum(sizes), row["requested_bytes"])
 
+    def test_json_stack_and_field(self):
+        def read(name):
+            return json.loads((BENCH / "json-stack" / name).read_text())
+
+        stack = read("heap.json")
+        first = read("field-precheck-heap.json")
+        field = read("field-heap.json")
+        for heap, codec in [(stack, read("codec.json")), (first, read("field-precheck.json")),
+                            (field, read("field-codec.json"))]:
+            for report in (heap, codec):
+                self.assertFalse(report["modified"])
+                self.assertEqual(report["baseline"], heap["baseline"])
+                self.assertEqual(report["current"], heap["current"])
+                self.assertEqual(report.get("field", False), heap is not stack)
+            if heap is not stack:
+                self.assertEqual(heap["current"], heap["baseline"])
+            for records in heap["results"].values():
+                self.assertEqual([r["body_bytes"] for r in records],
+                                 [r["body_bytes"] for r in codec["results"]])
+                for row in records:
+                    self.assertEqual(sum(row["allocations"] + row["resizes"]), row["requested_bytes"])
+
+        self.assertEqual(stack["results"]["current"], first["results"]["baseline"])
+        for label in ("baseline", "current"):
+            self.assertEqual(first["results"][label], field["results"][label][:3])
+        for report, removed in [(stack, 8), (first, 224)]:
+            for old, new in zip(report["results"]["baseline"], report["results"]["current"]):
+                sizes = old["allocations"].copy()
+                sizes.remove(removed)
+                self.assertEqual(sizes, new["allocations"])
+                self.assertEqual(old["resizes"], new["resizes"])
+        self.assertEqual(field["results"]["baseline"][-1]["requested_bytes"], 946)
+        selected = field["results"]["current"]
+        self.assertEqual([row["allocations"] for row in selected], [[18], [448, 397], [1037], [18]])
+        self.assertEqual([row["resizes"] for row in selected], [[], [794], [], []])
+
     def test_bad_calibration_or_sample(self):
         for broken in (self.trace.replace("resize 101", "resize 102"),
                        self.trace.replace("marker 0", "marker 1", 1),
@@ -199,6 +235,15 @@ class JsonProfiles(unittest.TestCase):
                 rows.extend(paired_rows(data))
             self.assertIn("\n".join(rows), report)
 
+    def test_json_stack_tables(self):
+        folder = BENCH / "json-stack"
+        report = (folder / "README.md").read_text()
+        for names in (("codec", "profile"), ("field-precheck",), ("field-codec",)):
+            rows = []
+            for name in names:
+                rows.extend(paired_rows(json.loads((folder / f"{name}.json").read_text())))
+            self.assertIn("\n".join(rows), report)
+
     def test_variant_pairing(self):
         data = json.loads((BENCH / "epoll/rotation.json").read_text())
         self.assertEqual(len(list(paired_rows(data))), 12)
@@ -230,7 +275,7 @@ class JsonProfiles(unittest.TestCase):
                          "tail/poll-experiment.json", "tail/syntax-only.json", "tail/plain-profile.json",
                          "tail/reserved-profile.json", "epoll/ohkami-before.json", "epoll/clock.json",
                          "epoll/edge.json", "epoll/rotation.json", "epoll/ohkami-edge.json",
-                         "epoll/ohkami-clock.json", "epoll/repeat.json"):
+                         "epoll/ohkami-clock.json", "epoll/repeat.json", "json-stack/profile.json"):
             data = json.loads((BENCH / filename).read_text())
             variants = [v.split("=", 1)[0] for v in data["options"].get("variant", [])]
             self.assertEqual(len(list(paired_rows(data))), 4 * (1 + len(variants)))
@@ -253,11 +298,15 @@ class JsonProfiles(unittest.TestCase):
 
     def test_codec_accounting(self):
         for filename in ("codec-wall.json", "codec.json", "tail/codec.json", "tail/plain-codec.json",
-                         "tail/reserved-codec.json"):
+                         "tail/reserved-codec.json", "json-stack/codec.json",
+                         "json-stack/field-precheck.json", "json-stack/field-codec.json"):
             data = json.loads((BENCH / filename).read_text())
+            sizes = [17, 460, 1036]
+            if filename == "json-stack/field-codec.json":
+                sizes.append(87)
             if filename != "codec-wall.json":
-                self.assertEqual(len(list(paired_rows(data))), 3)
-            self.assertEqual([r["body_bytes"] for r in data["results"]], [17, 460, 1036])
+                self.assertEqual(len(list(paired_rows(data))), len(sizes))
+            self.assertEqual([r["body_bytes"] for r in data["results"]], sizes)
             for result in data["results"]:
                 self.assertEqual(result["step"], result["head_bytes"] + result["body_bytes"])
                 for label in ("baseline", "current"):

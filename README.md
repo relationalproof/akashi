@@ -156,8 +156,9 @@ Implement [`JsonEndpoint`](src/validation.rt) to define the fields, decode an ob
 
 The validator rejects duplicate declared fields and allows extra fields. Decode errors also return 400. To choose the response yourself, call `c.validated::<CreatePost>()` in a regular handler.
 
-- `akashi::valid_json(bytes)` checks UTF-8 and runs the [syntax recognizer](src/grammar.rt). The recognizer keeps a stack of expected closing delimiters and consumes each token as it arrives.
+- `akashi::valid_json(bytes)` checks UTF-8 and runs the [syntax recognizer](src/grammar.rt). The recognizer uses a fixed 64-byte array for closing delimiters and consumes each token as it arrives.
 - [`c.body_json()`](src/body.rt) parses the body on demand, regardless of the media type. It returns `Result<Json<'a>, &'static str>` tied to the request body and accepts up to 64 nested containers. The decoder builds values during the syntax scan and discards partial results on error. UTF-8 checks, escape decoding, and number validation can revisit individual tokens. `Json::Number` retains the exact number text. Object entries retain their original order, including duplicates. `document.get("title")` returns the first match.
+- [`c.json_field("title")`](src/body.rt) returns `Result<Option<Json<'a>>, &'static str>`. It builds only the first matching top-level value, comparing decoded keys just like `document.get("title")`. An explicit `null` gives `Ok(Some(Json::Null))`. A missing field or non-object root gives `Ok(None)`. Invalid JSON or UTF-8 anywhere in the body gives `Err`, even after a match. Each call scans the whole body, so use `body_json()` once for multiple fields. Use `post_json` for schema checks and duplicate field rejection.
 - Plain keys, strings, and number literals borrow their bytes from the input. Escaped strings reserve up to the byte length between the quotes. The decoded text may be shorter, especially for Unicode escapes. Arrays and objects still allocate their containers. Call `document.into_owned()` to retain a `Json<'static>` after the request ends. A typed handler can also copy a single field, as the demo does for its title.
 - **Migration from poc.3** — The payloads of `Json::String`, `Json::Number`, and object keys now use `Cow<'a, str>`. Use `Json::String(text.into())` to construct a string value. Use `text.as_ref()` to access the text after pattern matching. The `get` and `as_str` helpers are unchanged.
 - Create a [response](src/response.rt) with `c.text(...)`, `c.json(...)`, or `Response::new(status, body)`. Existing callers that construct `Response` with a struct literal must switch to a constructor because the header list is private.
@@ -191,7 +192,7 @@ A wildcard can match zero or more segments. The exporter records these routes in
 
 The [partition proof](proofs/Lib.antt) shows that every matching prefix agrees with the request at each constrained bit. Short prefixes stay in both branches. The router falls back to a linear scan for small leaves, excessive duplication, indistinguishable prefixes, or exhausted depth. The default depth limit is 64.
 
-Rattle checks the total functions and their [loop invariants](proofs/Invariants.antt) under its toolchain and resource assumptions. The specifications describe a subset of HTTP/1.1. The JSON proof covers the Boolean syntax result. Tests compare the decoded tree against a separate recursive parser that shares the escape decoder. Pattern registration, ID assignment, named capture access, query decoding, UTF-8 validation, token spans, building the complete JSON tree, field validation, OpenAPI generation, middleware, response encoding, socket I/O, and scheduling rely on tests for functional correctness.
+Rattle checks the total functions and their [loop invariants](proofs/Invariants.antt) under its toolchain and resource assumptions. The specifications describe a subset of HTTP/1.1. The JSON proof covers the Boolean syntax result. The loop invariant relates the active prefix of the fixed array to the list of delimiters in the grammar and bounds its depth by 64. Tests compare both the decoded tree and single-field lookups against a separate recursive parser that shares the escape decoder. Pattern registration, ID assignment, named capture access, query decoding, UTF-8 validation, token spans, building the complete JSON tree, field validation, OpenAPI generation, middleware, response encoding, socket I/O, and scheduling rely on tests for functional correctness.
 
 ## Scope
 
@@ -274,6 +275,8 @@ python3 bench/posts_report.py /tmp/posts.json --summary
 ```
 
 ### Profiling Akashi
+
+The [JSON allocation report](bench/json-stack/README.md) compares the fixed stack with poc.6 and measures `json_field` separately. A nested echo request went from six heap allocations to one with single-field lookup. Median paired CPU time fell 28.9% for that input and rose 27.2% for a 1 KiB title with no siblings. The shared-host HTTP run with the fixed stack showed 2.1% lower throughput and 7.4% higher p99. The six-server comparison above still uses the full typed decoder.
 
 The [epoll experiments](bench/epoll/README.md) compare four builds across two 12-round rotations. Akashi now shares a clock reading across each batch of active connections. Against Ohkami, the new build recorded lower p99 in five of ten pairs. The six-server table above predates this runtime change.
 
