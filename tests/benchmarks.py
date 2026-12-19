@@ -29,6 +29,7 @@ import pipeline_report
 import read_budget
 import read_budget_build
 import read_budget_report
+import read_cycles
 import depth
 import paced
 import paced_workers
@@ -56,6 +57,35 @@ class AdaptiveReads(unittest.TestCase):
 
     def load(self, name):
         return json.loads((self.folder / f"{name}.json").read_text())
+
+    def test_saved_experiments(self):
+        fixed, events, mixed = self.load("timing"), self.load("io"), self.load("cycles")
+        text = (self.folder / "README.md").read_text()
+        self.assertTrue(fixed["adaptive"])
+        self.assertIn(read_budget_report.render(fixed, events), text)
+        self.assertIn(read_cycles.render(mixed), text)
+        self.assertEqual(mixed["groups"], fixed["groups"])
+        self.assertEqual(mixed["cores"], fixed["cores"])
+        for app in read_budget_build.ADAPTIVE:
+            self.assertEqual(fixed["sha256"][app], mixed["sha256"][app])
+        parity = self.load("parity")
+        self.assertEqual(parity["sha256"]["Akashi"], fixed["sha256"]["adaptive"])
+        reference = json.loads((BENCH / "depth/parity.json").read_text())
+        for field in ("matches", "inputs_sha256"):
+            self.assertEqual(parity[field], reference[field])
+
+    def test_incomplete_cycle_or_missing_latency(self):
+        for edit in (lambda r: r.update(count=r["count"] + 1),
+                     lambda r: r["step_p99_ns"].pop(),
+                     lambda r: r["widths"].reverse(),
+                     lambda r: r.update(outside_seconds=0)):
+            mixed = self.load("cycles")
+            edit(mixed["trials"][0])
+            with self.assertRaisesRegex(ValueError, "cycle measurements"):
+                read_cycles.render(mixed)
+        mixed["trials"].reverse()
+        with self.assertRaisesRegex(ValueError, "cycle order"):
+            read_cycles.render(mixed)
 
     def test_requested_and_received_bytes(self):
         prefix = 'read(8<TCP:[127.0.0.1:55000->127.0.0.1:42000]>, '
