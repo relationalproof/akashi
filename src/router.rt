@@ -8,7 +8,7 @@ pub enum Kind {
 }
 
 // Literal prefix (without the /:id or /* suffix), match kind, handler ID.
-pub type Route = (&'static [u8], Kind, usize);
+pub type Route<'p> = (&'p [u8], Kind, usize);
 
 #[total]
 fn segment(bytes: &[u8]) -> bool
@@ -57,7 +57,7 @@ fn matches(path: &[u8], prefix: &[u8], kind: Kind) -> bool
 
 // The capture borrows the request. Exact and bare wildcard hits give an empty slice.
 #[total]
-pub fn lookup<'a>(routes: &[Route], path: &'a [u8]) -> Option<(usize, &'a [u8])>
+pub fn lookup<'a>(routes: &[Route<'_>], path: &'a [u8]) -> Option<(usize, &'a [u8])>
     ensures priority {
         (elim result [ None ↦ None | Some hit ↦ Some (hit.0, hit.1.now) ])
             ≡ specs.first path.now routes.now
@@ -72,4 +72,30 @@ pub fn lookup<'a>(routes: &[Route], path: &'a [u8]) -> Option<(usize, &'a [u8])>
         }
     }
     None
+}
+
+// Binary radix decision. Missing bytes go left. A prefix too short to
+// constrain this bit must remain a candidate on both branches.
+#[total]
+fn right(bytes: &[u8], i: usize, mask: u8) -> bool
+    ensures { result ≡ specs.right bytes.now i mask }
+{
+    if i < bytes.len() {
+        return bytes[i] & mask != 0;
+    }
+    false
+}
+
+#[total]
+pub fn partition<'p>(routes: &[Route<'p>], i: usize, mask: u8, side: bool) -> Vec<Route<'p>>
+    ensures { result ≡ specs.select routes.now i mask side }
+{
+    let mut out = Vec::new();
+    for route in routes {
+        let prefix = route.0;
+        if i >= prefix.len() || right(prefix, i, mask) == side {
+            out.push(*route);
+        }
+    }
+    out
 }

@@ -1,1 +1,28 @@
-pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+from Rattle.core.specs.Lemmas.Auto use auto, with_elements
+from Rattle.core.specs.Lemmas.Traits.CmpLists use same_if_list_eq
+from Rattle.core.specs.Sequences.Search use starts_with
+from RattleGenerated.Prelude use
+    Bool, List, [], eqb, false, length, take, true, ℕ, ◌∷◌, ◌≡◌, ◌<◌, ◌≤◌, ◌⊎◌, inl, inr
+from Rattle.akashi.specs use first, select, keep, right, Route, matches
+from native.List use get_or-take, length-take
+from std.List use append-nil, append_assoc
+from std.Path use refl
+
+-- Every matching prefix agrees with the path on each constrained bit.
+pub retains : (p b : List ℕ) (i m : ℕ) → starts_with eqb p b ≡ true
+    → keep b i m (right p i m) ≡ true
+retains p b i m hit =
+    let same : b ≡ take (length b) p =
+          same_if_list_eq eqb _ _ hit (λ x y h. grind) in
+    let cases : (i < length b) ⊎ (length b ≤ i) = omega in
+    elim cases [
+    | inl inside ↦ grind (get_or-take (length b) p i 0 inside, length-take (length b) p)
+    | inr outside ↦ grind
+    ]
+
+pub selection : (rs : List Route) (p : List ℕ) (i m : ℕ)
+    → first p (select rs i m (right p i m)) ≡ first p rs
+selection [] _ _ _ = refl
+selection (r ∷ rs) p i m = grind (selection rs p i m, retains p r.0.now i m)
+
+pub ruleset default_tactic = (auto, with_elements, append-nil, append_assoc)

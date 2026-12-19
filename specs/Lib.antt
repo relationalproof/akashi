@@ -1,3 +1,5 @@
+from RattleGenerated.Prelude use bit_and, not, ◌||◌
+from native.List use get_or
 from RattleGenerated.Prelude use
     Bool, List, None, Option, Some, [], cond, drop, eqb, false, length, ltb, true, ℕ, ◌&&◌, ◌∷◌, ◌+◌
 from Rattle.core.specs.Sequences.Search use starts_with
@@ -29,3 +31,15 @@ abbrev pub first : List ℕ → List Route → Option (ℕ × List ℕ)
 first path [] = None
 first path (r ∷ rs) =
     cond (matches path r.0.now r.1) (Some (r.2, capture path (length r.0.now))) (first path rs)
+
+
+abbrev pub right : List ℕ → ℕ → ℕ → Bool
+right bytes i mask = ltb i (length bytes) && not (eqb (bit_and (get_or bytes i 0) mask) 0)
+
+abbrev pub keep : List ℕ → ℕ → ℕ → Bool → Bool
+keep bytes i mask side = not (ltb i (length bytes)) || cond side (right bytes i mask) (not (right bytes i mask))
+
+abbrev pub select : List Route → ℕ → ℕ → Bool → List Route
+select [] _ _ _ = []
+select (r ∷ rest) i mask side =
+    cond (keep r.0.now i mask side) (r ∷ select rest i mask side) (select rest i mask side)

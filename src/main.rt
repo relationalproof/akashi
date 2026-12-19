@@ -7,7 +7,7 @@ use router::{Kind, Route, lookup};
 use std::io;
 use std::time::Instant;
 
-static ROUTES: [Route; 5] = [
+static ROUTES: [Route<'static>; 5] = [
     (b"/", Kind::Exact, 1),
     (b"/health", Kind::Exact, 2),
     (b"/users/me", Kind::Exact, 3),
@@ -15,7 +15,7 @@ static ROUTES: [Route; 5] = [
     (b"/users", Kind::Wildcard, 5),
 ];
 
-static DISJOINT: [Route; 5] = [
+static DISJOINT: [Route<'static>; 5] = [
     (b"/", Kind::Exact, 1),
     (b"/health", Kind::Exact, 2),
     (b"/me", Kind::Exact, 3),
@@ -88,4 +88,18 @@ fn parameter_boundaries() {
     assert_eq!(lookup(&ROUTES, b"/users/"), Some((5, &b""[..])));
     assert_eq!(lookup(&DISJOINT, b"/users/"), None);
     assert_eq!(lookup(&DISJOINT, b"/users/42/"), None);
+}
+
+#[test]
+fn stable_partition() {
+    let table: [Route; 4] = [
+        (b"/a", Kind::Param, 1),
+        (b"", Kind::Wildcard, 2),
+        (b"/b", Kind::Exact, 3),
+        (b"/a", Kind::Exact, 4),
+    ];
+    let left = router::partition(&table, 1, 1, false);
+    let right = router::partition(&table, 1, 1, true);
+    assert_eq!((left.len(), left[0].2, left[1].2), (2, 2, 3));
+    assert_eq!((right.len(), right[0].2, right[1].2, right[2].2), (3, 1, 2, 4));
 }
