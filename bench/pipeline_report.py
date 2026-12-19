@@ -12,6 +12,23 @@ from pipeline_io import READ, WRITE
 from placement import cpu_list
 
 
+def validate_calls(counts):
+    calls = counts["calls"]
+    if (set(calls)-set(READ+WRITE) or not set(calls).intersection(READ)
+            or not set(calls).intersection(WRITE) or counts["retries"] < 0
+            or min(*calls.values(), counts["read_bytes"], counts["written_bytes"]) <= 0):
+        raise ValueError("invalid socket calls")
+
+
+def validate_trial(r, clients, measure_ms):
+    if (not 0 < r["min_batches"] * clients <= r["batches"] <= r["max_batches"] * clients
+            or r["count"] != r["batches"] * r["depth"] or r["count"] % 4
+            or r["elapsed_ns"] < measure_ms * 10**6 or r["cpu_ns"] <= 0
+            or not 0 < r["batch_p50_ns"] <= r["batch_p99_ns"] <= r["elapsed_ns"]
+            or not isfinite(r["load1"]) or r["load1"] < 0):
+        raise ValueError("invalid pipeline measurements")
+
+
 def validate(data, trace):
     opts, probes, rows = data["options"], data["probes"], data["trials"]
     flush = opts.get("flush", False)
@@ -34,11 +51,7 @@ def validate(data, trace):
         if set(trace["servers"][app]) != expected:
             raise ValueError("unexpected socket traces")
         for counts in trace["servers"][app].values():
-            calls = counts["calls"]
-            if (set(calls)-set(READ+WRITE) or not set(calls).intersection(READ)
-                    or not set(calls).intersection(WRITE) or counts["retries"] < 0
-                    or min(*calls.values(), counts["read_bytes"], counts["written_bytes"]) <= 0):
-                raise ValueError("invalid socket calls")
+            validate_calls(counts)
     if trace["requests"] <= 0 or any(trace["requests"] % d for d in DEPTHS):
         raise ValueError("incomplete socket batch")
     if [(r["round"], r["depth"], r["app"]) for r in rows] != list(schedule(probes, flush)):
@@ -49,12 +62,7 @@ def validate(data, trace):
         raise ValueError("invalid trial configuration")
     groups = defaultdict(list)
     for r in rows:
-        if (not 0 < r["min_batches"] * clients <= r["batches"] <= r["max_batches"] * clients
-                or r["count"] != r["batches"] * r["depth"] or r["count"] % 4
-                or r["elapsed_ns"] < opts["measure_ms"] * 10**6 or r["cpu_ns"] <= 0
-                or not 0 < r["batch_p50_ns"] <= r["batch_p99_ns"] <= r["elapsed_ns"]
-                or not isfinite(r["load1"]) or r["load1"] < 0):
-            raise ValueError("invalid pipeline measurements")
+        validate_trial(r, clients, opts["measure_ms"])
         groups[r["depth"], r["app"]].append(r)
     return groups
 
