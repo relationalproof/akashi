@@ -107,6 +107,7 @@ rason-server:
 
 rason-check: build rason-server
 	$(BAZEL) test //adapters/rason:akashi_rason_test --test_output=errors
+	python3 -B tests/rason_server.py
 	python3 -B bench/depth.py bazel-bin/examples/rason/rason_server
 
 .PHONY: placement
