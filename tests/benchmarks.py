@@ -137,6 +137,36 @@ class DirectOutput(unittest.TestCase):
             direct_report.cpu(cpu)
 
 
+class Backfill(unittest.TestCase):
+    folder = BENCH / "backfill"
+
+    def load(self, name):
+        return json.loads((self.folder / f"{name}.json").read_text())
+
+    def test_warmed_sends_include_body_shifts(self):
+        data = self.load("heap")
+        self.assertEqual(data["baseline"], direct_output.TWO_PASS)
+        self.assertEqual(data["after_send"], [dict(allocations=0, resizes=0)] * 18)
+        self.assertEqual(data["results"]["two-pass"], data["results"]["single-pass"])
+        self.assertEqual([r["requested_bytes"] for r in data["results"]["single-pass"]],
+                         [0, 56, 0, 0, 189, 2889])
+        direct_report.heap(data, backfill=True)
+        data["after_send"].pop()
+        with self.assertRaisesRegex(ValueError, "incomplete heap trace"):
+            direct_report.heap(data, backfill=True)
+
+    def test_replay_checks_inputs_and_binaries(self):
+        first, second = self.load("cpu"), self.load("replay")
+        direct_report.replay(first, second)
+        with self.assertRaisesRegex(ValueError, "different CPU"):
+            direct_report.replay(first, first)
+        with self.assertRaisesRegex(ValueError, "identical probes"):
+            direct_report.replay(first, dict(second, sha256={}))
+        second["results"][-1]["cases"].pop()
+        with self.assertRaisesRegex(ValueError, "workload"):
+            direct_report.replay(first, second)
+
+
 class ResponseEncoding(unittest.TestCase):
     folder = BENCH / "response"
 

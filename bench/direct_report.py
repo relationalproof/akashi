@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from cost_report import check_hashes
+from cross_report import render as peers
 from direct_output import backfill_cases
 from paired import compare
 from response_report import http
@@ -75,12 +76,45 @@ def cpu(data, backfill=False):
     return "\n".join(lines)
 
 
+def replay(first, second):
+    if (any(first[k] != second[k] for k in ("baseline", "revision", "sha256"))
+            or first["cpu"] == second["cpu"]):
+        raise ValueError("expected identical probes on a different CPU")
+    return cpu(second, backfill=True)
+
+
+def tables(folder, backfill=False):
+    def load(name):
+        return json.loads((folder / f"{name}.json").read_text())
+
+    memory, first, timing = load("heap"), load("cpu"), load("timing")
+    if memory["baseline"] != first["baseline"]:
+        raise ValueError("inconsistent baseline")
+    result = {"heap": heap(memory, backfill), "cpu": cpu(first, backfill)}
+    if backfill:
+        result["replay"] = replay(first, load("replay"))
+    result["timing"] = http(timing)
+    if backfill:
+        stock, wide, cross = load("private8"), load("borrowed16"), load("peers")
+        for key in ("inputs_sha256", "matches"):
+            if stock[key] != wide[key]:
+                raise ValueError("inconsistent equivalence checks")
+        hashes = timing["sha256"]
+        for policy, data in (("stock", stock), ("wide", wide)):
+            if data["sha256"] != {"baseline": hashes[policy+"-old"], "Akashi": hashes[policy+"-new"]}:
+                raise ValueError("unexpected server in equivalence check")
+        if (cross["sha256"]["Akashi"] != hashes["stock-new"]
+                or cross["sha256"]["Rust"] != hashes["Rust"] or cross["options"]["baseline"]):
+            raise ValueError("expected the same stock server and Rust client")
+        result["peers"] = peers(cross)
+    return result
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--backfill", action="store_true")
     args = parser.parse_args()
-    for name, render in (("heap", heap), ("cpu", cpu), ("timing", http)):
-        data = json.loads((args.folder / f"{name}.json").read_text())
-        print(render(data) if name == "timing" else render(data, backfill=args.backfill))
+    for table in tables(args.folder, args.backfill).values():
+        print(table)
         print()
