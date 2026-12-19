@@ -448,3 +448,27 @@ fn invalid_direct_header_recovers_with_one_owned_reply() {
     write_response(&mut expected, response, false).unwrap();
     assert_eq!(out, expected);
 }
+
+#[test]
+fn direct_json_length_boundaries_preserve_neighboring_frames() {
+    let mut actual = Vec::new();
+    let mut expected = Vec::new();
+    for boundary in [10usize, 100, 1000, 10000, 100000] {
+        // {"x":""} takes eight bytes. A newline adds one more byte when
+        // escaped, and a NUL adds five. Test keys as well as values.
+        let pad = "a".repeat(boundary - 10);
+        for extra in ["", "a", "aa", "\n", "\0", "雪😀"] {
+            let text = format!("{pad}{extra}");
+            for fields in [[("x", text.as_str())], [(text.as_str(), "x")]] {
+                let mut response = Response::new(200, crate::json::object(&fields));
+                response.is_json = true;
+                write_response(&mut expected, response, false).unwrap();
+                write_json(&mut actual, false, 200, &fields, None);
+                assert_eq!(actual, expected);
+            }
+        }
+    }
+    write_json(&mut actual, true, 201, &[], Some(("X-End", "yes")));
+    assert!(actual.starts_with(&expected));
+    assert_eq!(&actual[expected.len()..], b"HTTP/1.1 201 Created\r\nConnection: close\r\nX-End: yes\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n{}");
+}
