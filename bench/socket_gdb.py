@@ -84,7 +84,8 @@ def burst(sockets, case):
                 heap=[[op, size, count] for (op, size), count in sorted(heap.items())])
 
 
-SYSCALLS = {0: "read", 1: "write", 19: "readv", 20: "writev", 44: "sendto", 45: "recvfrom",
+SYSCALLS = {0: "read", 1: "write", 16: "ioctl", 43: "accept", 54: "setsockopt", 72: "fcntl",
+            288: "accept4", 19: "readv", 20: "writev", 44: "sendto", 45: "recvfrom",
             46: "sendmsg", 47: "recvmsg", 202: "futex", 228: "clock_gettime", 232: "epoll_wait",
             233: "epoll_ctl", 281: "epoll_pwait", 441: "epoll_pwait2"}
 POLLS = ("epoll_wait", "epoll_pwait", "epoll_pwait2")
@@ -104,8 +105,9 @@ while len(sockets) < cfg["clients"]:
     for sock in batch:
         sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         sock.setblocking(False)
-    for case in cfg["cases"]:
-        burst(batch, case)
+    if not cfg.get("cold"):
+        for case in cfg["cases"]:
+            burst(batch, case)
     sockets.extend(batch)
 run("delete breakpoints")
 run("catch syscall")

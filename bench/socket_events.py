@@ -11,10 +11,12 @@ from posts import COMMANDS, executables, workload
 from run import ROOT
 
 
-def probe(app, binary, clients, repeats):
+def probe(app, binary, clients, repeats, *, cold=False):
+    if cold and not 1 <= clients <= 64:
+        raise ValueError("cold probe must fit in one accept batch")
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
-        cfg = dict(app=app, clients=clients, repeats=repeats, cases=workload())
+        cfg = dict(app=app, cold=cold, clients=clients, repeats=repeats, cases=workload())
         (root / "config").write_text(json.dumps(cfg))
         subprocess.run(["gdb", "-nx", "-batch", "-iex", "set debuginfod enabled off",
                         "-iex", "set disable-randomization off", "-x", str(ROOT / "bench/socket_gdb.py"),
