@@ -66,6 +66,29 @@ class Balance(unittest.TestCase):
                 self.assertEqual(balance_report.distribution(owners, warm, 95, lengths, rotate),
                                  (requests, volume))
 
+    def test_paired_reports(self):
+        root = BENCH / "balance"
+        report = (root / "README.md").read_text()
+        fixed, rotating, parity = [json.loads((root / f"{p}.json").read_text())
+                                   for p in ("fixed", "rotating", "parity")]
+        old = json.loads((BENCH / "pacing/servers.json").read_text())
+        self.assertEqual(fixed["sha256"]["default"], old["sha256"]["Akashi"])
+        self.assertEqual(fixed["sha256"]["least"], parity["sha256"]["Akashi"])
+        self.assertEqual(fixed["sha256"], rotating["sha256"])
+        reference = json.loads((BENCH / "single/parity.json").read_text())
+        self.assertEqual(parity["matches"], reference["matches"])
+        self.assertEqual(parity["inputs_sha256"], reference["inputs_sha256"])
+        for data, rotate in ((fixed, False), (rotating, True)):
+            opts = data["options"]
+            self.assertEqual(opts["rates"], [30000, 90000])
+            self.assertEqual((opts["clients"], opts["warm_ms"], opts["measure_ms"]), (256, 300, 1000))
+            self.assertIs(opts["rotate_cases"], rotate)
+            self.assertIn(balance_report.render(data), report)
+        for field, value in (("owners", "4" * 256), ("tail_by_worker", [0]*4), ("worker_ns", [1]*3)):
+            bad = [{**fixed["trials"][0], field: value}, *fixed["trials"][1:]]
+            with self.assertRaises(ValueError):
+                balance_report.render(dict(fixed, trials=bad))
+
     def test_balance_order(self):
         trials = list(balance.schedule(12, [1, 2]))
         self.assertCountEqual([(rate, app) for _, rate, app in trials[::4]],

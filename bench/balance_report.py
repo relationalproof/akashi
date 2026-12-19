@@ -6,7 +6,7 @@ from pathlib import Path
 
 from balance import BUILDS, WORKERS, schedule, validate, workload
 from cost_report import check_hashes
-from paced_report import audit, audit_tail
+from paced_report import audit, audit_tail, breakdown
 from paired import compare
 
 
@@ -77,6 +77,13 @@ def render(data):
                           ("wire_p999_us", "From send p99.9 µs")]:
             values = [[r[key] for r in groups[rate, app]] for app in BUILDS]
             lines.append(compare(name, *values, opts["rounds"]))
+        lines.extend(breakdown(groups, rate, BUILDS))
+        lines.extend(["", "| Build | Past end | Equal connection counts |", "|---|---:|---:|"])
+        for name in BUILDS:
+            trials = groups[rate, name]
+            late = sum(r["past_end"] for r in trials) / sum(r["count"] for r in trials)
+            equal = sum(r["sockets"] * WORKERS == opts["clients"] for r in trials)
+            lines.append(f"| {name} | {late:.2%} | {equal}/{len(trials)} |")
     return "\n".join(lines)
 
 

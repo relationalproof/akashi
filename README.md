@@ -396,6 +396,10 @@ In [32 pairs on two CPU groups](bench/pacing/README.md), separating the pacing t
 
 With [fixed rates and four workers](bench/pacing/README.md#scheduled-load-with-multiple-workers), paired p99.9 fell 8.3% at 30,000 scheduled requests per second and 27.1% at 90,000 relative to one worker. Server CPU time per request rose 14.0% and 21.2%, respectively. These shared-host measurements include time queued before the socket write. Run `make paced-workers ARGS="--out /tmp/akashi-workers.json"` to repeat the worker comparison.
 
+### Connection distribution across workers
+
+An [experimental least-connections policy](bench/balance/README.md) distributed 256 sockets evenly across four workers in all 48 trials. The peak worker share of CPU time fell in 43 of 48 pairs. Scheduled p99.9 fell in 24 pairs and total CPU time per request fell in 20. At 90,000 scheduled requests per second, paired p99.9 fell 9.8% with a fixed payload per socket and rose 22.0% when each socket cycled through all four payloads. The default runtime keeps connections on the accepting worker.
+
 ### Profiling Akashi
 
 Akashi now trims optional whitespace during HTTP framing only when Host, Connection or Content-Length needs it. Every header still passes syntax validation. In [two comparisons with poc.11](bench/costs/README.md#deferring-whitespace-trimming), the new parser retired fewer user instructions in all 48 pairs. Median paired reductions were 2.7–2.8%. The p99.9 changes reversed direction between runs.
