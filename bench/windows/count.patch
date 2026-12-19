@@ -1,15 +1,18 @@
 --- a/src/http.rt
 +++ b/src/http.rt
-@@ -90,7 +90,7 @@
-     }
+@@ -91,6 +91,11 @@
 
      // The next call must retain bytes[used..] and append any new input.
--    pub fn consume(&mut self, service: &Service, bytes: &[u8], out: &mut Vec<u8>) -> io::Result<(usize, bool)> {
-+    pub fn consume(&mut self, service: &Service, bytes: &[u8], out: &mut Vec<u8>, requests: &mut usize) -> io::Result<(usize, bool)> {
+     pub fn consume(&mut self, service: &Service, bytes: &[u8], out: &mut Vec<u8>) -> io::Result<(usize, bool)> {
++        let mut requests = 0usize;
++        self.consume_counted(service, bytes, out, &mut requests)
++    }
++
++    pub fn consume_counted(&mut self, service: &Service, bytes: &[u8], out: &mut Vec<u8>, requests: &mut usize) -> io::Result<(usize, bool)> {
          let mut used = 0;
          while used < bytes.len() {
              let (response, next, close) = match self.dispatch(service, &bytes[used..], out) {
-@@ -98,6 +98,7 @@
+@@ -98,6 +103,7 @@
                  Err(reason) => return reject(out, reason, bytes.len()),
                  Ok(Some(done)) => done,
              };
@@ -48,7 +51,7 @@
              self.filled += n;
 -            let (used, close) = self.decoder.consume(service, &self.input[..self.filled], &mut self.output)?;
 +            let mut requests = 0usize;
-+            let (used, close) = self.decoder.consume(service, &self.input[..self.filled], &mut self.output, &mut requests)?;
++            let (used, close) = self.decoder.consume_counted(service, &self.input[..self.filled], &mut self.output, &mut requests)?;
 +            counts.incoming += n;
 +            counts.reads[requests] += 1;
              self.input.copy_within(used..self.filled, 0);
