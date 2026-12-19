@@ -1,0 +1,60 @@
+--- a/src/runtime.rt
++++ b/src/runtime.rt
+@@ -33,6 +33,7 @@
+     filled: usize,
+     output: Vec<u8>,
+     sent: usize,
++    bulk: bool,
+     closing: bool,
+     active: Instant,
+ }
+@@ -60,6 +61,7 @@
+             };
+             if n == 0 { return Ok(Activity::Close); }
+             activity = Activity::Progress;
++            self.bulk = n >= 4096;
+             self.filled += n;
+             let (used, close) = self.decoder.consume(service, &self.input[..self.filled], &mut self.output)?;
+             self.input.copy_within(used..self.filled, 0);
+@@ -167,9 +169,29 @@
+         if count == -4 { continue; }
+         if count < 0 { return Err(io::Error::from_raw_os_error(-count as i32)); }
+         let mut used = 0;
+-        for i in 0..count as usize {
+-            let p = i * EVENT + 4;
+-            let fd = u32::from_le_bytes([events[p], events[p + 1], events[p + 2], events[p + 3]]);
++        // Defer previously large readers once, within this returned batch.
++        // Do not reclassify the deferred events or wait again before serving them.
++        let mut later = [0u32; BATCH];
++        let mut pending = 0;
++        let mut i = 0;
++        let count = count as usize;
++        while i < count + pending {
++            let fd = if i < count {
++                let p = i * EVENT + 4;
++                let key = u32::from_le_bytes([events[p], events[p + 1], events[p + 2], events[p + 3]]);
++                if let Some(client) = &slots[key as usize] {
++                    if client.bulk && client.output.is_empty() {
++                        later[pending] = key;
++                        pending += 1;
++                        i += 1;
++                        continue;
++                    }
++                }
++                key
++            } else {
++                later[i - count]
++            };
++            i += 1;
+             if fd == server {
+                 for _ in 0..BATCH {
+                     let stream = match accept(&listener) {
+@@ -185,7 +207,7 @@
+                     }
+                     slots[key] = Some(Client {
+                         stream, decoder: http::Decoder::new(), input: vec![0; http::LIMIT], filled: 0, output: Vec::with_capacity(256),
+-                        sent: 0, closing: false, active: Instant::now(),
++                        sent: 0, bulk: false, closing: false, active: Instant::now(),
+                     });
+                 }
+                 continue;

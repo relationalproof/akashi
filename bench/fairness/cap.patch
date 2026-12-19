@@ -1,0 +1,11 @@
+--- a/src/runtime.rt
++++ b/src/runtime.rt
+@@ -52,7 +52,7 @@
+             if self.filled == self.input.len() {
+                 self.input.resize((self.filled + http::LIMIT).min(http::CAPACITY), 0);
+             }
+-            let end = self.input.len().min(self.filled + http::LIMIT);
++            let end = self.input.len().min(self.filled + 2048);
+             let n = match self.stream.read(&mut self.input[self.filled..end]) {
+                 Err(e) if e.kind() == io::ErrorKind::WouldBlock
+                     || e.kind() == io::ErrorKind::Interrupted => return Ok(Activity::Blocked),
