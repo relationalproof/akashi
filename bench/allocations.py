@@ -52,8 +52,8 @@ def parse(text):
     return cases
 
 
-def measure(folder, baseline):
-    exe = build(folder, baseline, Path("bench/codec.rt"), meter=Path("bench/allocations.rt"))
+def measure(folder, baseline, field=False):
+    exe = build(folder, baseline, Path("bench/codec.rt"), meter=Path("bench/allocations.rt"), field=field)
     command = ["gdb", "-nx", "-batch", "-iex", "set debuginfod enabled off",
                "-x", "bench/allocations.gdb", exe]
     return parse(subprocess.check_output(command, text=True, timeout=30))
@@ -62,15 +62,18 @@ def measure(folder, baseline):
 def main():
     os.chdir(ROOT)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--baseline", default="f2d39c3")
+    parser.add_argument("--baseline")
+    parser.add_argument("--field", action="store_true", help="compare JSON field lookup with full decoding at HEAD")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    if args.baseline is None:
+        args.baseline = "HEAD" if args.field else "f2d39c3"
     baseline = git("rev-parse", "--verify", "--end-of-options", args.baseline + "^{commit}")
     with tempfile.TemporaryDirectory(prefix="fragment_", dir=".") as temp:
         folder = Path(temp).relative_to(ROOT)
-        results = {name: measure(folder / name, revision)
+        results = {name: measure(folder / name, revision, field=args.field and name == "current")
                    for name, revision in (("baseline", baseline), ("current", None))}
-    report = dict(baseline=baseline, current=git("rev-parse", "HEAD"),
+    report = dict(baseline=baseline, field=args.field, current=git("rev-parse", "HEAD"),
                   modified=bool(git("status", "--porcelain", "--", "src", "proofs", "specs")),
                   results=results)
     output = json.dumps(report, indent=2)

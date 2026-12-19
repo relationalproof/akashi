@@ -1,0 +1,4 @@
+fn echo(c: &Context) -> Response {
+    let title = c.json_field("title").unwrap().unwrap();
+    c.json(&[("title", title.as_str().unwrap())])
+}

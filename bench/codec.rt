@@ -1,10 +1,7 @@
 // The response shape exercises the JSON reader, field lookup and output escaping.
 fn main() {
     let mut app = App::new();
-    app.post("/echo", |c| {
-        let doc = c.body_json().unwrap();
-        c.json(&[("title", doc.get("title").unwrap().as_str().unwrap())])
-    });
+    app.post("/echo", echo);
     let service = app.compile();
     for title in ["short".to_string(), "台灣\\\"\\n😀".repeat(32), "x".repeat(1024)] {
         let body = format!("{{\"title\":\"{}\"}}", title);

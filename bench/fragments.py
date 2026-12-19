@@ -28,7 +28,7 @@ def git(*args):
     return subprocess.check_output(["git", *args], text=True).strip()
 
 
-def build(folder, baseline, driver, *, meter=Path("bench/measure.rt")):
+def build(folder, baseline, driver, *, meter=Path("bench/measure.rt"), field=False):
     # Keep the decoder private by compiling the driver in a disposable crate.
     folder.mkdir()
     trees = ["src", "specs", "proofs"]
@@ -50,6 +50,8 @@ def build(folder, baseline, driver, *, meter=Path("bench/measure.rt")):
     with main.open("a") as src:
         src.write(ADAPTER if baseline == BASE else "\nuse http::Decoder;\n")
         src.write(meter.read_text())
+        if driver.name == "codec.rt":
+            src.write(Path("bench/field.rt" if field else "bench/echo.rt").read_text())
         src.write(driver.read_text())
     subprocess.run([BAZEL, "build", f"//{folder}:akashi"], check=True)
     return Path("bazel-bin") / folder / "akashi"
@@ -59,11 +61,16 @@ def main():
     os.chdir(ROOT)
     parser = argparse.ArgumentParser()
     parser.add_argument("--codec", action="store_true", help="measure JSON echo with complete requests")
+    parser.add_argument("--field", action="store_true", help="compare JSON field lookup with full decoding at HEAD")
     parser.add_argument("--baseline", help="local Git revision with a compatible decoder")
     parser.add_argument("--cpu", default="5")
     parser.add_argument("--rounds", type=int, default=6)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    if args.field:
+        args.codec = True
+        args.baseline = args.baseline or "HEAD"
+        args.out = args.out or Path("bench/field.json")
     workload = "codec" if args.codec else "fragments"
     driver = Path(f"bench/{workload}.rt")
     if args.baseline is None:
@@ -77,7 +84,7 @@ def main():
     results = {}
     with tempfile.TemporaryDirectory(prefix="fragment_", dir=".") as temp:
         folder = Path(temp).relative_to(ROOT)
-        commands = [(label, build(folder / label, baseline, driver)), ("current", build(folder / "current", None, driver))]
+        commands = [(label, build(folder / label, baseline, driver)), ("current", build(folder / "current", None, driver, field=args.field))]
         for i in range(args.rounds):
             for key, exe in commands:
                 output = subprocess.check_output(["taskset", "-c", args.cpu, exe], text=True, timeout=30)
@@ -100,7 +107,7 @@ def main():
         print(head, body, step, medians, cpu_medians)
         rows.append(dict(head_bytes=head, body_bytes=body, step=step, median_ns=medians, median_cpu_ns=cpu_medians, trials=trials))
     dirty = bool(git("status", "--porcelain", "--", "src", "proofs", "specs"))
-    report = dict(workload=workload, current=git("rev-parse", "HEAD"), modified=dirty,
+    report = dict(workload=workload, field=args.field, current=git("rev-parse", "HEAD"), modified=dirty,
                   cpu=args.cpu, rounds=args.rounds, results=rows)
     report[label] = baseline
     args.out.write_text(json.dumps(report, indent=2) + "\n")

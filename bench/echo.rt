@@ -1,0 +1,4 @@
+fn echo(c: &Context) -> Response {
+    let doc = c.body_json().unwrap();
+    c.json(&[("title", doc.get("title").unwrap().as_str().unwrap())])
+}
