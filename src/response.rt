@@ -4,7 +4,14 @@ pub struct Response {
     pub status: u16,
     pub is_json: bool,
     pub body: String,
-    fields: Vec<(String, String)>,
+    fields: Fields,
+}
+
+// Most responses have zero or one custom header. Keep that case inline
+// while still exposing an ordered slice for repeated response fields.
+enum Fields {
+    Inline(Option<(String, String)>),
+    Many(Vec<(String, String)>),
 }
 
 fn token(name: &str) -> bool {
@@ -26,15 +33,37 @@ fn check(name: &str, value: &str) -> Result<(), &'static str> {
 
 impl Response {
     pub fn new(status: u16, body: String) -> Self {
-        Self { status, body, is_json: false, fields: Vec::new() }
+        Self { status, body, is_json: false, fields: Fields::Inline(None) }
     }
 
     pub fn headers(&self) -> &[(String, String)] {
-        &self.fields
+        match &self.fields {
+            Fields::Inline(one) => one.as_slice(),
+            Fields::Many(fields) => fields.as_slice(),
+        }
+    }
+
+    fn insert(&mut self, name: &str, value: &str, replace: bool) {
+        let entry = (name.to_string(), value.to_string());
+        match &mut self.fields {
+            Fields::Inline(one) => {
+                if let Some(first) = one.take() {
+                    if !replace || !first.0.eq_ignore_ascii_case(name) {
+                        self.fields = Fields::Many(vec![first, entry]);
+                        return;
+                    }
+                }
+                *one = Some(entry);
+            }
+            Fields::Many(fields) => {
+                if replace { fields.retain(|field| !field.0.eq_ignore_ascii_case(name)); }
+                fields.push(entry);
+            }
+        }
     }
 
     pub fn header(&self, key: &str) -> Option<&str> {
-        for (name, value) in &self.fields {
+        for (name, value) in self.headers() {
             if name.eq_ignore_ascii_case(key) { return Some(value.as_str()); }
         }
         None
@@ -42,8 +71,7 @@ impl Response {
 
     pub fn set_header(&mut self, name: &str, value: &str) -> Result<(), &'static str> {
         check(name, value)?;
-        self.fields.retain(|field| !field.0.eq_ignore_ascii_case(name));
-        self.fields.push((name.to_string(), value.to_string()));
+        self.insert(name, value, true);
         Ok(())
     }
 
@@ -52,7 +80,7 @@ impl Response {
         if name.eq_ignore_ascii_case("content-type") && self.header(name).is_some() {
             return Err("duplicate content type");
         }
-        self.fields.push((name.to_string(), value.to_string()));
+        self.insert(name, value, false);
         Ok(())
     }
 
@@ -115,4 +143,23 @@ fn redirect_location_validation() {
     let r = app.compile().dispatch("/");
     assert_eq!(r.status, 302);
     assert_eq!(r.header("location"), Some("/target"));
+}
+
+#[test]
+fn ordered_response_fields() {
+    let mut r = Response::new(201, String::new());
+    assert!(r.headers().is_empty());
+    r.set_header("X-One", "old").unwrap();
+    assert!(r.set_header("x-one", "bad\nvalue").is_err());
+    assert_eq!(r.header("X-ONE"), Some("old"));
+    r.set_header("x-one", "new").unwrap();
+    assert_eq!(r.headers().len(), 1);
+    assert_eq!(r.headers()[0].0, "x-one");
+    r.set_header("X-Two", "kept").unwrap();
+    r.append_header("X-One", "again").unwrap();
+    assert_eq!(r.header("x-one"), Some("new"));
+    r.set_header("X-ONE", "last").unwrap();
+    assert_eq!(r.headers().len(), 2);
+    assert_eq!(r.headers()[0].1, "kept");
+    assert_eq!(r.headers()[1].1, "last");
 }
