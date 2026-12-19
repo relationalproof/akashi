@@ -13,6 +13,9 @@ import unittest
 BENCH = Path(__file__).resolve().parents[1] / "bench"
 sys.path.insert(0, str(BENCH))
 import depth
+import placement
+import worker_costs
+from latency_report import render as render_latency
 import rason
 from costs import PEERS, counters, rejected, schedule as cost_schedule
 from cost_report import render as render_cost
@@ -25,6 +28,45 @@ from paired import compare, rotation, rows as paired_rows
 from posts import SERVERS, schedule
 from posts_report import leaders, render, summary_table, validate
 from tail import analyze, switches
+
+
+class Latency(unittest.TestCase):
+    folder = BENCH / "latency"
+
+    def load(self, name):
+        return json.loads((self.folder / f"{name}.json").read_text())
+
+    def test_placement_constraints(self):
+        cpus = {"0": dict(l3="0-2", siblings="0,2"), "1": dict(l3="0-2", siblings="1"),
+                "2": dict(l3="0-2", siblings="0,2"), "3": dict(l3="3-4", siblings="3"),
+                "4": dict(l3="3-4", siblings="4")}
+        groups = [("0", "1"), ("3", "4")]
+        placement.validate_groups(groups, cpus)
+        for invalid in ([("0", "2"), groups[1]], [groups[0], ("2", "1")],
+                        [("0", "3"), groups[1]], [("0", "1,2"), groups[1]]):
+            with self.assertRaises(ValueError):
+                placement.validate_groups(invalid, cpus)
+        for spec in ("", "2-1", "a", "0-4,2"):
+            with self.assertRaises(ValueError):
+                placement.cpu_list(spec)
+        with self.assertRaises(ValueError):
+            list(placement.schedule(groups, 6))
+        with self.assertRaises(ValueError):
+            list(worker_costs.schedule(4))
+
+    def test_order_and_pair_balance(self):
+        groups = [("5", "0-4,6"), ("14", "8-13")]
+        orders = list(placement.schedule(groups, 8))
+        for cpu, near in groups:
+            for client in DRIVERS:
+                subset = [row for row in orders if row[1:3] == (cpu, client)]
+                self.assertEqual(len(subset), 16)
+                self.assertEqual(sum(r[3] == "shared" for r in subset[::2]), 4)
+                for row in subset:
+                    self.assertEqual(row[3] == "shared", row[4] == near)
+        trials = list(worker_costs.schedule(6))
+        for index in range(6):
+            self.assertEqual(len({row[1:] for row in trials[index::6]}), 6)
 
 
 class Phases(unittest.TestCase):
