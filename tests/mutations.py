@@ -20,6 +20,8 @@ ROUTER = [
 ]
 
 GRAMMAR = [
+    ("unit", "x as u32 * 256", "x as u32 * 255"),
+    ("scalar", "(first - 0xd800) * 1024", "(first - 0xd800) * 1023"),
     ("advance", "state == 3 && digit", "state == 2 && digit"),
     ("string_step", "if low { 5 }", "if low { 6 }"),
     ("step", "stack.len() >= 64", "stack.len() > 64"),

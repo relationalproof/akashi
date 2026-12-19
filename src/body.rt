@@ -159,25 +159,21 @@ impl<'a> Reader<'a> {
     }
 
     fn hex4(&mut self) -> Result<u32, &'static str> {
-        let mut code = 0;
-        for _ in 0..4 {
-            let byte = self.peek().ok_or("incomplete Unicode escape")?;
-            let digit = crate::query::hex(byte).ok_or("invalid Unicode escape")?;
-            code = code * 16 + digit as u32;
-            self.pos += 1;
-        }
+        let bytes = self.input[self.pos..].first_chunk::<4>().ok_or("short Unicode escape")?;
+        let code = crate::grammar::unit(bytes[0], bytes[1], bytes[2], bytes[3]).ok_or("invalid Unicode escape")?;
+        self.pos += 4;
         Ok(code)
     }
 
     fn unicode(&mut self) -> Result<char, &'static str> {
-        let mut code = self.hex4()?;
-        if code >= 0xd800 && code <= 0xdbff {
+        let first = self.hex4()?;
+        let second = if first >= 0xd800 && first <= 0xdbff {
             self.expect(b"\\u")?;
-            let low = self.hex4()?;
-            if low < 0xdc00 || low > 0xdfff { return Err("invalid low surrogate"); }
-            code = 0x10000 + (code - 0xd800) * 1024 + (low - 0xdc00);
-        }
-        char::from_u32(code).ok_or("invalid Unicode scalar")
+            Some(self.hex4()?)
+        } else {
+            None
+        };
+        crate::grammar::scalar(first, second).and_then(char::from_u32).ok_or("invalid Unicode scalar")
     }
 
     fn string(&mut self) -> Result<Cow<'a, str>, &'static str> {
@@ -276,4 +272,23 @@ fn borrow_literals_and_own_escapes() {
     assert_eq!(items[0].as_str(), Some("台灣"));
     assert_eq!(items[2].as_str(), Some("\0"));
     assert!(matches!(&items[3], Json::Number(Cow::Owned(n)) if n.as_str() == "-0.1e2"));
+}
+
+#[test]
+fn decoded_scalars() {
+    for (escaped, expected) in [
+        ("\\u0000", 0), ("\\ud7FF", 0xd7ff), ("\\uE000", 0xe000),
+        ("\\ufFfF", 0xffff), ("\\uD800\\udC00", 0x10000), ("\\uDBff\\uDFFF", 0x10ffff),
+    ] {
+        let body = format!("\"{}\"", escaped);
+        let doc = parse(body.as_bytes()).unwrap();
+        assert_eq!(doc.as_str().unwrap().chars().next().unwrap() as u32, expected);
+    }
+    for b in 0..=255u8 {
+        assert_eq!(crate::grammar::nibble(b).map(|n| n as u32), (b as char).to_digit(16));
+    }
+    assert_eq!(crate::grammar::scalar(0xd800, None), None);
+    assert_eq!(crate::grammar::scalar(0xdfff, None), None);
+    assert_eq!(crate::grammar::scalar(0xd800, Some(0xe000)), None);
+    assert_eq!(crate::grammar::scalar(0x10000, None), None);
 }

@@ -185,3 +185,39 @@ pub fn valid(bytes: &[u8]) -> bool
         None => false,
     }
 }
+
+#[total]
+pub fn nibble(b: u8) -> Option<u8>
+    ensures { result ≡ json.nibble b }
+    ensures bound { (v : ℕ) → result ≡ Some v → v ≤ 15 }
+{
+    if b >= 48 && b <= 57 { return Some(b - 48); }
+    if b >= 65 && b <= 70 { return Some(b - 65 + 10); }
+    if b >= 97 && b <= 102 { return Some(b - 97 + 10); }
+    None
+}
+
+#[total]
+pub fn unit(a: u8, b: u8, c: u8, d: u8) -> Option<u32>
+    ensures { result ≡ json.unit a b c d }
+    ensures bound { (v : ℕ) → result ≡ Some v → v ≤ 65535 }
+{
+    let Some(w) = nibble(a) else { return None; };
+    let Some(x) = nibble(b) else { return None; };
+    let Some(y) = nibble(c) else { return None; };
+    let Some(z) = nibble(d) else { return None; };
+    Some(w as u32 * 4096 + x as u32 * 256 + y as u32 * 16 + z as u32)
+}
+
+#[total]
+pub fn scalar(first: u32, second: Option<u32>) -> Option<u32>
+    ensures { result ≡ json.scalar first second }
+    ensures bound { (v : ℕ) → result ≡ Some v → v ≤ 1114111 }
+{
+    if let Some(low) = second {
+        if first < 0xd800 || first > 0xdbff || low < 0xdc00 || low > 0xdfff { return None; }
+        return Some(65536 + (first - 0xd800) * 1024 + (low - 0xdc00));
+    }
+    if first > 65535 || (first >= 0xd800 && first <= 0xdfff) { return None; }
+    Some(first)
+}

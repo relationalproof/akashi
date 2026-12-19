@@ -1,6 +1,6 @@
 from RattleGenerated.Prelude use
     Bool, List, None, Option, Some, [], cond, eqb, false, length, true, ℕ, ◌&&◌, ◌∷◌,
-    not, take, leb, ◌||◌, ◌-◌, ◌++◌, ◌+◌, drop
+    not, take, leb, ◌||◌, ◌-◌, ◌++◌, ◌+◌, ◌*◌, drop
 from Rattle.akashi.specs.Http use same, digit, part
 from native.List use get_or
 
@@ -89,3 +89,24 @@ lex (b ∷ bs) bytes n start m out =
 
 abbrev pub valid : List ℕ → Bool
 valid bs = elim (lex bs bs 0 0 0 []) [ None ↦ false | Some ts ↦ structure ts [] 0 ]
+
+-- Value construction for hexadecimal UTF-16 escapes.
+abbrev pub nibble : ℕ → Option ℕ
+nibble b = cond (digit b) (Some (b - 48))
+    (cond (leb 65 b && leb b 70) (Some (b - 65 + 10))
+    (cond (leb 97 b && leb b 102) (Some (b - 97 + 10)) None))
+
+abbrev pub unit : ℕ → ℕ → ℕ → ℕ → Option ℕ
+unit a b c d =
+    elim (nibble a) [ None ↦ None | Some w ↦
+    elim (nibble b) [ None ↦ None | Some x ↦
+    elim (nibble c) [ None ↦ None | Some y ↦
+    elim (nibble d) [ None ↦ None | Some z ↦
+        Some (w * 4096 + x * 256 + y * 16 + z) ] ] ] ]
+
+abbrev pub scalar : ℕ → Option ℕ → Option ℕ
+scalar first None =
+    cond (leb first 65535 && not (leb 55296 first && leb first 57343)) (Some first) None
+scalar first (Some second) =
+    cond (leb 55296 first && leb first 56319 && leb 56320 second && leb second 57343)
+        (Some (65536 + (first - 55296) * 1024 + (second - 56320))) None
