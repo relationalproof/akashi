@@ -107,7 +107,9 @@ impl<'a> Builder<'a> {
             }
             b'"' => {
                 let text = if escaped {
-                    Reader { input: raw, pos: 0 }.string().ok()?
+                    // An escape never expands beyond its source bytes. Reserve
+                    // only this token's interior, even in a large document.
+                    Reader { input: raw, pos: 0 }.string(raw.len().checked_sub(2)?).ok()?
                 } else {
                     let inner = raw.strip_prefix(b"\"")?.strip_suffix(b"\"")?;
                     Cow::Borrowed(std::str::from_utf8(inner).ok()?)
@@ -192,7 +194,7 @@ impl<'a> Reader<'a> {
             Some(b'n') => { self.expect(b"null")?; Ok(Json::Null) }
             Some(b't') => { self.expect(b"true")?; Ok(Json::Bool(true)) }
             Some(b'f') => { self.expect(b"false")?; Ok(Json::Bool(false)) }
-            Some(b'"') => Ok(Json::String(self.string()?)),
+            Some(b'"') => Ok(Json::String(self.string(0)?)),
             Some(b'[' | b'{') => {
                 if depth >= 64 { return Err("JSON nesting exceeds 64 containers"); }
                 if self.take(b'[') {
@@ -214,7 +216,7 @@ impl<'a> Reader<'a> {
                     if !self.take(b'}') {
                         loop {
                             self.space();
-                            let key = self.string()?;
+                            let key = self.string(0)?;
                             self.space();
                             self.expect(b":")?;
                             fields.push((key, self.value(depth + 1)?));
@@ -272,9 +274,9 @@ impl<'a> Reader<'a> {
         crate::grammar::scalar(first, second).and_then(char::from_u32).ok_or("invalid Unicode scalar")
     }
 
-    fn string(&mut self) -> Result<Cow<'a, str>, &'static str> {
+    fn string(&mut self, capacity: usize) -> Result<Cow<'a, str>, &'static str> {
         self.expect(b"\"")?;
-        let mut out = String::new();
+        let mut out = String::with_capacity(capacity);
         loop {
             let begin = self.pos;
             self.pos += crate::json::plain_len(&self.input[begin..]);
@@ -368,6 +370,18 @@ fn borrow_literals_and_own_escapes() {
     assert_eq!(items[0].as_str(), Some("台灣"));
     assert_eq!(items[2].as_str(), Some("\0"));
     assert!(matches!(&items[3], Json::Number(Cow::Owned(n)) if n.as_str() == "-0.1e2"));
+}
+
+#[test]
+fn escaped_string_bounds() {
+    let escapes = "\\u0000\\uD800\\uDC00\\n".repeat(3000);
+    let body = format!("[\"\\t\",\"{escapes}\",\"end\"]");
+    let doc = parse(body.as_bytes()).unwrap();
+    let Json::Array(items) = doc else { panic!("expected array"); };
+    assert_eq!(items[0].as_str(), Some("\t"));
+    let Json::String(Cow::Owned(text)) = &items[1] else { panic!("expected owned string"); };
+    assert_eq!(text.as_str(), "\0\u{10000}\n".repeat(3000).as_str());
+    assert_eq!(items[2].as_str(), Some("end"));
 }
 
 #[test]
