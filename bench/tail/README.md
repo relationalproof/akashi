@@ -43,6 +43,20 @@ Each row aggregates eight traced runs with a 500 ms warmup and 1,500 ms measurem
 
 Several concurrent requests can overlap the same switch. A worker can be waiting for I/O or waiting to run again, and the client itself may have stalled. A matching interval alone cannot identify the cause. All slow requests remain in the reported percentiles. Incomplete pairs at trace boundaries are ignored. The driver rejects lost events, inconsistent switch sequences, and disjoint clock ranges.
 
+## Heap allocations per echo request
+
+Run `make allocations ARGS="--out /tmp/akashi-allocations.json"` to compare your checkout with poc.4. The [driver](../allocations.py) uses two separate O3 builds and the same [echo cases](../codec.rt) as the timing comparison. A warmup request grows the reusable HTTP output buffer. The driver checks the entire response and requires three identical heap event sequences for each case.
+
+The [GDB script](../allocations.gdb) tracks the default Rattle heap in a single-threaded process on x86-64 Linux. It requires GDB, a build with symbols, and permission to debug a child process. Symbol names and argument registers depend on the compiler. Each case first checks a 37-byte allocation, a resize to 101 bytes, and a matching free. This probe counts calls through the observed allocator entry points. Requested bytes sum every allocation size and every new resize size, even when a block grows in place. They measure cumulative requests to the allocator. They do not measure peak memory, bytes copied, or system calls.
+
+| Body | poc.4 allocations | Current allocations | poc.4 resizes | Current resizes | poc.4 requested bytes | Current requested bytes |
+|---|---:|---:|---:|---:|---:|---:|
+| 17 bytes | 4 | 3 | 0 | 0 | 258 | 250 |
+| 460 bytes | 5 | 4 | 7 | 1 | 2,573 | 1,871 |
+| 1,036 bytes | 4 | 3 | 0 | 0 | 1,277 | 1,269 |
+
+The [initial trace](before-reserve.json) shows one fewer 8-byte allocation per request after removing the token buffer. The escaped string still grew six times during decoding. [Revision c028f9f](https://github.com/relationalproof/akashi/commit/c028f9f) reserves the encoded length between the quotes up front. The [follow-up trace](allocations.json) shows a single 448-byte allocation for that string. The response still grows from 397 to 794 bytes. Reserving the full token can leave unused capacity when many Unicode escapes decode to short strings. The timings above predate this reservation change.
+
 ## Reproduce
 
 Run from the repository root with the [benchmark dependencies](../../README.md#benchmarks) and the baseline in local Git history. For HTTP profiling, use a separate checkout beside Akashi so both builds use the same Rattle checkout.

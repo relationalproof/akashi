@@ -25,6 +25,21 @@ class Allocations(unittest.TestCase):
         self.assertEqual([r["requested_bytes"] for r in rows], [24] * 3)
         self.assertEqual(rows[0]["resizes"], [16])
 
+    def test_saved_heap_samples(self):
+        before, after = [json.loads((BENCH / "tail" / name).read_text())
+                         for name in ("before-reserve.json", "allocations.json")]
+        self.assertEqual(before["baseline"], after["baseline"])
+        self.assertEqual(before["results"]["baseline"], after["results"]["baseline"])
+        for report in (before, after):
+            self.assertFalse(report["modified"])
+            for label in ("current", "baseline"):
+                records = report["results"][label]
+                self.assertEqual([r["body_bytes"] for r in records], [17, 460, 1036])
+                for row in records:
+                    sizes = row["allocations"] + row["resizes"]
+                    self.assertGreater(min(sizes), 0)
+                    self.assertEqual(sum(sizes), row["requested_bytes"])
+
     def test_bad_calibration_or_sample(self):
         for broken in (self.trace.replace("resize 101", "resize 102"),
                        self.trace.replace("marker 0", "marker 1", 1),
