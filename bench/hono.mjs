@@ -33,6 +33,9 @@ if (mode === 'router') {
   const start = process.hrtime.bigint()
   const sum = batch(paths, Number(count))
   console.log(String(process.hrtime.bigint() - start), sum)
+} else if (typeof Bun !== "undefined") {
+  const server = Bun.serve({ hostname: "127.0.0.1", port: 0, fetch: app.fetch })
+  console.log(server.port)
 } else {
   serve({ fetch: app.fetch, hostname: '127.0.0.1', port: 0 }, info => console.log(info.port))
 }
