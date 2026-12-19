@@ -28,6 +28,8 @@ struct Config {
     phases: bool,
     #[serde(default)]
     rate: Option<u64>,
+    #[serde(default)]
+    pacer_cpu: Option<usize>,
 }
 
 #[derive(Deserialize)]
@@ -174,6 +176,7 @@ async fn main() -> io::Result<()> {
         || cfg.meter
         || cfg.reuse_body
         || cfg.phases != cfg.trace
+        || (cfg.pacer_cpu.is_some() && cfg.rate.is_none())
     {
         return Err(invalid("unsupported benchmark configuration"));
     }

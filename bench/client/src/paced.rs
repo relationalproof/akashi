@@ -61,6 +61,45 @@ fn tail(samples: &[Sample]) -> serde_json::Value {
            "release_ns": stages[0], "busy_ns": stages[1], "dispatch_ns": stages[2], "response_ns": stages[3]})
 }
 
+// Tokio creates its I/O workers before entering main. They inherit the launch
+// mask. Change only the main thread, then read back every mask before warmup.
+fn affinity(pacer: Option<usize>) -> io::Result<serde_json::Value> {
+    let pid = std::process::id().to_string();
+    if let Some(cpu) = pacer {
+        let status = std::process::Command::new("taskset")
+            .args(["-pc", &cpu.to_string(), &pid])
+            .stdout(std::process::Stdio::null())
+            .status()?;
+        if !status.success() {
+            return Err(invalid("cannot set pacer affinity"));
+        }
+    }
+    let mut main = None;
+    let mut workers = Vec::new();
+    for task in std::fs::read_dir("/proc/self/task")? {
+        let task = task?;
+        let status = std::fs::read_to_string(task.path().join("status"))?;
+        let mask = status
+            .lines()
+            .find_map(|s| s.strip_prefix("Cpus_allowed_list:"))
+            .ok_or_else(|| invalid("missing CPU affinity"))?
+            .trim()
+            .to_owned();
+        if task.file_name() == pid.as_str() {
+            main = Some(mask);
+        } else {
+            workers.push(mask);
+        }
+    }
+    let main = main.ok_or_else(|| invalid("missing pacer thread"))?;
+    if let Some(cpu) = pacer
+        && main != cpu.to_string()
+    {
+        return Err(invalid("unexpected pacer CPU"));
+    }
+    Ok(json!({"pacer": main, "workers": workers}))
+}
+
 pub(super) async fn run(cfg: Config, rate: u64) -> io::Result<()> {
     let warm = count(rate, cfg.warm_ms)?;
     let n = count(rate, cfg.measure_ms)?;
@@ -115,6 +154,7 @@ pub(super) async fn run(cfg: Config, rate: u64) -> io::Result<()> {
     }
     let mut release = Vec::with_capacity(n);
     ready.wait().await;
+    let masks = affinity(cfg.pacer_cpu)?;
     let start = Instant::now();
     let end = start + offset(warm + n, rate);
     for index in 0..warm + n {
@@ -161,6 +201,7 @@ pub(super) async fn run(cfg: Config, rate: u64) -> io::Result<()> {
         result[format!("lag_{key}")] = lag[key].clone();
         result[format!("wire_{key}")] = wire[key].clone();
     }
+    result["affinity"] = masks;
     result["tail999"] = tail(&samples);
     result["warm_count"] = json!(warm);
     result["past_end"] = json!(samples.iter().filter(|s| s.done >= end).count());

@@ -1,5 +1,6 @@
 """Exercise both benchmark clients against the same controlled loopback peer."""
 import json
+import os
 from pathlib import Path
 import socket
 import subprocess
@@ -48,7 +49,7 @@ class LoadClients(unittest.TestCase):
                     if proc.poll() is None:
                         proc.kill()
 
-    def exercise(self, client, fault, phases, paced=False):
+    def exercise(self, client, fault, phases, paced=False, cpus=None):
         cases = workload()
         with socket.create_server(("127.0.0.1", 0)) as listener:
             listener.settimeout(10)
@@ -58,7 +59,11 @@ class LoadClients(unittest.TestCase):
             if paced:
                 # One warmup plus four measured requests, five in total.
                 config.update(Rate=1000, WarmMS=1, MeasureMS=4)
-            with subprocess.Popen([client], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            command = [client]
+            if cpus:
+                config["PacerCpu"] = cpus[0]
+                command = ["taskset", "-c", str(cpus[1]), client]
+            with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                   stderr=subprocess.PIPE) as proc:
                 try:
                     proc.stdin.write(json.dumps(config).encode())
@@ -95,6 +100,14 @@ class LoadClients(unittest.TestCase):
                 finally:
                     if proc.poll() is None:
                         proc.kill()
+
+    def test_distinct_pacer_and_worker_masks(self):
+        cpus = sorted(os.sched_getaffinity(0))
+        if len(cpus) < 2:
+            self.skipTest("requires two allowed CPUs")
+        data = self.exercise(RUST, None, False, paced=True, cpus=cpus)
+        self.assertEqual(data["affinity"]["pacer"], str(cpus[0]))
+        self.assertEqual(data["affinity"]["workers"], [str(cpus[1])] * data["threads"])
 
     def test_paced_drain_and_validation(self):
         data = self.exercise(RUST, None, False, paced=True)
