@@ -410,6 +410,10 @@ In a [socket read experiment](bench/read-budget/README.md), Akashi with a 16 KiB
 
 In a [follow-up with adaptive reads](bench/adaptive/README.md), all four builds, including the unchanged default, cleared one million responses per second in all 20 measured seconds at depth 32. Host load fell during the sustained runs. In the short trials, the fixed 16 KiB worker buffer had higher median depth-32 throughput and lower single-request p99 than the adaptive version on both CPUs. Adaptive reads remain experimental.
 
+### HTTP response encoding
+
+The [response writer comparison](bench/response/README.md) found 17.8% lower paired CPU time for building and encoding JSON responses in isolation. At depth 32 the short HTTP trials showed 1.3% to 8.2% higher paired throughput across two server CPUs and two socket policies. Single-request results varied by CPU and run. No sustained trial reached two million responses per second.
+
 ### Socket setup and buffer reuse
 
 Akashi now accepts nonblocking, close-on-exec sockets in one syscall. The change saves one `ioctl` per accepted connection. In [49,152 short connections](bench/transport/README.md#short-connections) the paired server CPU time per connection fell 3.1%. Persistent requests reuse the connection and see no further setup savings.

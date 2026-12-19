@@ -30,6 +30,8 @@ import read_budget
 import read_budget_build
 import read_budget_report
 import read_cycles
+import response_cost
+import response_report
 import depth
 import paced
 import paced_workers
@@ -50,6 +52,59 @@ from paired import compare, rotation, rows as paired_rows
 from posts import SERVERS, schedule
 from posts_report import leaders, render, summary_table, validate
 from tail import analyze, switches
+
+
+class ResponseEncoding(unittest.TestCase):
+    folder = BENCH / "response"
+
+    def load(self, name):
+        return json.loads((self.folder / f"{name}.json").read_text())
+
+    def test_stage_driver_and_rotation(self):
+        driver = response_cost.driver((BENCH.parent / "src/http.rt").read_text())
+        self.assertIn("response: &Response", driver)
+        self.assertIn("fn write_length(", driver)
+        self.assertEqual(driver.count("(201, &["), 3)
+        self.assertEqual(driver.count("(400, &["), 1)
+        order = [app for _, app in response_cost.schedule()]
+        for i in range(4):
+            self.assertCountEqual(order[i::4], response_cost.VARIANTS * 2)
+
+    def test_output_and_socket_parity(self):
+        report = (self.folder / "README.md").read_text()
+        self.assertIn(response_report.stages(self.load("cpu")), report)
+        data = self.load("timing")
+        self.assertIn(response_report.http(data), report)
+        replay = self.load("sequential")
+        self.assertIn(response_report.http(replay, followup=True), report)
+        self.assertEqual(replay["groups"], data["groups"])
+        for name in ("Rust", "stock-old", "stock-new"):
+            self.assertEqual(replay["sha256"][name], data["sha256"][name])
+        previous = json.loads((BENCH / "adaptive/timing.json").read_text())
+        reference = json.loads((BENCH / "adaptive/parity.json").read_text())
+        for name, policy in (("private8", "stock"), ("borrowed16", "wide")):
+            parity = self.load(name)
+            self.assertEqual(parity["sha256"]["baseline"], reference["sha256"]["baseline"])
+            self.assertEqual(parity["sha256"]["Akashi"], data["sha256"][policy + "-new"])
+            self.assertEqual(previous["sha256"][name], data["sha256"][policy + "-old"])
+            for field in ("inputs_sha256", "matches"):
+                self.assertEqual(parity[field], reference[field])
+
+    def test_reject_truncated_or_reordered_samples(self):
+        samples = self.load("cpu")
+        samples["trials"][0]["wire"]["count"] -= 1
+        with self.assertRaisesRegex(ValueError, "response sample"):
+            response_report.stages(samples)
+        samples["trials"].pop()
+        with self.assertRaisesRegex(ValueError, "rotation"):
+            response_report.stages(samples)
+        data = self.load("timing")
+        data["trials"][-1]["seconds"].pop()
+        with self.assertRaisesRegex(ValueError, "per-second"):
+            response_report.http(data)
+        data["trials"].reverse()
+        with self.assertRaisesRegex(ValueError, "reordered"):
+            response_report.http(data)
 
 
 class AdaptiveReads(unittest.TestCase):
