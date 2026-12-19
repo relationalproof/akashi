@@ -158,3 +158,7 @@ read-cycles: rust-client node_modules/.package-lock.json
 .PHONY: fairness
 fairness: rust-client node_modules/.package-lock.json
 	python3 -B bench/fairness.py $(ARGS)
+
+.PHONY: saturation
+saturation: rust-bench rust-client rason-server node_modules/.package-lock.json
+	python3 -B bench/saturation.py $(ARGS)
