@@ -1,0 +1,13 @@
+--- a/src/runtime.rt
++++ b/src/runtime.rt
+@@ -67,7 +67,9 @@
+             self.closing = close;
+         }
+         while self.sent < self.output.len() {
+-            match self.stream.write(&self.output[self.sent..]) {
++            let bytes = &self.output[self.sent..];
++            let rc = linux::sendto(fd, bytes, 0x4000, None, 0); // MSG_NOSIGNAL
++            match syscall(rc).map(|n| n as usize) {
+                 Ok(0) => return Ok(Activity::Close),
+                 Ok(n) => {
+                     self.sent += n;

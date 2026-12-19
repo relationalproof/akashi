@@ -1,4 +1,4 @@
-"""Build the shared-buffer Rason server and CLI in a disposable tree."""
+"""Build an experimental socket path for the Rason server and CLI in a disposable tree."""
 import argparse
 import os
 from pathlib import Path
@@ -27,10 +27,12 @@ def main():
     os.chdir(ROOT)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--borrowed", action="store_true", help="borrow worker buffers until a request or write stalls")
+    options = parser.add_mutually_exclusive_group()
+    options.add_argument("--direct", action="store_true", help="call sendto directly with MSG_NOSIGNAL")
+    options.add_argument("--borrowed", action="store_true", help="borrow worker buffers until a request or write stalls")
     args = parser.parse_args()
     patch = "borrowed" if args.borrowed else "shared"
-    build(f"bench/transport/{patch}.patch", args.out)
+    build("bench/writes/direct.patch" if args.direct else f"bench/transport/{patch}.patch", args.out)
 
 
 if __name__ == "__main__":
