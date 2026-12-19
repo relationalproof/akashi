@@ -1,0 +1,1612 @@
+{
+  "revision": "761af07247ad720fa7b6544905e38c5fed179e94",
+  "node": "v26.13.1",
+  "bun": "1.5.0",
+  "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+  "go": "go version go1.27.3 linux/amd64",
+  "versions": {
+    "@hono/node-server": "2.1.13",
+    "hono": "5.0.3",
+    "actix-web": "4.24.2",
+    "axum": "0.8.9",
+    "hyper": "1.12.0",
+    "hyper-util": "0.1.21",
+    "ohkami": "0.24.10",
+    "serde": "1.0.230",
+    "serde_json": "1.0.157",
+    "tokio": "1.54.1"
+  },
+  "kernel": "7.2.15-1-omarchy",
+  "groups": [
+    [
+      "14",
+      "8-13"
+    ],
+    [
+      "6",
+      "0-5"
+    ]
+  ],
+  "cores": {
+    "14": {
+      "l3": "8-15,24-31",
+      "siblings": "14,30"
+    },
+    "8": {
+      "l3": "8-15,24-31",
+      "siblings": "8,24"
+    },
+    "9": {
+      "l3": "8-15,24-31",
+      "siblings": "9,25"
+    },
+    "10": {
+      "l3": "8-15,24-31",
+      "siblings": "10,26"
+    },
+    "11": {
+      "l3": "8-15,24-31",
+      "siblings": "11,27"
+    },
+    "12": {
+      "l3": "8-15,24-31",
+      "siblings": "12,28"
+    },
+    "13": {
+      "l3": "8-15,24-31",
+      "siblings": "13,29"
+    },
+    "6": {
+      "l3": "0-7,16-23",
+      "siblings": "6,22"
+    },
+    "0": {
+      "l3": "0-7,16-23",
+      "siblings": "0,16"
+    },
+    "1": {
+      "l3": "0-7,16-23",
+      "siblings": "1,17"
+    },
+    "2": {
+      "l3": "0-7,16-23",
+      "siblings": "2,18"
+    },
+    "3": {
+      "l3": "0-7,16-23",
+      "siblings": "3,19"
+    },
+    "4": {
+      "l3": "0-7,16-23",
+      "siblings": "4,20"
+    },
+    "5": {
+      "l3": "0-7,16-23",
+      "siblings": "5,21"
+    }
+  },
+  "clients": 32,
+  "warm_ms": 400,
+  "adaptive": false,
+  "sha256": {
+    "stock-old": "02fd86ca0af1cde39b69f879f0bbd77f0ea4a6da212af7b0a2c9e970f7479858",
+    "stock-new": "3c33aa9d1522178cc032265a98b0bd4669f2a19c9ed56bb788754c76db88ebb1",
+    "wide-old": "c0574e541cf373677ba396f6e25ea7618592d078e99c99f1e6a501e1948810a4",
+    "wide-new": "18a9403fe964d21e0bab2cdb4fb661c2403857c451eac47ba4cc6032ad4b1b7e",
+    "Rust": "cf8d1c0cdd2f8a48bdb3fb11126bb44d1553d74f5ce4d0dd1533478d88652dfc"
+  },
+  "trials": [
+    {
+      "round": 1,
+      "core": "14",
+      "depth": 1,
+      "app": "stock-old",
+      "duration": 1,
+      "load1": 126.1142578125,
+      "batch_p50_ns": 112701,
+      "batch_p99_ns": 2508970,
+      "batches": 118504,
+      "count": 118504,
+      "elapsed_ns": 1002520831,
+      "max_batches": 3808,
+      "min_batches": 3612,
+      "outside_seconds": 82,
+      "seconds": [
+        118422
+      ],
+      "cpu_ns": 325142892
+    },
+    {
+      "round": 1,
+      "core": "14",
+      "depth": 1,
+      "app": "stock-new",
+      "duration": 1,
+      "load1": 126.986328125,
+      "batch_p50_ns": 97794,
+      "batch_p99_ns": 2392071,
+      "batches": 158112,
+      "count": 158112,
+      "elapsed_ns": 1001832609,
+      "max_batches": 5052,
+      "min_batches": 4732,
+      "outside_seconds": 80,
+      "seconds": [
+        158032
+      ],
+      "cpu_ns": 408197661
+    },
+    {
+      "round": 1,
+      "core": "14",
+      "depth": 1,
+      "app": "wide-new",
+      "duration": 1,
+      "load1": 126.986328125,
+      "batch_p50_ns": 93225,
+      "batch_p99_ns": 2208576,
+      "batches": 180660,
+      "count": 180660,
+      "elapsed_ns": 1002516553,
+      "max_batches": 5780,
+      "min_batches": 5452,
+      "outside_seconds": 67,
+      "seconds": [
+        180593
+      ],
+      "cpu_ns": 446872153
+    },
+    {
+      "round": 1,
+      "core": "14",
+      "depth": 1,
+      "app": "wide-old",
+      "duration": 1,
+      "load1": 126.986328125,
+      "batch_p50_ns": 96171,
+      "batch_p99_ns": 2829893,
+      "batches": 146364,
+      "count": 146364,
+      "elapsed_ns": 1000884739,
+      "max_batches": 4712,
+      "min_batches": 4416,
+      "outside_seconds": 74,
+      "seconds": [
+        146290
+      ],
+      "cpu_ns": 372545242
+    },
+    {
+      "round": 1,
+      "core": "6",
+      "depth": 1,
+      "app": "stock-old",
+      "duration": 1,
+      "load1": 127.06787109375,
+      "batch_p50_ns": 96662,
+      "batch_p99_ns": 1631844,
+      "batches": 201848,
+      "count": 201848,
+      "elapsed_ns": 1002043925,
+      "max_batches": 6428,
+      "min_batches": 6172,
+      "outside_seconds": 86,
+      "seconds": [
+        201762
+      ],
+      "cpu_ns": 492222631
+    },
+    {
+      "round": 1,
+      "core": "6",
+      "depth": 1,
+      "app": "stock-new",
+      "duration": 1,
+      "load1": 127.06787109375,
+      "batch_p50_ns": 89538,
+      "batch_p99_ns": 2209318,
+      "batches": 196668,
+      "count": 196668,
+      "elapsed_ns": 1000657573,
+      "max_batches": 6260,
+      "min_batches": 5984,
+      "outside_seconds": 84,
+      "seconds": [
+        196584
+      ],
+      "cpu_ns": 472820357
+    },
+    {
+      "round": 1,
+      "core": "6",
+      "depth": 1,
+      "app": "wide-new",
+      "duration": 1,
+      "load1": 127.06787109375,
+      "batch_p50_ns": 88847,
+      "batch_p99_ns": 2246157,
+      "batches": 180488,
+      "count": 180488,
+      "elapsed_ns": 1001716711,
+      "max_batches": 5820,
+      "min_batches": 5452,
+      "outside_seconds": 75,
+      "seconds": [
+        180413
+      ],
+      "cpu_ns": 430696244
+    },
+    {
+      "round": 1,
+      "core": "6",
+      "depth": 1,
+      "app": "wide-old",
+      "duration": 1,
+      "load1": 127.06787109375,
+      "batch_p50_ns": 92383,
+      "batch_p99_ns": 2221450,
+      "batches": 193092,
+      "count": 193092,
+      "elapsed_ns": 1004633908,
+      "max_batches": 6204,
+      "min_batches": 5900,
+      "outside_seconds": 80,
+      "seconds": [
+        193012
+      ],
+      "cpu_ns": 467480280
+    },
+    {
+      "round": 1,
+      "core": "14",
+      "depth": 32,
+      "app": "stock-new",
+      "duration": 1,
+      "load1": 125.46044921875,
+      "batch_p50_ns": 1041165,
+      "batch_p99_ns": 3442362,
+      "batches": 25702,
+      "count": 822464,
+      "elapsed_ns": 1003181311,
+      "max_batches": 818,
+      "min_batches": 788,
+      "outside_seconds": 1024,
+      "seconds": [
+        821440
+      ],
+      "cpu_ns": 679638583
+    },
+    {
+      "round": 1,
+      "core": "14",
+      "depth": 32,
+      "app": "wide-old",
+      "duration": 1,
+      "load1": 125.46044921875,
+      "batch_p50_ns": 1163334,
+      "batch_p99_ns": 4594735,
+      "batches": 21766,
+      "count": 696512,
+      "elapsed_ns": 1001964828,
+      "max_batches": 707,
+      "min_batches": 655,
+      "outside_seconds": 1024,
+      "seconds": [
+        695488
+      ],
+      "cpu_ns": 586711281
+    },
+    {
+      "round": 1,
+      "core": "14",
+      "depth": 32,
+      "app": "stock-old",
+      "duration": 1,
+      "load1": 125.46044921875,
+      "batch_p50_ns": 1092922,
+      "batch_p99_ns": 3874795,
+      "batches": 23900,
+      "count": 764800,
+      "elapsed_ns": 1000812634,
+      "max_batches": 764,
+      "min_batches": 725,
+      "outside_seconds": 1024,
+      "seconds": [
+        763776
+      ],
+      "cpu_ns": 671304603
+    },
+    {
+      "round": 1,
+      "core": "14",
+      "depth": 32,
+      "app": "wide-new",
+      "duration": 1,
+      "load1": 125.18310546875,
+      "batch_p50_ns": 865955,
+      "batch_p99_ns": 4005169,
+      "batches": 28252,
+      "count": 904064,
+      "elapsed_ns": 1001147313,
+      "max_batches": 912,
+      "min_batches": 860,
+      "outside_seconds": 1024,
+      "seconds": [
+        903040
+      ],
+      "cpu_ns": 693920060
+    },
+    {
+      "round": 1,
+      "core": "6",
+      "depth": 32,
+      "app": "stock-new",
+      "duration": 1,
+      "load1": 125.18310546875,
+      "batch_p50_ns": 998164,
+      "batch_p99_ns": 4289362,
+      "batches": 23935,
+      "count": 765920,
+      "elapsed_ns": 1000850065,
+      "max_batches": 762,
+      "min_batches": 736,
+      "outside_seconds": 1024,
+      "seconds": [
+        764896
+      ],
+      "cpu_ns": 622708240
+    },
+    {
+      "round": 1,
+      "core": "6",
+      "depth": 32,
+      "app": "wide-old",
+      "duration": 1,
+      "load1": 125.18310546875,
+      "batch_p50_ns": 890111,
+      "batch_p99_ns": 4058910,
+      "batches": 27895,
+      "count": 892640,
+      "elapsed_ns": 1001148034,
+      "max_batches": 904,
+      "min_batches": 830,
+      "outside_seconds": 1024,
+      "seconds": [
+        891616
+      ],
+      "cpu_ns": 704461241
+    },
+    {
+      "round": 1,
+      "core": "6",
+      "depth": 32,
+      "app": "stock-old",
+      "duration": 1,
+      "load1": 125.18310546875,
+      "batch_p50_ns": 1103732,
+      "batch_p99_ns": 5081349,
+      "batches": 19824,
+      "count": 634368,
+      "elapsed_ns": 1001423501,
+      "max_batches": 631,
+      "min_batches": 600,
+      "outside_seconds": 1024,
+      "seconds": [
+        633344
+      ],
+      "cpu_ns": 575909232
+    },
+    {
+      "round": 1,
+      "core": "6",
+      "depth": 32,
+      "app": "wide-new",
+      "duration": 1,
+      "load1": 126.68994140625,
+      "batch_p50_ns": 888488,
+      "batch_p99_ns": 5921316,
+      "batches": 23470,
+      "count": 751040,
+      "elapsed_ns": 1001537846,
+      "max_batches": 762,
+      "min_batches": 705,
+      "outside_seconds": 1024,
+      "seconds": [
+        750016
+      ],
+      "cpu_ns": 585001213
+    },
+    {
+      "round": 2,
+      "core": "14",
+      "depth": 32,
+      "app": "wide-old",
+      "duration": 1,
+      "load1": 126.68994140625,
+      "batch_p50_ns": 929835,
+      "batch_p99_ns": 4166823,
+      "batches": 26235,
+      "count": 839520,
+      "elapsed_ns": 1001370392,
+      "max_batches": 842,
+      "min_batches": 781,
+      "outside_seconds": 1024,
+      "seconds": [
+        838496
+      ],
+      "cpu_ns": 690643140
+    },
+    {
+      "round": 2,
+      "core": "14",
+      "depth": 32,
+      "app": "wide-new",
+      "duration": 1,
+      "load1": 126.68994140625,
+      "batch_p50_ns": 901342,
+      "batch_p99_ns": 4895451,
+      "batches": 24619,
+      "count": 787808,
+      "elapsed_ns": 1001163693,
+      "max_batches": 788,
+      "min_batches": 733,
+      "outside_seconds": 1024,
+      "seconds": [
+        786784
+      ],
+      "cpu_ns": 617997629
+    },
+    {
+      "round": 2,
+      "core": "14",
+      "depth": 32,
+      "app": "stock-new",
+      "duration": 1,
+      "load1": 126.63427734375,
+      "batch_p50_ns": 1124852,
+      "batch_p99_ns": 4596920,
+      "batches": 21874,
+      "count": 699968,
+      "elapsed_ns": 1000711304,
+      "max_batches": 703,
+      "min_batches": 670,
+      "outside_seconds": 1024,
+      "seconds": [
+        698944
+      ],
+      "cpu_ns": 611164468
+    },
+    {
+      "round": 2,
+      "core": "14",
+      "depth": 32,
+      "app": "stock-old",
+      "duration": 1,
+      "load1": 126.63427734375,
+      "batch_p50_ns": 1150981,
+      "batch_p99_ns": 4874381,
+      "batches": 21958,
+      "count": 702656,
+      "elapsed_ns": 1002657879,
+      "max_batches": 700,
+      "min_batches": 670,
+      "outside_seconds": 1024,
+      "seconds": [
+        701632
+      ],
+      "cpu_ns": 634574082
+    },
+    {
+      "round": 2,
+      "core": "6",
+      "depth": 32,
+      "app": "wide-old",
+      "duration": 1,
+      "load1": 126.63427734375,
+      "batch_p50_ns": 850156,
+      "batch_p99_ns": 2951020,
+      "batches": 32666,
+      "count": 1045312,
+      "elapsed_ns": 1001103951,
+      "max_batches": 1072,
+      "min_batches": 972,
+      "outside_seconds": 1024,
+      "seconds": [
+        1044288
+      ],
+      "cpu_ns": 806343672
+    },
+    {
+      "round": 2,
+      "core": "6",
+      "depth": 32,
+      "app": "wide-new",
+      "duration": 1,
+      "load1": 126.63427734375,
+      "batch_p50_ns": 810833,
+      "batch_p99_ns": 2439760,
+      "batches": 35898,
+      "count": 1148736,
+      "elapsed_ns": 1000860094,
+      "max_batches": 1173,
+      "min_batches": 1081,
+      "outside_seconds": 1024,
+      "seconds": [
+        1147712
+      ],
+      "cpu_ns": 839080498
+    },
+    {
+      "round": 2,
+      "core": "6",
+      "depth": 32,
+      "app": "stock-new",
+      "duration": 1,
+      "load1": 128.26513671875,
+      "batch_p50_ns": 1041095,
+      "batch_p99_ns": 3958591,
+      "batches": 23793,
+      "count": 761376,
+      "elapsed_ns": 1000871886,
+      "max_batches": 758,
+      "min_batches": 720,
+      "outside_seconds": 1024,
+      "seconds": [
+        760352
+      ],
+      "cpu_ns": 633501143
+    },
+    {
+      "round": 2,
+      "core": "6",
+      "depth": 32,
+      "app": "stock-old",
+      "duration": 1,
+      "load1": 128.26513671875,
+      "batch_p50_ns": 1018773,
+      "batch_p99_ns": 6335643,
+      "batches": 23580,
+      "count": 754560,
+      "elapsed_ns": 1001057495,
+      "max_batches": 752,
+      "min_batches": 710,
+      "outside_seconds": 1024,
+      "seconds": [
+        753536
+      ],
+      "cpu_ns": 645588036
+    },
+    {
+      "round": 2,
+      "core": "14",
+      "depth": 1,
+      "app": "stock-new",
+      "duration": 1,
+      "load1": 128.26513671875,
+      "batch_p50_ns": 94969,
+      "batch_p99_ns": 2265072,
+      "batches": 174344,
+      "count": 174344,
+      "elapsed_ns": 1002468473,
+      "max_batches": 5664,
+      "min_batches": 5252,
+      "outside_seconds": 83,
+      "seconds": [
+        174261
+      ],
+      "cpu_ns": 441204720
+    },
+    {
+      "round": 2,
+      "core": "14",
+      "depth": 1,
+      "app": "wide-old",
+      "duration": 1,
+      "load1": 127.92333984375,
+      "batch_p50_ns": 98154,
+      "batch_p99_ns": 2447645,
+      "batches": 163560,
+      "count": 163560,
+      "elapsed_ns": 1001479396,
+      "max_batches": 5248,
+      "min_batches": 4968,
+      "outside_seconds": 71,
+      "seconds": [
+        163489
+      ],
+      "cpu_ns": 414940550
+    },
+    {
+      "round": 2,
+      "core": "14",
+      "depth": 1,
+      "app": "stock-old",
+      "duration": 1,
+      "load1": 127.92333984375,
+      "batch_p50_ns": 100830,
+      "batch_p99_ns": 2201853,
+      "batches": 178488,
+      "count": 178488,
+      "elapsed_ns": 1001293357,
+      "max_batches": 5700,
+      "min_batches": 5456,
+      "outside_seconds": 78,
+      "seconds": [
+        178410
+      ],
+      "cpu_ns": 459823743
+    },
+    {
+      "round": 2,
+      "core": "14",
+      "depth": 1,
+      "app": "wide-new",
+      "duration": 1,
+      "load1": 127.92333984375,
+      "batch_p50_ns": 93575,
+      "batch_p99_ns": 2752497,
+      "batches": 152336,
+      "count": 152336,
+      "elapsed_ns": 1000658746,
+      "max_batches": 4944,
+      "min_batches": 4612,
+      "outside_seconds": 85,
+      "seconds": [
+        152251
+      ],
+      "cpu_ns": 379136932
+    },
+    {
+      "round": 2,
+      "core": "6",
+      "depth": 1,
+      "app": "stock-new",
+      "duration": 1,
+      "load1": 127.92333984375,
+      "batch_p50_ns": 93907,
+      "batch_p99_ns": 2729083,
+      "batches": 156528,
+      "count": 156528,
+      "elapsed_ns": 1001372065,
+      "max_batches": 5016,
+      "min_batches": 4796,
+      "outside_seconds": 89,
+      "seconds": [
+        156439
+      ],
+      "cpu_ns": 390369281
+    },
+    {
+      "round": 2,
+      "core": "6",
+      "depth": 1,
+      "app": "wide-old",
+      "duration": 1,
+      "load1": 130.01171875,
+      "batch_p50_ns": 94528,
+      "batch_p99_ns": 3189948,
+      "batches": 122748,
+      "count": 122748,
+      "elapsed_ns": 1000818696,
+      "max_batches": 3940,
+      "min_batches": 3724,
+      "outside_seconds": 89,
+      "seconds": [
+        122659
+      ],
+      "cpu_ns": 318261625
+    },
+    {
+      "round": 2,
+      "core": "6",
+      "depth": 1,
+      "app": "stock-old",
+      "duration": 1,
+      "load1": 130.01171875,
+      "batch_p50_ns": 91221,
+      "batch_p99_ns": 2595733,
+      "batches": 160560,
+      "count": 160560,
+      "elapsed_ns": 1000764575,
+      "max_batches": 5172,
+      "min_batches": 4864,
+      "outside_seconds": 84,
+      "seconds": [
+        160476
+      ],
+      "cpu_ns": 401266446
+    },
+    {
+      "round": 2,
+      "core": "6",
+      "depth": 1,
+      "app": "wide-new",
+      "duration": 1,
+      "load1": 130.01171875,
+      "batch_p50_ns": 88737,
+      "batch_p99_ns": 2071418,
+      "batches": 195816,
+      "count": 195816,
+      "elapsed_ns": 1001490837,
+      "max_batches": 6276,
+      "min_batches": 5940,
+      "outside_seconds": 71,
+      "seconds": [
+        195745
+      ],
+      "cpu_ns": 459598738
+    },
+    {
+      "round": 3,
+      "core": "14",
+      "depth": 1,
+      "app": "wide-old",
+      "duration": 1,
+      "load1": 128.3291015625,
+      "batch_p50_ns": 107231,
+      "batch_p99_ns": 2413261,
+      "batches": 136656,
+      "count": 136656,
+      "elapsed_ns": 1000760307,
+      "max_batches": 4368,
+      "min_batches": 4164,
+      "outside_seconds": 82,
+      "seconds": [
+        136574
+      ],
+      "cpu_ns": 355876269
+    },
+    {
+      "round": 3,
+      "core": "14",
+      "depth": 1,
+      "app": "wide-new",
+      "duration": 1,
+      "load1": 128.3291015625,
+      "batch_p50_ns": 103324,
+      "batch_p99_ns": 2290881,
+      "batches": 132636,
+      "count": 132636,
+      "elapsed_ns": 1000664087,
+      "max_batches": 4304,
+      "min_batches": 3964,
+      "outside_seconds": 79,
+      "seconds": [
+        132557
+      ],
+      "cpu_ns": 343959341
+    },
+    {
+      "round": 3,
+      "core": "14",
+      "depth": 1,
+      "app": "stock-new",
+      "duration": 1,
+      "load1": 128.3291015625,
+      "batch_p50_ns": 97012,
+      "batch_p99_ns": 1765896,
+      "batches": 179840,
+      "count": 179840,
+      "elapsed_ns": 1001463246,
+      "max_batches": 5744,
+      "min_batches": 5436,
+      "outside_seconds": 76,
+      "seconds": [
+        179764
+      ],
+      "cpu_ns": 447725531
+    },
+    {
+      "round": 3,
+      "core": "14",
+      "depth": 1,
+      "app": "stock-old",
+      "duration": 1,
+      "load1": 128.3291015625,
+      "batch_p50_ns": 105177,
+      "batch_p99_ns": 1974627,
+      "batches": 151696,
+      "count": 151696,
+      "elapsed_ns": 1000798348,
+      "max_batches": 4872,
+      "min_batches": 4648,
+      "outside_seconds": 89,
+      "seconds": [
+        151607
+      ],
+      "cpu_ns": 394313297
+    },
+    {
+      "round": 3,
+      "core": "6",
+      "depth": 1,
+      "app": "wide-old",
+      "duration": 1,
+      "load1": 127.58203125,
+      "batch_p50_ns": 95409,
+      "batch_p99_ns": 1564067,
+      "batches": 218064,
+      "count": 218064,
+      "elapsed_ns": 1002781281,
+      "max_batches": 6964,
+      "min_batches": 6616,
+      "outside_seconds": 69,
+      "seconds": [
+        217995
+      ],
+      "cpu_ns": 513825840
+    },
+    {
+      "round": 3,
+      "core": "6",
+      "depth": 1,
+      "app": "wide-new",
+      "duration": 1,
+      "load1": 127.58203125,
+      "batch_p50_ns": 87544,
+      "batch_p99_ns": 1838131,
+      "batches": 217152,
+      "count": 217152,
+      "elapsed_ns": 1003358244,
+      "max_batches": 6968,
+      "min_batches": 6620,
+      "outside_seconds": 84,
+      "seconds": [
+        217068
+      ],
+      "cpu_ns": 495032692
+    },
+    {
+      "round": 3,
+      "core": "6",
+      "depth": 1,
+      "app": "stock-new",
+      "duration": 1,
+      "load1": 127.58203125,
+      "batch_p50_ns": 92003,
+      "batch_p99_ns": 1665116,
+      "batches": 203740,
+      "count": 203740,
+      "elapsed_ns": 1001771485,
+      "max_batches": 6612,
+      "min_batches": 6192,
+      "outside_seconds": 89,
+      "seconds": [
+        203651
+      ],
+      "cpu_ns": 484242335
+    },
+    {
+      "round": 3,
+      "core": "6",
+      "depth": 1,
+      "app": "stock-old",
+      "duration": 1,
+      "load1": 129.77783203125,
+      "batch_p50_ns": 93546,
+      "batch_p99_ns": 1876863,
+      "batches": 195992,
+      "count": 195992,
+      "elapsed_ns": 1002373836,
+      "max_batches": 6208,
+      "min_batches": 6024,
+      "outside_seconds": 73,
+      "seconds": [
+        195919
+      ],
+      "cpu_ns": 471570718
+    },
+    {
+      "round": 3,
+      "core": "14",
+      "depth": 32,
+      "app": "wide-new",
+      "duration": 1,
+      "load1": 129.77783203125,
+      "batch_p50_ns": 962427,
+      "batch_p99_ns": 3618883,
+      "batches": 28065,
+      "count": 898080,
+      "elapsed_ns": 1002235025,
+      "max_batches": 920,
+      "min_batches": 842,
+      "outside_seconds": 1024,
+      "seconds": [
+        897056
+      ],
+      "cpu_ns": 679913242
+    },
+    {
+      "round": 3,
+      "core": "14",
+      "depth": 32,
+      "app": "stock-old",
+      "duration": 1,
+      "load1": 129.77783203125,
+      "batch_p50_ns": 1224679,
+      "batch_p99_ns": 4339717,
+      "batches": 21679,
+      "count": 693728,
+      "elapsed_ns": 1000820570,
+      "max_batches": 695,
+      "min_batches": 660,
+      "outside_seconds": 1024,
+      "seconds": [
+        692704
+      ],
+      "cpu_ns": 627023245
+    },
+    {
+      "round": 3,
+      "core": "14",
+      "depth": 32,
+      "app": "wide-old",
+      "duration": 1,
+      "load1": 129.77783203125,
+      "batch_p50_ns": 923904,
+      "batch_p99_ns": 5326439,
+      "batches": 25051,
+      "count": 801632,
+      "elapsed_ns": 1000985220,
+      "max_batches": 815,
+      "min_batches": 699,
+      "outside_seconds": 1024,
+      "seconds": [
+        800608
+      ],
+      "cpu_ns": 655231901
+    },
+    {
+      "round": 3,
+      "core": "14",
+      "depth": 32,
+      "app": "stock-new",
+      "duration": 1,
+      "load1": 130.1962890625,
+      "batch_p50_ns": 1053338,
+      "batch_p99_ns": 5884938,
+      "batches": 20342,
+      "count": 650944,
+      "elapsed_ns": 1002975726,
+      "max_batches": 653,
+      "min_batches": 614,
+      "outside_seconds": 1024,
+      "seconds": [
+        649920
+      ],
+      "cpu_ns": 510848634
+    },
+    {
+      "round": 3,
+      "core": "6",
+      "depth": 32,
+      "app": "wide-new",
+      "duration": 1,
+      "load1": 130.1962890625,
+      "batch_p50_ns": 821642,
+      "batch_p99_ns": 8869460,
+      "batches": 23479,
+      "count": 751328,
+      "elapsed_ns": 1000973717,
+      "max_batches": 752,
+      "min_batches": 704,
+      "outside_seconds": 1024,
+      "seconds": [
+        750304
+      ],
+      "cpu_ns": 545695342
+    },
+    {
+      "round": 3,
+      "core": "6",
+      "depth": 32,
+      "app": "stock-old",
+      "duration": 1,
+      "load1": 130.1962890625,
+      "batch_p50_ns": 1043269,
+      "batch_p99_ns": 5640449,
+      "batches": 22512,
+      "count": 720384,
+      "elapsed_ns": 1001802423,
+      "max_batches": 718,
+      "min_batches": 687,
+      "outside_seconds": 1024,
+      "seconds": [
+        719360
+      ],
+      "cpu_ns": 621143661
+    },
+    {
+      "round": 3,
+      "core": "6",
+      "depth": 32,
+      "app": "wide-old",
+      "duration": 1,
+      "load1": 128.81884765625,
+      "batch_p50_ns": 899068,
+      "batch_p99_ns": 5056393,
+      "batches": 25710,
+      "count": 822720,
+      "elapsed_ns": 1001123679,
+      "max_batches": 850,
+      "min_batches": 759,
+      "outside_seconds": 1024,
+      "seconds": [
+        821696
+      ],
+      "cpu_ns": 656676997
+    },
+    {
+      "round": 3,
+      "core": "6",
+      "depth": 32,
+      "app": "stock-new",
+      "duration": 1,
+      "load1": 128.81884765625,
+      "batch_p50_ns": 1021207,
+      "batch_p99_ns": 4343905,
+      "batches": 23734,
+      "count": 759488,
+      "elapsed_ns": 1000648367,
+      "max_batches": 761,
+      "min_batches": 730,
+      "outside_seconds": 1024,
+      "seconds": [
+        758464
+      ],
+      "cpu_ns": 624742361
+    },
+    {
+      "round": 4,
+      "core": "14",
+      "depth": 32,
+      "app": "stock-old",
+      "duration": 1,
+      "load1": 128.81884765625,
+      "batch_p50_ns": 1134600,
+      "batch_p99_ns": 5321760,
+      "batches": 20756,
+      "count": 664192,
+      "elapsed_ns": 1000774544,
+      "max_batches": 663,
+      "min_batches": 622,
+      "outside_seconds": 1024,
+      "seconds": [
+        663168
+      ],
+      "cpu_ns": 590642931
+    },
+    {
+      "round": 4,
+      "core": "14",
+      "depth": 32,
+      "app": "stock-new",
+      "duration": 1,
+      "load1": 128.81884765625,
+      "batch_p50_ns": 1537236,
+      "batch_p99_ns": 6922205,
+      "batches": 15743,
+      "count": 503776,
+      "elapsed_ns": 1001231182,
+      "max_batches": 501,
+      "min_batches": 482,
+      "outside_seconds": 1024,
+      "seconds": [
+        502752
+      ],
+      "cpu_ns": 449678068
+    },
+    {
+      "round": 4,
+      "core": "14",
+      "depth": 32,
+      "app": "wide-new",
+      "duration": 1,
+      "load1": 125.2294921875,
+      "batch_p50_ns": 855136,
+      "batch_p99_ns": 2605681,
+      "batches": 33118,
+      "count": 1059776,
+      "elapsed_ns": 1001207296,
+      "max_batches": 1065,
+      "min_batches": 998,
+      "outside_seconds": 1024,
+      "seconds": [
+        1058752
+      ],
+      "cpu_ns": 804260030
+    },
+    {
+      "round": 4,
+      "core": "14",
+      "depth": 32,
+      "app": "wide-old",
+      "duration": 1,
+      "load1": 125.2294921875,
+      "batch_p50_ns": 949893,
+      "batch_p99_ns": 4060513,
+      "batches": 26224,
+      "count": 839168,
+      "elapsed_ns": 1000686528,
+      "max_batches": 849,
+      "min_batches": 780,
+      "outside_seconds": 1024,
+      "seconds": [
+        838144
+      ],
+      "cpu_ns": 687413333
+    },
+    {
+      "round": 4,
+      "core": "6",
+      "depth": 32,
+      "app": "stock-old",
+      "duration": 1,
+      "load1": 125.2294921875,
+      "batch_p50_ns": 1020515,
+      "batch_p99_ns": 2778987,
+      "batches": 28785,
+      "count": 921120,
+      "elapsed_ns": 1000874502,
+      "max_batches": 915,
+      "min_batches": 862,
+      "outside_seconds": 1024,
+      "seconds": [
+        920096
+      ],
+      "cpu_ns": 780830008
+    },
+    {
+      "round": 4,
+      "core": "6",
+      "depth": 32,
+      "app": "stock-new",
+      "duration": 1,
+      "load1": 123.048828125,
+      "batch_p50_ns": 943131,
+      "batch_p99_ns": 2485225,
+      "batches": 31300,
+      "count": 1001600,
+      "elapsed_ns": 1001491070,
+      "max_batches": 996,
+      "min_batches": 951,
+      "outside_seconds": 1024,
+      "seconds": [
+        1000576
+      ],
+      "cpu_ns": 783685337
+    },
+    {
+      "round": 4,
+      "core": "6",
+      "depth": 32,
+      "app": "wide-new",
+      "duration": 1,
+      "load1": 123.048828125,
+      "batch_p50_ns": 867709,
+      "batch_p99_ns": 3919097,
+      "batches": 27619,
+      "count": 883808,
+      "elapsed_ns": 1001458779,
+      "max_batches": 901,
+      "min_batches": 828,
+      "outside_seconds": 1024,
+      "seconds": [
+        882784
+      ],
+      "cpu_ns": 666075755
+    },
+    {
+      "round": 4,
+      "core": "6",
+      "depth": 32,
+      "app": "wide-old",
+      "duration": 1,
+      "load1": 123.048828125,
+      "batch_p50_ns": 843073,
+      "batch_p99_ns": 2937745,
+      "batches": 33328,
+      "count": 1066496,
+      "elapsed_ns": 1001686136,
+      "max_batches": 1077,
+      "min_batches": 1000,
+      "outside_seconds": 1024,
+      "seconds": [
+        1065472
+      ],
+      "cpu_ns": 809798445
+    },
+    {
+      "round": 4,
+      "core": "14",
+      "depth": 1,
+      "app": "wide-new",
+      "duration": 1,
+      "load1": 123.048828125,
+      "batch_p50_ns": 92804,
+      "batch_p99_ns": 2756705,
+      "batches": 137080,
+      "count": 137080,
+      "elapsed_ns": 1002770762,
+      "max_batches": 4428,
+      "min_batches": 4164,
+      "outside_seconds": 86,
+      "seconds": [
+        136994
+      ],
+      "cpu_ns": 341277507
+    },
+    {
+      "round": 4,
+      "core": "14",
+      "depth": 1,
+      "app": "stock-old",
+      "duration": 1,
+      "load1": 121.44287109375,
+      "batch_p50_ns": 96220,
+      "batch_p99_ns": 2771433,
+      "batches": 136428,
+      "count": 136428,
+      "elapsed_ns": 1003564241,
+      "max_batches": 4424,
+      "min_batches": 4156,
+      "outside_seconds": 87,
+      "seconds": [
+        136341
+      ],
+      "cpu_ns": 348283517
+    },
+    {
+      "round": 4,
+      "core": "14",
+      "depth": 1,
+      "app": "wide-old",
+      "duration": 1,
+      "load1": 121.44287109375,
+      "batch_p50_ns": 99437,
+      "batch_p99_ns": 2363858,
+      "batches": 156924,
+      "count": 156924,
+      "elapsed_ns": 1000673825,
+      "max_batches": 5004,
+      "min_batches": 4752,
+      "outside_seconds": 86,
+      "seconds": [
+        156838
+      ],
+      "cpu_ns": 389832257
+    },
+    {
+      "round": 4,
+      "core": "14",
+      "depth": 1,
+      "app": "stock-new",
+      "duration": 1,
+      "load1": 121.44287109375,
+      "batch_p50_ns": 107512,
+      "batch_p99_ns": 1844031,
+      "batches": 175000,
+      "count": 175000,
+      "elapsed_ns": 1002890626,
+      "max_batches": 5584,
+      "min_batches": 5336,
+      "outside_seconds": 74,
+      "seconds": [
+        174926
+      ],
+      "cpu_ns": 439341524
+    },
+    {
+      "round": 4,
+      "core": "6",
+      "depth": 1,
+      "app": "wide-new",
+      "duration": 1,
+      "load1": 115.4013671875,
+      "batch_p50_ns": 89218,
+      "batch_p99_ns": 1290743,
+      "batches": 238232,
+      "count": 238232,
+      "elapsed_ns": 1000580340,
+      "max_batches": 7716,
+      "min_batches": 7016,
+      "outside_seconds": 73,
+      "seconds": [
+        238159
+      ],
+      "cpu_ns": 545606629
+    },
+    {
+      "round": 4,
+      "core": "6",
+      "depth": 1,
+      "app": "stock-old",
+      "duration": 1,
+      "load1": 115.4013671875,
+      "batch_p50_ns": 95960,
+      "batch_p99_ns": 1240959,
+      "batches": 231028,
+      "count": 231028,
+      "elapsed_ns": 1000758154,
+      "max_batches": 7368,
+      "min_batches": 7100,
+      "outside_seconds": 73,
+      "seconds": [
+        230955
+      ],
+      "cpu_ns": 548735563
+    },
+    {
+      "round": 4,
+      "core": "6",
+      "depth": 1,
+      "app": "wide-old",
+      "duration": 1,
+      "load1": 115.4013671875,
+      "batch_p50_ns": 94217,
+      "batch_p99_ns": 1561071,
+      "batches": 216104,
+      "count": 216104,
+      "elapsed_ns": 1001016779,
+      "max_batches": 6836,
+      "min_batches": 6632,
+      "outside_seconds": 83,
+      "seconds": [
+        216021
+      ],
+      "cpu_ns": 518422455
+    },
+    {
+      "round": 4,
+      "core": "6",
+      "depth": 1,
+      "app": "stock-new",
+      "duration": 1,
+      "load1": 115.4013671875,
+      "batch_p50_ns": 99728,
+      "batch_p99_ns": 676360,
+      "batches": 273068,
+      "count": 273068,
+      "elapsed_ns": 1000690837,
+      "max_batches": 8752,
+      "min_batches": 8376,
+      "outside_seconds": 89,
+      "seconds": [
+        272979
+      ],
+      "cpu_ns": 600987509
+    },
+    {
+      "round": 1,
+      "core": "14",
+      "depth": 32,
+      "app": "stock-old",
+      "duration": 10,
+      "load1": 111.365234375,
+      "batch_p50_ns": 1048017,
+      "batch_p99_ns": 2808242,
+      "batches": 288204,
+      "count": 9222528,
+      "elapsed_ns": 10002159439,
+      "max_batches": 9066,
+      "min_batches": 8949,
+      "outside_seconds": 1024,
+      "seconds": [
+        819200,
+        1097056,
+        994176,
+        1174080,
+        881696,
+        968896,
+        816512,
+        852608,
+        862752,
+        754528
+      ],
+      "cpu_ns": 7206988756
+    },
+    {
+      "round": 1,
+      "core": "14",
+      "depth": 32,
+      "app": "stock-new",
+      "duration": 10,
+      "load1": 100.91845703125,
+      "batch_p50_ns": 1043469,
+      "batch_p99_ns": 4010018,
+      "batches": 262269,
+      "count": 8392608,
+      "elapsed_ns": 10001599892,
+      "max_batches": 8269,
+      "min_batches": 8117,
+      "outside_seconds": 1024,
+      "seconds": [
+        735104,
+        739424,
+        820160,
+        1022368,
+        968608,
+        909024,
+        885600,
+        853152,
+        868992,
+        589152
+      ],
+      "cpu_ns": 6540981271
+    },
+    {
+      "round": 1,
+      "core": "14",
+      "depth": 32,
+      "app": "wide-old",
+      "duration": 10,
+      "load1": 94.681640625,
+      "batch_p50_ns": 884179,
+      "batch_p99_ns": 5093872,
+      "batches": 273973,
+      "count": 8767136,
+      "elapsed_ns": 10001604352,
+      "max_batches": 8674,
+      "min_batches": 8395,
+      "outside_seconds": 1024,
+      "seconds": [
+        390976,
+        474240,
+        472480,
+        984448,
+        1069760,
+        1112064,
+        988576,
+        1100416,
+        1074976,
+        1098176
+      ],
+      "cpu_ns": 6689451762
+    },
+    {
+      "round": 1,
+      "core": "14",
+      "depth": 32,
+      "app": "wide-new",
+      "duration": 10,
+      "load1": 89.0703125,
+      "batch_p50_ns": 812685,
+      "batch_p99_ns": 3128974,
+      "batches": 337205,
+      "count": 10790560,
+      "elapsed_ns": 10001481503,
+      "max_batches": 10644,
+      "min_batches": 10414,
+      "outside_seconds": 1024,
+      "seconds": [
+        842496,
+        883424,
+        941088,
+        1144672,
+        1148256,
+        1418208,
+        1241760,
+        1145024,
+        1071392,
+        953216
+      ],
+      "cpu_ns": 7693260364
+    },
+    {
+      "round": 1,
+      "core": "6",
+      "depth": 32,
+      "app": "wide-new",
+      "duration": 10,
+      "load1": 82.6435546875,
+      "batch_p50_ns": 817565,
+      "batch_p99_ns": 5122065,
+      "batches": 292092,
+      "count": 9346944,
+      "elapsed_ns": 10001429548,
+      "max_batches": 9241,
+      "min_batches": 8999,
+      "outside_seconds": 1024,
+      "seconds": [
+        951168,
+        1216128,
+        1052768,
+        1069952,
+        1176128,
+        1190304,
+        1158560,
+        559360,
+        466176,
+        505376
+      ],
+      "cpu_ns": 6592253699
+    },
+    {
+      "round": 1,
+      "core": "6",
+      "depth": 32,
+      "app": "wide-old",
+      "duration": 10,
+      "load1": 80.9072265625,
+      "batch_p50_ns": 1955260,
+      "batch_p99_ns": 7657395,
+      "batches": 134744,
+      "count": 4311808,
+      "elapsed_ns": 10002604235,
+      "max_batches": 4280,
+      "min_batches": 4126,
+      "outside_seconds": 1024,
+      "seconds": [
+        386240,
+        407648,
+        382880,
+        473888,
+        450592,
+        398912,
+        500480,
+        452160,
+        463360,
+        394624
+      ],
+      "cpu_ns": 3597289643
+    },
+    {
+      "round": 1,
+      "core": "6",
+      "depth": 32,
+      "app": "stock-new",
+      "duration": 10,
+      "load1": 76.24169921875,
+      "batch_p50_ns": 2365862,
+      "batch_p99_ns": 6947613,
+      "batches": 124515,
+      "count": 3984480,
+      "elapsed_ns": 10001983873,
+      "max_batches": 3918,
+      "min_batches": 3867,
+      "outside_seconds": 1024,
+      "seconds": [
+        383616,
+        441088,
+        406912,
+        361120,
+        379712,
+        407680,
+        370880,
+        355072,
+        395968,
+        481408
+      ],
+      "cpu_ns": 3535508795
+    },
+    {
+      "round": 1,
+      "core": "6",
+      "depth": 32,
+      "app": "stock-old",
+      "duration": 10,
+      "load1": 75.79443359375,
+      "batch_p50_ns": 898256,
+      "batch_p99_ns": 5596106,
+      "batches": 253516,
+      "count": 8112512,
+      "elapsed_ns": 10000879562,
+      "max_batches": 7994,
+      "min_batches": 7856,
+      "outside_seconds": 1024,
+      "seconds": [
+        413952,
+        418144,
+        548160,
+        520672,
+        469984,
+        827744,
+        1245024,
+        1367136,
+        1254944,
+        1045728
+      ],
+      "cpu_ns": 5680442035
+    }
+  ]
+}
