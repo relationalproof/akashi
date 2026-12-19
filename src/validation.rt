@@ -21,10 +21,10 @@ pub trait JsonEndpoint: Sized {
     fn handle(self, c: &Context) -> Response;
 }
 
-impl Json {
+impl Json<'_> {
     pub fn as_i64(&self) -> Option<i64> {
         match self {
-            Json::Number(n) => n.parse::<i64>().ok(),
+            Json::Number(n) => n.as_ref().parse::<i64>().ok(),
             _ => None,
         }
     }
@@ -56,7 +56,7 @@ fn check(doc: &Json, fields: &[Field]) -> Result<(), (&'static str, &'static str
     for field in fields {
         let mut found = false;
         for (name, value) in entries {
-            if name.as_str() != field.name { continue; }
+            if name.as_ref() != field.name { continue; }
             if found { return Err((field.name, "duplicate field")); }
             found = true;
             match field.kind {
