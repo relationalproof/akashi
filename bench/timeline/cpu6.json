@@ -1,0 +1,3310 @@
+{
+  "revision": "e3ac83a1f64e853c0bcc2a12079d0a16f07a7207",
+  "node": "v26.13.1",
+  "bun": "1.5.0",
+  "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+  "go": "go version go1.27.3 linux/amd64",
+  "versions": {
+    "@hono/node-server": "2.1.13",
+    "hono": "5.0.3",
+    "actix-web": "4.24.2",
+    "axum": "0.8.9",
+    "ohkami": "0.24.10",
+    "serde": "1.0.230",
+    "serde_json": "1.0.157",
+    "tokio": "1.54.1"
+  },
+  "kernel": "7.2.15-1-omarchy",
+  "options": {
+    "cpu": "6",
+    "clients_cpu": "0-5",
+    "clients": 256,
+    "warm_ms": 300,
+    "measure_ms": 1000,
+    "rates": [
+      10000,
+      30000
+    ],
+    "rounds": 6,
+    "bin": "/tmp/ak26/bin",
+    "out": "/tmp/ak26/cpu6"
+  },
+  "cores": {
+    "6": {
+      "l3": "0-7,16-23",
+      "siblings": "6,22"
+    },
+    "0": {
+      "l3": "0-7,16-23",
+      "siblings": "0,16"
+    },
+    "1": {
+      "l3": "0-7,16-23",
+      "siblings": "1,17"
+    },
+    "2": {
+      "l3": "0-7,16-23",
+      "siblings": "2,18"
+    },
+    "3": {
+      "l3": "0-7,16-23",
+      "siblings": "3,19"
+    },
+    "4": {
+      "l3": "0-7,16-23",
+      "siblings": "4,20"
+    },
+    "5": {
+      "l3": "0-7,16-23",
+      "siblings": "5,21"
+    }
+  },
+  "sha256": {
+    "default": "6efc13641d159fa5e076c62a205c53bddf2774c0555e71955f6a9c92b4d4d1e9",
+    "shared": "225ad577fb97c3a2ff56d0c7d138fd807621cff5ae4ebaf754b738078ba8c75b",
+    "borrowed": "a3835d92dedf552a34ad5ed22a81a9d1c52b16b0ef5c3d4bb8abe6cd90c6a4ba",
+    "Rust": "5f2704abfcf1c9adf32f23f348ecc9f0221b1f1dc6316fc9a32087cf65b88f82"
+  },
+  "trials": [
+    {
+      "round": 1,
+      "app": "default",
+      "rate": 10000,
+      "load1": 85.63818359375,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        50,
+        50,
+        0
+      ],
+      "count": 10000,
+      "drain_us": 636.917,
+      "lag_p50_us": 5.213,
+      "lag_p999_us": 1765.466,
+      "lag_p99_us": 897.165,
+      "p50_us": 30.243,
+      "p999_us": 5207.551,
+      "p99_us": 1489.16,
+      "past_end": 5,
+      "release_p50_us": 0.044,
+      "release_p999_us": 948.239,
+      "release_p99_us": 111.324,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 5207551,
+        "dispatch_ns": 72326,
+        "release_ns": 458,
+        "response_ns": 54854917,
+        "total_ns": 54927701
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 24.476,
+      "wire_p999_us": 5201.347,
+      "wire_p99_us": 1108.82,
+      "scheduled_ns": {
+        "release": 458,
+        "busy": 0,
+        "dispatch": 72326,
+        "before_wait": 0,
+        "epoll": 52750036,
+        "batch": 1849251,
+        "read": 33633,
+        "handler": 53992,
+        "write": 123586,
+        "receive": 44419
+      },
+      "before_service_off_ns": [
+        972700,
+        51916876
+      ],
+      "switches": 11538,
+      "clipped": 20,
+      "worker_p999_ns": 240251,
+      "active_p999_ns": 219422,
+      "active_tail": 10,
+      "active_ns": {
+        "read": 10781,
+        "handler": 14778,
+        "write": 2584448
+      },
+      "worker_tail": 10,
+      "both": 0,
+      "worker_ns": {
+        "read": 166063,
+        "handler": 17142,
+        "write": 2593575
+      },
+      "preempt_ns": {
+        "read": 151143,
+        "handler": 0,
+        "write": 431199
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 1,
+      "app": "shared",
+      "rate": 10000,
+      "load1": 85.63818359375,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        40,
+        40,
+        0
+      ],
+      "count": 10000,
+      "drain_us": 105.36099999999999,
+      "lag_p50_us": 6.105,
+      "lag_p999_us": 2151.277,
+      "lag_p99_us": 1307.477,
+      "p50_us": 32.576,
+      "p999_us": 2879.432,
+      "p99_us": 1698.723,
+      "past_end": 1,
+      "release_p50_us": 0.042,
+      "release_p999_us": 970.076,
+      "release_p99_us": 137.085,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 2879432,
+        "dispatch_ns": 16761733,
+        "release_ns": 4803222,
+        "response_ns": 9047585,
+        "total_ns": 30612540
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 25.277,
+      "wire_p999_us": 1807.831,
+      "wire_p99_us": 1175.586,
+      "scheduled_ns": {
+        "release": 4803222,
+        "busy": 0,
+        "dispatch": 16761733,
+        "before_wait": 196219,
+        "epoll": 2607793,
+        "batch": 1835795,
+        "read": 11771,
+        "handler": 21619,
+        "write": 55434,
+        "receive": 4318954
+      },
+      "before_service_off_ns": [
+        685857,
+        2501333
+      ],
+      "switches": 9813,
+      "clipped": 21,
+      "worker_p999_ns": 332103,
+      "active_p999_ns": 305423,
+      "active_tail": 10,
+      "active_ns": {
+        "read": 9188,
+        "handler": 14147,
+        "write": 3603850
+      },
+      "worker_tail": 10,
+      "both": 0,
+      "worker_ns": {
+        "read": 9589,
+        "handler": 14126,
+        "write": 5783721
+      },
+      "preempt_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 2945677
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 1,
+      "app": "borrowed",
+      "rate": 10000,
+      "load1": 85.63818359375,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        40,
+        40,
+        10
+      ],
+      "count": 10000,
+      "drain_us": 1758.955,
+      "lag_p50_us": 6.887,
+      "lag_p999_us": 2309.072,
+      "lag_p99_us": 1329.333,
+      "p50_us": 34.101,
+      "p999_us": 2500.349,
+      "p99_us": 1684.24,
+      "past_end": 1,
+      "release_p50_us": 0.043,
+      "release_p999_us": 2070.45,
+      "release_p99_us": 201.709,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 2500349,
+        "dispatch_ns": 7340802,
+        "release_ns": 13600568,
+        "response_ns": 5616306,
+        "total_ns": 26557676
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 26.039,
+      "wire_p999_us": 1806.078,
+      "wire_p99_us": 998.413,
+      "scheduled_ns": {
+        "release": 13600568,
+        "busy": 0,
+        "dispatch": 7340802,
+        "before_wait": 71041,
+        "epoll": 2792508,
+        "batch": 3659,
+        "read": 15949,
+        "handler": 47027,
+        "write": 73300,
+        "receive": 2612822
+      },
+      "before_service_off_ns": [
+        0,
+        2774644
+      ],
+      "switches": 9921,
+      "clipped": 18,
+      "worker_p999_ns": 238537,
+      "active_p999_ns": 35126,
+      "active_tail": 10,
+      "active_ns": {
+        "read": 20839,
+        "handler": 47328,
+        "write": 1710862
+      },
+      "worker_tail": 10,
+      "both": 0,
+      "worker_ns": {
+        "read": 11180,
+        "handler": 547577,
+        "write": 3719631
+      },
+      "preempt_ns": {
+        "read": 0,
+        "handler": 527019,
+        "write": 2436281
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 1,
+      "app": "default",
+      "rate": 30000,
+      "load1": 81.1826171875,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        40,
+        40,
+        0
+      ],
+      "count": 30000,
+      "drain_us": 505.00399999999996,
+      "lag_p50_us": 4.991,
+      "lag_p999_us": 1924.707,
+      "lag_p99_us": 1189.622,
+      "p50_us": 26.024,
+      "p999_us": 2472.287,
+      "p99_us": 1754.77,
+      "past_end": 2,
+      "release_p50_us": 0.041,
+      "release_p999_us": 837.652,
+      "release_p99_us": 347.362,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 2472287,
+        "dispatch_ns": 26020693,
+        "release_ns": 4163104,
+        "response_ns": 51715840,
+        "total_ns": 81899637
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 20.569,
+      "wire_p999_us": 2100.661,
+      "wire_p99_us": 1349.812,
+      "scheduled_ns": {
+        "release": 4163104,
+        "busy": 0,
+        "dispatch": 26020693,
+        "before_wait": 4824762,
+        "epoll": 41609762,
+        "batch": 4731285,
+        "read": 44712,
+        "handler": 37842,
+        "write": 179807,
+        "receive": 287670
+      },
+      "before_service_off_ns": [
+        88728,
+        44114798
+      ],
+      "switches": 26778,
+      "clipped": 78,
+      "worker_p999_ns": 67116,
+      "active_p999_ns": 29496,
+      "active_tail": 30,
+      "active_ns": {
+        "read": 142380,
+        "handler": 323046,
+        "write": 1211533
+      },
+      "worker_tail": 30,
+      "both": 0,
+      "worker_ns": {
+        "read": 2467178,
+        "handler": 3830456,
+        "write": 3433160
+      },
+      "preempt_ns": {
+        "read": 2302979,
+        "handler": 3621585,
+        "write": 2581706
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 1,
+      "app": "shared",
+      "rate": 30000,
+      "load1": 81.1826171875,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        40,
+        40,
+        0
+      ],
+      "count": 30000,
+      "drain_us": 546.403,
+      "lag_p50_us": 5.5,
+      "lag_p999_us": 13730.632,
+      "lag_p99_us": 6169.794,
+      "p50_us": 27.778,
+      "p999_us": 14992.068,
+      "p99_us": 7007.603,
+      "past_end": 29,
+      "release_p50_us": 0.044,
+      "release_p999_us": 11820.939,
+      "release_p99_us": 2856.235,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 14992068,
+        "dispatch_ns": 65497014,
+        "release_ns": 369055619,
+        "response_ns": 41818271,
+        "total_ns": 476370904
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 21.19,
+      "wire_p999_us": 2384.784,
+      "wire_p99_us": 1772.715,
+      "scheduled_ns": {
+        "release": 369055619,
+        "busy": 0,
+        "dispatch": 65497014,
+        "before_wait": 32315586,
+        "epoll": 1069506,
+        "batch": 8021395,
+        "read": 33089,
+        "handler": 26802,
+        "write": 160273,
+        "receive": 191620
+      },
+      "before_service_off_ns": [
+        1292291,
+        525785
+      ],
+      "switches": 24785,
+      "clipped": 71,
+      "worker_p999_ns": 83116,
+      "active_p999_ns": 28834,
+      "active_tail": 30,
+      "active_ns": {
+        "read": 174459,
+        "handler": 350077,
+        "write": 589026
+      },
+      "worker_tail": 30,
+      "both": 0,
+      "worker_ns": {
+        "read": 3626314,
+        "handler": 1111909,
+        "write": 7209465
+      },
+      "preempt_ns": {
+        "read": 3574505,
+        "handler": 949722,
+        "write": 6866384
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 1,
+      "app": "borrowed",
+      "rate": 30000,
+      "load1": 81.1826171875,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        40,
+        50,
+        5
+      ],
+      "count": 30000,
+      "drain_us": 428.814,
+      "lag_p50_us": 6.397,
+      "lag_p999_us": 4390.753,
+      "lag_p99_us": 2444.394,
+      "p50_us": 58.76,
+      "p999_us": 4804.351,
+      "p99_us": 3148.968,
+      "past_end": 1,
+      "release_p50_us": 0.046,
+      "release_p999_us": 3100.655,
+      "release_p99_us": 1881.352,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 4804351,
+        "dispatch_ns": 45066722,
+        "release_ns": 85605070,
+        "response_ns": 24282207,
+        "total_ns": 154953999
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 27.963,
+      "wire_p999_us": 2671.682,
+      "wire_p99_us": 2044.175,
+      "scheduled_ns": {
+        "release": 85605070,
+        "busy": 0,
+        "dispatch": 45066722,
+        "before_wait": 1041704,
+        "epoll": 12794897,
+        "batch": 3427097,
+        "read": 32211,
+        "handler": 26070,
+        "write": 142567,
+        "receive": 6817661
+      },
+      "before_service_off_ns": [
+        11283280,
+        1074406
+      ],
+      "switches": 22587,
+      "clipped": 43,
+      "worker_p999_ns": 101460,
+      "active_p999_ns": 33223,
+      "active_tail": 30,
+      "active_ns": {
+        "read": 128943,
+        "handler": 334514,
+        "write": 779955
+      },
+      "worker_tail": 30,
+      "both": 0,
+      "worker_ns": {
+        "read": 2539304,
+        "handler": 271827,
+        "write": 13534804
+      },
+      "preempt_ns": {
+        "read": 2498868,
+        "handler": 228399,
+        "write": 13103215
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 2,
+      "app": "borrowed",
+      "rate": 30000,
+      "load1": 78.60546875,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        40,
+        40,
+        0
+      ],
+      "count": 30000,
+      "drain_us": 460.695,
+      "lag_p50_us": 6.386,
+      "lag_p999_us": 10751.208,
+      "lag_p99_us": 5540.351,
+      "p50_us": 48.268,
+      "p999_us": 10892.243,
+      "p99_us": 7585.103,
+      "past_end": 1,
+      "release_p50_us": 0.047,
+      "release_p999_us": 8005.535,
+      "release_p99_us": 3867.682,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 10892243,
+        "dispatch_ns": 78395579,
+        "release_ns": 245157543,
+        "response_ns": 14500187,
+        "total_ns": 338053309
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 24.216,
+      "wire_p999_us": 7881.897,
+      "wire_p99_us": 5800.973,
+      "scheduled_ns": {
+        "release": 245157543,
+        "busy": 0,
+        "dispatch": 78395579,
+        "before_wait": 9121950,
+        "epoll": 135826,
+        "batch": 1017748,
+        "read": 29498,
+        "handler": 25698,
+        "write": 108561,
+        "receive": 4060906
+      },
+      "before_service_off_ns": [
+        7655886,
+        24645
+      ],
+      "switches": 24179,
+      "clipped": 85,
+      "worker_p999_ns": 208842,
+      "active_p999_ns": 30708,
+      "active_tail": 30,
+      "active_ns": {
+        "read": 169242,
+        "handler": 474868,
+        "write": 632254
+      },
+      "worker_tail": 30,
+      "both": 0,
+      "worker_ns": {
+        "read": 1829063,
+        "handler": 3279190,
+        "write": 24895427
+      },
+      "preempt_ns": {
+        "read": 1775031,
+        "handler": 3149798,
+        "write": 24434844
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 2,
+      "app": "shared",
+      "rate": 30000,
+      "load1": 78.60546875,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        40,
+        50,
+        5
+      ],
+      "count": 30000,
+      "drain_us": 1674.253,
+      "lag_p50_us": 5.516,
+      "lag_p999_us": 3089.761,
+      "lag_p99_us": 1351.11,
+      "p50_us": 27.078,
+      "p999_us": 3529.202,
+      "p99_us": 1774.028,
+      "past_end": 37,
+      "release_p50_us": 0.042,
+      "release_p999_us": 2986.547,
+      "release_p99_us": 701.6,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 3529202,
+        "dispatch_ns": 8642230,
+        "release_ns": 97359828,
+        "response_ns": 28393400,
+        "total_ns": 134395458
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 20.789,
+      "wire_p999_us": 2027.253,
+      "wire_p99_us": 1141.812,
+      "scheduled_ns": {
+        "release": 97359828,
+        "busy": 0,
+        "dispatch": 8642230,
+        "before_wait": 4724511,
+        "epoll": 650747,
+        "batch": 6896633,
+        "read": 24750,
+        "handler": 25786,
+        "write": 120428,
+        "receive": 15950545
+      },
+      "before_service_off_ns": [
+        0,
+        58140
+      ],
+      "switches": 26006,
+      "clipped": 74,
+      "worker_p999_ns": 96972,
+      "active_p999_ns": 24065,
+      "active_tail": 30,
+      "active_ns": {
+        "read": 122382,
+        "handler": 135902,
+        "write": 698953
+      },
+      "worker_tail": 30,
+      "both": 0,
+      "worker_ns": {
+        "read": 273859,
+        "handler": 1083482,
+        "write": 9549002
+      },
+      "preempt_ns": {
+        "read": 198603,
+        "handler": 1014042,
+        "write": 9043775
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 2,
+      "app": "default",
+      "rate": 30000,
+      "load1": 78.60546875,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        50,
+        40,
+        5
+      ],
+      "count": 30000,
+      "drain_us": 12.608,
+      "lag_p50_us": 5.287,
+      "lag_p999_us": 2020.324,
+      "lag_p99_us": 1277.198,
+      "p50_us": 27.019,
+      "p999_us": 2661.069,
+      "p99_us": 1908.572,
+      "past_end": 1,
+      "release_p50_us": 0.042,
+      "release_p999_us": 594.793,
+      "release_p99_us": 148.088,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 2661069,
+        "dispatch_ns": 37565163,
+        "release_ns": 795345,
+        "response_ns": 45063579,
+        "total_ns": 83424087
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 20.929,
+      "wire_p999_us": 2483.048,
+      "wire_p99_us": 1282.787,
+      "scheduled_ns": {
+        "release": 795345,
+        "busy": 0,
+        "dispatch": 37565163,
+        "before_wait": 11333758,
+        "epoll": 608103,
+        "batch": 6365213,
+        "read": 40002,
+        "handler": 45287,
+        "write": 181965,
+        "receive": 26489251
+      },
+      "before_service_off_ns": [
+        12920297,
+        40242
+      ],
+      "switches": 25304,
+      "clipped": 84,
+      "worker_p999_ns": 124854,
+      "active_p999_ns": 26330,
+      "active_tail": 30,
+      "active_ns": {
+        "read": 130887,
+        "handler": 136024,
+        "write": 2449515
+      },
+      "worker_tail": 30,
+      "both": 0,
+      "worker_ns": {
+        "read": 1366979,
+        "handler": 638274,
+        "write": 13196719
+      },
+      "preempt_ns": {
+        "read": 1292075,
+        "handler": 582563,
+        "write": 11208920
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 2,
+      "app": "borrowed",
+      "rate": 10000,
+      "load1": 74.79296875,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        40,
+        50,
+        5
+      ],
+      "count": 10000,
+      "drain_us": 603.087,
+      "lag_p50_us": 7.039,
+      "lag_p999_us": 2630.732,
+      "lag_p99_us": 1301.228,
+      "p50_us": 35.762,
+      "p999_us": 3335.618,
+      "p99_us": 1999.743,
+      "past_end": 1,
+      "release_p50_us": 0.042,
+      "release_p999_us": 2406.542,
+      "release_p99_us": 390.941,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 3335618,
+        "dispatch_ns": 9245264,
+        "release_ns": 10785610,
+        "response_ns": 15195065,
+        "total_ns": 35225939
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 26.72,
+      "wire_p999_us": 2211.048,
+      "wire_p99_us": 1670.373,
+      "scheduled_ns": {
+        "release": 10785610,
+        "busy": 0,
+        "dispatch": 9245264,
+        "before_wait": 85561,
+        "epoll": 14259329,
+        "batch": 506581,
+        "read": 16061,
+        "handler": 31047,
+        "write": 74852,
+        "receive": 221634
+      },
+      "before_service_off_ns": [
+        0,
+        14027693
+      ],
+      "switches": 9806,
+      "clipped": 36,
+      "worker_p999_ns": 390192,
+      "active_p999_ns": 314870,
+      "active_tail": 10,
+      "active_ns": {
+        "read": 9519,
+        "handler": 11050,
+        "write": 4440099
+      },
+      "worker_tail": 10,
+      "both": 0,
+      "worker_ns": {
+        "read": 1229146,
+        "handler": 23603,
+        "write": 6876471
+      },
+      "preempt_ns": {
+        "read": 1214308,
+        "handler": 0,
+        "write": 4296230
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 2,
+      "app": "shared",
+      "rate": 10000,
+      "load1": 74.79296875,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        40,
+        40,
+        10
+      ],
+      "count": 10000,
+      "drain_us": 335.667,
+      "lag_p50_us": 6.908,
+      "lag_p999_us": 1865.18,
+      "lag_p99_us": 1298.246,
+      "p50_us": 32.73,
+      "p999_us": 3379.184,
+      "p99_us": 1664.042,
+      "past_end": 1,
+      "release_p50_us": 0.042,
+      "release_p999_us": 1013.608,
+      "release_p99_us": 189.53,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 3379184,
+        "dispatch_ns": 2275218,
+        "release_ns": 464,
+        "response_ns": 35922028,
+        "total_ns": 38197710
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 24.817,
+      "wire_p999_us": 3372.327,
+      "wire_p99_us": 1073.524,
+      "scheduled_ns": {
+        "release": 464,
+        "busy": 0,
+        "dispatch": 2275218,
+        "before_wait": 52659,
+        "epoll": 2139833,
+        "batch": 341432,
+        "read": 11603,
+        "handler": 15107,
+        "write": 49262,
+        "receive": 33312132
+      },
+      "before_service_off_ns": [
+        0,
+        2091270
+      ],
+      "switches": 10240,
+      "clipped": 29,
+      "worker_p999_ns": 181701,
+      "active_p999_ns": 28333,
+      "active_tail": 10,
+      "active_ns": {
+        "read": 26733,
+        "handler": 107621,
+        "write": 208148
+      },
+      "worker_tail": 10,
+      "both": 0,
+      "worker_ns": {
+        "read": 697347,
+        "handler": 446708,
+        "write": 2075694
+      },
+      "preempt_ns": {
+        "read": 673774,
+        "handler": 413115,
+        "write": 1941293
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 2,
+      "app": "default",
+      "rate": 10000,
+      "load1": 74.79296875,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        40,
+        41,
+        0
+      ],
+      "count": 10000,
+      "drain_us": 27.32,
+      "lag_p50_us": 7.212,
+      "lag_p999_us": 2262.205,
+      "lag_p99_us": 1290.908,
+      "p50_us": 34.4,
+      "p999_us": 3864.249,
+      "p99_us": 1860.602,
+      "past_end": 1,
+      "release_p50_us": 0.044,
+      "release_p999_us": 1953.652,
+      "release_p99_us": 810.521,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 3864249,
+        "dispatch_ns": 4120150,
+        "release_ns": 17036396,
+        "response_ns": 22326066,
+        "total_ns": 43482612
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 26.53,
+      "wire_p999_us": 2235.784,
+      "wire_p99_us": 1439.972,
+      "scheduled_ns": {
+        "release": 17036396,
+        "busy": 0,
+        "dispatch": 4120150,
+        "before_wait": 20855124,
+        "epoll": 274720,
+        "batch": 1064435,
+        "read": 17794,
+        "handler": 10159,
+        "write": 69900,
+        "receive": 33934
+      },
+      "before_service_off_ns": [
+        20362810,
+        0
+      ],
+      "switches": 9970,
+      "clipped": 21,
+      "worker_p999_ns": 151885,
+      "active_p999_ns": 31209,
+      "active_tail": 10,
+      "active_ns": {
+        "read": 45416,
+        "handler": 87183,
+        "write": 367792
+      },
+      "worker_tail": 10,
+      "both": 0,
+      "worker_ns": {
+        "read": 2105471,
+        "handler": 43431,
+        "write": 5543029
+      },
+      "preempt_ns": {
+        "read": 2079601,
+        "handler": 0,
+        "write": 5213231
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 3,
+      "app": "shared",
+      "rate": 10000,
+      "load1": 73.60791015625,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        40,
+        50,
+        5
+      ],
+      "count": 10000,
+      "drain_us": 398.117,
+      "lag_p50_us": 6.842,
+      "lag_p999_us": 2320.184,
+      "lag_p99_us": 1598.048,
+      "p50_us": 33.105,
+      "p999_us": 3452.048,
+      "p99_us": 2030.538,
+      "past_end": 1,
+      "release_p50_us": 0.046,
+      "release_p999_us": 1925.898,
+      "release_p99_us": 1037.066,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 3452048,
+        "dispatch_ns": 201847,
+        "release_ns": 3935508,
+        "response_ns": 33096070,
+        "total_ns": 37233425
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 24.596,
+      "wire_p999_us": 3275.405,
+      "wire_p99_us": 1450.741,
+      "scheduled_ns": {
+        "release": 3935508,
+        "busy": 0,
+        "dispatch": 201847,
+        "before_wait": 47129,
+        "epoll": 29623885,
+        "batch": 505810,
+        "read": 18283,
+        "handler": 36500,
+        "write": 82835,
+        "receive": 2781628
+      },
+      "before_service_off_ns": [
+        0,
+        29399817
+      ],
+      "switches": 9994,
+      "clipped": 35,
+      "worker_p999_ns": 166221,
+      "active_p999_ns": 29024,
+      "active_tail": 10,
+      "active_ns": {
+        "read": 28582,
+        "handler": 74529,
+        "write": 221726
+      },
+      "worker_tail": 10,
+      "both": 0,
+      "worker_ns": {
+        "read": 1735595,
+        "handler": 710523,
+        "write": 4625707
+      },
+      "preempt_ns": {
+        "read": 1718755,
+        "handler": 686678,
+        "write": 4487418
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 3,
+      "app": "borrowed",
+      "rate": 10000,
+      "load1": 73.60791015625,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        50,
+        40,
+        5
+      ],
+      "count": 10000,
+      "drain_us": 0.0,
+      "lag_p50_us": 6.687,
+      "lag_p999_us": 2258.703,
+      "lag_p99_us": 1563.042,
+      "p50_us": 34.179,
+      "p999_us": 2897.371,
+      "p99_us": 2012.073,
+      "past_end": 0,
+      "release_p50_us": 0.043,
+      "release_p999_us": 1605.935,
+      "release_p99_us": 748.229,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 2897371,
+        "dispatch_ns": 14632753,
+        "release_ns": 2297416,
+        "response_ns": 13500808,
+        "total_ns": 30430977
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 24.146,
+      "wire_p999_us": 2120.118,
+      "wire_p99_us": 1410.556,
+      "scheduled_ns": {
+        "release": 2297416,
+        "busy": 0,
+        "dispatch": 14632753,
+        "before_wait": 55649,
+        "epoll": 6850625,
+        "batch": 88617,
+        "read": 12457,
+        "handler": 25616,
+        "write": 53057,
+        "receive": 6414787
+      },
+      "before_service_off_ns": [
+        0,
+        6789351
+      ],
+      "switches": 9065,
+      "clipped": 44,
+      "worker_p999_ns": 166222,
+      "active_p999_ns": 25538,
+      "active_tail": 10,
+      "active_ns": {
+        "read": 25789,
+        "handler": 60865,
+        "write": 192148
+      },
+      "worker_tail": 10,
+      "both": 0,
+      "worker_ns": {
+        "read": 8367,
+        "handler": 1002000,
+        "write": 2569068
+      },
+      "preempt_ns": {
+        "read": 0,
+        "handler": 969530,
+        "write": 2475916
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 3,
+      "app": "default",
+      "rate": 10000,
+      "load1": 73.60791015625,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        40,
+        40,
+        0
+      ],
+      "count": 10000,
+      "drain_us": 214.575,
+      "lag_p50_us": 6.266,
+      "lag_p999_us": 1766.686,
+      "lag_p99_us": 1276.132,
+      "p50_us": 32.723,
+      "p999_us": 3235.626,
+      "p99_us": 1922.855,
+      "past_end": 1,
+      "release_p50_us": 0.043,
+      "release_p999_us": 1540.028,
+      "release_p99_us": 714.315,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 3235626,
+        "dispatch_ns": 7547448,
+        "release_ns": 408,
+        "response_ns": 27210419,
+        "total_ns": 34758275
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 25.107,
+      "wire_p999_us": 2892.797,
+      "wire_p99_us": 1682.546,
+      "scheduled_ns": {
+        "release": 408,
+        "busy": 0,
+        "dispatch": 7547448,
+        "before_wait": 3056,
+        "epoll": 26626262,
+        "batch": 392206,
+        "read": 16551,
+        "handler": 42611,
+        "write": 92172,
+        "receive": 37561
+      },
+      "before_service_off_ns": [
+        0,
+        26389045
+      ],
+      "switches": 9746,
+      "clipped": 65,
+      "worker_p999_ns": 347873,
+      "active_p999_ns": 28674,
+      "active_tail": 10,
+      "active_ns": {
+        "read": 56045,
+        "handler": 67637,
+        "write": 189785
+      },
+      "worker_tail": 10,
+      "both": 0,
+      "worker_ns": {
+        "read": 375517,
+        "handler": 2611377,
+        "write": 4997417
+      },
+      "preempt_ns": {
+        "read": 358343,
+        "handler": 2574591,
+        "write": 4874607
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 3,
+      "app": "shared",
+      "rate": 30000,
+      "load1": 70.43603515625,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        40,
+        40,
+        0
+      ],
+      "count": 30000,
+      "drain_us": 472.10999999999996,
+      "lag_p50_us": 6.196,
+      "lag_p999_us": 4377.532,
+      "lag_p99_us": 2193.256,
+      "p50_us": 116.998,
+      "p999_us": 4916.606,
+      "p99_us": 2865.665,
+      "past_end": 1,
+      "release_p50_us": 0.044,
+      "release_p999_us": 3313.713,
+      "release_p99_us": 1372.793,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 4916606,
+        "dispatch_ns": 64364153,
+        "release_ns": 68536013,
+        "response_ns": 22697027,
+        "total_ns": 155597193
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 49.012,
+      "wire_p999_us": 2857.271,
+      "wire_p99_us": 1823.872,
+      "scheduled_ns": {
+        "release": 68536013,
+        "busy": 0,
+        "dispatch": 64364153,
+        "before_wait": 2448050,
+        "epoll": 244602,
+        "batch": 1268397,
+        "read": 19318,
+        "handler": 25048,
+        "write": 103683,
+        "receive": 18587929
+      },
+      "before_service_off_ns": [
+        0,
+        37771
+      ],
+      "switches": 17813,
+      "clipped": 127,
+      "worker_p999_ns": 180008,
+      "active_p999_ns": 25989,
+      "active_tail": 30,
+      "active_ns": {
+        "read": 112625,
+        "handler": 171320,
+        "write": 2484038
+      },
+      "worker_tail": 30,
+      "both": 0,
+      "worker_ns": {
+        "read": 4558229,
+        "handler": 495251,
+        "write": 9766561
+      },
+      "preempt_ns": {
+        "read": 4487247,
+        "handler": 438884,
+        "write": 7754058
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 3,
+      "app": "borrowed",
+      "rate": 30000,
+      "load1": 70.43603515625,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        40,
+        40,
+        0
+      ],
+      "count": 30000,
+      "drain_us": 1956.565,
+      "lag_p50_us": 6.277,
+      "lag_p999_us": 9470.874,
+      "lag_p99_us": 3795.87,
+      "p50_us": 167.42,
+      "p999_us": 11708.823,
+      "p99_us": 5071.532,
+      "past_end": 18,
+      "release_p50_us": 0.048,
+      "release_p999_us": 8839.292,
+      "release_p99_us": 2742.998,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 11708823,
+        "dispatch_ns": 11971560,
+        "release_ns": 267431312,
+        "response_ns": 93138989,
+        "total_ns": 372541861
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 57.759,
+      "wire_p999_us": 3852.808,
+      "wire_p99_us": 2999.818,
+      "scheduled_ns": {
+        "release": 267431312,
+        "busy": 0,
+        "dispatch": 11971560,
+        "before_wait": 1055056,
+        "epoll": 208821,
+        "batch": 571845,
+        "read": 28635,
+        "handler": 49103,
+        "write": 130384,
+        "receive": 91095145
+      },
+      "before_service_off_ns": [
+        99957,
+        74852
+      ],
+      "switches": 20551,
+      "clipped": 93,
+      "worker_p999_ns": 85280,
+      "active_p999_ns": 29425,
+      "active_tail": 30,
+      "active_ns": {
+        "read": 140946,
+        "handler": 429896,
+        "write": 502514
+      },
+      "worker_tail": 30,
+      "both": 0,
+      "worker_ns": {
+        "read": 345309,
+        "handler": 1907597,
+        "write": 11489717
+      },
+      "preempt_ns": {
+        "read": 252183,
+        "handler": 1856542,
+        "write": 11163250
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 3,
+      "app": "default",
+      "rate": 30000,
+      "load1": 70.43603515625,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        40,
+        40,
+        0
+      ],
+      "count": 30000,
+      "drain_us": 509.102,
+      "lag_p50_us": 8.662,
+      "lag_p999_us": 2886.114,
+      "lag_p99_us": 1691.899,
+      "p50_us": 84.487,
+      "p999_us": 3430.546,
+      "p99_us": 2457.392,
+      "past_end": 1,
+      "release_p50_us": 0.05,
+      "release_p999_us": 1528.343,
+      "release_p99_us": 961.707,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 3430546,
+        "dispatch_ns": 47889092,
+        "release_ns": 10912237,
+        "response_ns": 51411499,
+        "total_ns": 110212828
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 23.504,
+      "wire_p999_us": 3055.422,
+      "wire_p99_us": 1833.109,
+      "scheduled_ns": {
+        "release": 10912237,
+        "busy": 0,
+        "dispatch": 47889092,
+        "before_wait": 54111,
+        "epoll": 17249046,
+        "batch": 1230120,
+        "read": 37982,
+        "handler": 47287,
+        "write": 145797,
+        "receive": 32647156
+      },
+      "before_service_off_ns": [
+        0,
+        16834753
+      ],
+      "switches": 25699,
+      "clipped": 50,
+      "worker_p999_ns": 36649,
+      "active_p999_ns": 24146,
+      "active_tail": 30,
+      "active_ns": {
+        "read": 93404,
+        "handler": 179387,
+        "write": 557297
+      },
+      "worker_tail": 30,
+      "both": 0,
+      "worker_ns": {
+        "read": 1607093,
+        "handler": 1815776,
+        "write": 2542690
+      },
+      "preempt_ns": {
+        "read": 1542125,
+        "handler": 1737761,
+        "write": 2215936
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 4,
+      "app": "default",
+      "rate": 30000,
+      "load1": 70.8017578125,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        40,
+        40,
+        0
+      ],
+      "count": 30000,
+      "drain_us": 7458.0599999999995,
+      "lag_p50_us": 6.317,
+      "lag_p999_us": 8224.288,
+      "lag_p99_us": 4811.714,
+      "p50_us": 38.222,
+      "p999_us": 16757.191,
+      "p99_us": 10024.223,
+      "past_end": 66,
+      "release_p50_us": 0.049,
+      "release_p999_us": 4600.75,
+      "release_p99_us": 3066.731,
+      "tail999": {
+        "busy_ns": 2151346,
+        "count": 30,
+        "cutoff_ns": 16757191,
+        "dispatch_ns": 53269553,
+        "release_ns": 11615785,
+        "response_ns": 472625565,
+        "total_ns": 539662249
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 22.653,
+      "wire_p999_us": 16259.624,
+      "wire_p99_us": 8481.271,
+      "scheduled_ns": {
+        "release": 11615785,
+        "busy": 2151346,
+        "dispatch": 53269553,
+        "before_wait": 364547527,
+        "epoll": 1642343,
+        "batch": 81409944,
+        "read": 57221,
+        "handler": 30003,
+        "write": 211610,
+        "receive": 24726917
+      },
+      "before_service_off_ns": [
+        370552568,
+        0
+      ],
+      "switches": 25122,
+      "clipped": 35,
+      "worker_p999_ns": 74730,
+      "active_p999_ns": 32701,
+      "active_tail": 30,
+      "active_ns": {
+        "read": 183898,
+        "handler": 429943,
+        "write": 678486
+      },
+      "worker_tail": 30,
+      "both": 0,
+      "worker_ns": {
+        "read": 2814162,
+        "handler": 1104658,
+        "write": 23810632
+      },
+      "preempt_ns": {
+        "read": 2721445,
+        "handler": 937580,
+        "write": 23380501
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 4,
+      "app": "borrowed",
+      "rate": 30000,
+      "load1": 70.8017578125,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        40,
+        41,
+        0
+      ],
+      "count": 30000,
+      "drain_us": 4101.353999999999,
+      "lag_p50_us": 6.133,
+      "lag_p999_us": 8227.854,
+      "lag_p99_us": 2259.369,
+      "p50_us": 27.577,
+      "p999_us": 8483.547,
+      "p99_us": 2977.508,
+      "past_end": 66,
+      "release_p50_us": 0.047,
+      "release_p999_us": 6344.617,
+      "release_p99_us": 1619.603,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 8483547,
+        "dispatch_ns": 62807184,
+        "release_ns": 191057785,
+        "response_ns": 9239101,
+        "total_ns": 263104070
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 20.508,
+      "wire_p999_us": 3080.279,
+      "wire_p99_us": 2219.023,
+      "scheduled_ns": {
+        "release": 191057785,
+        "busy": 0,
+        "dispatch": 62807184,
+        "before_wait": 171257,
+        "epoll": 95413,
+        "batch": 5147,
+        "read": 24238,
+        "handler": 26747,
+        "write": 103316,
+        "receive": 8812983
+      },
+      "before_service_off_ns": [
+        0,
+        62128
+      ],
+      "switches": 26759,
+      "clipped": 54,
+      "worker_p999_ns": 100539,
+      "active_p999_ns": 22983,
+      "active_tail": 30,
+      "active_ns": {
+        "read": 93775,
+        "handler": 217419,
+        "write": 508383
+      },
+      "worker_tail": 30,
+      "both": 0,
+      "worker_ns": {
+        "read": 2293574,
+        "handler": 1614548,
+        "write": 8113895
+      },
+      "preempt_ns": {
+        "read": 2229663,
+        "handler": 1543836,
+        "write": 7724422
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 4,
+      "app": "shared",
+      "rate": 30000,
+      "load1": 70.8017578125,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        40,
+        40,
+        0
+      ],
+      "count": 30000,
+      "drain_us": 853.182,
+      "lag_p50_us": 6.423,
+      "lag_p999_us": 3715.207,
+      "lag_p99_us": 2182.484,
+      "p50_us": 59.742,
+      "p999_us": 5265.012,
+      "p99_us": 3329.332,
+      "past_end": 1,
+      "release_p50_us": 0.048,
+      "release_p999_us": 1929.689,
+      "release_p99_us": 1135.143,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 5265012,
+        "dispatch_ns": 2296927,
+        "release_ns": 1466612,
+        "response_ns": 165644692,
+        "total_ns": 169408231
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 23.133,
+      "wire_p999_us": 5230.402,
+      "wire_p99_us": 2345.28,
+      "scheduled_ns": {
+        "release": 1466612,
+        "busy": 0,
+        "dispatch": 2296927,
+        "before_wait": 5711,
+        "epoll": 34730666,
+        "batch": 12972864,
+        "read": 41157,
+        "handler": 28563,
+        "write": 211248,
+        "receive": 117654483
+      },
+      "before_service_off_ns": [
+        38272,
+        33190874
+      ],
+      "switches": 20776,
+      "clipped": 28,
+      "worker_p999_ns": 34665,
+      "active_p999_ns": 28824,
+      "active_tail": 30,
+      "active_ns": {
+        "read": 100720,
+        "handler": 350763,
+        "write": 578477
+      },
+      "worker_tail": 30,
+      "both": 0,
+      "worker_ns": {
+        "read": 592271,
+        "handler": 2788222,
+        "write": 5670897
+      },
+      "preempt_ns": {
+        "read": 529533,
+        "handler": 2563772,
+        "write": 5246433
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 4,
+      "app": "default",
+      "rate": 10000,
+      "load1": 69.6962890625,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        50,
+        50,
+        0
+      ],
+      "count": 10000,
+      "drain_us": 253.36800000000002,
+      "lag_p50_us": 6.563,
+      "lag_p999_us": 2550.073,
+      "lag_p99_us": 1674.011,
+      "p50_us": 33.688,
+      "p999_us": 3127.539,
+      "p99_us": 2066.358,
+      "past_end": 1,
+      "release_p50_us": 0.049,
+      "release_p999_us": 2289.534,
+      "release_p99_us": 1367.536,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 3127539,
+        "dispatch_ns": 2548483,
+        "release_ns": 22861358,
+        "response_ns": 9501022,
+        "total_ns": 34910863
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 25.417,
+      "wire_p999_us": 2230.464,
+      "wire_p99_us": 1335.075,
+      "scheduled_ns": {
+        "release": 22861358,
+        "busy": 0,
+        "dispatch": 2548483,
+        "before_wait": 178991,
+        "epoll": 8113354,
+        "batch": 1028017,
+        "read": 9017,
+        "handler": 12203,
+        "write": 52258,
+        "receive": 107182
+      },
+      "before_service_off_ns": [
+        0,
+        8083556
+      ],
+      "switches": 10078,
+      "clipped": 31,
+      "worker_p999_ns": 190136,
+      "active_p999_ns": 33894,
+      "active_tail": 10,
+      "active_ns": {
+        "read": 31418,
+        "handler": 102492,
+        "write": 251362
+      },
+      "worker_tail": 10,
+      "both": 0,
+      "worker_ns": {
+        "read": 1127604,
+        "handler": 174668,
+        "write": 3213850
+      },
+      "preempt_ns": {
+        "read": 1103090,
+        "handler": 143599,
+        "write": 3092240
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 4,
+      "app": "borrowed",
+      "rate": 10000,
+      "load1": 69.6962890625,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        50,
+        40,
+        5
+      ],
+      "count": 10000,
+      "drain_us": 940.409,
+      "lag_p50_us": 6.633,
+      "lag_p999_us": 2885.827,
+      "lag_p99_us": 1671.355,
+      "p50_us": 37.097,
+      "p999_us": 4948.358,
+      "p99_us": 2267.593,
+      "past_end": 1,
+      "release_p50_us": 0.045,
+      "release_p999_us": 2603.399,
+      "release_p99_us": 1218.357,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 4948358,
+        "dispatch_ns": 398408,
+        "release_ns": 2952375,
+        "response_ns": 49581176,
+        "total_ns": 52931959
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 26.439,
+      "wire_p999_us": 4877.22,
+      "wire_p99_us": 1690.983,
+      "scheduled_ns": {
+        "release": 2952375,
+        "busy": 0,
+        "dispatch": 398408,
+        "before_wait": 8641,
+        "epoll": 48593408,
+        "batch": 749036,
+        "read": 19848,
+        "handler": 48700,
+        "write": 119316,
+        "receive": 42227
+      },
+      "before_service_off_ns": [
+        0,
+        48118992
+      ],
+      "switches": 9860,
+      "clipped": 244,
+      "worker_p999_ns": 256281,
+      "active_p999_ns": 42761,
+      "active_tail": 10,
+      "active_ns": {
+        "read": 52599,
+        "handler": 96180,
+        "write": 405061
+      },
+      "worker_tail": 10,
+      "both": 0,
+      "worker_ns": {
+        "read": 151805,
+        "handler": 671500,
+        "write": 4398992
+      },
+      "preempt_ns": {
+        "read": 138009,
+        "handler": 597112,
+        "write": 4255894
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 4,
+      "app": "shared",
+      "rate": 10000,
+      "load1": 69.6962890625,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        40,
+        40,
+        0
+      ],
+      "count": 10000,
+      "drain_us": 0.0,
+      "lag_p50_us": 6.013,
+      "lag_p999_us": 5210.043,
+      "lag_p99_us": 1815.051,
+      "p50_us": 29.654,
+      "p999_us": 5656.681,
+      "p99_us": 2410.456,
+      "past_end": 0,
+      "release_p50_us": 0.045,
+      "release_p999_us": 4938.993,
+      "release_p99_us": 1453.32,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 5656681,
+        "dispatch_ns": 4129078,
+        "release_ns": 51772677,
+        "response_ns": 4481505,
+        "total_ns": 60383260
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 23.264,
+      "wire_p999_us": 2598.655,
+      "wire_p99_us": 1572.731,
+      "scheduled_ns": {
+        "release": 51772677,
+        "busy": 0,
+        "dispatch": 4129078,
+        "before_wait": 96060,
+        "epoll": 105548,
+        "batch": 8726,
+        "read": 18193,
+        "handler": 34296,
+        "write": 46937,
+        "receive": 4171745
+      },
+      "before_service_off_ns": [
+        6172,
+        91139
+      ],
+      "switches": 11161,
+      "clipped": 23,
+      "worker_p999_ns": 108914,
+      "active_p999_ns": 29335,
+      "active_tail": 10,
+      "active_ns": {
+        "read": 31258,
+        "handler": 136348,
+        "write": 153578
+      },
+      "worker_tail": 10,
+      "both": 0,
+      "worker_ns": {
+        "read": 693500,
+        "handler": 2631679,
+        "write": 1969064
+      },
+      "preempt_ns": {
+        "read": 671760,
+        "handler": 2594878,
+        "write": 1857274
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 5,
+      "app": "borrowed",
+      "rate": 10000,
+      "load1": 70.201171875,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        40,
+        50,
+        5
+      ],
+      "count": 10000,
+      "drain_us": 1779.806,
+      "lag_p50_us": 8.64,
+      "lag_p999_us": 2137.371,
+      "lag_p99_us": 1286.776,
+      "p50_us": 43.547,
+      "p999_us": 2404.444,
+      "p99_us": 1730.638,
+      "past_end": 3,
+      "release_p50_us": 0.049,
+      "release_p999_us": 1964.194,
+      "release_p99_us": 922.584,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 2404444,
+        "dispatch_ns": 18315391,
+        "release_ns": 2359460,
+        "response_ns": 5242736,
+        "total_ns": 25917587
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 24.847,
+      "wire_p999_us": 1925.612,
+      "wire_p99_us": 1290.472,
+      "scheduled_ns": {
+        "release": 2359460,
+        "busy": 0,
+        "dispatch": 18315391,
+        "before_wait": 113012,
+        "epoll": 232500,
+        "batch": 16958,
+        "read": 13354,
+        "handler": 51839,
+        "write": 60374,
+        "receive": 4754699
+      },
+      "before_service_off_ns": [
+        0,
+        207480
+      ],
+      "switches": 10113,
+      "clipped": 39,
+      "worker_p999_ns": 198963,
+      "active_p999_ns": 32761,
+      "active_tail": 10,
+      "active_ns": {
+        "read": 23875,
+        "handler": 108303,
+        "write": 349635
+      },
+      "worker_tail": 10,
+      "both": 0,
+      "worker_ns": {
+        "read": 1495907,
+        "handler": 915336,
+        "write": 2947742
+      },
+      "preempt_ns": {
+        "read": 1475279,
+        "handler": 879239,
+        "write": 2791786
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 5,
+      "app": "default",
+      "rate": 10000,
+      "load1": 70.201171875,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        40,
+        40,
+        0
+      ],
+      "count": 10000,
+      "drain_us": 1989.701,
+      "lag_p50_us": 8.153,
+      "lag_p999_us": 9308.91,
+      "lag_p99_us": 4964.258,
+      "p50_us": 37.081,
+      "p999_us": 9460.995,
+      "p99_us": 5328.32,
+      "past_end": 1,
+      "release_p50_us": 0.046,
+      "release_p999_us": 8358.827,
+      "release_p99_us": 4655.243,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 9460995,
+        "dispatch_ns": 9159554,
+        "release_ns": 88058536,
+        "response_ns": 1772086,
+        "total_ns": 98990176
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 26.7,
+      "wire_p999_us": 2202.943,
+      "wire_p99_us": 1317.171,
+      "scheduled_ns": {
+        "release": 88058536,
+        "busy": 0,
+        "dispatch": 9159554,
+        "before_wait": 55854,
+        "epoll": 32192,
+        "batch": 2003,
+        "read": 14316,
+        "handler": 10330,
+        "write": 36218,
+        "receive": 1621173
+      },
+      "before_service_off_ns": [
+        0,
+        20488
+      ],
+      "switches": 9750,
+      "clipped": 28,
+      "worker_p999_ns": 301545,
+      "active_p999_ns": 45706,
+      "active_tail": 10,
+      "active_ns": {
+        "read": 56626,
+        "handler": 127749,
+        "write": 433634
+      },
+      "worker_tail": 10,
+      "both": 0,
+      "worker_ns": {
+        "read": 12153,
+        "handler": 1317259,
+        "write": 8231735
+      },
+      "preempt_ns": {
+        "read": 0,
+        "handler": 1274261,
+        "write": 8069178
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 5,
+      "app": "shared",
+      "rate": 10000,
+      "load1": 70.201171875,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        50,
+        40,
+        5
+      ],
+      "count": 10000,
+      "drain_us": 103.263,
+      "lag_p50_us": 7.812,
+      "lag_p999_us": 3887.76,
+      "lag_p99_us": 1698.562,
+      "p50_us": 34.678,
+      "p999_us": 4133.541,
+      "p99_us": 2083.878,
+      "past_end": 1,
+      "release_p50_us": 0.046,
+      "release_p999_us": 3748.689,
+      "release_p99_us": 1213.51,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 4133541,
+        "dispatch_ns": 1012190,
+        "release_ns": 41959018,
+        "response_ns": 2800834,
+        "total_ns": 45772042
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 26.279,
+      "wire_p999_us": 2249.671,
+      "wire_p99_us": 1256.257,
+      "scheduled_ns": {
+        "release": 41959018,
+        "busy": 0,
+        "dispatch": 1012190,
+        "before_wait": 288881,
+        "epoll": 109367,
+        "batch": 220012,
+        "read": 12923,
+        "handler": 29908,
+        "write": 53589,
+        "receive": 2086154
+      },
+      "before_service_off_ns": [
+        0,
+        57709
+      ],
+      "switches": 10495,
+      "clipped": 6,
+      "worker_p999_ns": 38683,
+      "active_p999_ns": 29405,
+      "active_tail": 10,
+      "active_ns": {
+        "read": 29556,
+        "handler": 115236,
+        "write": 207489
+      },
+      "worker_tail": 10,
+      "both": 0,
+      "worker_ns": {
+        "read": 14447,
+        "handler": 1246169,
+        "write": 2768163
+      },
+      "preempt_ns": {
+        "read": 0,
+        "handler": 1167801,
+        "write": 2626338
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 5,
+      "app": "borrowed",
+      "rate": 30000,
+      "load1": 70.201171875,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        40,
+        40,
+        0
+      ],
+      "count": 30000,
+      "drain_us": 0.0,
+      "lag_p50_us": 5.755,
+      "lag_p999_us": 4443.472,
+      "lag_p99_us": 2595.092,
+      "p50_us": 44.478,
+      "p999_us": 6977.651,
+      "p99_us": 4129.305,
+      "past_end": 0,
+      "release_p50_us": 0.046,
+      "release_p999_us": 3108.42,
+      "release_p99_us": 1811.981,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 6977651,
+        "dispatch_ns": 10147838,
+        "release_ns": 10895971,
+        "response_ns": 199886486,
+        "total_ns": 220930295
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 23.204,
+      "wire_p999_us": 6801.269,
+      "wire_p99_us": 3073.506,
+      "scheduled_ns": {
+        "release": 10895971,
+        "busy": 0,
+        "dispatch": 10147838,
+        "before_wait": 0,
+        "epoll": 193363994,
+        "batch": 6005838,
+        "read": 52574,
+        "handler": 57382,
+        "write": 263028,
+        "receive": 143670
+      },
+      "before_service_off_ns": [
+        0,
+        191391398
+      ],
+      "switches": 21746,
+      "clipped": 133,
+      "worker_p999_ns": 106269,
+      "active_p999_ns": 32140,
+      "active_tail": 30,
+      "active_ns": {
+        "read": 97110,
+        "handler": 280386,
+        "write": 1088422
+      },
+      "worker_tail": 30,
+      "both": 0,
+      "worker_ns": {
+        "read": 632379,
+        "handler": 2462813,
+        "write": 9748707
+      },
+      "preempt_ns": {
+        "read": 587673,
+        "handler": 2392208,
+        "write": 9144164
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 5,
+      "app": "default",
+      "rate": 30000,
+      "load1": 68.66357421875,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        40,
+        40,
+        10
+      ],
+      "count": 30000,
+      "drain_us": 104.14800000000001,
+      "lag_p50_us": 4.836,
+      "lag_p999_us": 3392.449,
+      "lag_p99_us": 1845.181,
+      "p50_us": 26.702,
+      "p999_us": 5813.488,
+      "p99_us": 3214.648,
+      "past_end": 15,
+      "release_p50_us": 0.046,
+      "release_p999_us": 2598.38,
+      "release_p99_us": 1546.404,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 5813488,
+        "dispatch_ns": 26956734,
+        "release_ns": 79786382,
+        "response_ns": 89557708,
+        "total_ns": 196300824
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 21.169,
+      "wire_p999_us": 3692.427,
+      "wire_p99_us": 2608.824,
+      "scheduled_ns": {
+        "release": 79786382,
+        "busy": 0,
+        "dispatch": 26956734,
+        "before_wait": 27240654,
+        "epoll": 49491894,
+        "batch": 10063718,
+        "read": 53162,
+        "handler": 32503,
+        "write": 178373,
+        "receive": 2497404
+      },
+      "before_service_off_ns": [
+        0,
+        68444208
+      ],
+      "switches": 25827,
+      "clipped": 49,
+      "worker_p999_ns": 126848,
+      "active_p999_ns": 31169,
+      "active_tail": 30,
+      "active_ns": {
+        "read": 139198,
+        "handler": 291305,
+        "write": 748256
+      },
+      "worker_tail": 30,
+      "both": 0,
+      "worker_ns": {
+        "read": 6012179,
+        "handler": 2829988,
+        "write": 12972798
+      },
+      "preempt_ns": {
+        "read": 5918084,
+        "handler": 2722138,
+        "write": 12441740
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 5,
+      "app": "shared",
+      "rate": 30000,
+      "load1": 68.66357421875,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        50,
+        50,
+        0
+      ],
+      "count": 30000,
+      "drain_us": 59.906,
+      "lag_p50_us": 5.147,
+      "lag_p999_us": 2328.565,
+      "lag_p99_us": 1615.772,
+      "p50_us": 31.443,
+      "p999_us": 3515.426,
+      "p99_us": 2660.335,
+      "past_end": 1,
+      "release_p50_us": 0.045,
+      "release_p999_us": 1742.343,
+      "release_p99_us": 521.518,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 3515426,
+        "dispatch_ns": 135475,
+        "release_ns": 7615,
+        "response_ns": 109123420,
+        "total_ns": 109266510
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 22.442,
+      "wire_p999_us": 3510.726,
+      "wire_p99_us": 2396.476,
+      "scheduled_ns": {
+        "release": 7615,
+        "busy": 0,
+        "dispatch": 135475,
+        "before_wait": 5240,
+        "epoll": 82749830,
+        "batch": 2023998,
+        "read": 45334,
+        "handler": 97425,
+        "write": 206084,
+        "receive": 23995509
+      },
+      "before_service_off_ns": [
+        0,
+        81364811
+      ],
+      "switches": 24282,
+      "clipped": 107,
+      "worker_p999_ns": 97402,
+      "active_p999_ns": 25679,
+      "active_tail": 30,
+      "active_ns": {
+        "read": 96679,
+        "handler": 285154,
+        "write": 558632
+      },
+      "worker_tail": 30,
+      "both": 0,
+      "worker_ns": {
+        "read": 1412928,
+        "handler": 381937,
+        "write": 6116357
+      },
+      "preempt_ns": {
+        "read": 1362036,
+        "handler": 337913,
+        "write": 5758402
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 6,
+      "app": "shared",
+      "rate": 30000,
+      "load1": 72.53466796875,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        40,
+        40,
+        10
+      ],
+      "count": 30000,
+      "drain_us": 3294.0449999999996,
+      "lag_p50_us": 5.096,
+      "lag_p999_us": 6202.901,
+      "lag_p99_us": 3525.572,
+      "p50_us": 55.487,
+      "p999_us": 6767.861,
+      "p99_us": 4597.022,
+      "past_end": 15,
+      "release_p50_us": 0.048,
+      "release_p999_us": 5917.075,
+      "release_p99_us": 2360.248,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 6767861,
+        "dispatch_ns": 9107573,
+        "release_ns": 174295459,
+        "response_ns": 27628722,
+        "total_ns": 211031754
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 21.921,
+      "wire_p999_us": 4739.602,
+      "wire_p99_us": 3594.514,
+      "scheduled_ns": {
+        "release": 174295459,
+        "busy": 0,
+        "dispatch": 9107573,
+        "before_wait": 425611,
+        "epoll": 379620,
+        "batch": 95257,
+        "read": 25199,
+        "handler": 49661,
+        "write": 120440,
+        "receive": 26532934
+      },
+      "before_service_off_ns": [
+        218499,
+        321692
+      ],
+      "switches": 21392,
+      "clipped": 39,
+      "worker_p999_ns": 70592,
+      "active_p999_ns": 26510,
+      "active_tail": 30,
+      "active_ns": {
+        "read": 82245,
+        "handler": 347434,
+        "write": 781131
+      },
+      "worker_tail": 30,
+      "both": 0,
+      "worker_ns": {
+        "read": 1835101,
+        "handler": 2779396,
+        "write": 27364494
+      },
+      "preempt_ns": {
+        "read": 1781952,
+        "handler": 2716135,
+        "write": 26714177
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 6,
+      "app": "default",
+      "rate": 30000,
+      "load1": 72.53466796875,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        40,
+        40,
+        0
+      ],
+      "count": 30000,
+      "drain_us": 1023.8179999999999,
+      "lag_p50_us": 6.571,
+      "lag_p999_us": 2786.01,
+      "lag_p99_us": 1760.885,
+      "p50_us": 143.781,
+      "p999_us": 3765.598,
+      "p99_us": 2566.448,
+      "past_end": 13,
+      "release_p50_us": 0.044,
+      "release_p999_us": 2503.476,
+      "release_p99_us": 942.679,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 3765598,
+        "dispatch_ns": 55497151,
+        "release_ns": 11285617,
+        "response_ns": 52682107,
+        "total_ns": 119464875
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 47.148,
+      "wire_p999_us": 3093.263,
+      "wire_p99_us": 2025.3,
+      "scheduled_ns": {
+        "release": 11285617,
+        "busy": 0,
+        "dispatch": 55497151,
+        "before_wait": 25163140,
+        "epoll": 2025914,
+        "batch": 24753522,
+        "read": 65434,
+        "handler": 29975,
+        "write": 341900,
+        "receive": 302222
+      },
+      "before_service_off_ns": [
+        37130539,
+        658058
+      ],
+      "switches": 20176,
+      "clipped": 126,
+      "worker_p999_ns": 88937,
+      "active_p999_ns": 25599,
+      "active_tail": 30,
+      "active_ns": {
+        "read": 75139,
+        "handler": 227816,
+        "write": 722603
+      },
+      "worker_tail": 30,
+      "both": 1,
+      "worker_ns": {
+        "read": 4228932,
+        "handler": 3503310,
+        "write": 10645413
+      },
+      "preempt_ns": {
+        "read": 4166728,
+        "handler": 3427079,
+        "write": 10218530
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 6,
+      "app": "borrowed",
+      "rate": 30000,
+      "load1": 72.53466796875,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        40,
+        50,
+        5
+      ],
+      "count": 30000,
+      "drain_us": 88.955,
+      "lag_p50_us": 5.12,
+      "lag_p999_us": 6436.087,
+      "lag_p99_us": 2170.846,
+      "p50_us": 164.209,
+      "p999_us": 7502.458,
+      "p99_us": 3818.148,
+      "past_end": 13,
+      "release_p50_us": 0.044,
+      "release_p999_us": 5458.115,
+      "release_p99_us": 1245.184,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 30,
+        "cutoff_ns": 7502458,
+        "dispatch_ns": 85307516,
+        "release_ns": 120561567,
+        "response_ns": 32418366,
+        "total_ns": 238287449
+      },
+      "threads": 5,
+      "warm_count": 9000,
+      "wire_p50_us": 57.548,
+      "wire_p999_us": 5115.817,
+      "wire_p99_us": 2369.606,
+      "scheduled_ns": {
+        "release": 120561567,
+        "busy": 0,
+        "dispatch": 85307516,
+        "before_wait": 19651487,
+        "epoll": 1582470,
+        "batch": 10764578,
+        "read": 41199,
+        "handler": 23748,
+        "write": 176091,
+        "receive": 178793
+      },
+      "before_service_off_ns": [
+        0,
+        1976671
+      ],
+      "switches": 17999,
+      "clipped": 54,
+      "worker_p999_ns": 88255,
+      "active_p999_ns": 25017,
+      "active_tail": 30,
+      "active_ns": {
+        "read": 71667,
+        "handler": 194374,
+        "write": 1364498
+      },
+      "worker_tail": 30,
+      "both": 0,
+      "worker_ns": {
+        "read": 471063,
+        "handler": 2480175,
+        "write": 10571910
+      },
+      "preempt_ns": {
+        "read": 437109,
+        "handler": 2421854,
+        "write": 9603867
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 6,
+      "app": "shared",
+      "rate": 10000,
+      "load1": 73.533203125,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        40,
+        40,
+        10
+      ],
+      "count": 10000,
+      "drain_us": 1447.7559999999999,
+      "lag_p50_us": 4.96,
+      "lag_p999_us": 1883.18,
+      "lag_p99_us": 1123.284,
+      "p50_us": 27.68,
+      "p999_us": 4365.422,
+      "p99_us": 1859.887,
+      "past_end": 6,
+      "release_p50_us": 0.045,
+      "release_p999_us": 1687.65,
+      "release_p99_us": 847.21,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 4365422,
+        "dispatch_ns": 2151274,
+        "release_ns": 15312140,
+        "response_ns": 30352994,
+        "total_ns": 47816408
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 22.482,
+      "wire_p999_us": 3079.728,
+      "wire_p99_us": 1660.446,
+      "scheduled_ns": {
+        "release": 15312140,
+        "busy": 0,
+        "dispatch": 2151274,
+        "before_wait": 0,
+        "epoll": 29442266,
+        "batch": 686757,
+        "read": 17183,
+        "handler": 34857,
+        "write": 67635,
+        "receive": 104296
+      },
+      "before_service_off_ns": [
+        0,
+        28955856
+      ],
+      "switches": 10805,
+      "clipped": 34,
+      "worker_p999_ns": 767430,
+      "active_p999_ns": 91632,
+      "active_tail": 10,
+      "active_ns": {
+        "read": 10670,
+        "handler": 14157,
+        "write": 2357092
+      },
+      "worker_tail": 10,
+      "both": 0,
+      "worker_ns": {
+        "read": 848813,
+        "handler": 11630,
+        "write": 10133643
+      },
+      "preempt_ns": {
+        "read": 836148,
+        "handler": 0,
+        "write": 9700010
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 6,
+      "app": "default",
+      "rate": 10000,
+      "load1": 73.533203125,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        50,
+        40,
+        5
+      ],
+      "count": 10000,
+      "drain_us": 0.0,
+      "lag_p50_us": 4.872,
+      "lag_p999_us": 2030.961,
+      "lag_p99_us": 1330.658,
+      "p50_us": 28.707,
+      "p999_us": 2105.95,
+      "p99_us": 1441.636,
+      "past_end": 0,
+      "release_p50_us": 0.045,
+      "release_p999_us": 1971.094,
+      "release_p99_us": 1212.659,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 2105950,
+        "dispatch_ns": 10550074,
+        "release_ns": 10304926,
+        "response_ns": 802424,
+        "total_ns": 21657424
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 23.785,
+      "wire_p999_us": 1424.813,
+      "wire_p99_us": 778.531,
+      "scheduled_ns": {
+        "release": 10304926,
+        "busy": 0,
+        "dispatch": 10550074,
+        "before_wait": 69435,
+        "epoll": 264492,
+        "batch": 4748,
+        "read": 21060,
+        "handler": 63068,
+        "write": 138680,
+        "receive": 240941
+      },
+      "before_service_off_ns": [
+        0,
+        241378
+      ],
+      "switches": 11533,
+      "clipped": 5,
+      "worker_p999_ns": 287539,
+      "active_p999_ns": 185428,
+      "active_tail": 10,
+      "active_ns": {
+        "read": 12724,
+        "handler": 16380,
+        "write": 2938913
+      },
+      "worker_tail": 10,
+      "both": 0,
+      "worker_ns": {
+        "read": 524944,
+        "handler": 594635,
+        "write": 3073877
+      },
+      "preempt_ns": {
+        "read": 509316,
+        "handler": 573045,
+        "write": 796455
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    },
+    {
+      "round": 6,
+      "app": "borrowed",
+      "rate": 10000,
+      "load1": 73.533203125,
+      "affinity": {
+        "pacer": "0-5",
+        "workers": [
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5",
+          "0-5"
+        ]
+      },
+      "clock_ns": [
+        40,
+        40,
+        10
+      ],
+      "count": 10000,
+      "drain_us": 0.0,
+      "lag_p50_us": 4.924,
+      "lag_p999_us": 2411.438,
+      "lag_p99_us": 1486.65,
+      "p50_us": 27.456,
+      "p999_us": 3130.311,
+      "p99_us": 1803.037,
+      "past_end": 0,
+      "release_p50_us": 0.046,
+      "release_p999_us": 2331.165,
+      "release_p99_us": 1378.403,
+      "tail999": {
+        "busy_ns": 0,
+        "count": 10,
+        "cutoff_ns": 3130311,
+        "dispatch_ns": 52808,
+        "release_ns": 430,
+        "response_ns": 35658219,
+        "total_ns": 35711457
+      },
+      "threads": 5,
+      "warm_count": 3000,
+      "wire_p50_us": 22.462,
+      "wire_p999_us": 3125.634,
+      "wire_p99_us": 1190.915,
+      "scheduled_ns": {
+        "release": 430,
+        "busy": 0,
+        "dispatch": 52808,
+        "before_wait": 0,
+        "epoll": 5464952,
+        "batch": 494429,
+        "read": 12483,
+        "handler": 15018,
+        "write": 56326,
+        "receive": 29615011
+      },
+      "before_service_off_ns": [
+        0,
+        5390612
+      ],
+      "switches": 11867,
+      "clipped": 10,
+      "worker_p999_ns": 124053,
+      "active_p999_ns": 50444,
+      "active_tail": 10,
+      "active_ns": {
+        "read": 10411,
+        "handler": 14618,
+        "write": 1889505
+      },
+      "worker_tail": 10,
+      "both": 0,
+      "worker_ns": {
+        "read": 355358,
+        "handler": 146084,
+        "write": 1985445
+      },
+      "preempt_ns": {
+        "read": 340188,
+        "handler": 119925,
+        "write": 361620
+      },
+      "other_off_ns": {
+        "read": 0,
+        "handler": 0,
+        "write": 0
+      }
+    }
+  ]
+}

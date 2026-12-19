@@ -82,6 +82,10 @@ batches: build
 phases:
 	python3 -B bench/phases.py $(ARGS)
 
+.PHONY: timeline
+timeline: rust-client node_modules/.package-lock.json
+	python3 -B bench/timeline.py $(ARGS)
+
 .PHONY: rust-client
 rust-client:
 	$(CARGO) build --release --locked --manifest-path bench/client/Cargo.toml
