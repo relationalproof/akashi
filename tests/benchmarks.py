@@ -89,6 +89,21 @@ class DirectOutput(unittest.TestCase):
         self.assertEqual(direct_output.driver(None, cases).count("let m = measure("), 6)
         self.assertEqual(direct_report.comparison(True)[2], [len(c["JSON"].encode()) for c in cases])
 
+    def test_replay_requires_unchanged_timed_probes(self):
+        previous = json.loads((BENCH / "backfill/cpu.json").read_text())
+        hashes = previous["sha256"]
+        with patch.object(direct_output, "executables", return_value={}), \
+                patch.object(direct_output, "timed") as timed:
+            with self.assertRaisesRegex(ValueError, "original timed"):
+                direct_output.replay(previous, BENCH, "6")
+            timed.assert_not_called()
+        with patch.object(direct_output, "executables", side_effect=[hashes, {}]), \
+                patch.object(direct_output, "timed", return_value=[]):
+            with self.assertRaisesRegex(ValueError, "changed"):
+                direct_output.replay(previous, BENCH, "6")
+        with self.assertRaisesRegex(ValueError, "probe names"):
+            direct_output.replay({"sha256": {"other": "unknown"}}, BENCH, "6")
+
     def test_saved_heap_and_equivalence(self):
         data = self.load("heap")
         self.assertEqual(data["after_send"], [dict(allocations=0, resizes=0)]*12)

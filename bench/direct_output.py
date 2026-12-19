@@ -61,6 +61,24 @@ def timed(commands, cpu, sizes):
     return samples
 
 
+def replay(previous, folder, cpu):
+    """Repeat the exact optimized pair on another CPU without rebuilding."""
+    keys = set(previous["sha256"])
+    if keys == {"two-pass", "single-pass"}:
+        names, cases = ("two-pass", "single-pass"), backfill_cases()
+    elif keys == {"owned", "direct"}:
+        names, cases = ("owned", "direct"), workload()
+    else:
+        raise ValueError("unexpected probe names")
+    commands = {name: [str((folder / name).resolve())] for name in names}
+    if not previous.get("cpu") or executables(commands) != previous["sha256"]:
+        raise ValueError("expected the original timed executables")
+    results = timed(commands, cpu, [len(case["JSON"].encode()) for case in cases])
+    if executables(commands) != previous["sha256"]:
+        raise ValueError("probe executable changed")
+    return dict(previous, cpu=cpu, results=results)
+
+
 def after_send(text, cases=4):
     # Keep the calibration intervals out of the response-only counts.
     intervals = text.split("METER marker 1\n")[1:]
@@ -98,7 +116,14 @@ def main():
                         help="compare two direct writers and exercise decimal length growth")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--cpu", help="time optimized builds on one CPU instead of tracing the heap")
+    parser.add_argument("--replay", type=Path, help="reuse binaries matching an earlier CPU result file")
     args = parser.parse_args()
+    if args.replay:
+        if not args.cpu or args.baseline or args.backfill:
+            parser.error("--replay requires --cpu and inherits its baseline and cases")
+        data = replay(json.loads(args.replay.read_text()), args.bin, args.cpu)
+        args.out.write_text(json.dumps(data, indent=2) + "\n")
+        return
     args.bin.mkdir(parents=True, exist_ok=True)
     meter = "bench/measure.rt" if args.cpu else "bench/allocations.rt"
     commands = {}
