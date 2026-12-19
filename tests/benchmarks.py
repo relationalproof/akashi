@@ -93,6 +93,39 @@ class AdaptiveScheduling(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "probe site"):
             scheduling_probe.instrument("")
 
+    def test_instrumented_counts_respect_occupancy(self):
+        timing = self.load("timing")
+        groups = timing["groups"]
+        rows = [dict(core=core, singles=a, bursts=b, count=4*a+32*b,
+                     histogram=[[1, 1, 0, 0], [2, 9, int(bool(b)), int(bool(b))]])
+                for a, b in scheduling_report.MIXES for core, _ in groups]
+        probe = dict(groups=groups, sha256={"Rust": timing["sha256"]["Rust"], "probe": "0"*64},
+                     observations=rows)
+        scheduling_report.occupancy(timing, probe)
+        for invalid in ([[2, 1, 2, 1]], [[33, 1, 1, 1]], [[2, 2, 0, 1]],
+                        [[2, 1, 0, 0], [2, 1, 0, 0]], [[65, 1, 0, 0]], []):
+            with patch.dict(rows[-1], histogram=invalid), self.assertRaises(ValueError):
+                scheduling_report.occupancy(timing, probe)
+        with patch.dict(rows[0], histogram=[[2, 1, 1, 1]]), self.assertRaisesRegex(ValueError, "activity"):
+            scheduling_report.occupancy(timing, probe)
+        with patch.dict(probe["sha256"], probe=timing["sha256"]["adaptive"]), self.assertRaisesRegex(
+                ValueError, "separate probe"):
+            scheduling_report.occupancy(timing, probe)
+
+    def test_policy_uses_same_stock_and_client_as_poc30(self):
+        timing = self.load("timing")
+        poc30 = json.loads((BENCH / "fairness/timing.json").read_text())
+        for key in ("stock", "repeat", "Rust"):
+            self.assertEqual(timing["sha256"][key], poc30["sha256"][key])
+        expected = json.loads((BENCH / "fairness/priority.json").read_text())
+        for name in ("priority", "adaptive"):
+            result = self.load(name)
+            for key in ("inputs_sha256", "matches"):
+                self.assertEqual(result[key], expected[key])
+        with self.assertRaisesRegex(ValueError, "adaptive runs"):
+            scheduling_report.paired(poc30, timing)
+
+
 class Fairness(unittest.TestCase):
     folder = BENCH / "fairness"
 

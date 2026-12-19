@@ -57,6 +57,17 @@ def validate(data):
     return rows
 
 
+def metrics(bursts):
+    yield "Single p99", lambda r: r["single"]["p99_ns"], False
+    yield "Single p99.9", lambda r: r["single"]["p999_ns"], False
+    if bursts:
+        yield "Single req/s", lambda r: 1e9*r["single"]["count"]/r["elapsed_ns"], True
+        yield "Burst req/s", lambda r: 1e9*r["burst"]["count"]/r["elapsed_ns"], True
+    yield "Total req/s", rps, True
+    if bursts:
+        yield "Burst p99.9", lambda r: r["burst"]["p999_ns"], False
+
+
 def render(data):
     rows = validate(data)
     names, mixes = configuration(data.get("adaptive", False))
@@ -89,16 +100,7 @@ def render(data):
         for name in names[2:]:
             rounds = [triple for core, _ in data["groups"]
                       for triple in zip(*(rows[core, a, app] for app in ("stock", "repeat", name)), strict=True)]
-            for metric, fn, higher in (
-                ("Single p99", lambda r: r["single"]["p99_ns"], False),
-                ("Single p99.9", lambda r: r["single"]["p999_ns"], False),
-                ("Single req/s", lambda r: 1e9*r["single"]["count"]/r["elapsed_ns"], True),
-                ("Burst req/s", lambda r: 1e9*r["burst"]["count"]/r["elapsed_ns"], True),
-                ("Total req/s", rps, True),
-                ("Burst p99.9", lambda r: r["burst"]["p999_ns"], False),
-            ):
-                if b == 0 and metric in ("Burst p99.9", "Single req/s", "Burst req/s"):
-                    continue
+            for metric, fn, higher in metrics(b):
                 values = [tuple(map(fn, trial)) for trial in rounds]
                 gap = median(abs(y/x-1) for x, y, z in values)
                 old = median(z/x-1 for x, y, z in values)
