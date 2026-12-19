@@ -61,11 +61,7 @@ pub struct Context<'a> {
     value: &'a str,
 }
 
-pub struct Response {
-    pub status: u16,
-    pub is_json: bool,
-    pub body: String,
-}
+pub use crate::response::Response;
 
 // The HTTP parser has already checked the field block. Preserve repeated
 // fields separately, including values containing commas or additional colons.
@@ -115,11 +111,13 @@ impl Context<'_> {
     }
 
     pub fn json(&self, fields: &[(&str, &str)]) -> Response {
-        Response { is_json: true, status: 200, body: crate::json::object(fields) }
+        let mut response = Response::new(200, crate::json::object(fields));
+        response.is_json = true;
+        response
     }
 
     pub fn text(&self, text: &str) -> Response {
-        Response { is_json: false, status: 200, body: text.to_string() }
+        Response::new(200, text.to_string())
     }
 }
 
@@ -279,7 +277,7 @@ impl Service {
 }
 
 fn not_found(_: &Context) -> Response {
-    Response { is_json: false, status: 404, body: "not found".to_string() }
+    Response::new(404, "not found".to_string())
 }
 
 #[test]
@@ -309,7 +307,7 @@ fn middleware_order_and_short_circuit() {
     });
     app.use_middleware(|c, next| {
         if c.path == "/blocked" {
-            return Response { is_json: false, status: 403, body: "denied".to_string() };
+            return Response::new(403, "denied".to_string());
         }
         let mut r = next.run(c);
         r.body.push_str(" inner");

@@ -1,0 +1,118 @@
+use crate::app::Context;
+
+pub struct Response {
+    pub status: u16,
+    pub is_json: bool,
+    pub body: String,
+    fields: Vec<(String, String)>,
+}
+
+fn token(name: &str) -> bool {
+    !name.is_empty() && name.bytes().all(|b| {
+        b.is_ascii_alphanumeric() || b"!#$%&'*+-.^_`|~".contains(&b)
+    })
+}
+
+fn check(name: &str, value: &str) -> Result<(), &'static str> {
+    if !token(name) { return Err("invalid response header name"); }
+    for reserved in ["content-length", "transfer-encoding", "connection", "trailer", "upgrade"] {
+        if name.eq_ignore_ascii_case(reserved) { return Err("server-managed response header"); }
+    }
+    if !value.bytes().all(|b| b == 9 || (b >= 32 && b <= 126)) {
+        return Err("invalid response header value");
+    }
+    Ok(())
+}
+
+impl Response {
+    pub fn new(status: u16, body: String) -> Self {
+        Self { status, body, is_json: false, fields: Vec::new() }
+    }
+
+    pub fn headers(&self) -> &[(String, String)] {
+        &self.fields
+    }
+
+    pub fn header(&self, key: &str) -> Option<&str> {
+        for (name, value) in &self.fields {
+            if name.eq_ignore_ascii_case(key) { return Some(value.as_str()); }
+        }
+        None
+    }
+
+    pub fn set_header(&mut self, name: &str, value: &str) -> Result<(), &'static str> {
+        check(name, value)?;
+        self.fields.retain(|field| !field.0.eq_ignore_ascii_case(name));
+        self.fields.push((name.to_string(), value.to_string()));
+        Ok(())
+    }
+
+    pub fn append_header(&mut self, name: &str, value: &str) -> Result<(), &'static str> {
+        check(name, value)?;
+        if name.eq_ignore_ascii_case("content-type") && self.header(name).is_some() {
+            return Err("duplicate content type");
+        }
+        self.fields.push((name.to_string(), value.to_string()));
+        Ok(())
+    }
+
+    pub fn set_cookie(&mut self, name: &str, value: &str) -> Result<(), &'static str> {
+        if !token(name) || !value.bytes().all(|b| {
+            b >= 33 && b <= 126 && !matches!(b, b'"' | b',' | b';' | b'\\')
+        }) {
+            return Err("invalid cookie name or value");
+        }
+        self.append_header("Set-Cookie", &format!("{name}={value}; Path=/; HttpOnly; SameSite=Lax"))
+    }
+}
+
+impl Context<'_> {
+    pub fn redirect(&self, location: &str) -> Result<Response, &'static str> {
+        if location.is_empty() || location.bytes().any(|b| b <= 32) {
+            return Err("invalid redirect location");
+        }
+        let mut response = Response::new(302, String::new());
+        response.set_header("Location", location)?;
+        Ok(response)
+    }
+}
+
+#[test]
+fn checked_response_headers() {
+    let mut r = Response::new(200, String::new());
+    r.append_header("X-Trace", "one").unwrap();
+    r.append_header("x-trace", "two").unwrap();
+    assert_eq!(r.headers().len(), 2);
+    assert!(r.set_header("x-trace", "invalid\r\nheader").is_err());
+    assert_eq!(r.header("X-Trace"), Some("one"));
+    r.set_header("X-TRACE", "three").unwrap();
+    assert_eq!(r.headers().len(), 1);
+    assert_eq!(r.header("x-trace"), Some("three"));
+    for key in ["", "X:Bad", "X Bad", "X\n", "Content-Length", "cOnNeCtIoN", "TRANSFER-ENCODING", "Trailer", "Upgrade"] {
+        assert!(r.append_header(key, "x").is_err());
+    }
+    for value in ["\r", "a\nb", "a\x7f", "\0"] {
+        assert!(r.append_header("X", value).is_err());
+    }
+    r.set_header("Content-Type", "application/xml").unwrap();
+    assert!(r.append_header("content-type", "text/plain").is_err());
+    assert!(r.set_cookie("token", "x; Secure").is_err());
+    assert!(r.set_cookie("a=b", "x").is_err());
+    r.set_cookie("tag", "42").unwrap();
+    r.set_cookie("language", "en").unwrap();
+    assert_eq!(r.headers().len(), 4);
+}
+
+#[test]
+fn redirect_location_validation() {
+    let mut app = crate::App::new();
+    app.get("/", |c| {
+        for bad in ["", "/with space", "a\r\nb"] {
+            assert!(c.redirect(bad).is_err());
+        }
+        c.redirect("/target").unwrap()
+    });
+    let r = app.compile().dispatch("/");
+    assert_eq!(r.status, 302);
+    assert_eq!(r.header("location"), Some("/target"));
+}

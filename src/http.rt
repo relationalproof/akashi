@@ -113,6 +113,14 @@ fn write_response(out: &mut Vec<u8>, response: Response, close: bool) -> io::Res
     let reason = match response.status {
         200 => "OK",
         201 => "Created",
+        204 => "No Content",
+        301 => "Moved Permanently",
+        302 => "Found",
+        303 => "See Other",
+        304 => "Not Modified",
+        307 => "Temporary Redirect",
+        308 => "Permanent Redirect",
+        400 => "Bad Request",
         403 => "Forbidden",
         404 => "Not Found",
         _ => "Unknown",
@@ -121,8 +129,18 @@ fn write_response(out: &mut Vec<u8>, response: Response, close: bool) -> io::Res
     if close {
         out.extend_from_slice(b"Connection: close\r\n");
     }
+    for (name, value) in response.headers() {
+        write!(out, "{name}: {value}\r\n")?;
+    }
+    if matches!(response.status, 204 | 304) {
+        out.extend_from_slice(b"\r\n");
+        return Ok(());
+    }
     let mime = if response.is_json { "application/json" } else { "text/plain; charset=UTF-8" };
-    write!(out, "Content-Type: {mime}\r\nContent-Length: {}\r\n\r\n", body.len())?;
+    if response.header("content-type").is_none() {
+        write!(out, "Content-Type: {mime}\r\n")?;
+    }
+    write!(out, "Content-Length: {}\r\n\r\n", body.len())?;
     out.extend_from_slice(body);
     Ok(())
 }
@@ -227,4 +245,16 @@ fn request_fields_stay_with_their_frame() {
     request.extend_from_slice(b"abcGET /check HTTP/1.1\r\nHost: local\r\n\r\n");
     assert_eq!(decoder.consume(&service, &request, &mut out).unwrap(), (request.len(), false));
     assert!(out.ends_with(b"second"));
+}
+
+#[test]
+fn custom_mime_and_bodyless_replies() {
+    let mut out = Vec::new();
+    let mut response = Response::new(200, "hello".to_string());
+    response.set_header("Content-Type", "text/html").unwrap();
+    write_response(&mut out, response, false).unwrap();
+    assert_eq!(&out[..], b"HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: 5\r\n\r\nhello");
+    out.clear();
+    write_response(&mut out, Response::new(204, "ignored".to_string()), false).unwrap();
+    assert_eq!(&out[..], b"HTTP/1.1 204 No Content\r\n\r\n");
 }
