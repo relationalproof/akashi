@@ -7,7 +7,7 @@ import re
 from statistics import median
 
 from cost_report import check_hashes
-from paced_report import audit, audit_tail
+from paced_report import audit, audit_tail, tail_shares
 from placement import validate_groups
 from saturation import RATES, SERVERS, overloaded, schedule, validate
 
@@ -122,6 +122,16 @@ def queues(runs):
             yield f'| {data["options"]["cpu"]} | {rate:,} | {cells} |'
 
 
+def tail_table(runs):
+    yield "| CPU | Akashi offered/s | Tail requests | Release | Busy socket | Dispatch | Response |"
+    yield "|---:|---:|---:|---:|---:|---:|---:|"
+    for data, groups in runs:
+        for rate in RATES:
+            count, shares = tail_shares(groups[rate, "Akashi"])
+            cells = " | ".join(f"{share:.1%}" for share in shares)
+            yield f'| {data["options"]["cpu"]} | {rate:,} | {count:,} | {cells} |'
+
+
 def chart(runs):
     """Show how much of the offered rate the client actually completed."""
     lines = [
@@ -170,7 +180,7 @@ def read_runs(folder):
 
 
 def tables(runs):
-    return ["\n".join(lines) for lines in [overview(runs), queues(runs), *(details(*run) for run in runs)]]
+    return ["\n".join(lines) for lines in [overview(runs), queues(runs), tail_table(runs), *(details(*run) for run in runs)]]
 
 
 if __name__ == "__main__":

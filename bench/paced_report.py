@@ -29,15 +29,19 @@ def audit_tail(row, opts):
         raise ValueError("invalid p99.9 tail accounting")
 
 
+def tail_shares(rows):
+    tails = [r["tail999"] for r in rows]
+    count = sum(t["count"] for t in tails)
+    total = sum(t["total_ns"] for t in tails)
+    return count, [sum(t[k] for t in tails) / total for k in STAGES]
+
+
 def breakdown(groups, rate, apps):
     yield ""
     yield "| At or above p99.9 | Requests | Release | Busy socket | Dispatch | Response |"
     yield "|---|---:|---:|---:|---:|---:|"
     for app in apps:
-        tails = [r["tail999"] for r in groups[rate, app]]
-        count = sum(t["count"] for t in tails)
-        total = sum(t["total_ns"] for t in tails)
-        shares = [sum(t[k] for t in tails) / total for k in STAGES]
+        count, shares = tail_shares(groups[rate, app])
         yield f"| {app} | {count:,} | " + " | ".join(f"{v:.1%}" for v in shares) + " |"
 
 
