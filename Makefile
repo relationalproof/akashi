@@ -170,3 +170,7 @@ windows: rust-client rason-server
 .PHONY: window-cross
 window-cross: rust-bench rust-client rason-server node_modules/.package-lock.json
 	python3 -B bench/window_cross.py $(ARGS)
+
+.PHONY: sustained
+sustained: rust-bench rust-client rason-server node_modules/.package-lock.json
+	python3 -B bench/sustained.py $(ARGS)
