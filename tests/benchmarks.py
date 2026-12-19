@@ -44,6 +44,7 @@ import direct_report
 import paced
 import saturation
 import sustained
+import sustained_pressure
 import window_cross
 import window_cross_report
 import window_recheck
@@ -791,6 +792,16 @@ class Balance(unittest.TestCase):
 
 
 class Sustained(unittest.TestCase):
+    def test_serial_pressure_order(self):
+        groups = [["14", "8-13"], ["6", "0-5"]]
+        order = list(sustained_pressure.schedule(groups))
+        self.assertEqual(len(order), 8)
+        for core, _ in groups:
+            depths = [d for _, cpu, d in order if cpu == core]
+            self.assertEqual(depths[:2], depths[2:][::-1])
+            self.assertCountEqual(depths[:2], [8, 16])
+        self.assertEqual([cpu for _, cpu, _ in order], ["14", "14", "6", "6", "6", "6", "14", "14"])
+
     def test_budget_boundaries_and_catch_up(self):
         def row(mid, end, p99=10000):
             return dict(count=20000, p99_us=p99, past_end=end, backlog=[{}, {"queued": mid}])
