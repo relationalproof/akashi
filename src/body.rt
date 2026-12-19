@@ -47,6 +47,12 @@ impl<'a> Context<'a> {
     pub fn body_json(&self) -> Result<Json<'a>, &'static str> {
         parse(self.body)
     }
+
+    /// Validate the full document and build only the first matching root field.
+    /// Returns None for a missing field or a non-object root, like Json::get.
+    pub fn json_field(&self, key: &str) -> Result<Option<Json<'a>>, &'static str> {
+        select(self.body, key)
+    }
 }
 
 struct Reader<'a> {
@@ -73,7 +79,22 @@ struct Builder<'a> {
     failed: bool,
 }
 
+fn string_token(raw: &[u8], escaped: bool) -> Option<Cow<'_, str>> {
+    if escaped {
+        // An escape never expands beyond its source bytes. Reserve
+        // only this token's interior, even in a large document.
+        Reader { input: raw, pos: 0 }.string(raw.len().checked_sub(2)?).ok()
+    } else {
+        let inner = raw.strip_prefix(b"\"")?.strip_suffix(b"\"")?;
+        Some(Cow::Borrowed(std::str::from_utf8(inner).ok()?))
+    }
+}
+
 impl<'a> Builder<'a> {
+    fn new(bytes: &'a [u8]) -> Self {
+        Self { bytes, parents: Vec::new(), frame: Frame::Root, result: None, failed: false }
+    }
+
     fn push(&mut self, value: Json<'a>) -> Option<()> {
         match &mut self.frame {
             Frame::Root => self.result = Some(value),
@@ -106,14 +127,7 @@ impl<'a> Builder<'a> {
                 self.push(value)
             }
             b'"' => {
-                let text = if escaped {
-                    // An escape never expands beyond its source bytes. Reserve
-                    // only this token's interior, even in a large document.
-                    Reader { input: raw, pos: 0 }.string(raw.len().checked_sub(2)?).ok()?
-                } else {
-                    let inner = raw.strip_prefix(b"\"")?.strip_suffix(b"\"")?;
-                    Cow::Borrowed(std::str::from_utf8(inner).ok()?)
-                };
+                let text = string_token(raw, escaped)?;
                 if let Frame::Object(_, key) = &mut self.frame {
                     if key.is_none() {
                         *key = Some(text);
@@ -145,13 +159,65 @@ impl crate::grammar::Sink for Builder<'_> {
 }
 
 fn parse(input: &[u8]) -> Result<Json<'_>, &'static str> {
-    let mut builder = Builder {
-        bytes: input, parents: Vec::new(), frame: Frame::Root, result: None, failed: false,
-    };
+    let mut builder = Builder::new(input);
     if !crate::grammar::visit(input, &mut builder) || builder.failed {
         return Err("invalid JSON document");
     }
     builder.result.ok_or("invalid JSON document")
+}
+
+// Only the matched value needs a Builder. For each other value it is
+// enough to count open containers until the next root key.
+#[derive(Copy, Clone)]
+enum Selection {
+    Root,
+    Key,
+    Skip(usize),
+    Capture,
+    Done,
+}
+
+struct Selector<'a, 'k> {
+    key: &'k str,
+    state: Selection,
+    builder: Builder<'a>,
+}
+
+impl crate::grammar::Sink for Selector<'_, '_> {
+    fn token(&mut self, kind: u8, start: usize, end: usize, escaped: bool) {
+        use Selection::*;
+        self.state = match self.state {
+            Root if kind == b'{' => Key,
+            Key if kind == b'"' => {
+                let Some(name) = self.builder.bytes.get(start..end).and_then(|raw| string_token(raw, escaped))
+                    else { self.builder.failed = true; return; };
+                if name.as_ref() == self.key { Capture } else { Skip(0) }
+            }
+            Skip(open) => match kind {
+                b'[' | b'{' => Skip(open + 1),
+                b']' | b'}' if open > 1 => Skip(open - 1),
+                b']' | b'}' => Key,
+                _ if open == 0 => Key,
+                _ => Skip(open),
+            },
+            Capture => {
+                self.builder.token(kind, start, end, escaped);
+                if self.builder.result.is_some() { Done } else { Capture }
+            }
+            _ => Done,
+        };
+    }
+}
+
+fn select<'a>(bytes: &'a [u8], key: &str) -> Result<Option<Json<'a>>, &'static str> {
+    let mut selector = Selector { key, state: Selection::Root, builder: Builder::new(bytes) };
+    // Skipped strings never reach the builder. Validate their UTF-8 too,
+    // and finish the grammar scan even after finding the first match.
+    if std::str::from_utf8(bytes).is_err() || !crate::grammar::visit(bytes, &mut selector)
+        || selector.builder.failed {
+        return Err("invalid JSON document");
+    }
+    Ok(selector.builder.result)
 }
 
 // Keep the original recursive descent decoder as an independent test oracle.
@@ -441,9 +507,16 @@ fn same_value(left: &Json, right: &Json) -> bool {
 fn compare_decoders(bytes: &[u8]) {
     let expected = decode(bytes);
     assert_eq!(valid_json(bytes), expected.is_ok());
-    match (expected, parse(bytes)) {
-        (Err(_), Err(_)) => {}
-        (Ok(a), Ok(b)) => assert!(same_value(&a, &b)),
+    match (expected, parse(bytes), select(bytes, "x")) {
+        (Err(_), Err(_), Err(_)) => {}
+        (Ok(a), Ok(b), Ok(selected)) => {
+            assert!(same_value(&a, &b));
+            match (a.get("x"), selected) {
+                (None, None) => {}
+                (Some(x), Some(y)) => assert!(same_value(x, &y)),
+                _ => panic!("different JSON field"),
+            }
+        }
         _ => panic!("different JSON acceptance"),
     }
 }
@@ -487,5 +560,50 @@ fn mixed_container_depth_and_reuse() {
         bytes[i] = if bytes[i] == b']' { b'}' } else { b']' };
         assert!(!valid_json(&bytes));
         compare_decoders(&bytes);
+    }
+}
+
+#[test]
+fn field_matches_full_document() {
+    for input in [
+        r#"{"x":[1,{"a":true},[]],"key":{"x":1,"x":2},"key":false}"#,
+        r#"{"k\u0065y":null,"key":"second","":true,"other":"key"}"#,
+        r#"{"other":{"key":"wrong"},"key":["ok",{},1.0e-5]}"#,
+        r#"{"other":[{},"key",["key"]],"key":"台灣","x":-123.4e+6}"#,
+        r#"{"\uD83D\uDE00":"\n","a":"key","x":[]}"#,
+        r#"{"":"", "key":false,"key":null}"#,
+        r#"["key",{"key":1}]"#, "true", "null", "123", "{}", r#""key""#,
+    ] {
+        let doc = decode(input.as_bytes()).unwrap();
+        for key in ["key", "other", "", "😀", "x", "missing"] {
+            let selected = select(input.as_bytes(), key).unwrap();
+            match (doc.get(key), selected) {
+                (None, None) => {}
+                (Some(a), Some(b)) => assert!(same_value(a, &b)),
+                _ => panic!("different JSON field"),
+            }
+        }
+    }
+    let input = br#"{"key":"first","k\u0065y":"second"}"#;
+    assert!(matches!(select(input, "key"), Ok(Some(Json::String(Cow::Borrowed("first"))))));
+}
+
+#[test]
+fn field_rejects_invalid_siblings() {
+    for input in [
+        b"{\"key\":1,\"x\":\"\xff\"}".as_slice(),
+        b"{\"x\":\"\xff\",\"key\":true}".as_slice(),
+        br#"{"key":1,"bad":"\uD800"}"#.as_slice(),
+        br#"{"key":{},"other":[0,]}"#.as_slice(),
+        br#"{"key":"ok"} []"#.as_slice(),
+        br#"{"key":"ok""#.as_slice(),
+    ] {
+        for key in ["key", "missing"] {
+            assert!(select(input, key).is_err());
+        }
+    }
+    for n in [63, 64] {
+        let input = format!("{{\"key\":null,\"x\":{}0{}}}", "[".repeat(n), "]".repeat(n));
+        assert_eq!(select(input.as_bytes(), "key").is_ok(), n == 63);
     }
 }
