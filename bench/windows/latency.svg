@@ -1,0 +1,460 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 970 566" role="img" aria-labelledby="title desc">
+<title id="title">Scheduled p99.9 by socket count and pipeline depth</title>
+<desc id="desc">Each mark shows one trial. Lower latency is to the left on a logarithmic scale.</desc>
+<rect width="970" height="566" rx="10" fill="#f8fafc"/>
+<g font-family="DejaVu Sans, sans-serif" font-size="14" fill="#172d42">
+<text x="22" y="33" font-size="21" font-weight="bold">Scheduled p99.9 per trial</text>
+<text x="22" y="58">Milliseconds on a log scale. Lower is better.</text>
+<circle cx="648" cy="29" r="4" fill="#00746e"/>
+<text x="661" y="34">CPU 14</text>
+<rect x="744" y="25" width="8" height="8" fill="#af4816"/>
+<text x="762" y="34">CPU 6</text>
+<text x="22" y="95" font-weight="bold">Sockets × depth</text>
+<rect x="14" y="126" width="942" height="39" fill="#e7eef4"/>
+<text x="24" y="150">32×1</text>
+<text x="24" y="191">32×4</text>
+<rect x="14" y="208" width="942" height="39" fill="#e7eef4"/>
+<text x="24" y="232">32×8</text>
+<text x="24" y="273">64×1</text>
+<rect x="14" y="290" width="942" height="39" fill="#e7eef4"/>
+<text x="24" y="314">64×4</text>
+<text x="24" y="355">64×8</text>
+<rect x="14" y="372" width="942" height="39" fill="#e7eef4"/>
+<text x="24" y="396">256×1</text>
+<text x="24" y="437">256×4</text>
+<rect x="14" y="454" width="942" height="39" fill="#e7eef4"/>
+<text x="24" y="478">256×8</text>
+<text x="24" y="519">256×1 repeat</text>
+<text x="343" y="95" text-anchor="middle" font-weight="bold">200,000 requests/s</text>
+<line x1="168.0" x2="168.0" y1="125" y2="534" stroke="#c3d2de"/>
+<text x="168.0" y="117" text-anchor="middle">0.1</text>
+<line x1="226.33333333333334" x2="226.33333333333334" y1="125" y2="534" stroke="#c3d2de"/>
+<text x="226.33333333333334" y="117" text-anchor="middle">1</text>
+<line x1="284.6666666666667" x2="284.6666666666667" y1="125" y2="534" stroke="#c3d2de"/>
+<text x="284.6666666666667" y="117" text-anchor="middle">10</text>
+<line x1="343.0" x2="343.0" y1="125" y2="534" stroke="#c3d2de"/>
+<text x="343.0" y="117" text-anchor="middle">100</text>
+<line x1="401.33333333333337" x2="401.33333333333337" y1="125" y2="534" stroke="#c3d2de"/>
+<text x="401.33333333333337" y="117" text-anchor="middle">1000</text>
+<line x1="459.6666666666667" x2="459.6666666666667" y1="125" y2="534" stroke="#c3d2de"/>
+<text x="459.6666666666667" y="117" text-anchor="middle">10000</text>
+<line x1="518.0" x2="518.0" y1="125" y2="534" stroke="#c3d2de"/>
+<text x="518.0" y="117" text-anchor="middle">100000</text>
+<circle cx="243.60" cy="139" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 1, 1.977 ms</title></circle>
+<circle cx="216.40" cy="139" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 2, 0.676 ms</title></circle>
+<circle cx="273.83" cy="139" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 3, 6.521 ms</title></circle>
+<circle cx="285.81" cy="139" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 4, 10.463 ms</title></circle>
+<circle cx="322.38" cy="139" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 5, 44.319 ms</title></circle>
+<circle cx="286.84" cy="139" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 6, 10.898 ms</title></circle>
+<circle cx="358.65" cy="139" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 7, 185.470 ms</title></circle>
+<circle cx="295.76" cy="139" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 8, 15.492 ms</title></circle>
+<circle cx="295.02" cy="139" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 9, 15.048 ms</title></circle>
+<circle cx="262.98" cy="139" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 10, 4.249 ms</title></circle>
+<rect x="222.10" y="147.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 1, 0.971 ms</title></rect>
+<rect x="234.31" y="147.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 2, 1.573 ms</title></rect>
+<rect x="255.00" y="147.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 3, 3.560 ms</title></rect>
+<rect x="240.30" y="147.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 4, 1.993 ms</title></rect>
+<rect x="311.24" y="147.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 5, 32.771 ms</title></rect>
+<rect x="328.58" y="147.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 6, 64.981 ms</title></rect>
+<rect x="325.76" y="147.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 7, 58.148 ms</title></rect>
+<rect x="316.22" y="147.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 8, 39.889 ms</title></rect>
+<rect x="289.13" y="147.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 9, 13.694 ms</title></rect>
+<rect x="295.96" y="147.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 10, 17.931 ms</title></rect>
+<circle cx="234.55" cy="180" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 1, 1.383 ms</title></circle>
+<circle cx="192.53" cy="180" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 2, 0.263 ms</title></circle>
+<circle cx="233.16" cy="180" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 3, 1.309 ms</title></circle>
+<circle cx="271.78" cy="180" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 4, 6.012 ms</title></circle>
+<circle cx="270.43" cy="180" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 5, 5.700 ms</title></circle>
+<circle cx="284.96" cy="180" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 6, 10.115 ms</title></circle>
+<circle cx="311.56" cy="180" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 7, 28.905 ms</title></circle>
+<circle cx="282.70" cy="180" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 8, 9.254 ms</title></circle>
+<circle cx="298.70" cy="180" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 9, 17.400 ms</title></circle>
+<circle cx="260.80" cy="180" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 10, 3.898 ms</title></circle>
+<rect x="229.33" y="188.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 1, 1.293 ms</title></rect>
+<rect x="238.86" y="188.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 2, 1.883 ms</title></rect>
+<rect x="236.79" y="188.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 3, 1.735 ms</title></rect>
+<rect x="242.16" y="188.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 4, 2.145 ms</title></rect>
+<rect x="298.37" y="188.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 5, 19.720 ms</title></rect>
+<rect x="283.93" y="188.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 6, 11.151 ms</title></rect>
+<rect x="323.05" y="188.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 7, 52.238 ms</title></rect>
+<rect x="268.80" y="188.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 8, 6.137 ms</title></rect>
+<rect x="270.75" y="188.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 9, 6.629 ms</title></rect>
+<rect x="262.92" y="188.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 10, 4.866 ms</title></rect>
+<circle cx="278.36" cy="221" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 1, 7.797 ms</title></circle>
+<circle cx="212.95" cy="221" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 2, 0.590 ms</title></circle>
+<circle cx="233.36" cy="221" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 3, 1.319 ms</title></circle>
+<circle cx="268.86" cy="221" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 4, 5.359 ms</title></circle>
+<circle cx="282.23" cy="221" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 5, 9.085 ms</title></circle>
+<circle cx="266.86" cy="221" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 6, 4.952 ms</title></circle>
+<circle cx="304.09" cy="221" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 7, 21.526 ms</title></circle>
+<circle cx="271.11" cy="221" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 8, 5.857 ms</title></circle>
+<circle cx="302.19" cy="221" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 9, 19.971 ms</title></circle>
+<circle cx="258.75" cy="221" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 10, 3.594 ms</title></circle>
+<rect x="236.97" y="229.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 1, 1.747 ms</title></rect>
+<rect x="230.67" y="229.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 2, 1.362 ms</title></rect>
+<rect x="232.33" y="229.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 3, 1.455 ms</title></rect>
+<rect x="246.94" y="229.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 4, 2.590 ms</title></rect>
+<rect x="273.65" y="229.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 5, 7.433 ms</title></rect>
+<rect x="268.90" y="229.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 6, 6.163 ms</title></rect>
+<rect x="289.26" y="229.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 7, 13.766 ms</title></rect>
+<rect x="315.22" y="229.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 8, 38.346 ms</title></rect>
+<rect x="266.26" y="229.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 9, 5.551 ms</title></rect>
+<rect x="256.24" y="229.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 10, 3.738 ms</title></rect>
+<circle cx="238.24" cy="262" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 1, 1.600 ms</title></circle>
+<circle cx="227.54" cy="262" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 2, 1.049 ms</title></circle>
+<circle cx="224.38" cy="262" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 3, 0.926 ms</title></circle>
+<circle cx="255.27" cy="262" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 4, 3.133 ms</title></circle>
+<circle cx="282.50" cy="262" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 5, 9.179 ms</title></circle>
+<circle cx="259.34" cy="262" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 6, 3.679 ms</title></circle>
+<circle cx="375.56" cy="262" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 7, 361.526 ms</title></circle>
+<circle cx="307.04" cy="262" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 8, 24.186 ms</title></circle>
+<circle cx="296.07" cy="262" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 9, 15.686 ms</title></circle>
+<circle cx="269.78" cy="262" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 10, 5.557 ms</title></circle>
+<rect x="240.50" y="270.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 1, 2.009 ms</title></rect>
+<rect x="240.24" y="270.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 2, 1.988 ms</title></rect>
+<rect x="237.28" y="270.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 3, 1.769 ms</title></rect>
+<rect x="250.10" y="270.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 4, 2.934 ms</title></rect>
+<rect x="347.01" y="270.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 5, 134.508 ms</title></rect>
+<rect x="296.81" y="270.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 6, 18.544 ms</title></rect>
+<rect x="326.20" y="270.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 7, 59.165 ms</title></rect>
+<rect x="312.38" y="270.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 8, 34.289 ms</title></rect>
+<rect x="284.56" y="270.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 9, 11.431 ms</title></rect>
+<rect x="255.46" y="270.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 10, 3.625 ms</title></rect>
+<circle cx="256.63" cy="303" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 1, 3.306 ms</title></circle>
+<circle cx="217.19" cy="303" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 2, 0.697 ms</title></circle>
+<circle cx="251.69" cy="303" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 3, 2.721 ms</title></circle>
+<circle cx="239.00" cy="303" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 4, 1.649 ms</title></circle>
+<circle cx="280.28" cy="303" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 5, 8.411 ms</title></circle>
+<circle cx="264.43" cy="303" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 6, 4.499 ms</title></circle>
+<circle cx="275.39" cy="303" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 7, 6.933 ms</title></circle>
+<circle cx="261.99" cy="303" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 8, 4.085 ms</title></circle>
+<circle cx="279.87" cy="303" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 9, 8.275 ms</title></circle>
+<circle cx="255.28" cy="303" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 10, 3.135 ms</title></circle>
+<rect x="232.23" y="311.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 1, 1.449 ms</title></rect>
+<rect x="230.74" y="311.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 2, 1.366 ms</title></rect>
+<rect x="243.27" y="311.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 3, 2.241 ms</title></rect>
+<rect x="240.35" y="311.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 4, 1.997 ms</title></rect>
+<rect x="286.63" y="311.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 5, 12.407 ms</title></rect>
+<rect x="277.68" y="311.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 6, 8.715 ms</title></rect>
+<rect x="303.76" y="311.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 7, 24.396 ms</title></rect>
+<rect x="303.19" y="311.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 8, 23.854 ms</title></rect>
+<rect x="266.72" y="311.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 9, 5.653 ms</title></rect>
+<rect x="248.45" y="311.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 10, 2.748 ms</title></rect>
+<circle cx="246.81" cy="344" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 1, 2.244 ms</title></circle>
+<circle cx="215.82" cy="344" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 2, 0.660 ms</title></circle>
+<circle cx="277.58" cy="344" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 3, 7.559 ms</title></circle>
+<circle cx="276.60" cy="344" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 4, 7.272 ms</title></circle>
+<circle cx="288.40" cy="344" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 5, 11.586 ms</title></circle>
+<circle cx="287.03" cy="344" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 6, 10.977 ms</title></circle>
+<circle cx="295.48" cy="344" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 7, 15.326 ms</title></circle>
+<circle cx="284.40" cy="344" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 8, 9.894 ms</title></circle>
+<circle cx="303.07" cy="344" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 9, 20.676 ms</title></circle>
+<circle cx="249.07" cy="344" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 10, 2.453 ms</title></circle>
+<rect x="233.42" y="352.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 1, 1.519 ms</title></rect>
+<rect x="264.86" y="352.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 2, 5.253 ms</title></rect>
+<rect x="247.12" y="352.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 3, 2.609 ms</title></rect>
+<rect x="250.96" y="352.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 4, 3.035 ms</title></rect>
+<rect x="304.84" y="352.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 5, 25.457 ms</title></rect>
+<rect x="281.46" y="352.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 6, 10.118 ms</title></rect>
+<rect x="356.55" y="352.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 7, 196.001 ms</title></rect>
+<rect x="287.67" y="352.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 8, 12.926 ms</title></rect>
+<rect x="271.12" y="352.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 9, 6.726 ms</title></rect>
+<rect x="254.81" y="352.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 10, 3.533 ms</title></rect>
+<circle cx="266.76" cy="385" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 1, 4.932 ms</title></circle>
+<circle cx="221.69" cy="385" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 2, 0.832 ms</title></circle>
+<circle cx="288.24" cy="385" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 3, 11.516 ms</title></circle>
+<circle cx="238.43" cy="385" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 4, 1.612 ms</title></circle>
+<circle cx="308.48" cy="385" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 5, 25.602 ms</title></circle>
+<circle cx="292.72" cy="385" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 6, 13.741 ms</title></circle>
+<circle cx="334.27" cy="385" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 7, 70.849 ms</title></circle>
+<circle cx="328.66" cy="385" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 8, 56.786 ms</title></circle>
+<circle cx="340.35" cy="385" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 9, 90.072 ms</title></circle>
+<circle cx="254.65" cy="385" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 10, 3.058 ms</title></circle>
+<rect x="227.77" y="393.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 1, 1.215 ms</title></rect>
+<rect x="240.26" y="393.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 2, 1.989 ms</title></rect>
+<rect x="252.38" y="393.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 3, 3.210 ms</title></rect>
+<rect x="239.92" y="393.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 4, 1.963 ms</title></rect>
+<rect x="344.85" y="393.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 5, 123.490 ms</title></rect>
+<rect x="312.48" y="393.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 6, 34.421 ms</title></rect>
+<rect x="361.58" y="393.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 7, 239.082 ms</title></rect>
+<rect x="319.07" y="393.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 8, 44.646 ms</title></rect>
+<rect x="304.57" y="393.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 9, 25.184 ms</title></rect>
+<rect x="262.11" y="393.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 10, 4.714 ms</title></rect>
+<circle cx="264.82" cy="426" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 1, 4.568 ms</title></circle>
+<circle cx="218.65" cy="426" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 2, 0.738 ms</title></circle>
+<circle cx="257.59" cy="426" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 3, 3.434 ms</title></circle>
+<circle cx="279.75" cy="426" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 4, 8.237 ms</title></circle>
+<circle cx="288.39" cy="426" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 5, 11.582 ms</title></circle>
+<circle cx="282.15" cy="426" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 6, 9.055 ms</title></circle>
+<circle cx="329.29" cy="426" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 7, 58.199 ms</title></circle>
+<circle cx="300.14" cy="426" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 8, 18.417 ms</title></circle>
+<circle cx="289.78" cy="426" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 9, 12.238 ms</title></circle>
+<circle cx="271.73" cy="426" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 10, 6.001 ms</title></circle>
+<rect x="228.02" y="434.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 1, 1.227 ms</title></rect>
+<rect x="244.40" y="434.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 2, 2.343 ms</title></rect>
+<rect x="237.20" y="434.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 3, 1.763 ms</title></rect>
+<rect x="246.45" y="434.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 4, 2.540 ms</title></rect>
+<rect x="298.37" y="434.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 5, 19.718 ms</title></rect>
+<rect x="313.66" y="434.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 6, 36.054 ms</title></rect>
+<rect x="366.84" y="434.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 7, 294.257 ms</title></rect>
+<rect x="288.47" y="434.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 8, 13.343 ms</title></rect>
+<rect x="277.94" y="434.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 9, 8.805 ms</title></rect>
+<rect x="278.95" y="434.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 10, 9.163 ms</title></rect>
+<circle cx="238.83" cy="467" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 1, 1.638 ms</title></circle>
+<circle cx="200.13" cy="467" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 2, 0.355 ms</title></circle>
+<circle cx="279.64" cy="467" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 3, 8.200 ms</title></circle>
+<circle cx="318.44" cy="467" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 4, 37.925 ms</title></circle>
+<circle cx="313.88" cy="467" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 5, 31.687 ms</title></circle>
+<circle cx="295.49" cy="467" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 6, 15.330 ms</title></circle>
+<circle cx="337.86" cy="467" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 7, 81.641 ms</title></circle>
+<circle cx="295.70" cy="467" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 8, 15.460 ms</title></circle>
+<circle cx="287.63" cy="467" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 9, 11.241 ms</title></circle>
+<circle cx="250.81" cy="467" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 10, 2.627 ms</title></circle>
+<rect x="242.20" y="475.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 1, 2.148 ms</title></rect>
+<rect x="236.71" y="475.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 2, 1.729 ms</title></rect>
+<rect x="248.36" y="475.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 3, 2.739 ms</title></rect>
+<rect x="250.89" y="475.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 4, 3.027 ms</title></rect>
+<rect x="301.53" y="475.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 5, 22.343 ms</title></rect>
+<rect x="299.80" y="475.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 6, 20.862 ms</title></rect>
+<rect x="328.10" y="475.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 7, 63.775 ms</title></rect>
+<rect x="296.84" y="475.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 8, 18.564 ms</title></rect>
+<rect x="276.56" y="475.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 9, 8.339 ms</title></rect>
+<rect x="285.69" y="475.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 10, 11.954 ms</title></rect>
+<circle cx="232.79" cy="508" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 1, 1.290 ms</title></circle>
+<circle cx="208.49" cy="508" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 2, 0.494 ms</title></circle>
+<circle cx="296.65" cy="508" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 3, 16.048 ms</title></circle>
+<circle cx="273.22" cy="508" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 4, 6.364 ms</title></circle>
+<circle cx="365.37" cy="508" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 5, 241.769 ms</title></circle>
+<circle cx="344.54" cy="508" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 6, 106.268 ms</title></circle>
+<circle cx="397.21" cy="508" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 7, 849.700 ms</title></circle>
+<circle cx="304.28" cy="508" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 8, 21.689 ms</title></circle>
+<circle cx="326.89" cy="508" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 9, 52.936 ms</title></circle>
+<circle cx="266.18" cy="508" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 10, 4.820 ms</title></circle>
+<rect x="251.31" y="516.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 1, 3.077 ms</title></rect>
+<rect x="237.77" y="516.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 2, 1.803 ms</title></rect>
+<rect x="248.54" y="516.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 3, 2.759 ms</title></rect>
+<rect x="245.88" y="516.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 4, 2.484 ms</title></rect>
+<rect x="351.38" y="516.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 5, 159.847 ms</title></rect>
+<rect x="322.37" y="516.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 6, 50.846 ms</title></rect>
+<rect x="378.95" y="516.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 7, 474.545 ms</title></rect>
+<rect x="329.79" y="516.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 8, 68.152 ms</title></rect>
+<rect x="295.20" y="516.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 9, 17.400 ms</title></rect>
+<rect x="298.80" y="516.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 10, 20.057 ms</title></rect>
+<text x="760" y="95" text-anchor="middle" font-weight="bold">400,000 requests/s</text>
+<line x1="585.0" x2="585.0" y1="125" y2="534" stroke="#c3d2de"/>
+<text x="585.0" y="117" text-anchor="middle">0.1</text>
+<line x1="643.3333333333334" x2="643.3333333333334" y1="125" y2="534" stroke="#c3d2de"/>
+<text x="643.3333333333334" y="117" text-anchor="middle">1</text>
+<line x1="701.6666666666666" x2="701.6666666666666" y1="125" y2="534" stroke="#c3d2de"/>
+<text x="701.6666666666666" y="117" text-anchor="middle">10</text>
+<line x1="760.0" x2="760.0" y1="125" y2="534" stroke="#c3d2de"/>
+<text x="760.0" y="117" text-anchor="middle">100</text>
+<line x1="818.3333333333334" x2="818.3333333333334" y1="125" y2="534" stroke="#c3d2de"/>
+<text x="818.3333333333334" y="117" text-anchor="middle">1000</text>
+<line x1="876.6666666666667" x2="876.6666666666667" y1="125" y2="534" stroke="#c3d2de"/>
+<text x="876.6666666666667" y="117" text-anchor="middle">10000</text>
+<line x1="935.0" x2="935.0" y1="125" y2="534" stroke="#c3d2de"/>
+<text x="935.0" y="117" text-anchor="middle">100000</text>
+<circle cx="789.95" cy="139" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 1, 326.190 ms</title></circle>
+<circle cx="821.66" cy="139" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 2, 1,140.320 ms</title></circle>
+<circle cx="818.60" cy="139" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 3, 1,010.772 ms</title></circle>
+<circle cx="822.76" cy="139" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 4, 1,190.846 ms</title></circle>
+<circle cx="817.58" cy="139" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 5, 970.779 ms</title></circle>
+<circle cx="825.95" cy="139" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 6, 1,350.685 ms</title></circle>
+<circle cx="817.67" cy="139" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 7, 974.015 ms</title></circle>
+<circle cx="820.04" cy="139" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 8, 1,069.700 ms</title></circle>
+<circle cx="813.90" cy="139" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 9, 839.551 ms</title></circle>
+<circle cx="820.22" cy="139" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 10, 1,077.330 ms</title></circle>
+<rect x="817.30" y="147.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 1, 1,102.369 ms</title></rect>
+<rect x="810.72" y="147.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 2, 850.002 ms</title></rect>
+<rect x="822.39" y="147.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 3, 1,347.444 ms</title></rect>
+<rect x="817.40" y="147.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 4, 1,106.768 ms</title></rect>
+<rect x="814.80" y="147.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 5, 998.691 ms</title></rect>
+<rect x="813.19" y="147.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 6, 937.278 ms</title></rect>
+<rect x="819.04" y="147.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 7, 1,180.447 ms</title></rect>
+<rect x="823.49" y="147.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 8, 1,407.546 ms</title></rect>
+<rect x="820.45" y="147.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 9, 1,248.321 ms</title></rect>
+<rect x="820.41" y="147.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 10, 1,246.026 ms</title></rect>
+<circle cx="682.48" cy="180" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 1, 4.690 ms</title></circle>
+<circle cx="801.42" cy="180" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 2, 512.870 ms</title></circle>
+<circle cx="788.56" cy="180" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 3, 308.804 ms</title></circle>
+<circle cx="800.75" cy="180" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 4, 499.619 ms</title></circle>
+<circle cx="794.58" cy="180" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 5, 391.584 ms</title></circle>
+<circle cx="814.87" cy="180" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 6, 872.145 ms</title></circle>
+<circle cx="811.26" cy="180" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 7, 756.499 ms</title></circle>
+<circle cx="815.14" cy="180" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 8, 881.629 ms</title></circle>
+<circle cx="826.40" cy="180" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 9, 1,374.862 ms</title></circle>
+<circle cx="804.14" cy="180" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 10, 571.163 ms</title></circle>
+<rect x="754.31" y="188.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 1, 91.716 ms</title></rect>
+<rect x="783.87" y="188.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 2, 294.634 ms</title></rect>
+<rect x="810.91" y="188.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 3, 856.544 ms</title></rect>
+<rect x="811.29" y="188.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 4, 869.630 ms</title></rect>
+<rect x="817.27" y="188.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 5, 1,101.058 ms</title></rect>
+<rect x="797.58" y="188.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 6, 506.093 ms</title></rect>
+<rect x="812.95" y="188.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 7, 928.174 ms</title></rect>
+<rect x="807.44" y="188.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 8, 746.839 ms</title></rect>
+<rect x="809.28" y="188.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 9, 803.274 ms</title></rect>
+<rect x="801.77" y="188.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 10, 597.207 ms</title></rect>
+<circle cx="664.91" cy="221" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 1, 2.343 ms</title></circle>
+<circle cx="766.77" cy="221" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 2, 130.629 ms</title></circle>
+<circle cx="725.42" cy="221" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 3, 25.542 ms</title></circle>
+<circle cx="744.56" cy="221" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 4, 54.373 ms</title></circle>
+<circle cx="769.78" cy="221" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 5, 147.094 ms</title></circle>
+<circle cx="787.42" cy="221" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 6, 295.104 ms</title></circle>
+<circle cx="780.28" cy="221" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 7, 222.634 ms</title></circle>
+<circle cx="797.16" cy="221" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 8, 433.455 ms</title></circle>
+<circle cx="810.73" cy="221" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 9, 740.653 ms</title></circle>
+<circle cx="814.13" cy="221" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 10, 846.985 ms</title></circle>
+<rect x="693.91" y="229.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 1, 8.452 ms</title></rect>
+<rect x="726.04" y="229.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 2, 30.046 ms</title></rect>
+<rect x="798.93" y="229.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 3, 533.712 ms</title></rect>
+<rect x="808.23" y="229.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 4, 770.596 ms</title></rect>
+<rect x="803.78" y="229.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 5, 646.400 ms</title></rect>
+<rect x="798.37" y="229.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 6, 522.057 ms</title></rect>
+<rect x="800.94" y="229.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 7, 577.977 ms</title></rect>
+<rect x="810.20" y="229.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 8, 832.839 ms</title></rect>
+<rect x="786.05" y="229.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 9, 321.032 ms</title></rect>
+<rect x="797.20" y="229.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 10, 498.515 ms</title></rect>
+<circle cx="827.27" cy="262" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 1, 1,423.143 ms</title></circle>
+<circle cx="815.24" cy="262" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 2, 885.207 ms</title></circle>
+<circle cx="815.09" cy="262" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 3, 880.001 ms</title></circle>
+<circle cx="822.71" cy="262" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 4, 1,188.616 ms</title></circle>
+<circle cx="824.38" cy="262" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 5, 1,269.465 ms</title></circle>
+<circle cx="818.54" cy="262" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 6, 1,008.272 ms</title></circle>
+<circle cx="829.59" cy="262" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 7, 1,559.275 ms</title></circle>
+<circle cx="827.41" cy="262" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 8, 1,430.949 ms</title></circle>
+<circle cx="822.80" cy="262" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 9, 1,192.690 ms</title></circle>
+<circle cx="821.77" cy="262" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 10, 1,145.501 ms</title></circle>
+<rect x="787.04" y="270.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 1, 333.827 ms</title></rect>
+<rect x="805.27" y="270.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 2, 685.510 ms</title></rect>
+<rect x="826.60" y="270.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 3, 1,591.275 ms</title></rect>
+<rect x="818.40" y="270.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 4, 1,151.102 ms</title></rect>
+<rect x="822.34" y="270.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 5, 1,345.015 ms</title></rect>
+<rect x="812.46" y="270.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 6, 910.712 ms</title></rect>
+<rect x="815.71" y="270.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 7, 1,035.328 ms</title></rect>
+<rect x="819.21" y="270.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 8, 1,188.388 ms</title></rect>
+<rect x="822.07" y="270.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 9, 1,330.711 ms</title></rect>
+<rect x="813.40" y="270.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 10, 944.881 ms</title></rect>
+<circle cx="784.13" cy="303" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 1, 259.231 ms</title></circle>
+<circle cx="752.05" cy="303" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 2, 73.063 ms</title></circle>
+<circle cx="776.85" cy="303" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 3, 194.465 ms</title></circle>
+<circle cx="797.27" cy="303" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 4, 435.431 ms</title></circle>
+<circle cx="785.81" cy="303" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 5, 276.940 ms</title></circle>
+<circle cx="804.74" cy="303" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 6, 584.756 ms</title></circle>
+<circle cx="796.08" cy="303" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 7, 415.394 ms</title></circle>
+<circle cx="807.66" cy="303" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 8, 656.101 ms</title></circle>
+<circle cx="820.72" cy="303" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 9, 1,098.835 ms</title></circle>
+<circle cx="804.93" cy="303" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 10, 589.179 ms</title></circle>
+<rect x="699.93" y="311.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 1, 10.719 ms</title></rect>
+<rect x="773.72" y="311.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 2, 197.330 ms</title></rect>
+<rect x="808.32" y="311.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 3, 773.403 ms</title></rect>
+<rect x="799.15" y="311.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 4, 538.346 ms</title></rect>
+<rect x="771.16" y="311.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 5, 178.399 ms</title></rect>
+<rect x="818.95" y="311.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 6, 1,176.380 ms</title></rect>
+<rect x="812.29" y="311.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 7, 904.394 ms</title></rect>
+<rect x="807.95" y="311.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 8, 762.022 ms</title></rect>
+<rect x="801.82" y="311.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 9, 598.306 ms</title></rect>
+<rect x="808.85" y="311.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 10, 789.629 ms</title></rect>
+<circle cx="785.96" cy="344" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 1, 278.594 ms</title></circle>
+<circle cx="740.19" cy="344" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 2, 45.751 ms</title></circle>
+<circle cx="777.39" cy="344" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 3, 198.645 ms</title></circle>
+<circle cx="775.32" cy="344" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 4, 183.102 ms</title></circle>
+<circle cx="759.13" cy="344" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 5, 96.619 ms</title></circle>
+<circle cx="798.12" cy="344" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 6, 450.230 ms</title></circle>
+<circle cx="785.89" cy="344" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 7, 277.815 ms</title></circle>
+<circle cx="730.47" cy="344" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 8, 31.169 ms</title></circle>
+<circle cx="791.33" cy="344" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 9, 344.411 ms</title></circle>
+<circle cx="790.22" cy="344" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 10, 329.709 ms</title></circle>
+<rect x="759.11" y="352.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 1, 110.863 ms</title></rect>
+<rect x="781.80" y="352.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 2, 271.496 ms</title></rect>
+<rect x="797.29" y="352.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 3, 500.428 ms</title></rect>
+<rect x="809.33" y="352.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 4, 804.652 ms</title></rect>
+<rect x="775.13" y="352.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 5, 208.605 ms</title></rect>
+<rect x="762.55" y="352.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 6, 126.998 ms</title></rect>
+<rect x="815.18" y="352.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 7, 1,013.636 ms</title></rect>
+<rect x="752.75" y="352.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 8, 86.245 ms</title></rect>
+<rect x="797.70" y="352.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 9, 508.518 ms</title></rect>
+<rect x="767.02" y="352.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 10, 151.466 ms</title></rect>
+<circle cx="835.90" cy="385" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 1, 2,000.263 ms</title></circle>
+<circle cx="808.54" cy="385" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 2, 679.444 ms</title></circle>
+<circle cx="837.11" cy="385" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 3, 2,098.196 ms</title></circle>
+<circle cx="835.16" cy="385" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 4, 1,942.602 ms</title></circle>
+<circle cx="831.86" cy="385" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 5, 1,705.641 ms</title></circle>
+<circle cx="838.49" cy="385" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 6, 2,215.493 ms</title></circle>
+<circle cx="839.35" cy="385" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 7, 2,291.985 ms</title></circle>
+<circle cx="833.43" cy="385" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 8, 1,814.342 ms</title></circle>
+<circle cx="837.76" cy="385" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 9, 2,152.984 ms</title></circle>
+<circle cx="843.00" cy="385" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 10, 2,648.006 ms</title></circle>
+<rect x="791.36" y="393.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 1, 395.844 ms</title></rect>
+<rect x="799.98" y="393.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 2, 556.327 ms</title></rect>
+<rect x="845.23" y="393.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 3, 3,320.153 ms</title></rect>
+<rect x="833.57" y="393.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 4, 2,095.221 ms</title></rect>
+<rect x="842.71" y="393.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 5, 3,005.424 ms</title></rect>
+<rect x="837.55" y="393.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 6, 2,451.167 ms</title></rect>
+<rect x="850.64" y="393.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 7, 4,109.500 ms</title></rect>
+<rect x="837.41" y="393.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 8, 2,438.452 ms</title></rect>
+<rect x="839.40" y="393.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 9, 2,637.613 ms</title></rect>
+<rect x="822.23" y="393.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 10, 1,338.901 ms</title></rect>
+<circle cx="814.94" cy="426" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 1, 874.475 ms</title></circle>
+<circle cx="727.05" cy="426" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 2, 27.231 ms</title></circle>
+<circle cx="823.78" cy="426" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 3, 1,239.629 ms</title></circle>
+<circle cx="811.51" cy="426" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 4, 763.757 ms</title></circle>
+<circle cx="813.40" cy="426" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 5, 822.912 ms</title></circle>
+<circle cx="817.70" cy="426" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 6, 975.423 ms</title></circle>
+<circle cx="827.30" cy="426" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 7, 1,424.713 ms</title></circle>
+<circle cx="829.44" cy="426" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 8, 1,550.302 ms</title></circle>
+<circle cx="826.09" cy="426" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 9, 1,358.332 ms</title></circle>
+<circle cx="812.19" cy="426" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 10, 784.683 ms</title></circle>
+<rect x="710.76" y="434.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 1, 16.438 ms</title></rect>
+<rect x="801.38" y="434.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 2, 587.962 ms</title></rect>
+<rect x="814.88" y="434.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 3, 1,001.795 ms</title></rect>
+<rect x="822.87" y="434.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 4, 1,373.203 ms</title></rect>
+<rect x="842.91" y="434.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 5, 3,028.530 ms</title></rect>
+<rect x="816.62" y="434.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 6, 1,073.158 ms</title></rect>
+<rect x="830.86" y="434.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 7, 1,882.453 ms</title></rect>
+<rect x="827.78" y="434.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 8, 1,667.314 ms</title></rect>
+<rect x="820.90" y="434.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 9, 1,270.353 ms</title></rect>
+<rect x="812.99" y="434.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 10, 929.960 ms</title></rect>
+<circle cx="768.95" cy="467" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 1, 142.393 ms</title></circle>
+<circle cx="789.95" cy="467" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 2, 326.142 ms</title></circle>
+<circle cx="809.48" cy="467" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 3, 705.192 ms</title></circle>
+<circle cx="807.62" cy="467" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 4, 655.127 ms</title></circle>
+<circle cx="773.54" cy="467" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 5, 170.664 ms</title></circle>
+<circle cx="807.95" cy="467" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 6, 663.792 ms</title></circle>
+<circle cx="828.23" cy="467" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 7, 1,478.136 ms</title></circle>
+<circle cx="801.28" cy="467" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 8, 510.139 ms</title></circle>
+<circle cx="815.42" cy="467" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 9, 891.256 ms</title></circle>
+<circle cx="777.80" cy="467" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 10, 201.871 ms</title></circle>
+<rect x="757.42" y="475.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 1, 103.694 ms</title></rect>
+<rect x="813.42" y="475.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 2, 945.706 ms</title></rect>
+<rect x="814.91" y="475.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 3, 1,003.046 ms</title></rect>
+<rect x="809.93" y="475.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 4, 823.977 ms</title></rect>
+<rect x="822.15" y="475.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 5, 1,334.884 ms</title></rect>
+<rect x="812.22" y="475.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 6, 902.024 ms</title></rect>
+<rect x="822.29" y="475.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 7, 1,342.115 ms</title></rect>
+<rect x="806.57" y="475.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 8, 721.723 ms</title></rect>
+<rect x="835.80" y="475.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 9, 2,287.858 ms</title></rect>
+<rect x="795.70" y="475.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 10, 469.929 ms</title></rect>
+<circle cx="803.21" cy="508" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 1, 550.386 ms</title></circle>
+<circle cx="825.58" cy="508" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 2, 1,331.381 ms</title></circle>
+<circle cx="834.59" cy="508" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 3, 1,899.478 ms</title></circle>
+<circle cx="834.05" cy="508" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 4, 1,859.552 ms</title></circle>
+<circle cx="831.23" cy="508" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 5, 1,663.460 ms</title></circle>
+<circle cx="837.76" cy="508" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 6, 2,153.046 ms</title></circle>
+<circle cx="843.01" cy="508" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 7, 2,648.915 ms</title></circle>
+<circle cx="825.92" cy="508" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 8, 1,348.904 ms</title></circle>
+<circle cx="835.58" cy="508" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 9, 1,975.795 ms</title></circle>
+<circle cx="812.44" cy="508" r="4" fill="#00746e" opacity=".68"><title>CPU 14, round 10, 792.599 ms</title></circle>
+<rect x="827.68" y="516.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 1, 1,660.670 ms</title></rect>
+<rect x="796.19" y="516.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 2, 479.008 ms</title></rect>
+<rect x="851.71" y="516.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 3, 4,287.557 ms</title></rect>
+<rect x="847.02" y="516.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 4, 3,562.434 ms</title></rect>
+<rect x="836.12" y="516.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 5, 2,317.222 ms</title></rect>
+<rect x="833.08" y="516.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 6, 2,055.175 ms</title></rect>
+<rect x="836.02" y="516.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 7, 2,308.200 ms</title></rect>
+<rect x="830.41" y="516.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 8, 1,849.300 ms</title></rect>
+<rect x="829.70" y="516.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 9, 1,798.241 ms</title></rect>
+<rect x="875.72" y="516.5" width="7" height="7" fill="#af4816" opacity=".68"><title>CPU 6, round 10, 11,060.487 ms</title></rect>
+<text x="22" y="552">Each row contains ten trials per CPU at each rate. Darker marks overlap.</text>
+</g>
+</svg>
