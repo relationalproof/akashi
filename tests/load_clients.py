@@ -48,6 +48,7 @@ class LoadClients(unittest.TestCase):
                         else:
                             result = json.load(proc.stdout)
                             self.assertEqual((result["batches"], result["count"]), (1, 4))
+                            self.assertEqual((result["seconds"], result["outside_seconds"]), ([], 4))
                             self.assertGreaterEqual(result["elapsed_ns"], 20_000_000)
                     finally:
                         if proc.poll() is None:
