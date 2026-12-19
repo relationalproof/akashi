@@ -1,0 +1,515 @@
+{
+  "baseline": "d74fb6d05490ad5f57bf87fd53b33ae022ad3f19",
+  "revision": "84b0f8cd2908711d0734d0ea075cbbc553ab0833",
+  "results": [
+    {
+      "round": 1,
+      "app": "two-pass",
+      "cases": [
+        {
+          "body_bytes": 23,
+          "elapsed_ns": 82057294,
+          "cpu_ns": 69066249,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 49,
+          "elapsed_ns": 120019098,
+          "cpu_ns": 100841285,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 1037,
+          "elapsed_ns": 100579304,
+          "cpu_ns": 87407582,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 15,
+          "elapsed_ns": 64332759,
+          "cpu_ns": 57174961,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 78,
+          "elapsed_ns": 98124816,
+          "cpu_ns": 85397741,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 982,
+          "elapsed_ns": 63638356,
+          "cpu_ns": 54365286,
+          "requests": 65536
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "app": "single-pass",
+      "cases": [
+        {
+          "body_bytes": 23,
+          "elapsed_ns": 80895041,
+          "cpu_ns": 73020165,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 49,
+          "elapsed_ns": 54380687,
+          "cpu_ns": 50823305,
+          "requests": 65536
+        },
+        {
+          "body_bytes": 1037,
+          "elapsed_ns": 88434625,
+          "cpu_ns": 84162870,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 15,
+          "elapsed_ns": 54219064,
+          "cpu_ns": 50505923,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 78,
+          "elapsed_ns": 318098224,
+          "cpu_ns": 87523093,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 982,
+          "elapsed_ns": 67993812,
+          "cpu_ns": 53811366,
+          "requests": 65536
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "app": "single-pass",
+      "cases": [
+        {
+          "body_bytes": 23,
+          "elapsed_ns": 80111941,
+          "cpu_ns": 73835340,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 49,
+          "elapsed_ns": 105548402,
+          "cpu_ns": 101707575,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 1037,
+          "elapsed_ns": 95785735,
+          "cpu_ns": 89118631,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 15,
+          "elapsed_ns": 58953983,
+          "cpu_ns": 57386189,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 78,
+          "elapsed_ns": 102692802,
+          "cpu_ns": 85410199,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 982,
+          "elapsed_ns": 55684214,
+          "cpu_ns": 52838157,
+          "requests": 65536
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "app": "two-pass",
+      "cases": [
+        {
+          "body_bytes": 23,
+          "elapsed_ns": 74416449,
+          "cpu_ns": 70667858,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 49,
+          "elapsed_ns": 119603548,
+          "cpu_ns": 97202002,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 1037,
+          "elapsed_ns": 95792197,
+          "cpu_ns": 89552500,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 15,
+          "elapsed_ns": 57630347,
+          "cpu_ns": 54108471,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 78,
+          "elapsed_ns": 98191602,
+          "cpu_ns": 92515723,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 982,
+          "elapsed_ns": 60664474,
+          "cpu_ns": 56969088,
+          "requests": 65536
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "app": "two-pass",
+      "cases": [
+        {
+          "body_bytes": 23,
+          "elapsed_ns": 97423931,
+          "cpu_ns": 78595397,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 49,
+          "elapsed_ns": 115195012,
+          "cpu_ns": 104236802,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 1037,
+          "elapsed_ns": 102571615,
+          "cpu_ns": 97441581,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 15,
+          "elapsed_ns": 68247719,
+          "cpu_ns": 61669600,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 78,
+          "elapsed_ns": 95282640,
+          "cpu_ns": 89785676,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 982,
+          "elapsed_ns": 61236186,
+          "cpu_ns": 57503465,
+          "requests": 65536
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "app": "single-pass",
+      "cases": [
+        {
+          "body_bytes": 23,
+          "elapsed_ns": 84186069,
+          "cpu_ns": 77619584,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 49,
+          "elapsed_ns": 98036831,
+          "cpu_ns": 93183210,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 1037,
+          "elapsed_ns": 100258953,
+          "cpu_ns": 90802692,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 15,
+          "elapsed_ns": 73790664,
+          "cpu_ns": 55229935,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 78,
+          "elapsed_ns": 91711587,
+          "cpu_ns": 84051138,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 982,
+          "elapsed_ns": 59057407,
+          "cpu_ns": 53546042,
+          "requests": 65536
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "app": "single-pass",
+      "cases": [
+        {
+          "body_bytes": 23,
+          "elapsed_ns": 78099924,
+          "cpu_ns": 74563510,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 49,
+          "elapsed_ns": 126661938,
+          "cpu_ns": 97025752,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 1037,
+          "elapsed_ns": 94884683,
+          "cpu_ns": 89535246,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 15,
+          "elapsed_ns": 56944640,
+          "cpu_ns": 52114624,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 78,
+          "elapsed_ns": 90844860,
+          "cpu_ns": 82441711,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 982,
+          "elapsed_ns": 58837083,
+          "cpu_ns": 57072108,
+          "requests": 65536
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "app": "two-pass",
+      "cases": [
+        {
+          "body_bytes": 23,
+          "elapsed_ns": 78240198,
+          "cpu_ns": 74691546,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 49,
+          "elapsed_ns": 57744352,
+          "cpu_ns": 55111402,
+          "requests": 65536
+        },
+        {
+          "body_bytes": 1037,
+          "elapsed_ns": 94750763,
+          "cpu_ns": 93592100,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 15,
+          "elapsed_ns": 58798691,
+          "cpu_ns": 56854012,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 78,
+          "elapsed_ns": 87025570,
+          "cpu_ns": 83067802,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 982,
+          "elapsed_ns": 58233851,
+          "cpu_ns": 55497930,
+          "requests": 65536
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "app": "two-pass",
+      "cases": [
+        {
+          "body_bytes": 23,
+          "elapsed_ns": 92053709,
+          "cpu_ns": 74574028,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 49,
+          "elapsed_ns": 56208708,
+          "cpu_ns": 50879656,
+          "requests": 65536
+        },
+        {
+          "body_bytes": 1037,
+          "elapsed_ns": 105473722,
+          "cpu_ns": 95998030,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 15,
+          "elapsed_ns": 62801245,
+          "cpu_ns": 60325229,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 78,
+          "elapsed_ns": 89301312,
+          "cpu_ns": 84988748,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 982,
+          "elapsed_ns": 55673344,
+          "cpu_ns": 52575449,
+          "requests": 65536
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "app": "single-pass",
+      "cases": [
+        {
+          "body_bytes": 23,
+          "elapsed_ns": 80210085,
+          "cpu_ns": 73373967,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 49,
+          "elapsed_ns": 103800872,
+          "cpu_ns": 97606284,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 1037,
+          "elapsed_ns": 92725801,
+          "cpu_ns": 87411741,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 15,
+          "elapsed_ns": 62581712,
+          "cpu_ns": 55978860,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 78,
+          "elapsed_ns": 107105265,
+          "cpu_ns": 88043153,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 982,
+          "elapsed_ns": 123168690,
+          "cpu_ns": 55744613,
+          "requests": 65536
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "app": "single-pass",
+      "cases": [
+        {
+          "body_bytes": 23,
+          "elapsed_ns": 82290261,
+          "cpu_ns": 76405690,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 49,
+          "elapsed_ns": 147588042,
+          "cpu_ns": 101610315,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 1037,
+          "elapsed_ns": 91112613,
+          "cpu_ns": 87136624,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 15,
+          "elapsed_ns": 61195480,
+          "cpu_ns": 57725617,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 78,
+          "elapsed_ns": 92903925,
+          "cpu_ns": 86603342,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 982,
+          "elapsed_ns": 58129244,
+          "cpu_ns": 55613306,
+          "requests": 65536
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "app": "two-pass",
+      "cases": [
+        {
+          "body_bytes": 23,
+          "elapsed_ns": 73290315,
+          "cpu_ns": 69430215,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 49,
+          "elapsed_ns": 104955079,
+          "cpu_ns": 99336159,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 1037,
+          "elapsed_ns": 101976477,
+          "cpu_ns": 93635471,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 15,
+          "elapsed_ns": 61173959,
+          "cpu_ns": 57885946,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 78,
+          "elapsed_ns": 114646482,
+          "cpu_ns": 84596411,
+          "requests": 131072
+        },
+        {
+          "body_bytes": 982,
+          "elapsed_ns": 85610143,
+          "cpu_ns": 55760545,
+          "requests": 65536
+        }
+      ]
+    }
+  ],
+  "sha256": {
+    "two-pass": "033f6055de1bde5aa817e24a95493ade53cc16016c185d24779f57b9c74fddac",
+    "single-pass": "b8eddd4c290d96f6f4f838ef09ae37ae89a5af92a8d5c290bf0ef9f00b143658"
+  },
+  "cpu": "14"
+}
