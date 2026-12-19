@@ -7,7 +7,7 @@ from pathlib import Path
 from statistics import median
 
 from cost_report import check_hashes
-from paced import PACERS, PAIR, SERVERS, check_affinity, cpu_list, schedule, validate
+from paced import PACERS, PAIR, SERVERS, TRIO, check_affinity, cpu_list, schedule, validate
 from paired import compare
 import paced_workers
 
@@ -82,17 +82,44 @@ def worker_rows(groups, rate, rounds):
         yield f"| {label} | {late:.2%} | {drain:,.2f} |"
 
 
+def trial_metrics(groups, rate, apps, pacers=False):
+    for key, title in [("cpu_ns", "CPU ns/request"), ("p50_us", "p50 µs"), ("p99_us", "p99 µs"),
+                       ("p999_us", "p99.9 µs"), ("release_p999_us", "Release p99.9 µs"),
+                       ("lag_p999_us", "Send lag p99.9 µs"), ("wire_p999_us", "From send p99.9 µs")]:
+        if pacers and key == "cpu_ns":
+            continue
+        def samples(app):
+            return [r[key] / (r["count"] + r["warm_count"]) if key == "cpu_ns" else r[key]
+                    for r in groups[rate, app]]
+        yield title, list(map(samples, apps))
+
+
+def trio_rows(groups, rate):
+    yield "| Metric | Reference | Intermediate | Candidate | Paired vs. reference | Paired vs. intermediate |"
+    yield "|---|---:|---:|---:|---:|---:|"
+    for title, columns in trial_metrics(groups, rate, TRIO):
+        values = [f"{median(col):,.2f}" for col in columns]
+        for baseline in columns[:2]:
+            if min(baseline) <= 0:
+                values.append("n/a")
+                continue
+            ratios = [c / b for b, c in zip(baseline, columns[2])]
+            values.append(f"{median(ratios)-1:+.1%} ({sum(r < 1 for r in ratios)}/{len(ratios)})")
+        yield f"| {title} | " + " | ".join(values) + " |"
+
+
 def render(data):
     opts = data["options"]
     pacers = opts.get("compare_pacer", False)
     paired = bool(opts.get("candidate"))
+    trio = bool(opts.get("intermediate"))
     workers = data.get("experiment") == "paced-workers"
     if workers:
         apps = paced_workers.MODES
         orders = paced_workers.schedule(opts["rounds"], opts["rates"])
     else:
-        apps = PACERS if pacers else PAIR if paired else SERVERS
-        orders = schedule(opts["rounds"], opts["rates"], paired, pacers)
+        apps = TRIO if trio else PACERS if pacers else PAIR if paired else SERVERS
+        orders = schedule(opts["rounds"], opts["rates"], paired, pacers, trio)
     check_hashes(data, ("Akashi", "Rust") if pacers or workers else (*apps, "Rust"))
     validate(opts, data["cores"])
     rounds = opts["rounds"]
@@ -117,21 +144,16 @@ def render(data):
         lines.extend(["", f"#### {rate:,} scheduled requests per second", ""])
         if workers:
             lines.extend(worker_rows(groups, rate, rounds))
+        elif trio:
+            lines.extend(trio_rows(groups, rate))
         elif paired or pacers:
             headings = "Shared | Split" if pacers else "Default | Recheck"
             if opts.get("baseline"):
                 headings = "Baseline | Candidate"
             lines.extend([f"| Metric | {headings} | Median paired change | Improved pairs |",
                           "|---|---:|---:|---:|---:|"])
-            for key, title in [("cpu_ns", "CPU ns/request"), ("p50_us", "p50 µs"), ("p99_us", "p99 µs"),
-                               ("p999_us", "p99.9 µs"), ("release_p999_us", "Release p99.9 µs"),
-                               ("lag_p999_us", "Send lag p99.9 µs"), ("wire_p999_us", "From send p99.9 µs")]:
-                if pacers and key == "cpu_ns":
-                    continue
-                def samples(app):
-                    return [r[key] / (r["count"] + r["warm_count"]) if key == "cpu_ns" else r[key]
-                            for r in groups[rate, app]]
-                lines.append(compare(title, *map(samples, apps), rounds))
+            for title, columns in trial_metrics(groups, rate, apps, pacers):
+                lines.append(compare(title, *columns, rounds))
         else:
             lines.extend(["| Server | p50 | p99 | p99.9 | Release p99.9 | Send lag p99.9 | From send p99.9 | Past end | p99.9 wins |",
                           "|---|---:|---:|---:|---:|---:|---:|---:|---:|"])

@@ -12,10 +12,22 @@ from posts import COMMANDS, SERVERS, check, environment, executables, workload
 from run import ROOT, server
 
 PAIR = ("Akashi", "candidate")
+TRIO = ("Akashi", "intermediate", "candidate")
 PACERS = ("shared", "split")
 
 
-def schedule(rounds, rates, paired, compare_pacer=False):
+def schedule(rounds, rates, paired, compare_pacer=False, intermediate=False):
+    if intermediate:
+        if not paired or compare_pacer or rounds <= 0 or rounds % 6 or len(rates) != 2 or not 0 < rates[0] < rates[1]:
+            raise ValueError("expected a candidate, two increasing rates and six-round blocks")
+        # Cross each position with each rate order by alternating forward and reverse rotations.
+        orders = rotation(TRIO)
+        for i in range(rounds):
+            order = orders[(i // 2) % 3]
+            for rate in (rates[::-1] if i % 2 else rates):
+                for app in (order[::-1] if i % 2 else order):
+                    yield i + 1, rate, app
+        return
     apps = PACERS if compare_pacer else PAIR if paired else SERVERS
     paired = paired or compare_pacer
     if rounds <= 0 or rounds % (4 if paired else len(apps)) or len(rates) != 2 or not 0 < rates[0] < rates[1]:
@@ -85,7 +97,7 @@ def load(port, app, rate, args, cases):
 def trial(command, app, rate, args, cases):
     with server(["taskset", "-c", args.cpu, *command, "json"], with_pid=True) as (port, pid):
         check(port, app, cases)
-        # Only compare schedstat for the single-threaded Akashi pair.
+        # Only compare schedstat for the single-threaded Akashi builds.
         stats = Path(f"/proc/{pid}/schedstat")
         if args.candidate:
             before = int(stats.read_text().split()[0])
@@ -110,23 +122,26 @@ def main():
     parser.add_argument("--warm-ms", type=int, default=300)
     parser.add_argument("--measure-ms", type=int, default=1000)
     parser.add_argument("--baseline", type=Path, help="override the reference build for a candidate pair")
+    parser.add_argument("--intermediate", type=Path, help="compare three builds in six-round blocks")
     parser.add_argument("--candidate", type=Path, help="pair another build with the Rason example")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     if args.rounds is None:
-        args.rounds = 8 if args.candidate or args.compare_pacer else 6
+        args.rounds = 8 if (args.candidate and not args.intermediate) or args.compare_pacer else 6
     cores = topology([(args.cpu, args.clients_cpu)])
     validate(vars(args), cores)
-    orders = list(schedule(args.rounds, args.rates, args.candidate, args.compare_pacer))
+    orders = list(schedule(args.rounds, args.rates, args.candidate, args.compare_pacer, args.intermediate))
     reference = str(args.baseline.resolve()) if args.baseline else "bazel-bin/examples/rason/rason_server"
     servers = {"Akashi": [reference]}
     if args.candidate:
+        if args.intermediate:
+            servers["intermediate"] = [str(args.intermediate.resolve())]
         servers["candidate"] = [str(args.candidate.resolve())]
     elif not args.compare_pacer:
         servers = {**COMMANDS, **servers}
     commands = {**servers, "Rust": [RUST]}
     hashes = executables(commands)
-    if args.candidate and hashes["candidate"] == hashes["Akashi"]:
+    if args.candidate and len(set(hashes.values())) != len(hashes):
         parser.error("identical Akashi binaries")
     cases = workload()
     data = dict(**environment(), options=vars(args), sha256=hashes, cores=cores, trials=[])

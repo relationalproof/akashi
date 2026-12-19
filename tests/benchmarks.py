@@ -185,6 +185,20 @@ class Paced(unittest.TestCase):
     def load(self, name):
         return json.loads((BENCH / "paced" / f"{name}.json").read_text())
 
+    def test_three_build_rotation(self):
+        rates = [10000, 30000]
+        trials = list(paced.schedule(6, rates, True, intermediate=True))
+        self.assertEqual(len(trials), 36)
+        for rate in rates:
+            builds = [app for _, r, app in trials if r == rate]
+            self.assertEqual(len({tuple(builds[i:i+3]) for i in range(0, 18, 3)}), 6)
+            for slot in range(6):
+                self.assertCountEqual(builds[slot::6], paced.TRIO)
+        self.assertEqual([rate for _, rate, _ in trials[::6]], rates * 3)
+        for rounds, candidate, pacer in [(4, True, False), (6, False, False), (6, True, True)]:
+            with self.assertRaises(ValueError):
+                list(paced.schedule(rounds, rates, candidate, pacer, True))
+
     def test_pacing_captures(self):
         root = BENCH / "pacing"
         report = (root / "README.md").read_text()
