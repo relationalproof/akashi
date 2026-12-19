@@ -186,6 +186,14 @@ struct Selector<'a, 'k> {
 impl crate::grammar::Sink for Selector<'_, '_> {
     fn token(&mut self, kind: u8, start: usize, end: usize, escaped: bool) {
         use Selection::*;
+        // Only strings can contain non-ASCII bytes. Key and Capture
+        // already check UTF-8 while decoding, so check skipped strings here.
+        if kind == b'"' && !matches!(self.state, Key | Capture) {
+            if self.builder.bytes.get(start..end).and_then(|s| std::str::from_utf8(s).ok()).is_none() {
+                self.builder.failed = true;
+                return;
+            }
+        }
         self.state = match self.state {
             Root if kind == b'{' => Key,
             Key if kind == b'"' => {
@@ -211,10 +219,8 @@ impl crate::grammar::Sink for Selector<'_, '_> {
 
 fn select<'a>(bytes: &'a [u8], key: &str) -> Result<Option<Json<'a>>, &'static str> {
     let mut selector = Selector { key, state: Selection::Root, builder: Builder::new(bytes) };
-    // Skipped strings never reach the builder. Validate their UTF-8 too,
-    // and finish the grammar scan even after finding the first match.
-    if std::str::from_utf8(bytes).is_err() || !crate::grammar::visit(bytes, &mut selector)
-        || selector.builder.failed {
+    // Finish the grammar scan even after finding the first match.
+    if !crate::grammar::visit(bytes, &mut selector) || selector.builder.failed {
         return Err("invalid JSON document");
     }
     Ok(selector.builder.result)
@@ -591,7 +597,12 @@ fn field_matches_full_document() {
 #[test]
 fn field_rejects_invalid_siblings() {
     for input in [
+        b"\"\xff\"".as_slice(),
+        b"{\"\xff\":0}".as_slice(),
+        b"{\"key\":\"\xff\"}".as_slice(),
+        b"{\"key\":1,\"\xff\":0}".as_slice(),
         b"{\"key\":1,\"x\":\"\xff\"}".as_slice(),
+        b"{\"x\":[{\"nested\":\"\\n\xff\"}],\"key\":1}".as_slice(),
         b"{\"x\":\"\xff\",\"key\":true}".as_slice(),
         br#"{"key":1,"bad":"\uD800"}"#.as_slice(),
         br#"{"key":{},"other":[0,]}"#.as_slice(),
