@@ -21,6 +21,7 @@ node_modules/.package-lock.json: package-lock.json package.json
 
 check: build test node_modules/.package-lock.json
 	python3 bench/run.py --check
+	python3 tests/runtime.py
 
 bench: build node_modules/.package-lock.json
 	python3 bench/run.py $(ARGS)

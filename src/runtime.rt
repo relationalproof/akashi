@@ -1,0 +1,133 @@
+// One level-triggered epoll loop. While a reply is blocked the client
+// is registered only for writes, bounding its queue to one input batch.
+use crate::{http, router::Tree};
+use std::io::{self, Read, Write};
+use std::net::{TcpListener, TcpStream};
+use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
+use std::os::linux;
+use std::time::{Duration, Instant};
+
+const SLOTS: usize = 4096;
+const EVENT: usize = 12; // packed Linux x86-64 epoll_event
+const BATCH: usize = 64;
+
+fn watch(ep: u32, fd: u32, add: bool, write: bool) -> io::Result<()> {
+    let mut event = [0u8; EVENT];
+    event[0] = if write { 4 } else { 1 };
+    event[4..8].copy_from_slice(&fd.to_le_bytes());
+    let rc = if add {
+        linux::epoll_ctl_add(ep, 1, fd, Some(&event))
+    } else {
+        linux::epoll_ctl_mod(ep, 3, fd, Some(&event))
+    };
+    if rc < 0 { return Err(io::Error::from_raw_os_error(-rc as i32)); }
+    Ok(())
+}
+
+struct Client {
+    stream: TcpStream,
+    input: Vec<u8>,
+    filled: usize,
+    output: Vec<u8>,
+    sent: usize,
+    closing: bool,
+    active: Instant,
+}
+
+impl Client {
+    fn ready(&mut self, ep: u32, fd: u32, tree: &Tree) -> io::Result<bool> {
+        let writing = self.sent < self.output.len();
+        if !writing {
+            let n = self.stream.read(&mut self.input[self.filled..])?;
+            if n == 0 { return Ok(false); }
+            self.active = Instant::now();
+            self.filled += n;
+            let (used, close) = http::consume(tree, &self.input[..self.filled], &mut self.output)?;
+            self.input.copy_within(used..self.filled, 0);
+            self.filled -= used;
+            self.closing = close;
+        }
+        while self.sent < self.output.len() {
+            match self.stream.write(&self.output[self.sent..]) {
+                Ok(0) => return Ok(false),
+                Ok(n) => {
+                    self.sent += n;
+                    self.active = Instant::now();
+                }
+                Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
+                Err(e) if e.kind() == io::ErrorKind::WouldBlock => {
+                    if !writing { watch(ep, fd, false, true)?; }
+                    return Ok(true);
+                }
+                Err(e) => return Err(e),
+            }
+        }
+        self.output.clear();
+        self.sent = 0;
+        if writing && !self.closing { watch(ep, fd, false, false)?; }
+        Ok(!self.closing)
+    }
+}
+
+pub fn serve(tree: &Tree) -> io::Result<()> {
+    let listener = TcpListener::bind("127.0.0.1:0")?;
+    listener.set_nonblocking(true)?;
+    let raw = linux::epoll_create1(0x80000);
+    if raw < 0 { return Err(io::Error::from_raw_os_error(-raw as i32)); }
+    // SAFETY: epoll_create1 returned a new fd, owned only by this handle.
+    let poller = unsafe { OwnedFd::from_raw_fd(raw as i32) };
+    let ep = poller.as_raw_fd() as u32;
+    let server = listener.as_raw_fd() as u32;
+    watch(ep, server, true, false)?;
+    let mut slots: Vec<Option<Client>> = (0..SLOTS).map(|_| None).collect();
+    let mut events = [0u8; BATCH * EVENT];
+    let mut swept = Instant::now();
+    println!("{}", listener.local_addr()?.port());
+    io::stdout().flush()?;
+    loop {
+        let count = linux::epoll_wait(ep, &mut events, BATCH as u32, 1000);
+        if count == -4 { continue; }
+        if count < 0 { return Err(io::Error::from_raw_os_error(-count as i32)); }
+        for i in 0..count as usize {
+            let p = i * EVENT + 4;
+            let fd = u32::from_le_bytes([events[p], events[p + 1], events[p + 2], events[p + 3]]);
+            if fd == server {
+                for _ in 0..BATCH {
+                    let stream = match listener.accept() {
+                        Ok((stream, _)) => stream,
+                        Err(e) if e.kind() == io::ErrorKind::WouldBlock => break,
+                        Err(e) if e.kind() == io::ErrorKind::Interrupted
+                            || e.kind() == io::ErrorKind::ConnectionAborted => continue,
+                        Err(e) => return Err(e),
+                    };
+                    let key = stream.as_raw_fd() as usize;
+                    if key >= SLOTS || stream.set_nonblocking(true).is_err()
+                        || stream.set_nodelay(true).is_err() || watch(ep, key as u32, true, false).is_err() {
+                        continue;
+                    }
+                    slots[key] = Some(Client {
+                        stream, input: vec![0; http::LIMIT], filled: 0, output: Vec::with_capacity(256),
+                        sent: 0, closing: false, active: Instant::now(),
+                    });
+                }
+                continue;
+            }
+            let slot = &mut slots[fd as usize];
+            if let Some(client) = slot {
+                let keep = match client.ready(ep, fd, tree) {
+                    Ok(keep) => keep,
+                    Err(e) => e.kind() == io::ErrorKind::WouldBlock || e.kind() == io::ErrorKind::Interrupted,
+                };
+                if !keep { *slot = None; }
+            }
+        }
+        if swept.elapsed() >= Duration::from_secs(1) {
+            for slot in &mut slots {
+                if let Some(client) = slot {
+                    if client.active.elapsed() >= Duration::from_secs(10) { *slot = None; }
+                }
+            }
+            swept = Instant::now();
+        }
+    }
+}
