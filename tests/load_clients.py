@@ -54,6 +54,39 @@ class LoadClients(unittest.TestCase):
                         if proc.poll() is None:
                             proc.kill()
 
+    def test_pipeline_drains_whole_depth_cycle(self):
+        cases = workload()
+        with socket.create_server(("127.0.0.1", 0)) as listener:
+            listener.settimeout(5)
+            port = listener.getsockname()[1]
+            cfg = dict(Port=port, Clients=1, Cases=cases, Pipeline=32, PipelineCycle=True,
+                       WarmMS=0, MeasureMS=5, Meter=False, ReuseBody=False)
+            with subprocess.Popen([RUST], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as proc:
+                try:
+                    proc.stdin.write(json.dumps(cfg).encode())
+                    proc.stdin.close()
+                    with listener.accept()[0] as sock, sock.makefile("rb") as source:
+                        sock.settimeout(5)
+                        for i, batch in enumerate([cases * 8, cases * 8, *[[c] for c in cases]]):
+                            frames = []
+                            for case in batch:
+                                self.check_request(source, case, port)
+                                body = case["Body"].encode()
+                                head = f'HTTP/1.1 {case["Status"]} Result\r\nContent-Length: {len(body)}\r\n\r\n'
+                                frames.append(head.encode() + body)
+                            if i == 0:
+                                time.sleep(.02)
+                            sock.sendall(b"".join(frames))
+                    self.assertEqual(proc.wait(timeout=5), 0)
+                    result = json.load(proc.stdout)
+                    self.assertEqual(result["widths"], [32, 32, 1, 1, 1, 1])
+                    self.assertEqual(result["cycles"], 1)
+                    self.assertEqual((result["count"], result["outside_seconds"]), (68, 68))
+                    self.assertGreaterEqual(result["step_p99_ns"][0], 20_000_000)
+                finally:
+                    if proc.poll() is None:
+                        proc.kill()
+
     def check_request(self, source, case, port):
         body = case["JSON"].encode()
         wire = (f'POST {case["Path"]} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n'

@@ -55,6 +55,10 @@ fn record(seconds: &mut [usize], elapsed: Duration, depth: usize) {
     }
 }
 
+// The first burst after four singles tests a cold budget. The second
+// burst tests reuse. Finish every six-step cycle before draining.
+const CYCLE: [usize; 6] = [32, 32, 1, 1, 1, 1];
+
 pub(super) async fn run(cfg: Config, depth: usize) -> io::Result<()> {
     if !(1..=64).contains(&depth) || cfg.rate.is_some() || cfg.trace || cfg.warm_ms != 0 {
         return Err(invalid(
@@ -71,6 +75,7 @@ pub(super) async fn run(cfg: Config, depth: usize) -> io::Result<()> {
             })
             .collect(),
     );
+    let singles: Arc<Vec<String>> = Arc::new(cases.iter().map(|c| c.wire(cfg.port)).collect());
     let ready = Arc::new(Barrier::new(cfg.clients + 1));
     let (gate, clock) = watch::channel(Instant::now());
     let duration = Duration::from_millis(cfg.measure_ms);
@@ -81,6 +86,7 @@ pub(super) async fn run(cfg: Config, depth: usize) -> io::Result<()> {
         stream.set_nodelay(true)?;
         let (cases, wires, ready, mut clock) =
             (cases.clone(), wires.clone(), ready.clone(), clock.clone());
+        let singles = singles.clone();
         tasks.push(tokio::spawn(async move {
             let mut buf = vec![0; 8192 * depth];
             let mut samples = Vec::new();
@@ -90,16 +96,30 @@ pub(super) async fn run(cfg: Config, depth: usize) -> io::Result<()> {
             let start = *clock.borrow();
             let end = start + duration;
             let mut first = id % cases.len();
+            let mut phase = 0;
             loop {
+                let width = if cfg.pipeline_cycle {
+                    CYCLE[phase]
+                } else {
+                    depth
+                };
+                let wire = if width == 1 {
+                    &singles[first]
+                } else {
+                    &wires[first]
+                };
                 let sent = Instant::now();
-                stream.write_all(wires[first].as_bytes()).await?;
-                receive(&mut stream, &mut buf, &cases, first, depth).await?;
+                stream.write_all(wire.as_bytes()).await?;
+                receive(&mut stream, &mut buf, &cases, first, width).await?;
                 let done = Instant::now();
-                record(&mut windows, done - start, depth);
+                record(&mut windows, done - start, width);
                 samples.push((done - sent).as_nanos() as u64);
-                first = (first + depth) % cases.len();
+                first = (first + width) % cases.len();
+                if cfg.pipeline_cycle {
+                    phase = (phase + 1) % CYCLE.len();
+                }
                 // Include the drain and finish a whole case cycle per socket.
-                if done >= end && first == id % cases.len() {
+                if done >= end && phase == 0 && first == id % cases.len() {
                     return Ok::<_, io::Error>((samples, done, windows));
                 }
             }
@@ -123,8 +143,24 @@ pub(super) async fn run(cfg: Config, depth: usize) -> io::Result<()> {
         high = high.max(times.len());
         samples.append(&mut times);
     }
-    samples.sort_unstable();
     let n = samples.len();
+    if cfg.pipeline_cycle {
+        let cycles = n / CYCLE.len();
+        let count = cycles * CYCLE.iter().sum::<usize>();
+        let mut p99 = Vec::new();
+        for i in 0..CYCLE.len() {
+            let mut step: Vec<_> = samples[i..].iter().copied().step_by(CYCLE.len()).collect();
+            step.sort_unstable();
+            p99.push(step[99 * cycles / 100]);
+        }
+        let result = json!({"count":count, "cycles":cycles, "widths":CYCLE, "step_p99_ns":p99,
+            "min_cycles":low/CYCLE.len(), "max_cycles":high/CYCLE.len(),
+            "seconds":seconds, "outside_seconds":count-seconds.iter().sum::<usize>(),
+            "elapsed_ns": (last-start).as_nanos() as u64});
+        println!("{result}");
+        return Ok(());
+    }
+    samples.sort_unstable();
     let result = json!({"count": n*depth, "batches":n, "min_batches":low,"max_batches":high,
         "seconds": seconds, "outside_seconds": n*depth - seconds.iter().sum::<usize>(),
         "elapsed_ns": (last-start).as_nanos() as u64,

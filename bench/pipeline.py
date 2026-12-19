@@ -99,11 +99,13 @@ def schedule(probes, flush=False):
                     yield i+1, d, app
 
 
-def trial(command, depth, args, cases):
+def trial(command, depth, args, cases, *, cycle=False):
     with server(["taskset", "-c", args.cpu, *command], with_pid=True) as (port, pid):
         def run(ms):
             config = dict(Port=port, Clients=args.clients, Cases=cases, WarmMS=0, MeasureMS=ms,
                           Meter=False, ReuseBody=False, Pipeline=depth)
+            if cycle:
+                config["PipelineCycle"] = True
             return json.loads(subprocess.check_output(["taskset", "-c", args.clients_cpu, RUST],
                               input=json.dumps(config).encode(), timeout=10+ms/1000,
                               env=dict(os.environ, TOKIO_WORKER_THREADS=str(len(cpu_list(args.clients_cpu))))))
