@@ -1,0 +1,2056 @@
+{
+  "revision": "cc899361528adb7889f62a874ab8ba6c627b3fee",
+  "node": "v26.13.1",
+  "bun": "1.5.0",
+  "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+  "go": "go version go1.27.3 linux/amd64",
+  "versions": {
+    "@hono/node-server": "2.1.13",
+    "hono": "5.0.3",
+    "actix-web": "4.24.2",
+    "axum": "0.8.9",
+    "ohkami": "0.24.10",
+    "serde": "1.0.230",
+    "serde_json": "1.0.157",
+    "tokio": "1.54.1"
+  },
+  "kernel": "7.2.15-1-omarchy",
+  "sha256": {
+    "Hono-Node": "d931c649850ffa7155b8ceffb400dc916ef325866e509cc52ae36e33e8fbb9a9",
+    "Hono-Bun": "323303f7f3d43ff465f76d452a6a3a4a95c1493f76a4441b3f819f9a4e197f63",
+    "Axum": "cb66130aadf7548cd1da52ce602cf3f934f27ca1baa8e02f8439488516dad966",
+    "Ohkami": "5767ef91e952682587e882c3b1d9fd2b128226d453ae996c7c3889a53e82d9b4",
+    "Axum-ND": "cb66130aadf7548cd1da52ce602cf3f934f27ca1baa8e02f8439488516dad966",
+    "Akashi": "7027eaaf87450584f17b01ad0bd5cb4b4f963b6944e63a311a6d2fb9729b991c",
+    "Rust": "aa5823034564db2c9a95bcf1f91a50954340fd948f9c499383e403b137e0d7ad",
+    "script": "63447a6d28fc66e43504d05754f47df2e82c37c8e5f004ed358355ecc635190c"
+  },
+  "cores": {
+    "14": {
+      "l3": "8-15,24-31",
+      "siblings": "14,30"
+    },
+    "8": {
+      "l3": "8-15,24-31",
+      "siblings": "8,24"
+    },
+    "9": {
+      "l3": "8-15,24-31",
+      "siblings": "9,25"
+    },
+    "10": {
+      "l3": "8-15,24-31",
+      "siblings": "10,26"
+    },
+    "11": {
+      "l3": "8-15,24-31",
+      "siblings": "11,27"
+    },
+    "12": {
+      "l3": "8-15,24-31",
+      "siblings": "12,28"
+    },
+    "13": {
+      "l3": "8-15,24-31",
+      "siblings": "13,29"
+    }
+  },
+  "options": {
+    "clients": 32,
+    "cpu": "14",
+    "clients_cpu": "8-13",
+    "warm_ms": 400,
+    "measure_ms": 1000,
+    "out": "bench/pipeline/trials.json"
+  },
+  "probes": {
+    "Hono-Node": {
+      "1": [
+        {
+          "completed": 1,
+          "error": null
+        },
+        {
+          "completed": 1,
+          "error": null
+        },
+        {
+          "completed": 1,
+          "error": null
+        }
+      ],
+      "2": [
+        {
+          "completed": 2,
+          "error": null
+        },
+        {
+          "completed": 2,
+          "error": null
+        },
+        {
+          "completed": 2,
+          "error": null
+        }
+      ],
+      "4": [
+        {
+          "completed": 4,
+          "error": null
+        },
+        {
+          "completed": 4,
+          "error": null
+        },
+        {
+          "completed": 4,
+          "error": null
+        }
+      ],
+      "16": [
+        {
+          "completed": 16,
+          "error": null
+        },
+        {
+          "completed": 16,
+          "error": null
+        },
+        {
+          "completed": 16,
+          "error": null
+        }
+      ],
+      "32": [
+        {
+          "completed": 32,
+          "error": null
+        },
+        {
+          "completed": 32,
+          "error": null
+        },
+        {
+          "completed": 32,
+          "error": null
+        }
+      ]
+    },
+    "Hono-Bun": {
+      "1": [
+        {
+          "completed": 1,
+          "error": null
+        },
+        {
+          "completed": 1,
+          "error": null
+        },
+        {
+          "completed": 1,
+          "error": null
+        }
+      ],
+      "2": [
+        {
+          "completed": 2,
+          "error": null
+        },
+        {
+          "completed": 2,
+          "error": null
+        },
+        {
+          "completed": 2,
+          "error": null
+        }
+      ],
+      "4": [
+        {
+          "completed": 4,
+          "error": null
+        },
+        {
+          "completed": 4,
+          "error": null
+        },
+        {
+          "completed": 4,
+          "error": null
+        }
+      ],
+      "16": [
+        {
+          "completed": 16,
+          "error": null
+        },
+        {
+          "completed": 16,
+          "error": null
+        },
+        {
+          "completed": 16,
+          "error": null
+        }
+      ],
+      "32": [
+        {
+          "completed": 32,
+          "error": null
+        },
+        {
+          "completed": 32,
+          "error": null
+        },
+        {
+          "completed": 32,
+          "error": null
+        }
+      ]
+    },
+    "Axum": {
+      "1": [
+        {
+          "completed": 1,
+          "error": null
+        },
+        {
+          "completed": 1,
+          "error": null
+        },
+        {
+          "completed": 1,
+          "error": null
+        }
+      ],
+      "2": [
+        {
+          "completed": 2,
+          "error": null
+        },
+        {
+          "completed": 2,
+          "error": null
+        },
+        {
+          "completed": 2,
+          "error": null
+        }
+      ],
+      "4": [
+        {
+          "completed": 4,
+          "error": null
+        },
+        {
+          "completed": 4,
+          "error": null
+        },
+        {
+          "completed": 4,
+          "error": null
+        }
+      ],
+      "16": [
+        {
+          "completed": 16,
+          "error": null
+        },
+        {
+          "completed": 16,
+          "error": null
+        },
+        {
+          "completed": 16,
+          "error": null
+        }
+      ],
+      "32": [
+        {
+          "completed": 32,
+          "error": null
+        },
+        {
+          "completed": 32,
+          "error": null
+        },
+        {
+          "completed": 32,
+          "error": null
+        }
+      ]
+    },
+    "Ohkami": {
+      "1": [
+        {
+          "completed": 1,
+          "error": null
+        },
+        {
+          "completed": 1,
+          "error": null
+        },
+        {
+          "completed": 1,
+          "error": null
+        }
+      ],
+      "2": [
+        {
+          "completed": 1,
+          "error": "timeout"
+        },
+        {
+          "completed": 1,
+          "error": "timeout"
+        },
+        {
+          "completed": 1,
+          "error": "timeout"
+        }
+      ],
+      "4": [
+        {
+          "completed": 1,
+          "error": "timeout"
+        },
+        {
+          "completed": 1,
+          "error": "timeout"
+        },
+        {
+          "completed": 1,
+          "error": "timeout"
+        }
+      ],
+      "16": [
+        {
+          "completed": 1,
+          "error": "[Errno 104] Connection reset by peer"
+        },
+        {
+          "completed": 1,
+          "error": "[Errno 104] Connection reset by peer"
+        },
+        {
+          "completed": 1,
+          "error": "[Errno 104] Connection reset by peer"
+        }
+      ],
+      "32": [
+        {
+          "completed": 1,
+          "error": "[Errno 104] Connection reset by peer"
+        },
+        {
+          "completed": 1,
+          "error": "[Errno 104] Connection reset by peer"
+        },
+        {
+          "completed": 1,
+          "error": "[Errno 104] Connection reset by peer"
+        }
+      ]
+    },
+    "Axum-ND": {
+      "1": [
+        {
+          "completed": 1,
+          "error": null
+        },
+        {
+          "completed": 1,
+          "error": null
+        },
+        {
+          "completed": 1,
+          "error": null
+        }
+      ],
+      "2": [
+        {
+          "completed": 2,
+          "error": null
+        },
+        {
+          "completed": 2,
+          "error": null
+        },
+        {
+          "completed": 2,
+          "error": null
+        }
+      ],
+      "4": [
+        {
+          "completed": 4,
+          "error": null
+        },
+        {
+          "completed": 4,
+          "error": null
+        },
+        {
+          "completed": 4,
+          "error": null
+        }
+      ],
+      "16": [
+        {
+          "completed": 16,
+          "error": null
+        },
+        {
+          "completed": 16,
+          "error": null
+        },
+        {
+          "completed": 16,
+          "error": null
+        }
+      ],
+      "32": [
+        {
+          "completed": 32,
+          "error": null
+        },
+        {
+          "completed": 32,
+          "error": null
+        },
+        {
+          "completed": 32,
+          "error": null
+        }
+      ]
+    },
+    "Akashi": {
+      "1": [
+        {
+          "completed": 1,
+          "error": null
+        },
+        {
+          "completed": 1,
+          "error": null
+        },
+        {
+          "completed": 1,
+          "error": null
+        }
+      ],
+      "2": [
+        {
+          "completed": 2,
+          "error": null
+        },
+        {
+          "completed": 2,
+          "error": null
+        },
+        {
+          "completed": 2,
+          "error": null
+        }
+      ],
+      "4": [
+        {
+          "completed": 4,
+          "error": null
+        },
+        {
+          "completed": 4,
+          "error": null
+        },
+        {
+          "completed": 4,
+          "error": null
+        }
+      ],
+      "16": [
+        {
+          "completed": 16,
+          "error": null
+        },
+        {
+          "completed": 16,
+          "error": null
+        },
+        {
+          "completed": 16,
+          "error": null
+        }
+      ],
+      "32": [
+        {
+          "completed": 32,
+          "error": null
+        },
+        {
+          "completed": 32,
+          "error": null
+        },
+        {
+          "completed": 32,
+          "error": null
+        }
+      ]
+    }
+  },
+  "trials": [
+    {
+      "round": 1,
+      "depth": 1,
+      "app": "Hono-Node",
+      "load1": 71.8564453125,
+      "batch_p50_ns": 639290,
+      "batch_p99_ns": 8316455,
+      "batches": 29380,
+      "count": 29380,
+      "elapsed_ns": 1002800515,
+      "max_batches": 936,
+      "min_batches": 896,
+      "cpu_ns": 845606695
+    },
+    {
+      "round": 1,
+      "depth": 1,
+      "app": "Hono-Bun",
+      "load1": 72.1884765625,
+      "batch_p50_ns": 323146,
+      "batch_p99_ns": 1583872,
+      "batches": 80364,
+      "count": 80364,
+      "elapsed_ns": 1001217775,
+      "max_batches": 2544,
+      "min_batches": 2460,
+      "cpu_ns": 744535436
+    },
+    {
+      "round": 1,
+      "depth": 1,
+      "app": "Akashi",
+      "load1": 72.1884765625,
+      "batch_p50_ns": 98625,
+      "batch_p99_ns": 1225359,
+      "batches": 231664,
+      "count": 231664,
+      "elapsed_ns": 1000690045,
+      "max_batches": 7356,
+      "min_batches": 7080,
+      "cpu_ns": 543897265
+    },
+    {
+      "round": 1,
+      "depth": 1,
+      "app": "Axum",
+      "load1": 72.1884765625,
+      "batch_p50_ns": 212429,
+      "batch_p99_ns": 1369039,
+      "batches": 136872,
+      "count": 136872,
+      "elapsed_ns": 1000906091,
+      "max_batches": 4296,
+      "min_batches": 4256,
+      "cpu_ns": 641707928
+    },
+    {
+      "round": 1,
+      "depth": 1,
+      "app": "Axum-ND",
+      "load1": 72.1884765625,
+      "batch_p50_ns": 222718,
+      "batch_p99_ns": 1194842,
+      "batches": 136356,
+      "count": 136356,
+      "elapsed_ns": 1002342496,
+      "max_batches": 4280,
+      "min_batches": 4236,
+      "cpu_ns": 651351818
+    },
+    {
+      "round": 1,
+      "depth": 1,
+      "app": "Ohkami",
+      "load1": 70.49169921875,
+      "batch_p50_ns": 134984,
+      "batch_p99_ns": 1472062,
+      "batches": 170548,
+      "count": 170548,
+      "elapsed_ns": 1000789161,
+      "max_batches": 5388,
+      "min_batches": 5268,
+      "cpu_ns": 526878380
+    },
+    {
+      "round": 1,
+      "depth": 4,
+      "app": "Hono-Node",
+      "load1": 70.49169921875,
+      "batch_p50_ns": 2849897,
+      "batch_p99_ns": 23038177,
+      "batches": 7984,
+      "count": 31936,
+      "elapsed_ns": 1005865857,
+      "max_batches": 256,
+      "min_batches": 240,
+      "cpu_ns": 872655950
+    },
+    {
+      "round": 1,
+      "depth": 4,
+      "app": "Hono-Bun",
+      "load1": 70.49169921875,
+      "batch_p50_ns": 1464568,
+      "batch_p99_ns": 4110092,
+      "batches": 19581,
+      "count": 78324,
+      "elapsed_ns": 1001799727,
+      "max_batches": 635,
+      "min_batches": 565,
+      "cpu_ns": 750866124
+    },
+    {
+      "round": 1,
+      "depth": 4,
+      "app": "Akashi",
+      "load1": 70.2919921875,
+      "batch_p50_ns": 191079,
+      "batch_p99_ns": 1536263,
+      "batches": 133121,
+      "count": 532484,
+      "elapsed_ns": 1000352733,
+      "max_batches": 4243,
+      "min_batches": 4070,
+      "cpu_ns": 617271793
+    },
+    {
+      "round": 1,
+      "depth": 4,
+      "app": "Axum",
+      "load1": 70.2919921875,
+      "batch_p50_ns": 41878689,
+      "batch_p99_ns": 44489257,
+      "batches": 800,
+      "count": 3200,
+      "elapsed_ns": 1006546635,
+      "max_batches": 25,
+      "min_batches": 25,
+      "cpu_ns": 19477967
+    },
+    {
+      "round": 1,
+      "depth": 4,
+      "app": "Axum-ND",
+      "load1": 70.2919921875,
+      "batch_p50_ns": 812625,
+      "batch_p99_ns": 2758867,
+      "batches": 37127,
+      "count": 148508,
+      "elapsed_ns": 1002971016,
+      "max_batches": 1178,
+      "min_batches": 1148,
+      "cpu_ns": 642776560
+    },
+    {
+      "round": 1,
+      "depth": 32,
+      "app": "Hono-Node",
+      "load1": 70.2919921875,
+      "batch_p50_ns": 17626684,
+      "batch_p99_ns": 132121185,
+      "batches": 1306,
+      "count": 41792,
+      "elapsed_ns": 1025279484,
+      "max_batches": 50,
+      "min_batches": 24,
+      "cpu_ns": 895650110
+    },
+    {
+      "round": 1,
+      "depth": 32,
+      "app": "Hono-Bun",
+      "load1": 70.98974609375,
+      "batch_p50_ns": 11844615,
+      "batch_p99_ns": 25395721,
+      "batches": 2559,
+      "count": 81888,
+      "elapsed_ns": 1016969222,
+      "max_batches": 81,
+      "min_batches": 73,
+      "cpu_ns": 749987203
+    },
+    {
+      "round": 1,
+      "depth": 32,
+      "app": "Akashi",
+      "load1": 70.98974609375,
+      "batch_p50_ns": 1078894,
+      "batch_p99_ns": 3785462,
+      "batches": 24442,
+      "count": 782144,
+      "elapsed_ns": 1000802979,
+      "max_batches": 776,
+      "min_batches": 748,
+      "cpu_ns": 699056665
+    },
+    {
+      "round": 1,
+      "depth": 32,
+      "app": "Axum",
+      "load1": 70.98974609375,
+      "batch_p50_ns": 41911751,
+      "batch_p99_ns": 44490840,
+      "batches": 800,
+      "count": 25600,
+      "elapsed_ns": 1023093152,
+      "max_batches": 25,
+      "min_batches": 25,
+      "cpu_ns": 92353232
+    },
+    {
+      "round": 1,
+      "depth": 32,
+      "app": "Axum-ND",
+      "load1": 74.11376953125,
+      "batch_p50_ns": 5769246,
+      "batch_p99_ns": 14012662,
+      "batches": 4959,
+      "count": 158688,
+      "elapsed_ns": 1005355240,
+      "max_batches": 169,
+      "min_batches": 133,
+      "cpu_ns": 671371079
+    },
+    {
+      "round": 1,
+      "depth": 16,
+      "app": "Hono-Node",
+      "load1": 74.11376953125,
+      "batch_p50_ns": 8883078,
+      "batch_p99_ns": 99333804,
+      "batches": 2586,
+      "count": 41376,
+      "elapsed_ns": 1013189049,
+      "max_batches": 91,
+      "min_batches": 63,
+      "cpu_ns": 900118717
+    },
+    {
+      "round": 1,
+      "depth": 16,
+      "app": "Hono-Bun",
+      "load1": 74.11376953125,
+      "batch_p50_ns": 6977733,
+      "batch_p99_ns": 14651101,
+      "batches": 4380,
+      "count": 70080,
+      "elapsed_ns": 1008195039,
+      "max_batches": 139,
+      "min_batches": 124,
+      "cpu_ns": 676465126
+    },
+    {
+      "round": 1,
+      "depth": 16,
+      "app": "Akashi",
+      "load1": 74.11376953125,
+      "batch_p50_ns": 564228,
+      "batch_p99_ns": 2524156,
+      "batches": 44614,
+      "count": 713824,
+      "elapsed_ns": 1001280706,
+      "max_batches": 1433,
+      "min_batches": 1349,
+      "cpu_ns": 619287519
+    },
+    {
+      "round": 1,
+      "depth": 16,
+      "app": "Axum",
+      "load1": 74.26513671875,
+      "batch_p50_ns": 41951185,
+      "batch_p99_ns": 46788531,
+      "batches": 800,
+      "count": 12800,
+      "elapsed_ns": 1012615934,
+      "max_batches": 25,
+      "min_batches": 25,
+      "cpu_ns": 52751820
+    },
+    {
+      "round": 1,
+      "depth": 16,
+      "app": "Axum-ND",
+      "load1": 74.26513671875,
+      "batch_p50_ns": 4397041,
+      "batch_p99_ns": 7306609,
+      "batches": 7770,
+      "count": 124320,
+      "elapsed_ns": 1005645134,
+      "max_batches": 248,
+      "min_batches": 238,
+      "cpu_ns": 564774399
+    },
+    {
+      "round": 2,
+      "depth": 4,
+      "app": "Hono-Bun",
+      "load1": 74.26513671875,
+      "batch_p50_ns": 1769050,
+      "batch_p99_ns": 4729143,
+      "batches": 16588,
+      "count": 66352,
+      "elapsed_ns": 1001930134,
+      "max_batches": 537,
+      "min_batches": 504,
+      "cpu_ns": 670832767
+    },
+    {
+      "round": 2,
+      "depth": 4,
+      "app": "Axum",
+      "load1": 75.60546875,
+      "batch_p50_ns": 41076934,
+      "batch_p99_ns": 48432717,
+      "batches": 830,
+      "count": 3320,
+      "elapsed_ns": 1039315581,
+      "max_batches": 26,
+      "min_batches": 25,
+      "cpu_ns": 20744898
+    },
+    {
+      "round": 2,
+      "depth": 4,
+      "app": "Hono-Node",
+      "load1": 75.60546875,
+      "batch_p50_ns": 3935164,
+      "batch_p99_ns": 47824786,
+      "batches": 5184,
+      "count": 20736,
+      "elapsed_ns": 1003196310,
+      "max_batches": 174,
+      "min_batches": 139,
+      "cpu_ns": 760583860
+    },
+    {
+      "round": 2,
+      "depth": 4,
+      "app": "Axum-ND",
+      "load1": 75.60546875,
+      "batch_p50_ns": 1008172,
+      "batch_p99_ns": 3096791,
+      "batches": 28926,
+      "count": 115704,
+      "elapsed_ns": 1001091982,
+      "max_batches": 922,
+      "min_batches": 882,
+      "cpu_ns": 544277404
+    },
+    {
+      "round": 2,
+      "depth": 4,
+      "app": "Akashi",
+      "load1": 78.43994140625,
+      "batch_p50_ns": 220564,
+      "batch_p99_ns": 1722231,
+      "batches": 105184,
+      "count": 420736,
+      "elapsed_ns": 1000790195,
+      "max_batches": 3360,
+      "min_batches": 3196,
+      "cpu_ns": 521957514
+    },
+    {
+      "round": 2,
+      "depth": 16,
+      "app": "Hono-Bun",
+      "load1": 78.43994140625,
+      "batch_p50_ns": 6960020,
+      "batch_p99_ns": 18484403,
+      "batches": 4233,
+      "count": 67728,
+      "elapsed_ns": 1007798896,
+      "max_batches": 137,
+      "min_batches": 122,
+      "cpu_ns": 629588166
+    },
+    {
+      "round": 2,
+      "depth": 16,
+      "app": "Axum",
+      "load1": 78.43994140625,
+      "batch_p50_ns": 41871095,
+      "batch_p99_ns": 46128763,
+      "batches": 800,
+      "count": 12800,
+      "elapsed_ns": 1012476463,
+      "max_batches": 25,
+      "min_batches": 25,
+      "cpu_ns": 56998883
+    },
+    {
+      "round": 2,
+      "depth": 16,
+      "app": "Hono-Node",
+      "load1": 78.43994140625,
+      "batch_p50_ns": 24944665,
+      "batch_p99_ns": 158118735,
+      "batches": 1064,
+      "count": 17024,
+      "elapsed_ns": 1048106368,
+      "max_batches": 37,
+      "min_batches": 21,
+      "cpu_ns": 707180879
+    },
+    {
+      "round": 2,
+      "depth": 16,
+      "app": "Axum-ND",
+      "load1": 83.20947265625,
+      "batch_p50_ns": 4391610,
+      "batch_p99_ns": 7794235,
+      "batches": 7419,
+      "count": 118704,
+      "elapsed_ns": 1003175031,
+      "max_batches": 236,
+      "min_batches": 227,
+      "cpu_ns": 552343422
+    },
+    {
+      "round": 2,
+      "depth": 16,
+      "app": "Akashi",
+      "load1": 83.20947265625,
+      "batch_p50_ns": 560261,
+      "batch_p99_ns": 3300953,
+      "batches": 38050,
+      "count": 608800,
+      "elapsed_ns": 1000831163,
+      "max_batches": 1219,
+      "min_batches": 1159,
+      "cpu_ns": 531559566
+    },
+    {
+      "round": 2,
+      "depth": 1,
+      "app": "Hono-Bun",
+      "load1": 83.20947265625,
+      "batch_p50_ns": 423324,
+      "batch_p99_ns": 3125826,
+      "batches": 53832,
+      "count": 53832,
+      "elapsed_ns": 1002293607,
+      "max_batches": 1708,
+      "min_batches": 1656,
+      "cpu_ns": 578873914
+    },
+    {
+      "round": 2,
+      "depth": 1,
+      "app": "Axum",
+      "load1": 86.79638671875,
+      "batch_p50_ns": 243988,
+      "batch_p99_ns": 2711879,
+      "batches": 78268,
+      "count": 78268,
+      "elapsed_ns": 1001954060,
+      "max_batches": 2472,
+      "min_batches": 2408,
+      "cpu_ns": 421038029
+    },
+    {
+      "round": 2,
+      "depth": 1,
+      "app": "Hono-Node",
+      "load1": 86.79638671875,
+      "batch_p50_ns": 1024111,
+      "batch_p99_ns": 11689563,
+      "batches": 17892,
+      "count": 17892,
+      "elapsed_ns": 1006722448,
+      "max_batches": 572,
+      "min_batches": 544,
+      "cpu_ns": 737493773
+    },
+    {
+      "round": 2,
+      "depth": 1,
+      "app": "Ohkami",
+      "load1": 86.79638671875,
+      "batch_p50_ns": 141836,
+      "batch_p99_ns": 1804025,
+      "batches": 145940,
+      "count": 145940,
+      "elapsed_ns": 1001101290,
+      "max_batches": 4608,
+      "min_batches": 4508,
+      "cpu_ns": 453097907
+    },
+    {
+      "round": 2,
+      "depth": 1,
+      "app": "Akashi",
+      "load1": 95.78173828125,
+      "batch_p50_ns": 99015,
+      "batch_p99_ns": 1043228,
+      "batches": 210620,
+      "count": 210620,
+      "elapsed_ns": 1000585121,
+      "max_batches": 6688,
+      "min_batches": 6456,
+      "cpu_ns": 509774976
+    },
+    {
+      "round": 2,
+      "depth": 1,
+      "app": "Axum-ND",
+      "load1": 95.78173828125,
+      "batch_p50_ns": 234560,
+      "batch_p99_ns": 1698086,
+      "batches": 104968,
+      "count": 104968,
+      "elapsed_ns": 1000935870,
+      "max_batches": 3300,
+      "min_batches": 3260,
+      "cpu_ns": 513766949
+    },
+    {
+      "round": 2,
+      "depth": 32,
+      "app": "Hono-Bun",
+      "load1": 95.78173828125,
+      "batch_p50_ns": 15559786,
+      "batch_p99_ns": 31434321,
+      "batches": 1981,
+      "count": 63392,
+      "elapsed_ns": 1011453284,
+      "max_batches": 63,
+      "min_batches": 55,
+      "cpu_ns": 624923579
+    },
+    {
+      "round": 2,
+      "depth": 32,
+      "app": "Axum",
+      "load1": 95.78173828125,
+      "batch_p50_ns": 41918764,
+      "batch_p99_ns": 46100771,
+      "batches": 800,
+      "count": 25600,
+      "elapsed_ns": 1022691040,
+      "max_batches": 25,
+      "min_batches": 25,
+      "cpu_ns": 94198108
+    },
+    {
+      "round": 2,
+      "depth": 32,
+      "app": "Hono-Node",
+      "load1": 101.80517578125,
+      "batch_p50_ns": 33826741,
+      "batch_p99_ns": 208641313,
+      "batches": 718,
+      "count": 22976,
+      "elapsed_ns": 1030204518,
+      "max_batches": 26,
+      "min_batches": 10,
+      "cpu_ns": 769746874
+    },
+    {
+      "round": 2,
+      "depth": 32,
+      "app": "Axum-ND",
+      "load1": 101.80517578125,
+      "batch_p50_ns": 7240346,
+      "batch_p99_ns": 18027916,
+      "batches": 3890,
+      "count": 124480,
+      "elapsed_ns": 1005640538,
+      "max_batches": 132,
+      "min_batches": 109,
+      "cpu_ns": 570729767
+    },
+    {
+      "round": 2,
+      "depth": 32,
+      "app": "Akashi",
+      "load1": 101.80517578125,
+      "batch_p50_ns": 1160257,
+      "batch_p99_ns": 3296996,
+      "batches": 24230,
+      "count": 775360,
+      "elapsed_ns": 1002341909,
+      "max_batches": 770,
+      "min_batches": 742,
+      "cpu_ns": 689472422
+    },
+    {
+      "round": 3,
+      "depth": 16,
+      "app": "Axum",
+      "load1": 113.43212890625,
+      "batch_p50_ns": 41846008,
+      "batch_p99_ns": 51690549,
+      "batches": 800,
+      "count": 12800,
+      "elapsed_ns": 1018028172,
+      "max_batches": 25,
+      "min_batches": 25,
+      "cpu_ns": 57488542
+    },
+    {
+      "round": 3,
+      "depth": 16,
+      "app": "Axum-ND",
+      "load1": 113.43212890625,
+      "batch_p50_ns": 4278708,
+      "batch_p99_ns": 8282902,
+      "batches": 7573,
+      "count": 121168,
+      "elapsed_ns": 1003848967,
+      "max_batches": 239,
+      "min_batches": 232,
+      "cpu_ns": 574138928
+    },
+    {
+      "round": 3,
+      "depth": 16,
+      "app": "Hono-Bun",
+      "load1": 113.43212890625,
+      "batch_p50_ns": 7828228,
+      "batch_p99_ns": 16370948,
+      "batches": 3813,
+      "count": 61008,
+      "elapsed_ns": 1007632476,
+      "max_batches": 122,
+      "min_batches": 107,
+      "cpu_ns": 627039370
+    },
+    {
+      "round": 3,
+      "depth": 16,
+      "app": "Akashi",
+      "load1": 113.43212890625,
+      "batch_p50_ns": 556604,
+      "batch_p99_ns": 3738655,
+      "batches": 40314,
+      "count": 645024,
+      "elapsed_ns": 1002756156,
+      "max_batches": 1307,
+      "min_batches": 1213,
+      "cpu_ns": 566499105
+    },
+    {
+      "round": 3,
+      "depth": 16,
+      "app": "Hono-Node",
+      "load1": 120.04443359375,
+      "batch_p50_ns": 15047464,
+      "batch_p99_ns": 107031107,
+      "batches": 1549,
+      "count": 24784,
+      "elapsed_ns": 1020391116,
+      "max_batches": 53,
+      "min_batches": 33,
+      "cpu_ns": 787787778
+    },
+    {
+      "round": 3,
+      "depth": 32,
+      "app": "Axum",
+      "load1": 120.04443359375,
+      "batch_p50_ns": 41954240,
+      "batch_p99_ns": 45138555,
+      "batches": 800,
+      "count": 25600,
+      "elapsed_ns": 1031321575,
+      "max_batches": 25,
+      "min_batches": 25,
+      "cpu_ns": 100555478
+    },
+    {
+      "round": 3,
+      "depth": 32,
+      "app": "Axum-ND",
+      "load1": 120.04443359375,
+      "batch_p50_ns": 7356704,
+      "batch_p99_ns": 16427463,
+      "batches": 3979,
+      "count": 127328,
+      "elapsed_ns": 1005718544,
+      "max_batches": 135,
+      "min_batches": 101,
+      "cpu_ns": 578291434
+    },
+    {
+      "round": 3,
+      "depth": 32,
+      "app": "Hono-Bun",
+      "load1": 125.005859375,
+      "batch_p50_ns": 14895729,
+      "batch_p99_ns": 35916141,
+      "batches": 2057,
+      "count": 65824,
+      "elapsed_ns": 1014199598,
+      "max_batches": 66,
+      "min_batches": 55,
+      "cpu_ns": 648761652
+    },
+    {
+      "round": 3,
+      "depth": 32,
+      "app": "Akashi",
+      "load1": 125.005859375,
+      "batch_p50_ns": 1326409,
+      "batch_p99_ns": 4013902,
+      "batches": 21716,
+      "count": 694912,
+      "elapsed_ns": 1001410793,
+      "max_batches": 693,
+      "min_batches": 661,
+      "cpu_ns": 618655863
+    },
+    {
+      "round": 3,
+      "depth": 32,
+      "app": "Hono-Node",
+      "load1": 125.005859375,
+      "batch_p50_ns": 31099854,
+      "batch_p99_ns": 208016591,
+      "batches": 753,
+      "count": 24096,
+      "elapsed_ns": 1015068749,
+      "max_batches": 25,
+      "min_batches": 15,
+      "cpu_ns": 773211739
+    },
+    {
+      "round": 3,
+      "depth": 4,
+      "app": "Axum",
+      "load1": 125.166015625,
+      "batch_p50_ns": 41660639,
+      "batch_p99_ns": 44320891,
+      "batches": 800,
+      "count": 3200,
+      "elapsed_ns": 1003036182,
+      "max_batches": 25,
+      "min_batches": 25,
+      "cpu_ns": 22133825
+    },
+    {
+      "round": 3,
+      "depth": 4,
+      "app": "Axum-ND",
+      "load1": 125.166015625,
+      "batch_p50_ns": 927891,
+      "batch_p99_ns": 3249858,
+      "batches": 29753,
+      "count": 119012,
+      "elapsed_ns": 1000412850,
+      "max_batches": 948,
+      "min_batches": 914,
+      "cpu_ns": 552356241
+    },
+    {
+      "round": 3,
+      "depth": 4,
+      "app": "Hono-Bun",
+      "load1": 125.166015625,
+      "batch_p50_ns": 1699459,
+      "batch_p99_ns": 5642818,
+      "batches": 16295,
+      "count": 65180,
+      "elapsed_ns": 1001455416,
+      "max_batches": 520,
+      "min_batches": 495,
+      "cpu_ns": 638059851
+    },
+    {
+      "round": 3,
+      "depth": 4,
+      "app": "Akashi",
+      "load1": 125.166015625,
+      "batch_p50_ns": 206668,
+      "batch_p99_ns": 2553341,
+      "batches": 91046,
+      "count": 364184,
+      "elapsed_ns": 1000329073,
+      "max_batches": 2908,
+      "min_batches": 2758,
+      "cpu_ns": 436711951
+    },
+    {
+      "round": 3,
+      "depth": 4,
+      "app": "Hono-Node",
+      "load1": 124.912109375,
+      "batch_p50_ns": 3626525,
+      "batch_p99_ns": 28138368,
+      "batches": 5891,
+      "count": 23564,
+      "elapsed_ns": 1002569897,
+      "max_batches": 191,
+      "min_batches": 164,
+      "cpu_ns": 783656792
+    },
+    {
+      "round": 3,
+      "depth": 1,
+      "app": "Axum",
+      "load1": 124.912109375,
+      "batch_p50_ns": 242395,
+      "batch_p99_ns": 1937014,
+      "batches": 100984,
+      "count": 100984,
+      "elapsed_ns": 1001900031,
+      "max_batches": 3176,
+      "min_batches": 3132,
+      "cpu_ns": 509871644
+    },
+    {
+      "round": 3,
+      "depth": 1,
+      "app": "Ohkami",
+      "load1": 124.912109375,
+      "batch_p50_ns": 141004,
+      "batch_p99_ns": 1428651,
+      "batches": 162444,
+      "count": 162444,
+      "elapsed_ns": 1001732066,
+      "max_batches": 5120,
+      "min_batches": 5020,
+      "cpu_ns": 514748697
+    },
+    {
+      "round": 3,
+      "depth": 1,
+      "app": "Hono-Bun",
+      "load1": 121.5556640625,
+      "batch_p50_ns": 397596,
+      "batch_p99_ns": 3446386,
+      "batches": 49868,
+      "count": 49868,
+      "elapsed_ns": 1001160714,
+      "max_batches": 1592,
+      "min_batches": 1520,
+      "cpu_ns": 524499998
+    },
+    {
+      "round": 3,
+      "depth": 1,
+      "app": "Axum-ND",
+      "load1": 121.5556640625,
+      "batch_p50_ns": 248276,
+      "batch_p99_ns": 2807738,
+      "batches": 80180,
+      "count": 80180,
+      "elapsed_ns": 1002064620,
+      "max_batches": 2524,
+      "min_batches": 2488,
+      "cpu_ns": 417817909
+    },
+    {
+      "round": 3,
+      "depth": 1,
+      "app": "Hono-Node",
+      "load1": 121.5556640625,
+      "batch_p50_ns": 1289249,
+      "batch_p99_ns": 15060629,
+      "batches": 14080,
+      "count": 14080,
+      "elapsed_ns": 1004843724,
+      "max_batches": 460,
+      "min_batches": 416,
+      "cpu_ns": 657770467
+    },
+    {
+      "round": 3,
+      "depth": 1,
+      "app": "Akashi",
+      "load1": 118.8681640625,
+      "batch_p50_ns": 102934,
+      "batch_p99_ns": 1782985,
+      "batches": 175548,
+      "count": 175548,
+      "elapsed_ns": 1000705509,
+      "max_batches": 5584,
+      "min_batches": 5368,
+      "cpu_ns": 439816780
+    },
+    {
+      "round": 4,
+      "depth": 32,
+      "app": "Axum-ND",
+      "load1": 118.8681640625,
+      "batch_p50_ns": 8270809,
+      "batch_p99_ns": 21891996,
+      "batches": 3438,
+      "count": 110016,
+      "elapsed_ns": 1007051828,
+      "max_batches": 119,
+      "min_batches": 86,
+      "cpu_ns": 499591898
+    },
+    {
+      "round": 4,
+      "depth": 32,
+      "app": "Akashi",
+      "load1": 118.8681640625,
+      "batch_p50_ns": 1376964,
+      "batch_p99_ns": 4439830,
+      "batches": 19551,
+      "count": 625632,
+      "elapsed_ns": 1002649979,
+      "max_batches": 622,
+      "min_batches": 598,
+      "cpu_ns": 563380576
+    },
+    {
+      "round": 4,
+      "depth": 32,
+      "app": "Axum",
+      "load1": 118.8681640625,
+      "batch_p50_ns": 41851208,
+      "batch_p99_ns": 46726075,
+      "batches": 800,
+      "count": 25600,
+      "elapsed_ns": 1025062011,
+      "max_batches": 25,
+      "min_batches": 25,
+      "cpu_ns": 88933364
+    },
+    {
+      "round": 4,
+      "depth": 32,
+      "app": "Hono-Node",
+      "load1": 123.68359375,
+      "batch_p50_ns": 31914292,
+      "batch_p99_ns": 257349297,
+      "batches": 736,
+      "count": 23552,
+      "elapsed_ns": 1021128490,
+      "max_batches": 27,
+      "min_batches": 11,
+      "cpu_ns": 709673647
+    },
+    {
+      "round": 4,
+      "depth": 32,
+      "app": "Hono-Bun",
+      "load1": 123.68359375,
+      "batch_p50_ns": 16287090,
+      "batch_p99_ns": 31157031,
+      "batches": 1953,
+      "count": 62496,
+      "elapsed_ns": 1013280235,
+      "max_batches": 62,
+      "min_batches": 56,
+      "cpu_ns": 620343430
+    },
+    {
+      "round": 4,
+      "depth": 1,
+      "app": "Ohkami",
+      "load1": 123.68359375,
+      "batch_p50_ns": 148418,
+      "batch_p99_ns": 1568462,
+      "batches": 152352,
+      "count": 152352,
+      "elapsed_ns": 1001265691,
+      "max_batches": 4788,
+      "min_batches": 4732,
+      "cpu_ns": 482820085
+    },
+    {
+      "round": 4,
+      "depth": 1,
+      "app": "Axum-ND",
+      "load1": 123.30810546875,
+      "batch_p50_ns": 238647,
+      "batch_p99_ns": 1729375,
+      "batches": 106416,
+      "count": 106416,
+      "elapsed_ns": 1002185487,
+      "max_batches": 3348,
+      "min_batches": 3312,
+      "cpu_ns": 524612215
+    },
+    {
+      "round": 4,
+      "depth": 1,
+      "app": "Axum",
+      "load1": 123.30810546875,
+      "batch_p50_ns": 241212,
+      "batch_p99_ns": 2448574,
+      "batches": 84048,
+      "count": 84048,
+      "elapsed_ns": 1008477042,
+      "max_batches": 2656,
+      "min_batches": 2600,
+      "cpu_ns": 433167504
+    },
+    {
+      "round": 4,
+      "depth": 1,
+      "app": "Akashi",
+      "load1": 123.30810546875,
+      "batch_p50_ns": 112882,
+      "batch_p99_ns": 1521534,
+      "batches": 160164,
+      "count": 160164,
+      "elapsed_ns": 1000940341,
+      "max_batches": 5088,
+      "min_batches": 4904,
+      "cpu_ns": 407323716
+    },
+    {
+      "round": 4,
+      "depth": 1,
+      "app": "Hono-Bun",
+      "load1": 123.30810546875,
+      "batch_p50_ns": 408006,
+      "batch_p99_ns": 2448394,
+      "batches": 57616,
+      "count": 57616,
+      "elapsed_ns": 1001614576,
+      "max_batches": 1840,
+      "min_batches": 1756,
+      "cpu_ns": 572484937
+    },
+    {
+      "round": 4,
+      "depth": 1,
+      "app": "Hono-Node",
+      "load1": 124.08447265625,
+      "batch_p50_ns": 993845,
+      "batch_p99_ns": 14418694,
+      "batches": 15792,
+      "count": 15792,
+      "elapsed_ns": 1005779241,
+      "max_batches": 504,
+      "min_batches": 464,
+      "cpu_ns": 672506258
+    },
+    {
+      "round": 4,
+      "depth": 16,
+      "app": "Axum-ND",
+      "load1": 124.08447265625,
+      "batch_p50_ns": 4328501,
+      "batch_p99_ns": 9329295,
+      "batches": 7452,
+      "count": 119232,
+      "elapsed_ns": 1002022913,
+      "max_batches": 238,
+      "min_batches": 228,
+      "cpu_ns": 528673710
+    },
+    {
+      "round": 4,
+      "depth": 16,
+      "app": "Akashi",
+      "load1": 124.08447265625,
+      "batch_p50_ns": 697429,
+      "batch_p99_ns": 4015795,
+      "batches": 33066,
+      "count": 529056,
+      "elapsed_ns": 1004286890,
+      "max_batches": 1076,
+      "min_batches": 998,
+      "cpu_ns": 470415968
+    },
+    {
+      "round": 4,
+      "depth": 16,
+      "app": "Axum",
+      "load1": 119.59326171875,
+      "batch_p50_ns": 41922972,
+      "batch_p99_ns": 50588021,
+      "batches": 800,
+      "count": 12800,
+      "elapsed_ns": 1022797262,
+      "max_batches": 25,
+      "min_batches": 25,
+      "cpu_ns": 59538274
+    },
+    {
+      "round": 4,
+      "depth": 16,
+      "app": "Hono-Node",
+      "load1": 119.59326171875,
+      "batch_p50_ns": 16075684,
+      "batch_p99_ns": 98559632,
+      "batches": 1465,
+      "count": 23440,
+      "elapsed_ns": 1015314482,
+      "max_batches": 50,
+      "min_batches": 30,
+      "cpu_ns": 724783500
+    },
+    {
+      "round": 4,
+      "depth": 16,
+      "app": "Hono-Bun",
+      "load1": 119.59326171875,
+      "batch_p50_ns": 7159303,
+      "batch_p99_ns": 11065693,
+      "batches": 4416,
+      "count": 70656,
+      "elapsed_ns": 1009522986,
+      "max_batches": 141,
+      "min_batches": 128,
+      "cpu_ns": 663211675
+    },
+    {
+      "round": 4,
+      "depth": 4,
+      "app": "Axum-ND",
+      "load1": 115.78173828125,
+      "batch_p50_ns": 930265,
+      "batch_p99_ns": 2974020,
+      "batches": 31210,
+      "count": 124840,
+      "elapsed_ns": 1000931595,
+      "max_batches": 993,
+      "min_batches": 961,
+      "cpu_ns": 542207047
+    },
+    {
+      "round": 4,
+      "depth": 4,
+      "app": "Akashi",
+      "load1": 115.78173828125,
+      "batch_p50_ns": 204944,
+      "batch_p99_ns": 2196281,
+      "batches": 94995,
+      "count": 379980,
+      "elapsed_ns": 1000463337,
+      "max_batches": 3048,
+      "min_batches": 2906,
+      "cpu_ns": 453440890
+    },
+    {
+      "round": 4,
+      "depth": 4,
+      "app": "Axum",
+      "load1": 115.78173828125,
+      "batch_p50_ns": 41740119,
+      "batch_p99_ns": 44246441,
+      "batches": 800,
+      "count": 3200,
+      "elapsed_ns": 1003875760,
+      "max_batches": 25,
+      "min_batches": 25,
+      "cpu_ns": 21653867
+    },
+    {
+      "round": 4,
+      "depth": 4,
+      "app": "Hono-Node",
+      "load1": 115.78173828125,
+      "batch_p50_ns": 5535226,
+      "batch_p99_ns": 36687348,
+      "batches": 3923,
+      "count": 15692,
+      "elapsed_ns": 1003226652,
+      "max_batches": 128,
+      "min_batches": 111,
+      "cpu_ns": 579541030
+    },
+    {
+      "round": 4,
+      "depth": 4,
+      "app": "Hono-Bun",
+      "load1": 111.955078125,
+      "batch_p50_ns": 1928349,
+      "batch_p99_ns": 8027292,
+      "batches": 13289,
+      "count": 53156,
+      "elapsed_ns": 1004551157,
+      "max_batches": 427,
+      "min_batches": 399,
+      "cpu_ns": 546106743
+    },
+    {
+      "round": 5,
+      "depth": 1,
+      "app": "Axum-ND",
+      "load1": 111.955078125,
+      "batch_p50_ns": 248336,
+      "batch_p99_ns": 2349328,
+      "batches": 90316,
+      "count": 90316,
+      "elapsed_ns": 1000864430,
+      "max_batches": 2840,
+      "min_batches": 2804,
+      "cpu_ns": 471162314
+    },
+    {
+      "round": 5,
+      "depth": 1,
+      "app": "Akashi",
+      "load1": 111.955078125,
+      "batch_p50_ns": 103133,
+      "batch_p99_ns": 2212822,
+      "batches": 152048,
+      "count": 152048,
+      "elapsed_ns": 1000983083,
+      "max_batches": 4872,
+      "min_batches": 4668,
+      "cpu_ns": 388550743
+    },
+    {
+      "round": 5,
+      "depth": 1,
+      "app": "Ohkami",
+      "load1": 108.75537109375,
+      "batch_p50_ns": 147006,
+      "batch_p99_ns": 2816145,
+      "batches": 112900,
+      "count": 112900,
+      "elapsed_ns": 1004412347,
+      "max_batches": 3564,
+      "min_batches": 3508,
+      "cpu_ns": 370423171
+    },
+    {
+      "round": 5,
+      "depth": 1,
+      "app": "Hono-Node",
+      "load1": 108.75537109375,
+      "batch_p50_ns": 1068926,
+      "batch_p99_ns": 14854772,
+      "batches": 15376,
+      "count": 15376,
+      "elapsed_ns": 1005993705,
+      "max_batches": 492,
+      "min_batches": 464,
+      "cpu_ns": 691847866
+    },
+    {
+      "round": 5,
+      "depth": 1,
+      "app": "Axum",
+      "load1": 108.75537109375,
+      "batch_p50_ns": 243266,
+      "batch_p99_ns": 2322668,
+      "batches": 92276,
+      "count": 92276,
+      "elapsed_ns": 1001628223,
+      "max_batches": 2900,
+      "min_batches": 2864,
+      "cpu_ns": 471881104
+    },
+    {
+      "round": 5,
+      "depth": 1,
+      "app": "Hono-Bun",
+      "load1": 105.09130859375,
+      "batch_p50_ns": 391174,
+      "batch_p99_ns": 3577042,
+      "batches": 50508,
+      "count": 50508,
+      "elapsed_ns": 1001353579,
+      "max_batches": 1612,
+      "min_batches": 1544,
+      "cpu_ns": 519771908
+    },
+    {
+      "round": 5,
+      "depth": 4,
+      "app": "Akashi",
+      "load1": 105.09130859375,
+      "batch_p50_ns": 212008,
+      "batch_p99_ns": 2213233,
+      "batches": 92344,
+      "count": 369376,
+      "elapsed_ns": 1000266589,
+      "max_batches": 2935,
+      "min_batches": 2830,
+      "cpu_ns": 445072646
+    },
+    {
+      "round": 5,
+      "depth": 4,
+      "app": "Hono-Node",
+      "load1": 105.09130859375,
+      "batch_p50_ns": 4119951,
+      "batch_p99_ns": 39257952,
+      "batches": 5683,
+      "count": 22732,
+      "elapsed_ns": 1002133251,
+      "max_batches": 183,
+      "min_batches": 164,
+      "cpu_ns": 739413477
+    },
+    {
+      "round": 5,
+      "depth": 4,
+      "app": "Axum-ND",
+      "load1": 105.09130859375,
+      "batch_p50_ns": 941857,
+      "batch_p99_ns": 3057988,
+      "batches": 29934,
+      "count": 119736,
+      "elapsed_ns": 1001949627,
+      "max_batches": 953,
+      "min_batches": 924,
+      "cpu_ns": 537941141
+    },
+    {
+      "round": 5,
+      "depth": 4,
+      "app": "Hono-Bun",
+      "load1": 103.482421875,
+      "batch_p50_ns": 1808112,
+      "batch_p99_ns": 6075105,
+      "batches": 14773,
+      "count": 59092,
+      "elapsed_ns": 1002311432,
+      "max_batches": 476,
+      "min_batches": 438,
+      "cpu_ns": 597245549
+    },
+    {
+      "round": 5,
+      "depth": 4,
+      "app": "Axum",
+      "load1": 103.482421875,
+      "batch_p50_ns": 41926100,
+      "batch_p99_ns": 46104306,
+      "batches": 800,
+      "count": 3200,
+      "elapsed_ns": 1010202748,
+      "max_batches": 25,
+      "min_batches": 25,
+      "cpu_ns": 20016948
+    },
+    {
+      "round": 5,
+      "depth": 32,
+      "app": "Akashi",
+      "load1": 103.482421875,
+      "batch_p50_ns": 1256996,
+      "batch_p99_ns": 3886315,
+      "batches": 22629,
+      "count": 724128,
+      "elapsed_ns": 1001259970,
+      "max_batches": 719,
+      "min_batches": 685,
+      "cpu_ns": 620149489
+    },
+    {
+      "round": 5,
+      "depth": 32,
+      "app": "Hono-Node",
+      "load1": 101.201171875,
+      "batch_p50_ns": 20460053,
+      "batch_p99_ns": 429622909,
+      "batches": 810,
+      "count": 25920,
+      "elapsed_ns": 1017727412,
+      "max_batches": 41,
+      "min_batches": 9,
+      "cpu_ns": 756413583
+    },
+    {
+      "round": 5,
+      "depth": 32,
+      "app": "Axum-ND",
+      "load1": 101.201171875,
+      "batch_p50_ns": 7803509,
+      "batch_p99_ns": 18390827,
+      "batches": 3820,
+      "count": 122240,
+      "elapsed_ns": 1005936934,
+      "max_batches": 132,
+      "min_batches": 68,
+      "cpu_ns": 530832022
+    },
+    {
+      "round": 5,
+      "depth": 32,
+      "app": "Hono-Bun",
+      "load1": 101.201171875,
+      "batch_p50_ns": 17755071,
+      "batch_p99_ns": 27942096,
+      "batches": 1788,
+      "count": 57216,
+      "elapsed_ns": 1017445192,
+      "max_batches": 56,
+      "min_batches": 54,
+      "cpu_ns": 560402992
+    },
+    {
+      "round": 5,
+      "depth": 32,
+      "app": "Axum",
+      "load1": 98.30224609375,
+      "batch_p50_ns": 41858089,
+      "batch_p99_ns": 45023818,
+      "batches": 800,
+      "count": 25600,
+      "elapsed_ns": 1021290815,
+      "max_batches": 25,
+      "min_batches": 25,
+      "cpu_ns": 92424585
+    },
+    {
+      "round": 5,
+      "depth": 16,
+      "app": "Akashi",
+      "load1": 98.30224609375,
+      "batch_p50_ns": 508628,
+      "batch_p99_ns": 3253825,
+      "batches": 45372,
+      "count": 725952,
+      "elapsed_ns": 1000643698,
+      "max_batches": 1461,
+      "min_batches": 1366,
+      "cpu_ns": 618873055
+    },
+    {
+      "round": 5,
+      "depth": 16,
+      "app": "Hono-Node",
+      "load1": 98.30224609375,
+      "batch_p50_ns": 8680990,
+      "batch_p99_ns": 49124777,
+      "batches": 2900,
+      "count": 46400,
+      "elapsed_ns": 1008855920,
+      "max_batches": 93,
+      "min_batches": 82,
+      "cpu_ns": 912377727
+    },
+    {
+      "round": 5,
+      "depth": 16,
+      "app": "Axum-ND",
+      "load1": 98.30224609375,
+      "batch_p50_ns": 3218218,
+      "batch_p99_ns": 5958465,
+      "batches": 10432,
+      "count": 166912,
+      "elapsed_ns": 1002902390,
+      "max_batches": 330,
+      "min_batches": 320,
+      "cpu_ns": 698555513
+    },
+    {
+      "round": 5,
+      "depth": 16,
+      "app": "Hono-Bun",
+      "load1": 95.15478515625,
+      "batch_p50_ns": 5092105,
+      "batch_p99_ns": 8416442,
+      "batches": 6334,
+      "count": 101344,
+      "elapsed_ns": 1005511718,
+      "max_batches": 201,
+      "min_batches": 184,
+      "cpu_ns": 840450024
+    },
+    {
+      "round": 5,
+      "depth": 16,
+      "app": "Axum",
+      "load1": 95.15478515625,
+      "batch_p50_ns": 41904784,
+      "batch_p99_ns": 44646565,
+      "batches": 800,
+      "count": 12800,
+      "elapsed_ns": 1013107861,
+      "max_batches": 25,
+      "min_batches": 25,
+      "cpu_ns": 48547651
+    },
+    {
+      "round": 6,
+      "depth": 1,
+      "app": "Akashi",
+      "load1": 95.15478515625,
+      "batch_p50_ns": 107803,
+      "batch_p99_ns": 534255,
+      "batches": 263824,
+      "count": 263824,
+      "elapsed_ns": 1000631795,
+      "max_batches": 8404,
+      "min_batches": 8068,
+      "cpu_ns": 625910223
+    },
+    {
+      "round": 6,
+      "depth": 1,
+      "app": "Hono-Node",
+      "load1": 89.45654296875,
+      "batch_p50_ns": 572288,
+      "batch_p99_ns": 5227429,
+      "batches": 39216,
+      "count": 39216,
+      "elapsed_ns": 1002046443,
+      "max_batches": 1236,
+      "min_batches": 1204,
+      "cpu_ns": 919035220
+    },
+    {
+      "round": 6,
+      "depth": 1,
+      "app": "Axum-ND",
+      "load1": 89.45654296875,
+      "batch_p50_ns": 211578,
+      "batch_p99_ns": 413619,
+      "batches": 165656,
+      "count": 165656,
+      "elapsed_ns": 1000553520,
+      "max_batches": 5196,
+      "min_batches": 5152,
+      "cpu_ns": 754566016
+    },
+    {
+      "round": 6,
+      "depth": 1,
+      "app": "Hono-Bun",
+      "load1": 89.45654296875,
+      "batch_p50_ns": 340511,
+      "batch_p99_ns": 1738612,
+      "batches": 76776,
+      "count": 76776,
+      "elapsed_ns": 1001755187,
+      "max_batches": 2436,
+      "min_batches": 2348,
+      "cpu_ns": 761266530
+    },
+    {
+      "round": 6,
+      "depth": 1,
+      "app": "Ohkami",
+      "load1": 89.45654296875,
+      "batch_p50_ns": 138911,
+      "batch_p99_ns": 735214,
+      "batches": 211780,
+      "count": 211780,
+      "elapsed_ns": 1001685613,
+      "max_batches": 6708,
+      "min_batches": 6476,
+      "cpu_ns": 638251985
+    },
+    {
+      "round": 6,
+      "depth": 1,
+      "app": "Axum",
+      "load1": 85.015625,
+      "batch_p50_ns": 212650,
+      "batch_p99_ns": 1434790,
+      "batches": 138180,
+      "count": 138180,
+      "elapsed_ns": 1001972009,
+      "max_batches": 4344,
+      "min_batches": 4296,
+      "cpu_ns": 642574259
+    }
+  ]
+}

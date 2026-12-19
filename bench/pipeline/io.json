@@ -1,0 +1,217 @@
+{
+  "strace": "strace -- version 7.3",
+  "sha256": {
+    "Hono-Node": "d931c649850ffa7155b8ceffb400dc916ef325866e509cc52ae36e33e8fbb9a9",
+    "Hono-Bun": "323303f7f3d43ff465f76d452a6a3a4a95c1493f76a4441b3f819f9a4e197f63",
+    "Axum": "cb66130aadf7548cd1da52ce602cf3f934f27ca1baa8e02f8439488516dad966",
+    "Ohkami": "5767ef91e952682587e882c3b1d9fd2b128226d453ae996c7c3889a53e82d9b4",
+    "Axum-ND": "cb66130aadf7548cd1da52ce602cf3f934f27ca1baa8e02f8439488516dad966",
+    "Akashi": "7027eaaf87450584f17b01ad0bd5cb4b4f963b6944e63a311a6d2fb9729b991c",
+    "Rust": "aa5823034564db2c9a95bcf1f91a50954340fd948f9c499383e403b137e0d7ad",
+    "script": "63447a6d28fc66e43504d05754f47df2e82c37c8e5f004ed358355ecc635190c"
+  },
+  "requests": 128,
+  "servers": {
+    "Hono-Node": {
+      "1": {
+        "calls": {
+          "read": 128,
+          "write": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 61184
+      },
+      "4": {
+        "calls": {
+          "read": 32,
+          "write": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 61184
+      },
+      "16": {
+        "calls": {
+          "read": 8,
+          "write": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 61184
+      },
+      "32": {
+        "calls": {
+          "read": 4,
+          "write": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 61184
+      }
+    },
+    "Hono-Bun": {
+      "1": {
+        "calls": {
+          "recvfrom": 128,
+          "sendto": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 55168
+      },
+      "4": {
+        "calls": {
+          "recvfrom": 32,
+          "sendto": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 55168
+      },
+      "16": {
+        "calls": {
+          "recvfrom": 8,
+          "sendto": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 55168
+      },
+      "32": {
+        "calls": {
+          "recvfrom": 4,
+          "sendto": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 55168
+      }
+    },
+    "Axum": {
+      "1": {
+        "calls": {
+          "recvfrom": 129,
+          "writev": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 55168
+      },
+      "4": {
+        "calls": {
+          "recvfrom": 33,
+          "writev": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 55168
+      },
+      "16": {
+        "calls": {
+          "recvfrom": 9,
+          "writev": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 55168
+      },
+      "32": {
+        "calls": {
+          "recvfrom": 5,
+          "writev": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 55168
+      }
+    },
+    "Ohkami": {
+      "1": {
+        "calls": {
+          "recvfrom": 128,
+          "sendto": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 55168
+      }
+    },
+    "Axum-ND": {
+      "1": {
+        "calls": {
+          "recvfrom": 129,
+          "writev": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 55168
+      },
+      "4": {
+        "calls": {
+          "recvfrom": 33,
+          "writev": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 55168
+      },
+      "16": {
+        "calls": {
+          "recvfrom": 9,
+          "writev": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 55168
+      },
+      "32": {
+        "calls": {
+          "recvfrom": 5,
+          "writev": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 55168
+      }
+    },
+    "Akashi": {
+      "1": {
+        "calls": {
+          "read": 128,
+          "sendto": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "4": {
+        "calls": {
+          "read": 32,
+          "sendto": 32
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "16": {
+        "calls": {
+          "read": 8,
+          "sendto": 8
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "32": {
+        "calls": {
+          "read": 8,
+          "sendto": 8
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      }
+    }
+  }
+}
