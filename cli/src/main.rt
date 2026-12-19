@@ -2,10 +2,35 @@
 
 mod scale;
 
-use akashi::{App, Method, serve, serve_workers};
+use akashi::{App, Context, Field, FieldKind, Json, JsonEndpoint, Method, Response, serve, serve_workers};
 use akashi::router::{Route, lookup};
 use std::io;
 use std::time::Instant;
+
+struct CreatePost { title: String }
+
+static POST_FIELDS: [Field; 1] = [
+    Field { name: "title", kind: FieldKind::Text(0, 65536), required: true },
+];
+
+impl JsonEndpoint for CreatePost {
+    fn fields() -> &'static [Field] { &POST_FIELDS }
+
+    fn decode(doc: &Json) -> Result<Self, &'static str> {
+        Ok(Self { title: doc.get("title").and_then(|v| v.as_str()).ok_or("missing title")?.to_string() })
+    }
+
+    fn handle(self, c: &Context) -> Response {
+        let mut response = c.json(&[
+            ("user", c.param("id").unwrap()),
+            ("post", c.param("post_id").unwrap()),
+            ("title", &self.title),
+        ]);
+        response.status = 201;
+        response.set_header("X-Route", "user-post").unwrap();
+        response
+    }
+}
 
 fn application(overlap: bool) -> App {
     let mut app = App::new();
@@ -68,23 +93,7 @@ fn main() -> io::Result<()> {
                 response.set_cookie("language", "en").unwrap();
                 response
             });
-            api.post("/users/:id/posts/:post_id", |c| {
-                if let Ok(document) = c.body_json() {
-                    if let Some(title) = document.get("title").and_then(|v| v.as_str()) {
-                        let mut response = c.json(&[
-                            ("user", c.param("id").unwrap()),
-                            ("post", c.param("post_id").unwrap()),
-                            ("title", title),
-                        ]);
-                        response.status = 201;
-                        response.set_header("X-Route", "user-post").unwrap();
-                        return response;
-                    }
-                }
-                let mut error = c.json(&[("error", "expected a JSON object with a string title")]);
-                error.status = 400;
-                error
-            });
+            api.post_json::<CreatePost>("/users/:id/posts/:post_id");
             api.get("/items/:id", |c| {
                 let q = c.query("q").unwrap_or_default();
                 let tags = c.queries("tag").len().to_string();

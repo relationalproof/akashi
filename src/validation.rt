@@ -1,0 +1,146 @@
+use crate::{Context, Json, Response};
+
+#[derive(Copy, Clone)]
+pub enum FieldKind {
+    Text(usize, usize),
+    Integer(i64, i64),
+    Boolean,
+}
+
+pub struct Field {
+    pub name: &'static str,
+    pub kind: FieldKind,
+    pub required: bool,
+}
+
+// The same field list drives validation and OpenAPI generation. Only a
+// successfully decoded request reaches the application handler.
+pub trait JsonEndpoint: Sized {
+    fn fields() -> &'static [Field];
+    fn decode(document: &Json) -> Result<Self, &'static str>;
+    fn handle(self, c: &Context) -> Response;
+}
+
+impl Json {
+    pub fn as_i64(&self) -> Option<i64> {
+        match self {
+            Json::Number(n) => n.parse::<i64>().ok(),
+            _ => None,
+        }
+    }
+
+    pub fn as_bool(&self) -> Option<bool> {
+        match self {
+            Json::Bool(value) => Some(*value),
+            _ => None,
+        }
+    }
+}
+
+pub(crate) fn check_schema(fields: &[Field]) {
+    for (i, field) in fields.iter().enumerate() {
+        assert!(!field.name.is_empty(), "empty field name");
+        for other in &fields[..i] {
+            assert!(other.name != field.name, "duplicate field name");
+        }
+        match field.kind {
+            FieldKind::Text(lo, hi) => assert!(lo <= hi),
+            FieldKind::Integer(lo, hi) => assert!(lo <= hi),
+            FieldKind::Boolean => {}
+        }
+    }
+}
+
+fn check(doc: &Json, fields: &[Field]) -> Result<(), (&'static str, &'static str)> {
+    let Json::Object(entries) = doc else { return Err(("", "expected a JSON object")); };
+    for field in fields {
+        let mut found = false;
+        for (name, value) in entries {
+            if name.as_str() != field.name { continue; }
+            if found { return Err((field.name, "duplicate field")); }
+            found = true;
+            match field.kind {
+                FieldKind::Text(lo, hi) => {
+                    let text = value.as_str().ok_or((field.name, "expected a string"))?;
+                    let n = text.chars().count();
+                    if n < lo || n > hi { return Err((field.name, "string length out of range")); }
+                }
+                FieldKind::Integer(lo, hi) => {
+                    let n = value.as_i64().ok_or((field.name, "expected an integer"))?;
+                    if n < lo || n > hi { return Err((field.name, "integer out of range")); }
+                }
+                FieldKind::Boolean => {
+                    if value.as_bool().is_none() { return Err((field.name, "expected a boolean")); }
+                }
+            }
+        }
+        if !found && field.required { return Err((field.name, "required field")); }
+    }
+    Ok(())
+}
+
+impl Context<'_> {
+    pub fn validated<T: JsonEndpoint>(&self) -> Result<T, (&'static str, &'static str)> {
+        let doc = self.body_json().map_err(|message| ("", message))?;
+        check(&doc, T::fields())?;
+        T::decode(&doc).map_err(|message| ("", message))
+    }
+}
+
+pub(crate) fn dispatch<T: JsonEndpoint>(c: &Context) -> Response {
+    match c.validated::<T>() {
+        Ok(value) => value.handle(c),
+        Err((field, message)) => {
+            let mut response = c.json(&[("error", message), ("field", field)]);
+            response.status = 400;
+            response
+        }
+    }
+}
+
+#[cfg(test)]
+struct Item { name: String, count: i64, active: bool }
+
+#[cfg(test)]
+static ITEM_FIELDS: [Field; 3] = [
+    Field { name: "name", kind: FieldKind::Text(1, 3), required: true },
+    Field { name: "count", kind: FieldKind::Integer(-2, 4), required: true },
+    Field { name: "active", kind: FieldKind::Boolean, required: false },
+];
+
+#[cfg(test)]
+impl JsonEndpoint for Item {
+    fn fields() -> &'static [Field] { &ITEM_FIELDS }
+
+    fn decode(doc: &Json) -> Result<Self, &'static str> {
+        Ok(Self {
+            name: doc.get("name").unwrap().as_str().unwrap().to_string(),
+            count: doc.get("count").unwrap().as_i64().unwrap(),
+            active: doc.get("active").and_then(|v| v.as_bool()).unwrap_or(false),
+        })
+    }
+
+    fn handle(self, c: &Context) -> Response {
+        c.text(&format!("{} {} {}", self.name, self.count, self.active))
+    }
+}
+
+#[test]
+fn typed_requests() {
+    let mut app = crate::App::new();
+    app.post_json::<Item>("/items");
+    let s = app.compile();
+    for (doc, expected) in [
+        ("{\"name\":\"台灣😀\",\"count\":-2}", "台灣😀 -2 false"),
+        ("{\"name\":\"a\",\"count\":4,\"active\":true}", "a 4 true"),
+    ] {
+        assert_eq!(s.request(crate::Method::Post, "/items", doc.as_bytes()).body, expected);
+    }
+    for doc in ["", "[]", "{}", "{\"name\":\"abcd\",\"count\":0}", "{\"name\":\"\",\"count\":0}",
+                "{\"name\":\"a\",\"count\":5}", "{\"name\":\"a\",\"count\":1.0}",
+                "{\"name\":\"a\",\"count\":0,\"active\":0}", "{\"name\":\"a\",\"count\":0,\"count\":1}"] {
+        let r = s.request(crate::Method::Post, "/items", doc.as_bytes());
+        assert_eq!(r.status, 400);
+        assert!(crate::valid_json(r.body.as_bytes()));
+    }
+}
