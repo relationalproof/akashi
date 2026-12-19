@@ -30,6 +30,7 @@ def trial(exe, client, args, cases):
 def main():
     os.chdir(ROOT)
     parser = argparse.ArgumentParser()
+    parser.add_argument("--binary", type=Path, default=Path(APPS["Akashi"][0]))
     parser.add_argument("--baseline", type=Path, help="saved akashi_cli with the json workload")
     parser.add_argument("--variant", action="append", default=[], metavar="NAME=PATH",
                         help="additional JSON server, repeat to compare multiple builds")
@@ -43,7 +44,7 @@ def main():
     args = parser.parse_args()
     if min(args.rounds, args.warm_ms, args.measure_ms, args.clients) <= 0:
         parser.error("all counts and durations must be positive")
-    binaries = {"current": Path(APPS["Akashi"][0])}
+    binaries = {"current": args.binary.resolve()}
     if args.baseline:
         binaries["baseline"] = args.baseline.resolve()
     if args.variant and not args.baseline:

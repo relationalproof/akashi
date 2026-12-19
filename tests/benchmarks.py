@@ -206,11 +206,21 @@ class JsonProfiles(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "alternating"):
             list(paired_rows(data))
 
+    def test_ohkami_comparisons(self):
+        def digests(name):
+            return json.loads((BENCH / f"epoll/{name}.json").read_text())["sha256"]
+        first, last = digests("ohkami-before"), digests("ohkami-edge")
+        variants = digests("rotation")
+        self.assertEqual(first["baseline"], last["baseline"])
+        self.assertEqual(first["current"], variants["baseline"])
+        self.assertEqual(last["current"], variants["edge"])
+        self.assertEqual(digests("clock")["current"], variants["clock"])
+
     def test_scheduler_accounting(self):
         for filename in ("profile-json.json", "profile.json", "tail/profile.json",
                          "tail/poll-experiment.json", "tail/syntax-only.json", "tail/plain-profile.json",
                          "tail/reserved-profile.json", "epoll/ohkami-before.json", "epoll/clock.json",
-                         "epoll/edge.json", "epoll/rotation.json"):
+                         "epoll/edge.json", "epoll/rotation.json", "epoll/ohkami-edge.json"):
             data = json.loads((BENCH / filename).read_text())
             variants = [v.split("=", 1)[0] for v in data["options"].get("variant", [])]
             self.assertEqual(len(list(paired_rows(data))), 4 * (1 + len(variants)))
