@@ -26,12 +26,12 @@ class Phases(unittest.TestCase):
             return struct.pack("<6Q", port, start, start+2, start+4, start+6, start+8)
 
         worker = event(9, 1) + event(8, 101) + event(9, 202) + event(8, 300) + event(9, 400)
-        client = struct.pack("<10Q", 9, 1, 1, 200, 9, 8, 0, 1, 100, 10)
+        client = struct.pack("<12Q", 9, 1, 1, 200, 12, 209, 8, 0, 1, 100, 11, 110)
         rows = list(join(client, worker, 2))
-        self.assertEqual(rows, [(9, True, 2, 2, 2, 2, 1, 0), (10, False, 1, 2, 2, 2, 2, 1)])
-        self.assertEqual(summarize(rows)["total_ns"], 19)
+        self.assertEqual(rows, [(12, True, 2, 2, 2, 2, 1, 0, 3), (11, False, 1, 2, 2, 2, 2, 1, 1)])
+        self.assertEqual(summarize(rows)["total_ns"], 23)
         self.assertEqual(summarize(rows)["clipped"], 1)
-        for broken in [client + b"x", client[40:] * 2, client[:24] + struct.pack("<Q", 209) + client[32:]]:
+        for broken in [client + b"x", client[48:] * 2, client[:24] + struct.pack("<Q", 209) + client[32:]]:
             with self.assertRaises(ValueError):
                 list(join(broken, worker, 2))
         with self.assertRaises(ValueError):

@@ -79,7 +79,7 @@ def build(destination):
         install(Path("bazel-bin") / folder / "cli/akashi_cli", destination)
 
 
-STAGES = ("before_poll", "in_batch", "read", "dispatch", "write", "after_write")
+STAGES = ("before_poll", "in_batch", "read", "dispatch", "write", "until_first", "receive")
 
 
 def join(client, worker, clients):
@@ -96,17 +96,19 @@ def join(client, worker, clients):
         # The last request on each connection crosses the end of the window.
         if not count or len(events) != warm + count + 1:
             raise ValueError(("unmatched socket trace", port, warm, count, len(events)))
-        for i in range(warm, warm + count):
-            start, elapsed = struct.unpack_from("<2Q", client, offset)
-            offset += 16
-            poll, begin, read, decoded, wrote = events[i]
+        for i in range(count):
+            start, elapsed = struct.unpack_from("<2Q", client, offset + i * 16)
+            first = struct.unpack_from("<Q", client, offset + count * 16 + i * 8)[0]
+            poll, begin, read, decoded, wrote = events[warm + i]
             stop = start + elapsed
-            if not start <= poll <= begin <= read <= decoded <= wrote or decoded > stop or not elapsed:
-                raise ValueError(("invalid timing order", start, events[i], stop))
-            # The peer can finish before write() returns. Attribute only
-            # the portion overlapping the measured request to that call.
-            end = min(wrote, stop)
-            yield (elapsed, wrote > stop, poll-start, begin-poll, read-begin, decoded-read, end-decoded, stop-end)
+            if not start <= poll <= begin <= read <= decoded <= wrote or not decoded <= first <= stop or not elapsed:
+                raise ValueError(("invalid timing order", start, events[warm + i], first, stop))
+            # The client can observe a byte before the worker returns from
+            # write(). End the write phase there to avoid double counting.
+            end = min(wrote, first)
+            yield (elapsed, wrote > first, poll - start, begin - poll, read - begin,
+                   decoded - read, end - decoded, first - end, stop - first)
+        offset += 24 * count
     if offset != len(client):
         raise ValueError("extra client trace bytes")
 

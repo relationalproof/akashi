@@ -58,6 +58,7 @@ func main() {
 	// includes warmup requests, so retain the first measured ordinal too.
 	type header [3]int64
 	headers := make([]header, cfg.Clients)
+	firstBytes := make([][]int64, cfg.Clients)
 	var start, end time.Time
 	for i := 0; i < cfg.Clients; i++ {
 		go func(worker int) {
@@ -69,6 +70,7 @@ func main() {
 			samples := make([]int64, 0, 200000/cfg.Clients*cfg.MeasureMS/1000)
 			var spans []span
 			if cfg.Phases {
+				firstBytes[worker] = make([]int64, 0, cap(samples))
 				headers[worker][0] = int64(conn.LocalAddr().(*net.TCPAddr).Port)
 			}
 			if cfg.Trace {
@@ -83,6 +85,12 @@ func main() {
 				before := time.Now()
 				_, err := conn.Write(c.wire)
 				check(err)
+				var first int64
+				if cfg.Phases {
+					_, err := reader.Peek(1)
+					check(err)
+					first = time.Now().UnixNano()
+				}
 				response, err := http.ReadResponse(reader, nil)
 				check(err)
 				body, err := io.ReadAll(response.Body)
@@ -102,6 +110,7 @@ func main() {
 							// Match both endpoints to the worker's realtime clock.
 							// A deschedule can separate the two clocks in time.Now.
 							ns = after.UnixNano() - before.UnixNano()
+							firstBytes[worker] = append(firstBytes[worker], first)
 							if len(spans) == 0 {
 								headers[worker][1] = int64(index - worker - 1)
 							}
@@ -140,6 +149,9 @@ func main() {
 				check(binary.Write(out, binary.LittleEndian, headers[worker]))
 			}
 			check(binary.Write(out, binary.LittleEndian, spans))
+			if cfg.Phases {
+				check(binary.Write(out, binary.LittleEndian, firstBytes[worker]))
+			}
 		}
 		check(out.Flush())
 		return
