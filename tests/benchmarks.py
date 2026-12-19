@@ -33,6 +33,8 @@ import read_cycles
 import response_cost
 import response_report
 import depth
+import direct_output
+import direct_report
 import paced
 import paced_workers
 import repoll
@@ -52,6 +54,61 @@ from paired import compare, rotation, rows as paired_rows
 from posts import SERVERS, schedule
 from posts_report import leaders, render, summary_table, validate
 from tail import analyze, switches
+
+
+class DirectOutput(unittest.TestCase):
+    folder = BENCH / "direct-output"
+
+    def load(self, name):
+        return json.loads((self.folder / f"{name}.json").read_text())
+
+    def test_zero_events_require_calibration_and_opt_in(self):
+        calibration = "METER marker 1\nMETER alloc 37\nMETER resize 101\nMETER free 101\nMETER marker 0\n"
+        sample = "METER marker 1\nBEGIN JSON SEND\nMETER marker 0\n"
+        trace = "".join(calibration + sample * 3 + f"84 {n} {84+n} 37 101 3\n" for n in direct_report.sizes())
+        with self.assertRaises(ValueError):
+            parse_heap(trace, direct_report.sizes())
+        rows = parse_heap(trace, direct_report.sizes(), allow_empty=True)
+        self.assertEqual([r["requested_bytes"] for r in rows], [0]*4)
+        self.assertEqual(direct_output.after_send(trace), [dict(allocations=0, resizes=0)]*12)
+        with self.assertRaises(ValueError):
+            parse_heap(trace.replace("METER alloc 37", "METER alloc 38"), direct_report.sizes(), allow_empty=True)
+        with self.assertRaises(ValueError):
+            direct_output.after_send(trace.replace("BEGIN JSON SEND", "", 1))
+        injected = trace.replace("BEGIN JSON SEND", "METER alloc 8\nBEGIN JSON SEND\nMETER resize 16", 1)
+        self.assertEqual(direct_output.after_send(injected)[0], dict(allocations=0, resizes=1))
+
+    def test_saved_heap_and_equivalence(self):
+        data = self.load("heap")
+        self.assertEqual(data["after_send"], [dict(allocations=0, resizes=0)]*12)
+        self.assertEqual([r["requested_bytes"] for r in data["results"]["direct"]], [0, 56, 0, 0])
+        self.assertEqual([r["requested_bytes"] for r in data["results"]["owned"]], [62, 237, 1076, 46])
+        timing = self.load("timing")
+        final = self.load("final-stock")
+        self.assertEqual(final["sha256"]["baseline"], timing["sha256"]["stock-old"])
+        for name, policy in (("private8", "stock"), ("borrowed16", "wide")):
+            parity = self.load(name)
+            prev = json.loads((BENCH / "response" / f"{name}.json").read_text())
+            self.assertEqual(parity["sha256"]["baseline"], prev["sha256"]["Akashi"])
+            self.assertEqual(parity["sha256"]["baseline"], timing["sha256"][policy+"-old"])
+            self.assertEqual(parity["sha256"]["Akashi"], timing["sha256"][policy+"-new"])
+            for field in ("inputs_sha256", "matches"):
+                self.assertEqual(parity[field], prev[field])
+                self.assertEqual(final[field], parity[field])
+
+    def test_saved_reports_and_audits(self):
+        report = (self.folder / "README.md").read_text()
+        heap, cpu = self.load("heap"), self.load("cpu")
+        self.assertEqual(heap["baseline"], cpu["baseline"])
+        self.assertIn(direct_report.heap(heap), report)
+        self.assertIn(direct_report.cpu(cpu), report)
+        self.assertIn(response_report.http(self.load("timing")), report)
+        heap["after_send"][1]["allocations"] = 1
+        with self.assertRaisesRegex(ValueError, "inconsistent"):
+            direct_report.heap(heap)
+        cpu["results"].pop()
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            direct_report.cpu(cpu)
 
 
 class ResponseEncoding(unittest.TestCase):

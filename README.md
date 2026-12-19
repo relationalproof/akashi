@@ -177,6 +177,23 @@ app.post("/title", |c| match c.json_field("title") {
 - `response.set_header(name, value)` replaces all matching values. `response.append_header(name, value)` adds another field. Both return a result and reject invalid names, control characters other than horizontal tabs, non-ASCII values, and server-managed framing headers. Set `Content-Type` to override the default. The server omits the body for 204 and 304 responses.
 - `c.redirect("/v1/items/42")` returns a result containing a 302 response. `response.set_cookie("theme", "light")` appends a host-only cookie with `Path=/`, `HttpOnly`, and `SameSite=Lax`. Try `curl -i http://127.0.0.1:12345/v1/start` to see two separate `Set-Cookie` fields.
 
+### Direct JSON output (experimental)
+
+Use `App::post_json_into` when the handler can finish a string-valued JSON object in one call. As with `post_json_with`, the handler owns request decoding and validation. This example accepts an empty object and echoes the path parameter.
+
+```rust
+app.post_json_into("/echo/:id", &[], |c, out| {
+    if c.body != b"{}" {
+        return out.response(c.json_error("", "expected {}"));
+    }
+    out.send(200, &[("id", c.param("id").unwrap())], None).unwrap()
+});
+```
+
+`out.send(status, fields, header)` consumes the destination. It accepts one optional checked header. Use `out.send_or_else(..., fallback)` for a dynamic header that may fail validation, or `out.response(response)` for an ordinary response with more headers. HTTP routes without middleware can write directly into the current output buffer. In-process requests and routes with middleware still produce an owned `Response` that middleware can inspect or modify.
+
+The [Rason example](examples/rason/src/main.rt) uses `post_text_into` and `TextWriter` to write borrowed text before it expires. The [allocation study](bench/direct-output/README.md) covers warm buffers, payload escaping, and the cost of computing Content-Length before writing.
+
 ### Optional Rason decoder
 
 Use [`akashi_rason::post_text`](adapters/rason/src/lib.rt) for a JSON object with one required string field and arbitrary metadata. Add `//adapters/rason:akashi_rason` alongside `//:akashi` and `@rattle//library/std` in your binary's Bazel dependencies. The [example](examples/rason/src/main.rt) runs the same post creation route as the CLI.
@@ -413,6 +430,8 @@ In a [follow-up with adaptive reads](bench/adaptive/README.md), all four builds,
 ### HTTP response encoding
 
 The [response writer comparison](bench/response/README.md) found 17.8% lower paired CPU time for building and encoding JSON responses in isolation. At depth 32 the short HTTP trials showed 1.3% to 8.2% higher paired throughput across two server CPUs and two socket policies. Single-request results varied by CPU and run. No sustained trial reached two million responses per second.
+
+The [direct JSON output study](bench/direct-output/README.md) measured zero allocations or resizes in 12 warmed sends. Decoding escaped text still allocated. Paired CPU time per complete in-process request increased by 0.3% to 6.3% across four cases. Across 72 HTTP trials against poc.27, the new path showed no consistent throughput gain. Direct output is opt-in.
 
 ### Socket setup and buffer reuse
 
