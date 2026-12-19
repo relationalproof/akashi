@@ -75,20 +75,6 @@ fn step(mut stack: Vec<u8>, state: u8, token: u8) -> Option<(Vec<u8>, u8)>
     None
 }
 
-#[total]
-fn structure(tokens: &[u8]) -> bool
-    ensures { result ≡ json.structure tokens.now [] 0 }
-{
-    let mut stack = Vec::new();
-    let mut state = 0;
-    for &token in tokens {
-        let Some((next, control)) = step(stack, state, token) else { return false; };
-        stack = next;
-        state = control;
-    }
-    stack.is_empty() && state == 5
-}
-
 // String states: 1 inside quotes, 2 escaped, 3-6 hex digits. A leading
 // D selects state 7. States 8-13 require a second escape for a high surrogate.
 #[total]
@@ -137,53 +123,52 @@ fn marker(b: u8) -> bool
 }
 
 #[total]
-fn flush(bytes: &[u8], mut out: Vec<u8>) -> Option<Vec<u8>>
-    ensures { result ≡ json.flush bytes.now out }
+fn flush(bytes: &[u8], stack: Vec<u8>, state: u8) -> Option<(Vec<u8>, u8)>
+    ensures { result ≡ json.flush bytes.now stack state }
 {
-    if !bytes.is_empty() {
-        if !atom(bytes) { return None; }
-        out.push(0);
-    }
-    Some(out)
+    if bytes.is_empty() { return Some((stack, state)); }
+    if !atom(bytes) { return None; }
+    step(stack, state, 0)
 }
 
+// Feed each recognized token to the structural automaton immediately. Only
+// the closing delimiters of currently open containers need storage.
 #[total]
-fn tokens(bytes: &[u8]) -> Option<Vec<u8>>
-    ensures { result ≡ json.lex bytes.now bytes.now 0 0 0 [] }
+pub fn valid(bytes: &[u8]) -> bool
+    ensures { result ≡ json.valid bytes.now }
 {
-    let mut out = Vec::new();
+    let mut stack = Vec::new();
+    let mut state = 0;
     let mut n = 0;
     let mut start = 0;
     let mut mode = 0;
     for &byte in bytes {
         if mode != 0 {
             mode = string_step(mode, byte);
-            if mode == 99 { return None; }
+            if mode == 99 { return false; }
             start = n + 1;
             n += 1;
             continue;
         }
         if space(byte) || marker(byte) {
-            let Some(next) = flush(bytes.split_at(n).0.split_at(start).1, out) else { return None; };
-            out = next;
-            if marker(byte) { out.push(byte); }
+            let Some((next, control)) = flush(bytes.split_at(n).0.split_at(start).1, stack, state)
+                else { return false; };
+            stack = next;
+            state = control;
+            if marker(byte) {
+                let Some((next, control)) = step(stack, state, byte) else { return false; };
+                stack = next;
+                state = control;
+            }
             if byte == 34 { mode = 1; }
             start = n + 1;
         }
         n += 1;
     }
-    if mode != 0 { return None; }
-    flush(bytes.split_at(n).0.split_at(start).1, out)
-}
-
-#[total]
-pub fn valid(bytes: &[u8]) -> bool
-    ensures { result ≡ json.valid bytes.now }
-{
-    match tokens(bytes) {
-        Some(ts) => structure(&ts),
-        None => false,
-    }
+    if mode != 0 { return false; }
+    let Some((next, control)) = flush(bytes.split_at(n).0.split_at(start).1, stack, state)
+        else { return false; };
+    next.is_empty() && control == 5
 }
 
 #[total]

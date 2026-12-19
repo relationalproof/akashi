@@ -292,3 +292,23 @@ fn decoded_scalars() {
     assert_eq!(crate::grammar::scalar(0xd800, Some(0xe000)), None);
     assert_eq!(crate::grammar::scalar(0x10000, None), None);
 }
+
+#[test]
+fn stream_delimiters_match_decoder() {
+    // Exercise adjacent delimiters, implicit end-of-input flush, and trailing tokens.
+    let atoms = ["", "0", "true", "\"k\"", "[", "]", "{", "}", ":", ",", " ", "\"", "\\"];
+    for a in atoms {
+        for b in atoms {
+            for c in atoms {
+                for d in atoms {
+                    let input = format!("{a}{b}{c}{d}");
+                    assert_eq!(valid_json(input.as_bytes()), decode(input.as_bytes()).is_ok());
+                }
+            }
+        }
+    }
+    let wide = format!("[{}null]", "0,".repeat(32000));
+    assert!(valid_json(wide.as_bytes()));
+    let invalid = format!("[{}]", "0,".repeat(32000));
+    assert!(!valid_json(invalid.as_bytes()));
+}

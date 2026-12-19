@@ -39,11 +39,6 @@ step stack s b =
     (cond (eqb b 91) (Some (stack ++ [ 93 ], 1))
     (cond (eqb b 123) (Some (stack ++ [ 125 ], 2)) None)))))))
 
-abbrev pub structure : List ℕ → List ℕ → ℕ → Bool
-structure [] stack s = eqb (length stack) 0 && eqb s 5
-structure (b ∷ bs) stack s = elim (step stack s b) [
-    None ↦ false | Some next ↦ structure bs next.0 next.1 ]
-
 abbrev pub hex : ℕ → Bool
 hex b = digit b || (leb 65 b && leb b 70) || (leb 97 b && leb b 102)
 
@@ -72,23 +67,29 @@ space b = eqb b 32 || eqb b 9 || eqb b 10 || eqb b 13
 abbrev pub marker : ℕ → Bool
 marker b = eqb b 34 || eqb b 91 || eqb b 93 || eqb b 123 || eqb b 125 || eqb b 44 || eqb b 58
 
-abbrev pub flush : List ℕ → List ℕ → Option (List ℕ)
-flush bytes out = cond (eqb (length bytes) 0) (Some out) (cond (atom bytes) (Some (out ++ [ 0 ])) None)
+abbrev pub flush : List ℕ → List ℕ → ℕ → Option (List ℕ × ℕ)
+flush bytes stack state =
+    cond (eqb (length bytes) 0) (Some (stack, state)) (cond (atom bytes) (step stack state 0) None)
 
-abbrev pub lex : List ℕ → List ℕ → ℕ → ℕ → ℕ → List ℕ → Option (List ℕ)
-lex [] bytes n start m out = cond (eqb m 0) (flush (part bytes start n) out) None
-lex (b ∷ bs) bytes n start m out =
+abbrev pub consume : ℕ → List ℕ → ℕ → Option (List ℕ × ℕ)
+consume b stack state = cond (marker b) (step stack state b) (Some (stack, state))
+
+abbrev pub scan : List ℕ → List ℕ → ℕ → ℕ → ℕ → List ℕ → ℕ → Bool
+scan [] bytes n start m stack state = cond (eqb m 0)
+    (elim (flush (part bytes start n) stack state) [
+        None ↦ false | Some s ↦ eqb (length s.0) 0 && eqb s.1 5 ]) false
+scan (b ∷ bs) bytes n start m stack state =
     let next = string_step m b in
     cond (eqb m 0)
         (cond (space b || marker b)
-            (elim (flush (part bytes start n) out) [
-                None ↦ None | Some ts ↦ lex bs bytes (n + 1) (n + 1) (cond (eqb b 34) 1 0)
-                    (cond (marker b) (ts ++ [ b ]) ts) ])
-            (lex bs bytes (n + 1) start 0 out))
-        (cond (eqb next 99) None (lex bs bytes (n + 1) (n + 1) next out))
+            (elim (flush (part bytes start n) stack state) [
+                None ↦ false | Some s ↦ elim (consume b s.0 s.1) [
+                    None ↦ false | Some t ↦ scan bs bytes (n + 1) (n + 1) (cond (eqb b 34) 1 0) t.0 t.1 ] ])
+            (scan bs bytes (n + 1) start 0 stack state))
+        (cond (eqb next 99) false (scan bs bytes (n + 1) (n + 1) next stack state))
 
 abbrev pub valid : List ℕ → Bool
-valid bs = elim (lex bs bs 0 0 0 []) [ None ↦ false | Some ts ↦ structure ts [] 0 ]
+valid bs = scan bs bs 0 0 0 [] 0
 
 -- Value construction for hexadecimal UTF-16 escapes.
 abbrev pub nibble : ℕ → Option ℕ

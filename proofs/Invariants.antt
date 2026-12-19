@@ -1,8 +1,8 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
-from Rattle.akashi.crate.given use grammar-atom-given, grammar-structure-given, grammar-tokens-given
-from Rattle.akashi.specs.Json use number, structure, lex
+from Rattle.akashi.crate.given use grammar-atom-given, grammar-valid-given
+from Rattle.akashi.specs.Json use number, scan
 from Rattle.akashi.crate.given use router-grouped-given, router-segments-given
 from Rattle.akashi.specs use grouped, segments
 from RattleGenerated.Prelude use Some
@@ -134,14 +134,9 @@ grammar-atom = record {
     loop-byte = λ now. number now.byte-iterator now.state ≡ number now.bytes.now 0;
 }
 
-abbrev pub grammar-structure {𝓁} : grammar-structure-given {𝓁, _}
-grammar-structure = record {
-    loop-token = λ now. structure now.token-iterator now.stack now.state ≡ structure now.tokens.now [] 0;
-}
-
-abbrev pub grammar-tokens {𝓁} : grammar-tokens-given {𝓁, _}
-grammar-tokens = record {
+abbrev pub grammar-valid {𝓁} : grammar-valid-given {𝓁, _}
+grammar-valid = record {
     loop-byte = λ now. (now.start ≤ now.n) × (now.n + length now.byte-iterator ≡ length now.bytes.now)
-        × (lex now.byte-iterator now.bytes.now now.n now.start now.mode now.out
-            ≡ lex now.bytes.now now.bytes.now 0 0 0 []);
+        × (scan now.byte-iterator now.bytes.now now.n now.start now.mode now.stack now.state
+            ≡ scan now.bytes.now now.bytes.now 0 0 0 [] 0);
 }
