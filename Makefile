@@ -113,3 +113,7 @@ rason-check: build rason-server
 .PHONY: placement
 placement: rason-server rust-client
 	python3 -B bench/placement.py $(ARGS)
+
+.PHONY: worker-costs
+worker-costs: rason-server rust-client
+	python3 -B bench/worker_costs.py $(ARGS)

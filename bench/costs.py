@@ -62,8 +62,8 @@ def stats(pid):
             for p in Path(f"/proc/{pid}/task").iterdir()}
 
 
-def trial(binary, client, args, cases, output):
-    with server(["taskset", "-c", args.cpu, binary, "json"], with_pid=True) as (port, pid):
+def trial(binary, client, args, cases, output, *, server_args=()):
+    with server(["taskset", "-c", args.cpu, binary, "json", *server_args], with_pid=True) as (port, pid):
         check(port, binary, cases)
         cfg = SimpleNamespace(warm_ms=0, measure_ms=args.warm_ms, clients_cpu=args.clients_cpu)
         measure(client, cfg, port, cases, args.clients)
