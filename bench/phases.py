@@ -4,6 +4,7 @@ from collections import defaultdict
 from hashlib import sha256
 import json
 import os
+import shutil
 from pathlib import Path
 import struct
 import subprocess
@@ -11,7 +12,8 @@ import tempfile
 
 from batches import copy_cli, install
 from fragments import BAZEL, ROOT, git
-from posts import workload
+from cross import DRIVERS, RUST
+from posts import executables, workload
 from run import load_client
 
 
@@ -69,14 +71,30 @@ struct Client {
     return source
 
 
-def build(destination):
+def rason_target(folder):
+    # Share exactly one instrumented Akashi library between the application
+    # and its adapter. Only their two internal dependency paths change.
+    for path in ("adapters/rason", "examples/rason"):
+        dest = folder / path
+        shutil.copytree(path, dest)
+        config = dest / "BUILD.bazel"
+        source = config.read_text()
+        if source.count('"//:akashi"') != 1:
+            raise ValueError("unexpected adapter dependency")
+        config.write_text(source.replace('"//:akashi"', f'"//{folder}:akashi"')
+                          .replace('"//adapters/rason:', f'"//{folder}/adapters/rason:'))
+    return "examples/rason:rason_server"
+
+
+def build(destination, rason=False):
     with tempfile.TemporaryDirectory(prefix="phase_", dir=ROOT) as temp:
         folder = Path(temp).relative_to(ROOT) / "probe"
         copy_cli(folder)
         runtime = folder / "src/runtime.rt"
         runtime.write_text(instrument(runtime.read_text()))
-        subprocess.run([BAZEL, "build", f"//{folder}/cli:akashi_cli"], check=True)
-        install(Path("bazel-bin") / folder / "cli/akashi_cli", destination)
+        target = rason_target(folder) if rason else "cli:akashi_cli"
+        subprocess.run([BAZEL, "build", f"//{folder}/{target}"], check=True)
+        install(Path("bazel-bin") / folder / target.replace(":", "/"), destination)
 
 
 STAGES = ("before_poll", "in_batch", "read", "dispatch", "write", "until_first", "receive")
@@ -124,7 +142,7 @@ def summarize(rows):
 def trial(exe, client, args):
     with subprocess.Popen(["taskset", "-c", args.cpu, exe, "json"], stdout=subprocess.PIPE) as p:
         try:
-            cfg = dict(Port=int(p.stdout.readline()), Clients=args.clients, Trace=True, Phases=True,
+            cfg = dict(Port=int(p.stdout.readline()), Clients=args.clients, Trace=True, Phases=True, Meter=False, ReuseBody=False,
                        Cases=workload(), WarmMS=args.warm_ms, MeasureMS=args.measure_ms)
             spans = subprocess.check_output(["taskset", "-c", args.clients_cpu, client],
                                             input=json.dumps(cfg).encode(),
@@ -135,10 +153,26 @@ def trial(exe, client, args):
         finally:
             if p.poll() is None:
                 p.kill()
-    rows = sorted(join(spans, events, args.clients), key=lambda r: r[0])
-    cutoff = rows[99 * len(rows) // 100][0]
-    return dict(all=summarize(rows), tail=summarize([r for r in rows if r[0] >= cutoff]),
-                p50_us=rows[len(rows)//2][0]/1000, p99_us=cutoff/1000)
+    return percentiles(join(spans, events, args.clients))
+
+
+def percentiles(samples):
+    rows = sorted(samples, key=lambda r: r[0])
+    if not rows:
+        raise ValueError("empty phase trace")
+    p99 = rows[99 * len(rows) // 100][0]
+    p999 = rows[999 * len(rows) // 1000][0]
+    return dict(all=summarize(rows), tail=summarize([r for r in rows if r[0] >= p99]),
+                tail999=summarize([r for r in rows if r[0] >= p999]),
+                p50_us=rows[len(rows)//2][0]/1000, p99_us=p99/1000, p999_us=p999/1000)
+
+
+def schedule(rounds, both):
+    if rounds < 1 or (both and rounds % 2):
+        raise ValueError("use positive rounds and an even count for paired clients")
+    for i in range(rounds):
+        for name in (DRIVERS if i % 2 == 0 else DRIVERS[::-1]) if both else ("Go",):
+            yield i + 1, name
 
 
 def main():
@@ -151,25 +185,34 @@ def main():
     parser.add_argument("--measure-ms", type=int, default=1000)
     parser.add_argument("--rounds", type=int, default=4)
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--both", action="store_true", help="alternate Go and Rust in each round")
+    parser.add_argument("--rason", action="store_true", help="instrument the Rason example")
     parser.add_argument("--binary", type=Path, help="reuse an instrumented probe")
     parser.add_argument("--save", type=Path, help="save the instrumented probe for more trials")
     args = parser.parse_args()
     if min(args.clients, args.rounds, args.measure_ms) < 1 or args.warm_ms < 0:
         parser.error("invalid client count, trial count or duration")
+    orders = list(schedule(args.rounds, args.both))
     with tempfile.TemporaryDirectory() as temp:
         exe = args.binary or Path(temp) / "probe"
         if not args.binary:
-            build(exe)
+            build(exe, args.rason)
         if args.save:
             install(exe, args.save)
         report = dict(revision=git("rev-parse", "HEAD"), sha256=sha256(exe.read_bytes()).hexdigest(),
                       options=vars(args), trials=[])
         with load_client() as client:
-            for _ in range(args.rounds):
+            commands = {"Go": [client]}
+            if args.both:
+                commands["Rust"] = [RUST]
+            report["clients_sha256"] = executables(commands)
+            for number, name in orders:
                 load = os.getloadavg()[0]
-                row = trial(exe, client, args)
-                report["trials"].append(dict(load1=load, **row))
-                print(row, flush=True)
+                row = trial(exe, commands[name][0], args)
+                report["trials"].append(dict(round=number, client=name, load1=load, **row))
+                print(number, name, row, flush=True)
+            if report["clients_sha256"] != executables(commands) or report["sha256"] != sha256(exe.read_bytes()).hexdigest():
+                raise ValueError("probe or client changed during the run")
         if args.out:
             args.out.write_text(json.dumps(report, indent=2, default=str) + "\n")
 

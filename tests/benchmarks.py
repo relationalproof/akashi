@@ -20,7 +20,7 @@ from cross import DRIVERS, schedule as cross_schedule
 from cross_report import render as render_cross, scorecard
 from batches import SIZES, install, variant
 from allocations import parse as parse_heap
-from phases import join, summarize
+from phases import join, percentiles, schedule as phase_schedule, summarize
 from paired import compare, rotation, rows as paired_rows
 from posts import SERVERS, schedule
 from posts_report import leaders, render, summary_table, validate
@@ -28,6 +28,23 @@ from tail import analyze, switches
 
 
 class Phases(unittest.TestCase):
+    def test_p999_cutoff_includes_ties(self):
+        def row(ns):
+            return (ns, False, ns, 0, 0, 0, 0, 0, 0)
+        trial = percentiles(map(row, [3000, 2000, 2000] + [1000] * 1997))
+        self.assertEqual(trial["p999_us"], 2)
+        self.assertEqual(trial["tail999"]["count"], 3)
+        self.assertEqual(trial["tail999"]["total_ns"], 7000)
+        self.assertEqual(trial["tail"]["count"], 2000)
+        with self.assertRaises(ValueError):
+            percentiles([])
+
+    def test_phase_order(self):
+        self.assertEqual(list(phase_schedule(2, True)), [(1, "Go"), (1, "Rust"), (2, "Rust"), (2, "Go")])
+        self.assertEqual(list(phase_schedule(1, False)), [(1, "Go")])
+        with self.assertRaises(ValueError):
+            list(phase_schedule(3, True))
+
     def test_port_order_warmup_and_overlapping_write(self):
         def event(port, start):
             return struct.pack("<6Q", port, start, start+2, start+4, start+6, start+8)
