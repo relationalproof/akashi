@@ -82,8 +82,9 @@ def compare(candidate):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("candidate", type=Path)
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     result = json.dumps(compare(args.candidate), indent=2)
     print(result)
-    args.out.write_text(result + "\n")
+    if args.out:
+        args.out.write_text(result + "\n")

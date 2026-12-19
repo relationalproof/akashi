@@ -1,0 +1,8 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "rason_server",
+    const_eval = True,
+    o3 = True,
+    deps = ["//:akashi", "//adapters/rason:akashi_rason", "@rattle//library/std"],
+)

@@ -100,3 +100,11 @@ socket-events: rust-bench build
 .PHONY: rason
 rason:
 	python3 -B bench/rason.py $(ARGS)
+
+.PHONY: rason-server rason-check
+rason-server:
+	$(BAZEL) build //examples/rason:rason_server
+
+rason-check: build rason-server
+	$(BAZEL) test //adapters/rason:akashi_rason_test --test_output=errors
+	python3 -B bench/depth.py bazel-bin/examples/rason/rason_server

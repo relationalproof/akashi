@@ -1,0 +1,31 @@
+#![dialect(Rust)]
+
+use akashi::{App, Context, Field, FieldKind, Response, serve};
+use akashi_rason::{TextEndpoint, post_text};
+
+struct CreatePost;
+
+static POST_FIELDS: [Field; 1] = [
+    Field { name: "title", kind: FieldKind::Text(0, 65536), required: true },
+];
+
+impl TextEndpoint for CreatePost {
+    fn fields() -> &'static [Field; 1] { &POST_FIELDS }
+
+    fn handle(c: &Context, title: &str) -> Response {
+        let mut response = c.json(&[
+            ("user", c.param("id").unwrap()),
+            ("post", c.param("post_id").unwrap()),
+            ("title", title),
+        ]);
+        response.status = 201;
+        response.set_header("X-Route", "user-post").unwrap();
+        response
+    }
+}
+
+fn main() -> std::io::Result<()> {
+    let mut app = App::new();
+    app.group("/v1", |api| post_text::<CreatePost>(api, "/users/:id/posts/:post_id"));
+    serve(&app.compile())
+}
