@@ -177,6 +177,16 @@ The [in-process benchmark](bench/fragments.rt) feeds each decoder a growing POST
 
 The [raw trials](bench/fragments.json) show substantial variation on the shared host. The single-read ranges overlap. The fragmented cases isolate the cost of repeatedly scanning and parsing an unusually long header.
 
+To compare against a later revision that already supports incremental scanning, use `make fragments ARGS="--baseline 8e9ca5e --out bench/headers.json"`. The [six-round comparison](bench/headers.json) covers the full change from `8e9ca5e` to `4ccdd6e`, including header parsing, request metadata, and route groups. It measures elapsed time, including handler dispatch. It does not count heap allocations.
+
+| Input | 8e9ca5e | 4ccdd6e |
+|---|---:|---:|
+| Single read | 0.270 µs | 0.223 µs |
+| Long header in 8-byte reads | 22.53 µs | 23.04 µs |
+| Long header and 64 KiB body in 128-byte reads | 25.35 µs | 23.41 µs |
+
+The timing ranges overlap in all three cases. These measurements do not establish a consistent speedup.
+
 ### Worker scaling
 
 Run `make workers` to compare Akashi with 1, 2, and 4 workers. The [runner](bench/workers.py) rotates the order over three rounds. Each configuration serves the same mix of overlapping GET routes over 64 persistent loopback connections. The server can use CPUs 2–5 and the Go client uses CPUs 8–13. To change the CPU sets and save a separate run, use `make workers ARGS="--cpu 0-3 --clients-cpu 4-7 --out /tmp/workers.json"`.
