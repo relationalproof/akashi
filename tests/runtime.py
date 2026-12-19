@@ -426,13 +426,19 @@ class Runtime(unittest.TestCase):
             self.assertEqual(source.read(len(expected)), expected)
 
     def test_idle_cleanup(self):
-        with self.connect() as sock:
-            sock.settimeout(14)
+        with self.connect() as idle, self.connect() as active:
             start = time.monotonic()
-            sock.sendall(b"GET /incomplete")
-            self.assertEqual(sock.recv(1), b"")
+            idle.sendall(b"GET /incomplete")
+            active.sendall(b"GET /hea")
+            time.sleep(5)
+            # A partial read must refresh only the connection that made progress.
+            active.sendall(b"lth HTTP/1.1\r\n")
+            idle.settimeout(9)
+            self.assertEqual(idle.recv(1), b"")
             self.assertGreaterEqual(time.monotonic() - start, 9.5)
-        self.health()
+            active.sendall(b"Host: x\r\nConnection: close\r\n\r\n")
+            with active.makefile("rb") as source:
+                self.assertEqual(source.read(), self.health())
 
     def test_backpressure(self):
         # One client pipelines more than the kernel send buffer without reading.
