@@ -76,13 +76,14 @@ def main():
     parser.add_argument("--warm-ms", type=int, default=300)
     parser.add_argument("--measure-ms", type=int, default=1000)
     parser.add_argument("--baseline", type=Path)
+    parser.add_argument("--candidate", type=Path, help="override the Akashi executable for this experiment")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     if min(args.warm_ms, args.measure_ms, args.clients) <= 0:
         parser.error("all counts and durations must be positive")
     orders = list(schedule(args.rounds, args.baseline))
     binaries = {"baseline": str(args.baseline.resolve())} if args.baseline else {p: COMMANDS[p][0] for p in PEERS}
-    binaries["Akashi"] = COMMANDS["Akashi"][0]
+    binaries["Akashi"] = str(args.candidate.resolve()) if args.candidate else COMMANDS["Akashi"][0]
     info = environment()
     cases = workload()
     trials = []

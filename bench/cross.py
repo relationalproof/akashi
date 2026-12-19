@@ -38,6 +38,7 @@ def main():
     parser.add_argument("--warm-ms", type=int, default=1000)
     parser.add_argument("--measure-ms", type=int, default=2000)
     parser.add_argument("--baseline", type=Path, help="compare two Akashi builds instead of six servers")
+    parser.add_argument("--candidate", type=Path, help="override the Akashi executable for this experiment")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     if args.rounds is None:
@@ -45,9 +46,10 @@ def main():
     if min(args.clients, args.measure_ms) <= 0 or args.warm_ms < 0:
         parser.error("invalid connection count or duration")
     orders = list(schedule(args.rounds, args.baseline))
-    servers = COMMANDS
+    candidate = [str(args.candidate.resolve())] if args.candidate else COMMANDS["Akashi"]
+    servers = {**COMMANDS, "Akashi": candidate}
     if args.baseline:
-        servers = {"baseline": [str(args.baseline.resolve())], "Akashi": COMMANDS["Akashi"]}
+        servers = {"baseline": [str(args.baseline.resolve())], "Akashi": candidate}
     cases = workload()
     info = environment()
     trials = []
