@@ -1,0 +1,220 @@
+{
+  "akashi": "3860a43b323a608693d9e15cea91079b7d424a95",
+  "rason": "96748fa0135b6da351e4d7d0b33d03a34d70b303",
+  "codegen": "baseline",
+  "sha256": "8aa7c3e84bb51d51c9e2c931d9a53667c0286261d2db092bda911ce6d26502a6",
+  "heap": {
+    "typed": [
+      {
+        "body_bytes": 23,
+        "allocations": [
+          224,
+          10,
+          46,
+          8,
+          9
+        ],
+        "resizes": [],
+        "requested_bytes": 297
+      },
+      {
+        "body_bytes": 49,
+        "allocations": [
+          36,
+          224,
+          19,
+          55,
+          8,
+          9
+        ],
+        "resizes": [
+          110
+        ],
+        "requested_bytes": 461
+      },
+      {
+        "body_bytes": 1037,
+        "allocations": [
+          224,
+          1024,
+          1060,
+          8,
+          9
+        ],
+        "resizes": [],
+        "requested_bytes": 2325
+      },
+      {
+        "body_bytes": 15,
+        "allocations": [
+          224,
+          46
+        ],
+        "resizes": [],
+        "requested_bytes": 270
+      },
+      {
+        "body_bytes": 923,
+        "allocations": [
+          224,
+          224,
+          224,
+          128,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          224,
+          10,
+          46,
+          8,
+          9
+        ],
+        "resizes": [
+          256,
+          512,
+          1024
+        ],
+        "requested_bytes": 9609
+      }
+    ],
+    "direct": [
+      {
+        "body_bytes": 23,
+        "allocations": [
+          46,
+          8,
+          9
+        ],
+        "resizes": [],
+        "requested_bytes": 63
+      },
+      {
+        "body_bytes": 49,
+        "allocations": [
+          8,
+          55,
+          8,
+          9
+        ],
+        "resizes": [
+          16,
+          32,
+          110
+        ],
+        "requested_bytes": 238
+      },
+      {
+        "body_bytes": 1037,
+        "allocations": [
+          1060,
+          8,
+          9
+        ],
+        "resizes": [],
+        "requested_bytes": 1077
+      },
+      {
+        "body_bytes": 15,
+        "allocations": [
+          224,
+          46
+        ],
+        "resizes": [],
+        "requested_bytes": 270
+      },
+      {
+        "body_bytes": 923,
+        "allocations": [
+          46,
+          8,
+          9
+        ],
+        "resizes": [],
+        "requested_bytes": 63
+      }
+    ],
+    "guarded": [
+      {
+        "body_bytes": 23,
+        "allocations": [
+          46,
+          8,
+          9
+        ],
+        "resizes": [],
+        "requested_bytes": 63
+      },
+      {
+        "body_bytes": 49,
+        "allocations": [
+          8,
+          55,
+          8,
+          9
+        ],
+        "resizes": [
+          16,
+          32,
+          110
+        ],
+        "requested_bytes": 238
+      },
+      {
+        "body_bytes": 1037,
+        "allocations": [
+          1060,
+          8,
+          9
+        ],
+        "resizes": [],
+        "requested_bytes": 1077
+      },
+      {
+        "body_bytes": 15,
+        "allocations": [
+          224,
+          46
+        ],
+        "resizes": [],
+        "requested_bytes": 270
+      },
+      {
+        "body_bytes": 923,
+        "allocations": [
+          46,
+          8,
+          9
+        ],
+        "resizes": [],
+        "requested_bytes": 63
+      }
+    ]
+  }
+}

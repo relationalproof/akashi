@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import tempfile
 
+from allocations import parse as parse_heap
 from fragments import ROOT, build, git
 from paired import compare
 from posts import workload
@@ -37,7 +38,7 @@ def driver():
     return Path("bench/rason.rt").read_text() + "\n" + source.replace(route, register)
 
 
-def compile_probe(root, checkout):
+def compile_probe(root, checkout, heap=False):
     lib = root / "rason"
     lib.mkdir()
     for name in ("src", "proofs", "specs"):
@@ -47,7 +48,9 @@ def compile_probe(root, checkout):
         'rattle_library(name = "rason", visibility = ["//visibility:public"], deps = ["@rattle//library/std"])\n')
     main = root / "driver.rt"
     main.write_text(driver())
-    return build(root / "driver", None, main, extra_dep=f"//{lib}:rason")
+    meter = Path("bench/allocations.rt" if heap else "bench/measure.rt")
+    return build(root / "driver", None, main, meter=meter, codegen="baseline" if heap else "o3",
+                 extra_dep=f"//{lib}:rason")
 
 
 def schedule(rounds):
@@ -82,7 +85,27 @@ def validate(data):
                 raise ValueError("invalid decoder timing")
 
 
+def render_heap(data):
+    if data["codegen"] != "baseline" or set(data["heap"]) != set(MODES):
+        raise ValueError("missing or incompatible heap probe")
+    lines = ["| Adapter | Body bytes | Allocations | Resizes | Requested bytes |",
+             "|---|---:|---:|---:|---:|"]
+    for mode in MODES:
+        samples = data["heap"][mode]
+        if [s["body_bytes"] for s in samples] != [len(c["JSON"].encode()) for c in cases()]:
+            raise ValueError("unexpected allocation workload")
+        for row in samples:
+            sizes = row["allocations"] + row["resizes"]
+            if not sizes or min(sizes) <= 0 or sum(sizes) != row["requested_bytes"]:
+                raise ValueError("invalid allocation totals")
+            lines.append(f'| {mode} | {row["body_bytes"]:,} | {len(row["allocations"])} '
+                         f'| {len(row["resizes"])} | {row["requested_bytes"]:,} |')
+    return "\n".join(lines)
+
+
 def render(data):
+    if "heap" in data:
+        return render_heap(data)
     validate(data)
     lines = ["| Adapter and input | Akashi ns | Adapter ns | Median paired change | Faster pairs |",
              "|---|---:|---:|---:|---:|"]
@@ -106,10 +129,22 @@ def measure(exe, cpu, rounds, revision):
     return data
 
 
+def heap_probe(exe, revision):
+    samples = {}
+    for mode in MODES:
+        command = ["gdb", "-nx", "-batch", "-iex", "set debuginfod enabled off",
+                   "-x", "bench/allocations.gdb", "--args", str(exe), mode]
+        raw = subprocess.check_output(command, text=True, timeout=60)
+        samples[mode] = parse_heap(raw, [len(c["JSON"].encode()) for c in cases()])
+    return dict(akashi=git("rev-parse", "HEAD"), rason=revision, codegen="baseline",
+                sha256=sha256(exe.read_bytes()).hexdigest(), heap=samples)
+
+
 def main():
     os.chdir(ROOT)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkout", type=Path)
+    parser.add_argument("--heap", action="store_true")
     parser.add_argument("--cpu", default="5")
     parser.add_argument("--rounds", type=int, default=12)
     parser.add_argument("--out", type=Path)
@@ -127,8 +162,8 @@ def main():
         if git("-C", str(project), "status", "--porcelain", "--", "src", "specs", "proofs", "cli/src"):
             parser.error(f"uncommitted sources in {project}")
     with tempfile.TemporaryDirectory(prefix="probe_", dir=ROOT) as temp:
-        exe = compile_probe(Path(temp).relative_to(ROOT), checkout)
-        data = measure(exe, args.cpu, args.rounds, revision)
+        exe = compile_probe(Path(temp).relative_to(ROOT), checkout, args.heap)
+        data = heap_probe(exe, revision) if args.heap else measure(exe, args.cpu, args.rounds, revision)
     print(render(data))
     args.out.write_text(json.dumps(data, indent=2) + "\n")
 
