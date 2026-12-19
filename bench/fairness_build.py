@@ -10,20 +10,27 @@ from fragments import BAZEL, ROOT
 from phases import rason_target
 
 CANDIDATES = ("cap", "priority")
+ADAPTIVE = ("adaptive", "priority")
 
 
 def main():
     os.chdir(ROOT)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--adaptive", action="store_true", help="replace the read cap with a ready-count threshold")
     args = parser.parse_args()
+    candidates = ADAPTIVE if args.adaptive else CANDIDATES
     with tempfile.TemporaryDirectory(prefix="fair_", dir=ROOT) as temp:
         root = Path(temp).relative_to(ROOT)
-        builds = {"stock": Path(), **{name: root / name for name in CANDIDATES}}
-        for name in CANDIDATES:
+        builds = {"stock": Path(), **{name: root / name for name in candidates}}
+        for name in candidates:
             folder = builds[name]
             copy_cli(folder)
-            subprocess.run(["git", "apply", "--directory", folder, f"bench/fairness/{name}.patch"], check=True)
+            base = "priority" if name == "adaptive" else name
+            apply = ["git", "apply", "--directory", folder]
+            subprocess.run([*apply, f"bench/fairness/{base}.patch"], check=True)
+            if name == "adaptive":
+                subprocess.run([*apply, "bench/adaptive-scheduling/threshold.patch"], check=True)
             rason_target(folder)
         targets = ("examples/rason:rason_server", "cli:akashi_cli")
         subprocess.run([BAZEL, "build", *(f"//{path / t}" for path in builds.values() for t in targets)], check=True)

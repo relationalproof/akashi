@@ -1,0 +1,30 @@
+--- a/src/runtime.rt
++++ b/src/runtime.rt
+@@ -175,17 +175,21 @@
+         let mut pending = 0;
+         let mut i = 0;
+         let count = count as usize;
++        // Use this poll's occupancy, including the listener and blocked writes.
++        let prioritize = count > 1 && count <= BATCH / 2;
+         while i < count + pending {
+             let fd = if i < count {
+                 let p = i * EVENT + 4;
+                 let key = u32::from_le_bytes([events[p], events[p + 1], events[p + 2], events[p + 3]]);
+-                if let Some(client) = &slots[key as usize] {
+-                    if client.bulk && client.output.is_empty() {
+-                        later[pending] = key;
+-                        pending += 1;
+-                        i += 1;
+-                        continue;
++                if prioritize {
++                    if let Some(client) = &slots[key as usize] {
++                        if client.bulk && client.output.is_empty() {
++                            later[pending] = key;
++                            pending += 1;
++                            i += 1;
++                            continue;
++                        }
+                     }
+                 }
+                 key
+             } else {
