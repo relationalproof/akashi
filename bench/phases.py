@@ -17,7 +17,7 @@ from posts import executables, workload
 from run import load_client
 
 
-def instrument(source):
+def instrument(source, *, paced=False):
     # Benchmark copies only. No instrumentation or per-request clock reads
     # in the public server. Reject runs that violate the one-read workload.
     def patch(old, new):
@@ -32,29 +32,37 @@ def instrument(source):
 
 struct Client {
     port: u16,""")
-    patch("fd: u32, service: &Service)", "fd: u32, service: &Service, poll: u64, log: &mut Vec<[u64; 6]>)")
-    patch("if !writing {\n            // Grow", """assert!(!writing);
+    scratch = ", scratch: &mut Scratch" if "struct Scratch {" in source else ""
+    borrowed = "let output = if writing" in source
+    width = 7 if paced else 6
+    wait = "wait, " if paced else ""
+    signature = "fd: u32, service: &Service" + scratch
+    patch(signature + ")", signature + (", wait: u64" if paced else "")
+          + f", poll: u64, log: &mut Vec<[u64; {width}]>)")
+    patch("let writing = self.sent < self.output.len();", """let writing = self.sent < self.output.len();
+        assert!(!writing);
         let begin = stamp();
-        let mut read = 0;
-        if !writing {
-            // Grow""")
+        let mut read = 0;""")
     patch("if n == 0 { return Ok(Activity::Close); }", """read = stamp();
             if n == 0 { return Ok(Activity::Close); }""")
-    patch("self.input.copy_within", """assert_eq!(used, n);
-            assert!(!self.output.is_empty());
-            self.input.copy_within""")
-    patch("while self.sent < self.output.len() {", """let decoded = stamp();
-        while self.sent < self.output.len() {""")
-    patch("self.output.clear();", """log.push([self.port as u64, poll, begin, read, decoded, stamp()]);
-        self.output.clear();""")
+    output = "scratch.output" if borrowed else "self.output"
+    consume = f"&mut {output})?;"
+    patch(consume, consume + f"\n            assert_eq!(used, n);\n            assert!(!{output}.is_empty());")
+    write = "while self.sent < " + ("output" if borrowed else "self.output") + ".len() {"
+    patch(write, "let decoded = stamp();\n        " + write)
+    done = "if writing { self.output = Vec::new(); }" if borrowed else "self.output.clear();"
+    patch(done, f"log.push([self.port as u64, {wait}poll, begin, read, decoded, stamp()]);\n        " + done)
     patch("let mut swept = Instant::now();", """let mut log = Vec::with_capacity(500000);
     let mut live = 0usize;
     let mut swept = Instant::now();""")
+    if paced:
+        patch("let count = linux::epoll_wait", "let wait = stamp();\n        let count = linux::epoll_wait")
     patch("if count == -4", "let poll = stamp();\n        if count == -4")
     patch("slots[key] = Some(Client {", """live += 1;
                     slots[key] = Some(Client {
                         port: stream.peer_addr()?.port(),""")
-    patch("client.ready(ep, fd, service)", "client.ready(ep, fd, service, poll, &mut log)")
+    call = "client.ready(ep, fd, service" + (", &mut scratch" if scratch else "")
+    patch(call + ")", call + f", {wait}poll, &mut log)")
     patch("Ok(Activity::Close) | Err(_) => *slot = None,", """Ok(Activity::Close) => { *slot = None; live -= 1; }
                     Err(e) => return Err(e),""")
     patch("        // Timestamp successful", """        if live == 0 && !log.is_empty() {
@@ -66,6 +74,7 @@ struct Client {
             return Ok(());
         }
         // Timestamp successful""")
+    patch("log.len() * 48", f"log.len() * {width * 8}")
     return source
 
 
