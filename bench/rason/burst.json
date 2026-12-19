@@ -1,0 +1,1586 @@
+{
+  "revision": "6840887767f55dd38f81708538e3c7d14be52855",
+  "sha256": {
+    "Akashi": "2e5ad0e61f5e2557180555823b3af9fdbef1e78277cfbd67170b084f03311062",
+    "Axum": "596060c0122762c583d7733f3d471c6f05761ef0030d1540e88bc26391e13214",
+    "Ohkami": "5767ef91e952682587e882c3b1d9fd2b128226d453ae996c7c3889a53e82d9b4"
+  },
+  "clients": 1,
+  "repeats": 2,
+  "trials": {
+    "Akashi": [
+      {
+        "body_bytes": 23,
+        "calls": {
+          "read": 1,
+          "sendto": 1,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            8,
+            1
+          ],
+          [
+            "alloc",
+            9,
+            1
+          ],
+          [
+            "alloc",
+            10,
+            1
+          ],
+          [
+            "alloc",
+            46,
+            1
+          ],
+          [
+            "alloc",
+            224,
+            1
+          ]
+        ]
+      },
+      {
+        "body_bytes": 49,
+        "calls": {
+          "read": 1,
+          "sendto": 1,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            8,
+            1
+          ],
+          [
+            "alloc",
+            9,
+            1
+          ],
+          [
+            "alloc",
+            19,
+            1
+          ],
+          [
+            "alloc",
+            36,
+            1
+          ],
+          [
+            "alloc",
+            55,
+            1
+          ],
+          [
+            "alloc",
+            224,
+            1
+          ],
+          [
+            "resize",
+            110,
+            1
+          ]
+        ]
+      },
+      {
+        "body_bytes": 1037,
+        "calls": {
+          "read": 1,
+          "sendto": 1,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            8,
+            1
+          ],
+          [
+            "alloc",
+            9,
+            1
+          ],
+          [
+            "alloc",
+            224,
+            1
+          ],
+          [
+            "alloc",
+            1024,
+            1
+          ],
+          [
+            "alloc",
+            1060,
+            1
+          ]
+        ]
+      },
+      {
+        "body_bytes": 15,
+        "calls": {
+          "read": 1,
+          "sendto": 1,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            46,
+            1
+          ],
+          [
+            "alloc",
+            224,
+            1
+          ]
+        ]
+      },
+      {
+        "body_bytes": 23,
+        "calls": {
+          "read": 1,
+          "sendto": 1,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            8,
+            1
+          ],
+          [
+            "alloc",
+            9,
+            1
+          ],
+          [
+            "alloc",
+            10,
+            1
+          ],
+          [
+            "alloc",
+            46,
+            1
+          ],
+          [
+            "alloc",
+            224,
+            1
+          ]
+        ]
+      },
+      {
+        "body_bytes": 49,
+        "calls": {
+          "read": 1,
+          "sendto": 1,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            8,
+            1
+          ],
+          [
+            "alloc",
+            9,
+            1
+          ],
+          [
+            "alloc",
+            19,
+            1
+          ],
+          [
+            "alloc",
+            36,
+            1
+          ],
+          [
+            "alloc",
+            55,
+            1
+          ],
+          [
+            "alloc",
+            224,
+            1
+          ],
+          [
+            "resize",
+            110,
+            1
+          ]
+        ]
+      },
+      {
+        "body_bytes": 1037,
+        "calls": {
+          "read": 1,
+          "sendto": 1,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            8,
+            1
+          ],
+          [
+            "alloc",
+            9,
+            1
+          ],
+          [
+            "alloc",
+            224,
+            1
+          ],
+          [
+            "alloc",
+            1024,
+            1
+          ],
+          [
+            "alloc",
+            1060,
+            1
+          ]
+        ]
+      },
+      {
+        "body_bytes": 15,
+        "calls": {
+          "read": 1,
+          "sendto": 1,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            46,
+            1
+          ],
+          [
+            "alloc",
+            224,
+            1
+          ]
+        ]
+      }
+    ],
+    "Axum": [
+      {
+        "body_bytes": 23,
+        "calls": {
+          "recvfrom": 1,
+          "writev": 1,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            1,
+            1
+          ],
+          [
+            "alloc",
+            2,
+            2
+          ],
+          [
+            "alloc",
+            5,
+            3
+          ],
+          [
+            "alloc",
+            7,
+            1
+          ],
+          [
+            "alloc",
+            9,
+            1
+          ],
+          [
+            "alloc",
+            10,
+            1
+          ],
+          [
+            "alloc",
+            16,
+            1
+          ],
+          [
+            "alloc",
+            24,
+            9
+          ],
+          [
+            "alloc",
+            32,
+            3
+          ],
+          [
+            "alloc",
+            128,
+            3
+          ],
+          [
+            "alloc",
+            148,
+            1
+          ],
+          [
+            "alloc",
+            224,
+            1
+          ],
+          [
+            "alloc",
+            624,
+            1
+          ],
+          [
+            "alloc",
+            632,
+            1
+          ],
+          [
+            "alloc",
+            1448,
+            1
+          ]
+        ]
+      },
+      {
+        "body_bytes": 49,
+        "calls": {
+          "recvfrom": 1,
+          "writev": 1,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            1,
+            1
+          ],
+          [
+            "alloc",
+            2,
+            2
+          ],
+          [
+            "alloc",
+            5,
+            3
+          ],
+          [
+            "alloc",
+            7,
+            1
+          ],
+          [
+            "alloc",
+            8,
+            1
+          ],
+          [
+            "alloc",
+            9,
+            1
+          ],
+          [
+            "alloc",
+            16,
+            1
+          ],
+          [
+            "alloc",
+            19,
+            1
+          ],
+          [
+            "alloc",
+            24,
+            9
+          ],
+          [
+            "alloc",
+            32,
+            3
+          ],
+          [
+            "alloc",
+            128,
+            3
+          ],
+          [
+            "alloc",
+            148,
+            1
+          ],
+          [
+            "alloc",
+            224,
+            1
+          ],
+          [
+            "alloc",
+            624,
+            1
+          ],
+          [
+            "alloc",
+            632,
+            1
+          ],
+          [
+            "alloc",
+            1448,
+            1
+          ],
+          [
+            "resize",
+            16,
+            1
+          ],
+          [
+            "resize",
+            32,
+            1
+          ]
+        ]
+      },
+      {
+        "body_bytes": 1037,
+        "calls": {
+          "recvfrom": 1,
+          "writev": 1,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            1,
+            1
+          ],
+          [
+            "alloc",
+            2,
+            1
+          ],
+          [
+            "alloc",
+            4,
+            1
+          ],
+          [
+            "alloc",
+            5,
+            3
+          ],
+          [
+            "alloc",
+            7,
+            1
+          ],
+          [
+            "alloc",
+            9,
+            1
+          ],
+          [
+            "alloc",
+            16,
+            1
+          ],
+          [
+            "alloc",
+            24,
+            9
+          ],
+          [
+            "alloc",
+            32,
+            3
+          ],
+          [
+            "alloc",
+            128,
+            3
+          ],
+          [
+            "alloc",
+            148,
+            1
+          ],
+          [
+            "alloc",
+            224,
+            1
+          ],
+          [
+            "alloc",
+            624,
+            1
+          ],
+          [
+            "alloc",
+            632,
+            1
+          ],
+          [
+            "alloc",
+            1024,
+            1
+          ],
+          [
+            "alloc",
+            1448,
+            1
+          ],
+          [
+            "resize",
+            1057,
+            1
+          ],
+          [
+            "resize",
+            2114,
+            1
+          ]
+        ]
+      },
+      {
+        "body_bytes": 15,
+        "calls": {
+          "recvfrom": 1,
+          "writev": 1,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            1,
+            1
+          ],
+          [
+            "alloc",
+            2,
+            2
+          ],
+          [
+            "alloc",
+            5,
+            3
+          ],
+          [
+            "alloc",
+            16,
+            1
+          ],
+          [
+            "alloc",
+            24,
+            9
+          ],
+          [
+            "alloc",
+            32,
+            3
+          ],
+          [
+            "alloc",
+            128,
+            3
+          ],
+          [
+            "alloc",
+            148,
+            1
+          ],
+          [
+            "alloc",
+            224,
+            1
+          ],
+          [
+            "alloc",
+            624,
+            1
+          ],
+          [
+            "alloc",
+            632,
+            1
+          ],
+          [
+            "alloc",
+            1448,
+            1
+          ]
+        ]
+      },
+      {
+        "body_bytes": 23,
+        "calls": {
+          "recvfrom": 1,
+          "writev": 1,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            1,
+            1
+          ],
+          [
+            "alloc",
+            2,
+            2
+          ],
+          [
+            "alloc",
+            5,
+            3
+          ],
+          [
+            "alloc",
+            7,
+            1
+          ],
+          [
+            "alloc",
+            9,
+            1
+          ],
+          [
+            "alloc",
+            10,
+            1
+          ],
+          [
+            "alloc",
+            16,
+            1
+          ],
+          [
+            "alloc",
+            24,
+            9
+          ],
+          [
+            "alloc",
+            32,
+            3
+          ],
+          [
+            "alloc",
+            128,
+            3
+          ],
+          [
+            "alloc",
+            148,
+            1
+          ],
+          [
+            "alloc",
+            224,
+            1
+          ],
+          [
+            "alloc",
+            624,
+            1
+          ],
+          [
+            "alloc",
+            632,
+            1
+          ],
+          [
+            "alloc",
+            1448,
+            1
+          ]
+        ]
+      },
+      {
+        "body_bytes": 49,
+        "calls": {
+          "recvfrom": 1,
+          "writev": 1,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            1,
+            1
+          ],
+          [
+            "alloc",
+            2,
+            2
+          ],
+          [
+            "alloc",
+            5,
+            3
+          ],
+          [
+            "alloc",
+            7,
+            1
+          ],
+          [
+            "alloc",
+            8,
+            1
+          ],
+          [
+            "alloc",
+            9,
+            1
+          ],
+          [
+            "alloc",
+            16,
+            1
+          ],
+          [
+            "alloc",
+            19,
+            1
+          ],
+          [
+            "alloc",
+            24,
+            9
+          ],
+          [
+            "alloc",
+            32,
+            3
+          ],
+          [
+            "alloc",
+            128,
+            3
+          ],
+          [
+            "alloc",
+            148,
+            1
+          ],
+          [
+            "alloc",
+            224,
+            1
+          ],
+          [
+            "alloc",
+            624,
+            1
+          ],
+          [
+            "alloc",
+            632,
+            1
+          ],
+          [
+            "alloc",
+            1448,
+            1
+          ],
+          [
+            "resize",
+            16,
+            1
+          ],
+          [
+            "resize",
+            32,
+            1
+          ]
+        ]
+      },
+      {
+        "body_bytes": 1037,
+        "calls": {
+          "recvfrom": 1,
+          "writev": 1,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            1,
+            1
+          ],
+          [
+            "alloc",
+            2,
+            1
+          ],
+          [
+            "alloc",
+            4,
+            1
+          ],
+          [
+            "alloc",
+            5,
+            3
+          ],
+          [
+            "alloc",
+            7,
+            1
+          ],
+          [
+            "alloc",
+            9,
+            1
+          ],
+          [
+            "alloc",
+            16,
+            1
+          ],
+          [
+            "alloc",
+            24,
+            9
+          ],
+          [
+            "alloc",
+            32,
+            3
+          ],
+          [
+            "alloc",
+            128,
+            3
+          ],
+          [
+            "alloc",
+            148,
+            1
+          ],
+          [
+            "alloc",
+            224,
+            1
+          ],
+          [
+            "alloc",
+            624,
+            1
+          ],
+          [
+            "alloc",
+            632,
+            1
+          ],
+          [
+            "alloc",
+            1024,
+            1
+          ],
+          [
+            "alloc",
+            1448,
+            1
+          ],
+          [
+            "resize",
+            1057,
+            1
+          ],
+          [
+            "resize",
+            2114,
+            1
+          ]
+        ]
+      },
+      {
+        "body_bytes": 15,
+        "calls": {
+          "recvfrom": 1,
+          "writev": 1,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            1,
+            1
+          ],
+          [
+            "alloc",
+            2,
+            2
+          ],
+          [
+            "alloc",
+            5,
+            3
+          ],
+          [
+            "alloc",
+            16,
+            1
+          ],
+          [
+            "alloc",
+            24,
+            9
+          ],
+          [
+            "alloc",
+            32,
+            3
+          ],
+          [
+            "alloc",
+            128,
+            3
+          ],
+          [
+            "alloc",
+            148,
+            1
+          ],
+          [
+            "alloc",
+            224,
+            1
+          ],
+          [
+            "alloc",
+            624,
+            1
+          ],
+          [
+            "alloc",
+            632,
+            1
+          ],
+          [
+            "alloc",
+            1448,
+            1
+          ]
+        ]
+      }
+    ],
+    "Ohkami": [
+      {
+        "body_bytes": 23,
+        "calls": {
+          "futex": 4,
+          "recvfrom": 1,
+          "sendto": 1,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            5,
+            1
+          ],
+          [
+            "alloc",
+            10,
+            1
+          ],
+          [
+            "alloc",
+            20,
+            1
+          ],
+          [
+            "alloc",
+            24,
+            1
+          ],
+          [
+            "alloc",
+            29,
+            1
+          ],
+          [
+            "alloc",
+            40,
+            1
+          ],
+          [
+            "alloc",
+            104,
+            1
+          ],
+          [
+            "alloc",
+            128,
+            1
+          ],
+          [
+            "alloc",
+            178,
+            1
+          ],
+          [
+            "alloc",
+            384,
+            1
+          ],
+          [
+            "alloc",
+            632,
+            1
+          ],
+          [
+            "resize",
+            45,
+            1
+          ]
+        ]
+      },
+      {
+        "body_bytes": 49,
+        "calls": {
+          "futex": 3,
+          "recvfrom": 1,
+          "sendto": 1,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            5,
+            1
+          ],
+          [
+            "alloc",
+            8,
+            1
+          ],
+          [
+            "alloc",
+            19,
+            1
+          ],
+          [
+            "alloc",
+            20,
+            1
+          ],
+          [
+            "alloc",
+            24,
+            1
+          ],
+          [
+            "alloc",
+            29,
+            1
+          ],
+          [
+            "alloc",
+            40,
+            1
+          ],
+          [
+            "alloc",
+            104,
+            1
+          ],
+          [
+            "alloc",
+            128,
+            1
+          ],
+          [
+            "alloc",
+            190,
+            1
+          ],
+          [
+            "alloc",
+            384,
+            1
+          ],
+          [
+            "alloc",
+            632,
+            1
+          ],
+          [
+            "resize",
+            16,
+            1
+          ],
+          [
+            "resize",
+            32,
+            1
+          ],
+          [
+            "resize",
+            57,
+            1
+          ]
+        ]
+      },
+      {
+        "body_bytes": 1037,
+        "calls": {
+          "futex": 2,
+          "recvfrom": 1,
+          "sendto": 1,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            5,
+            1
+          ],
+          [
+            "alloc",
+            20,
+            1
+          ],
+          [
+            "alloc",
+            24,
+            1
+          ],
+          [
+            "alloc",
+            29,
+            1
+          ],
+          [
+            "alloc",
+            40,
+            1
+          ],
+          [
+            "alloc",
+            104,
+            1
+          ],
+          [
+            "alloc",
+            128,
+            1
+          ],
+          [
+            "alloc",
+            384,
+            1
+          ],
+          [
+            "alloc",
+            632,
+            1
+          ],
+          [
+            "alloc",
+            1024,
+            1
+          ],
+          [
+            "alloc",
+            1194,
+            1
+          ],
+          [
+            "resize",
+            1057,
+            1
+          ],
+          [
+            "resize",
+            1059,
+            1
+          ],
+          [
+            "resize",
+            2114,
+            1
+          ]
+        ]
+      },
+      {
+        "body_bytes": 15,
+        "calls": {
+          "futex": 4,
+          "recvfrom": 1,
+          "sendto": 1,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            5,
+            1
+          ],
+          [
+            "alloc",
+            20,
+            1
+          ],
+          [
+            "alloc",
+            29,
+            1
+          ],
+          [
+            "alloc",
+            104,
+            1
+          ],
+          [
+            "alloc",
+            128,
+            1
+          ],
+          [
+            "alloc",
+            162,
+            1
+          ],
+          [
+            "alloc",
+            384,
+            1
+          ],
+          [
+            "alloc",
+            632,
+            1
+          ],
+          [
+            "resize",
+            45,
+            1
+          ]
+        ]
+      },
+      {
+        "body_bytes": 23,
+        "calls": {
+          "recvfrom": 1,
+          "futex": 3,
+          "sendto": 1,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            5,
+            1
+          ],
+          [
+            "alloc",
+            10,
+            1
+          ],
+          [
+            "alloc",
+            20,
+            1
+          ],
+          [
+            "alloc",
+            24,
+            1
+          ],
+          [
+            "alloc",
+            29,
+            1
+          ],
+          [
+            "alloc",
+            40,
+            1
+          ],
+          [
+            "alloc",
+            104,
+            1
+          ],
+          [
+            "alloc",
+            128,
+            1
+          ],
+          [
+            "alloc",
+            178,
+            1
+          ],
+          [
+            "alloc",
+            384,
+            1
+          ],
+          [
+            "alloc",
+            632,
+            1
+          ],
+          [
+            "resize",
+            45,
+            1
+          ]
+        ]
+      },
+      {
+        "body_bytes": 49,
+        "calls": {
+          "recvfrom": 1,
+          "futex": 2,
+          "sendto": 1,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            5,
+            1
+          ],
+          [
+            "alloc",
+            8,
+            1
+          ],
+          [
+            "alloc",
+            19,
+            1
+          ],
+          [
+            "alloc",
+            20,
+            1
+          ],
+          [
+            "alloc",
+            24,
+            1
+          ],
+          [
+            "alloc",
+            29,
+            1
+          ],
+          [
+            "alloc",
+            40,
+            1
+          ],
+          [
+            "alloc",
+            104,
+            1
+          ],
+          [
+            "alloc",
+            128,
+            1
+          ],
+          [
+            "alloc",
+            190,
+            1
+          ],
+          [
+            "alloc",
+            384,
+            1
+          ],
+          [
+            "alloc",
+            632,
+            1
+          ],
+          [
+            "resize",
+            16,
+            1
+          ],
+          [
+            "resize",
+            32,
+            1
+          ],
+          [
+            "resize",
+            57,
+            1
+          ]
+        ]
+      },
+      {
+        "body_bytes": 1037,
+        "calls": {
+          "futex": 3,
+          "recvfrom": 1,
+          "sendto": 1,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            5,
+            1
+          ],
+          [
+            "alloc",
+            20,
+            1
+          ],
+          [
+            "alloc",
+            24,
+            1
+          ],
+          [
+            "alloc",
+            29,
+            1
+          ],
+          [
+            "alloc",
+            40,
+            1
+          ],
+          [
+            "alloc",
+            104,
+            1
+          ],
+          [
+            "alloc",
+            128,
+            1
+          ],
+          [
+            "alloc",
+            384,
+            1
+          ],
+          [
+            "alloc",
+            632,
+            1
+          ],
+          [
+            "alloc",
+            1024,
+            1
+          ],
+          [
+            "alloc",
+            1194,
+            1
+          ],
+          [
+            "resize",
+            1057,
+            1
+          ],
+          [
+            "resize",
+            1059,
+            1
+          ],
+          [
+            "resize",
+            2114,
+            1
+          ]
+        ]
+      },
+      {
+        "body_bytes": 15,
+        "calls": {
+          "futex": 4,
+          "recvfrom": 1,
+          "sendto": 1,
+          "epoll_wait": 1
+        },
+        "heap": [
+          [
+            "alloc",
+            5,
+            1
+          ],
+          [
+            "alloc",
+            20,
+            1
+          ],
+          [
+            "alloc",
+            29,
+            1
+          ],
+          [
+            "alloc",
+            104,
+            1
+          ],
+          [
+            "alloc",
+            128,
+            1
+          ],
+          [
+            "alloc",
+            162,
+            1
+          ],
+          [
+            "alloc",
+            384,
+            1
+          ],
+          [
+            "alloc",
+            632,
+            1
+          ],
+          [
+            "resize",
+            45,
+            1
+          ]
+        ]
+      }
+    ]
+  }
+}
