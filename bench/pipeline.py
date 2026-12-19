@@ -21,9 +21,15 @@ SERVERS["Axum-ND"] = [*SERVERS["Axum"], "--nodelay"]
 SERVERS["Akashi"] = ["bazel-bin/examples/rason/rason_server", "json"]
 
 
-def hashes():
-    return dict(**executables({**SERVERS, "Rust": [RUST]}),
-                script=sha256(Path("bench/hono.mjs").read_bytes()).hexdigest())
+FLUSH = {"Axum-Off": [*SERVERS["Axum"], "--flush-off"],
+         "Axum-On": [*SERVERS["Axum"], "--flush-on"], "Akashi": SERVERS["Akashi"]}
+
+
+def hashes(servers):
+    ids = executables({**servers, "Rust": [RUST]})
+    if "Hono-Node" in servers:
+        ids["script"] = sha256(Path("bench/hono.mjs").read_bytes()).hexdigest()
+    return ids
 
 
 def request(port, case):
@@ -74,13 +80,17 @@ def probe(port, cases, depth, offset):
 
 
 def eligible(probes, depth):
-    return [app for app in SERVERS if app in probes and all(t["error"] is None and t["completed"] == depth
+    return [app for app in probes if all(t["error"] is None and t["completed"] == depth
             for t in probes[app][str(depth)])]
 
 
-def schedule(probes):
+def schedule(probes, flush=False):
     # Each server occupies each position once within every depth.
     orders = {d: rotation(eligible(probes, d)) for d in DEPTHS}
+    if flush:
+        # With three treatments, reverse the rotations to cover all six orders.
+        for choices in orders.values():
+            choices.extend([order[::-1] for order in choices])
     levels = rotation(DEPTHS)
     for i in range(max(map(len, orders.values()))):
         for d in levels[i % len(levels)]:
@@ -89,8 +99,8 @@ def schedule(probes):
                     yield i+1, d, app
 
 
-def trial(app, depth, args, cases):
-    with server(["taskset", "-c", args.cpu, *SERVERS[app]], with_pid=True) as (port, pid):
+def trial(command, depth, args, cases):
+    with server(["taskset", "-c", args.cpu, *command], with_pid=True) as (port, pid):
         def run(ms):
             config = dict(Port=port, Clients=args.clients, Cases=cases, WarmMS=0, MeasureMS=ms,
                           Meter=False, ReuseBody=False, Pipeline=depth)
@@ -116,25 +126,27 @@ def main():
     parser.add_argument("--warm-ms", type=int, default=400)
     parser.add_argument("--measure-ms", type=int, default=1000)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--flush", action="store_true", help="compare Hyper flush policies and Akashi")
     args = parser.parse_args()
+    servers = FLUSH if args.flush else SERVERS
     if min(args.clients, args.warm_ms, args.measure_ms) < 1 or len(cpu_list(args.cpu)) != 1:
         parser.error("expected one server core and positive counts and durations")
     cores = topology([(args.cpu, args.clients_cpu)])
     if set(cpu_list(cores[args.cpu]["siblings"])) & set(cpu_list(args.clients_cpu)):
         parser.error("overlapping server and client cores")
-    data = dict(**environment(), sha256=hashes(), cores=cores, options=vars(args), probes={}, trials=[])
+    data = dict(**environment(), sha256=hashes(servers), cores=cores, options=vars(args), probes={}, trials=[])
     cases = workload()
-    for app, command in SERVERS.items():
+    for app, command in servers.items():
         with server(["taskset", "-c", args.cpu, *command]) as port:
             check(port, app, cases)
             data["probes"][app] = {str(d): [probe(port, cases, d, i) for i in range(3)] for d in PROBES}
             print(app, [d for d in PROBES if app in eligible({app: data["probes"][app]}, d)], flush=True)
-    for number, depth, app in schedule(data["probes"]):
+    for number, depth, app in schedule(data["probes"], args.flush):
         load = os.getloadavg()[0]
-        row = trial(app, depth, args, cases)
+        row = trial(servers[app], depth, args, cases)
         data["trials"].append(dict(round=number, depth=depth, app=app, load1=load, **row))
         print(number, depth, app, round(row["count"] * 1e9 / row["elapsed_ns"]), flush=True)
-    if hashes() != data["sha256"]:
+    if hashes(servers) != data["sha256"]:
         raise ValueError("benchmark executable changed")
     args.out.write_text(json.dumps(data, indent=2, default=str)+"\n")
 

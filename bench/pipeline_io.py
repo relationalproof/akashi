@@ -11,7 +11,7 @@ import socket
 import subprocess
 import tempfile
 
-from pipeline import DEPTHS, SERVERS, eligible, hashes, receive, request
+from pipeline import DEPTHS, FLUSH, SERVERS, eligible, hashes, receive, request
 from posts import workload
 from run import ROOT
 
@@ -92,15 +92,16 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     trials = json.loads(args.trials.read_text())
-    if hashes() != trials["sha256"]:
+    servers = FLUSH if trials["options"].get("flush") else SERVERS
+    if hashes(servers) != trials["sha256"]:
         raise ValueError("timed executables changed")
     version = subprocess.check_output([args.strace, "-V"], text=True).splitlines()[0]
     rows = {}
-    for name, command in SERVERS.items():
+    for name, command in servers.items():
         depths = [d for d in DEPTHS if name in eligible(trials["probes"], d)]
         rows[name] = trace(command, depths, args.strace)
         print(name, rows[name], flush=True)
-    if hashes() != trials["sha256"]:
+    if hashes(servers) != trials["sha256"]:
         raise ValueError("traced executables changed")
     data = dict(strace=version, sha256=trials["sha256"], requests=COUNT, servers=rows)
     args.out.write_text(json.dumps(data, indent=2)+"\n")
