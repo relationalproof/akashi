@@ -25,6 +25,11 @@ fn offset(index: usize, rate: u64) -> Duration {
     Duration::from_nanos(index as u64 * 1_000_000_000 / rate)
 }
 
+fn case_index(slot: usize, clients: usize, cases: usize, rotate: bool) -> usize {
+    let shift = if rotate { slot / clients } else { 0 };
+    (slot + shift) % cases
+}
+
 struct Arrival {
     released: Instant,
     due: Instant,
@@ -120,6 +125,9 @@ fn owners(path: &str, ports: &[u16]) -> io::Result<Vec<usize>> {
 pub(super) async fn run(cfg: Config, rate: u64) -> io::Result<()> {
     let warm = count(rate, cfg.warm_ms)?;
     let n = count(rate, cfg.measure_ms)?;
+    if cfg.rotate_cases && !cfg.clients.is_multiple_of(cfg.cases.len()) {
+        return Err(invalid("rotate whole case cycles across sockets"));
+    }
     if cfg.phases || n < cfg.clients {
         return Err(invalid(
             "paced mode requires a measured arrival per connection and no tracing",
@@ -151,7 +159,8 @@ pub(super) async fn run(cfg: Config, rate: u64) -> io::Result<()> {
             let mut previous = Instant::now();
             ready.wait().await;
             while let Some(item) = rx.recv().await {
-                let (wire, case) = &cases[item.index % cases.len()];
+                let (wire, case) =
+                    &cases[case_index(item.index, cfg.clients, cases.len(), cfg.rotate_cases)];
                 let sent = Instant::now();
                 stream.write_all(wire.as_bytes()).await?;
                 let (status, body) = response(&mut stream, &mut buf, || {}).await?;
@@ -257,6 +266,19 @@ pub(super) async fn run(cfg: Config, rate: u64) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rotate_payloads_without_changing_the_mix() {
+        for socket in 0..256 {
+            let mut seen = [false; 4];
+            for cycle in 0..4 {
+                let slot = cycle * 256 + socket;
+                assert_eq!(case_index(slot, 256, 4, false), socket % 4);
+                seen[case_index(slot, 256, 4, true)] = true;
+            }
+            assert!(seen.into_iter().all(|v| v));
+        }
+    }
 
     #[test]
     fn absolute_offsets_do_not_accumulate_roundoff() {

@@ -32,6 +32,8 @@ struct Config {
     pacer_cpu: Option<usize>,
     #[serde(default)]
     socket_map: Option<String>,
+    #[serde(default)]
+    rotate_cases: bool,
 }
 
 #[derive(Deserialize)]
@@ -178,7 +180,8 @@ async fn main() -> io::Result<()> {
         || cfg.meter
         || cfg.reuse_body
         || cfg.phases != cfg.trace
-        || ((cfg.pacer_cpu.is_some() || cfg.socket_map.is_some()) && cfg.rate.is_none())
+        || ((cfg.pacer_cpu.is_some() || cfg.socket_map.is_some() || cfg.rotate_cases)
+            && cfg.rate.is_none())
     {
         return Err(invalid("unsupported benchmark configuration"));
     }
