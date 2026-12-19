@@ -65,9 +65,10 @@ trim bs = let ends = bounds bs 0 0 0 in drop ends.0 (take ends.1 bs)
 abbrev pub lower : ℕ → ℕ
 lower b = cond (leb 65 b && leb b 90) (b + 32) b
 
-abbrev pub lowercase : List ℕ → List ℕ
-lowercase [] = []
-lowercase (b ∷ rest) = lower b ∷ lowercase rest
+abbrev pub same_name : List ℕ → List ℕ → Bool
+same_name [] ys = eqb (length ys) 0
+same_name (x ∷ xs) [] = false
+same_name (x ∷ xs) (y ∷ ys) = eqb (lower x) (lower y) && same_name xs ys
 
 abbrev pub digit : ℕ → Bool
 digit b = leb 48 b && leb b 57
@@ -75,7 +76,7 @@ digit b = leb 48 b && leb b 57
 abbrev pub valid : List ℕ → Bool → Bool
 valid [] _ = true
 valid (b ∷ bs) name =
-    cond name ((leb 97 b && leb b 122) || digit b || eqb b 45)
+    cond name ((leb 97 (lower b) && leb (lower b) 122) || digit b || eqb b 45)
         ((leb 32 b || eqb b 9) && leb b 126) && valid bs name
 
 abbrev pub digits : List ℕ → ℕ → Option ℕ
@@ -88,24 +89,28 @@ abbrev pub decimal : List ℕ → Option ℕ
 decimal bs = cond (eqb (length bs) 0) None (digits bs 0)
 
 abbrev pub is_close : List ℕ → Bool
-is_close token = same (trim token) [ 99, 108, 111, 115, 101 ]
+is_close token = same_name (trim token) [ 99, 108, 111, 115, 101 ]
 
-abbrev pub closes : List ℕ → List ℕ → Bool
-closes [] token = is_close token
-closes (b ∷ bs) token =
-    cond (eqb b 44) (is_close token || closes bs []) (closes bs (token ++ [ lower b ]))
+abbrev pub part : List ℕ → ℕ → ℕ → List ℕ
+part bytes start end = drop start (take end bytes)
+
+abbrev pub closes : List ℕ → List ℕ → ℕ → ℕ → Bool
+closes [] value start n = is_close (part value start n)
+closes (b ∷ bs) value start n =
+    cond (eqb b 44) (is_close (part value start n) || closes bs value (n + 1) (n + 1))
+        (closes bs value start (n + 1))
 
 abbrev pub State : Type 0
 State = Bool × Bool × Option ℕ
 
 abbrev pub apply : List ℕ → List ℕ → State → Option State
 apply key value s =
-    cond (same key [ 104, 111, 115, 116 ])
+    cond (same_name key [ 104, 111, 115, 116 ])
         (cond (s.0 || eqb (length value) 0) None (Some (true, s.1, s.2)))
-    (cond (same key [ 99, 111, 110, 110, 101, 99, 116, 105, 111, 110 ])
-        (Some (s.0, s.1 || closes value [], s.2))
-    (cond (same key [ 101, 120, 112, 101, 99, 116 ] || same key [ 116, 114, 97, 110, 115, 102, 101, 114, 45, 101, 110, 99, 111, 100, 105, 110, 103 ]) None
-    (cond (same key [ 99, 111, 110, 116, 101, 110, 116, 45, 108, 101, 110, 103, 116, 104 ])
+    (cond (same_name key [ 99, 111, 110, 110, 101, 99, 116, 105, 111, 110 ])
+        (Some (s.0, s.1 || closes value value 0 0, s.2))
+    (cond (same_name key [ 101, 120, 112, 101, 99, 116 ] || same_name key [ 116, 114, 97, 110, 115, 102, 101, 114, 45, 101, 110, 99, 111, 100, 105, 110, 103 ]) None
+    (cond (same_name key [ 99, 111, 110, 116, 101, 110, 116, 45, 108, 101, 110, 103, 116, 104 ])
         (elim s.2 [ Some _ ↦ None | None ↦
             elim (decimal value) [ None ↦ None | Some n ↦ Some (s.0, s.1, Some n) ] ])
         (Some s))))
@@ -113,22 +118,22 @@ apply key value s =
 abbrev pub field : List ℕ → State → Option State
 field line s =
     let name = before line 58 in
-    let key = lowercase name in
     let raw = after line 58 in
-    cond (eqb (length name) 0 || eqb (length name) (length line) || not (valid key true) || not (valid raw false))
-        None (apply key (trim raw) s)
+    cond (eqb (length name) 0 || eqb (length name) (length line) || not (valid name true) || not (valid raw false))
+        None (apply name (trim raw) s)
 
 -- Consume fields up to the first empty CRLF line. Bare LF fails the
 -- field syntax checks. An incomplete field list has no successful parse.
-abbrev pub headers : List ℕ → List ℕ → Bool → State → Option (Bool × Option ℕ)
-headers [] _ _ _ = None
-headers (b ∷ bs) line cr s =
+abbrev pub headers : List ℕ → List ℕ → ℕ → ℕ → Bool → State → Option (Bool × Option ℕ)
+headers [] _ _ _ _ _ = None
+headers (b ∷ bs) bytes start end cr s =
     cond cr
         (cond (eqb b 10)
-            (cond (eqb (length line) 0) (cond s.0 (Some (s.1, s.2)) None)
-                (elim (field line s) [ None ↦ None | Some next ↦ headers bs [] false next ]))
+            (cond (eqb start end) (cond s.0 (Some (s.1, s.2)) None)
+                (elim (field (part bytes start end) s) [
+                    None ↦ None | Some next ↦ headers bs bytes (end + 2) (end + 2) false next ]))
             None)
-        (cond (eqb b 13) (headers bs line true s) (headers bs (line ++ [ b ]) false s))
+        (cond (eqb b 13) (headers bs bytes start end true s) (headers bs bytes start (end + 1) false s))
 
 abbrev pub head : List ℕ → Option (parser-Method × List ℕ × Bool × Option ℕ)
 head bytes =
@@ -136,6 +141,6 @@ head bytes =
     elim (request_line (before bytes 13)) [
     | None ↦ None
     | Some r ↦ cond (starts_with eqb tail [ 10 ])
-        (elim (headers (drop 1 tail) [] false (false, false, None)) [
+        (elim (headers (drop 1 tail) (drop 1 tail) 0 0 false (false, false, None)) [
             None ↦ None | Some h ↦ Some (r.0, r.1, h.0, h.1) ]) None
     ]

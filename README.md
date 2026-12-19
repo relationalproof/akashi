@@ -102,7 +102,7 @@ The HTTP layer supports HTTP/1.1 keep-alive and pipelining with these limits.
 ```sh
 make test       # Rattle unit tests
 make check      # Unit tests, socket regressions, and HTTP comparisons
-make mutations  # Verify that twelve deliberate defects fail proof checking
+make mutations  # Verify that fourteen deliberate defects fail proof checking
 make verify     # All checks plus exhaustive key lookups at four table sizes
 ```
 

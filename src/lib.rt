@@ -188,3 +188,26 @@ fn frame_boundaries() {
     assert!(matches!(frame(65545, 8, 65537), Frame::TooLarge));
     assert!(matches!(frame(usize::MAX, usize::MAX, 1), Frame::Pending));
 }
+
+#[test]
+fn borrowed_header_fields() {
+    for b in 0..=255u8 {
+        let key = [b];
+        let lower = [if b >= 65 && b <= 90 { b + 32 } else { b }];
+        assert!(parser::same_name(&key, &lower));
+        assert!(!parser::same_name(&key, &[]));
+        assert!(!parser::same_name(&[], &key));
+    }
+    let head = b"POST / HTTP/1.1\r\nhOsT: example\r\nX-Test: A:B\r\nCONNECTION: keep-alive, \tClOsE , next\r\nContent-length: 0\r\n\r\n";
+    let (_, _, close, length) = parser::head(head).unwrap();
+    assert!(close);
+    assert_eq!(length, Some(0));
+    for token in ["", "closex", "reclose", ",,keep-alive, ", "cl ose"] {
+        let input = format!("GET / HTTP/1.1\r\nHost: a\r\nConnection: {token}\r\n\r\n");
+        assert!(!parser::head(input.as_bytes()).unwrap().2);
+    }
+    for bad in ["hosT: a", "X: hi\r", "X\t: y", "X: a\nb", "X: a\x7f"] {
+        let input = format!("GET / HTTP/1.1\r\nHost: a\r\n{bad}\r\n\r\n");
+        assert!(parser::head(input.as_bytes()).is_none());
+    }
+}

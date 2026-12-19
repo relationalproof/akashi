@@ -20,6 +20,8 @@ PARSER = [
     ("scan", "state == 4", "state == 3"),
     ("scan", "(None, state)", "(None, 0)"),
     ("request_line", "cut(target, b'?').0", "target"),
+    ("same_name", "lower(byte) != lower(*first)", "byte != lower(*first)"),
+    ("headers", "end += 2;", "end += 1;"),
     ("apply", "host || value.is_empty()", "value.is_empty()"),
     ("decimal", "value * 10", "value * 9"),
     ("frame", "size > available - offset", "size >= available - offset"),

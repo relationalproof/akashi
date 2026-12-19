@@ -133,14 +133,16 @@ fn lower(byte: u8) -> u8
 }
 
 #[total]
-fn lowercase(bytes: &[u8]) -> Vec<u8>
-    ensures { result ≡ http.lowercase bytes.now }
+pub fn same_name(bytes: &[u8], key: &[u8]) -> bool
+    ensures { result ≡ http.same_name bytes.now key.now }
 {
-    let mut out = Vec::new();
+    let mut rest = key;
     for &byte in bytes {
-        out.push(lower(byte));
+        let Some((first, tail)) = rest.split_first() else { return false; };
+        if lower(byte) != lower(*first) { return false; }
+        rest = tail;
     }
-    out
+    rest.is_empty()
 }
 
 #[total]
@@ -149,6 +151,7 @@ fn valid(bytes: &[u8], name: bool) -> bool
 {
     for &byte in bytes {
         if name {
+            let byte = lower(byte);
             if !(byte >= 97 && byte <= 122) && !(byte >= 48 && byte <= 57) && byte != 45 {
                 return false;
             }
@@ -179,23 +182,23 @@ pub fn decimal(bytes: &[u8]) -> Option<usize>
 fn is_close(token: &[u8]) -> bool
     ensures { result ≡ http.is_close token.now }
 {
-    trim(token) == &b"close"[..]
+    same_name(trim(token), b"close")
 }
 
 #[total]
 fn closes(value: &[u8]) -> bool
-    ensures { result ≡ http.closes value.now [] }
+    ensures { result ≡ http.closes value.now value.now 0 0 }
 {
-    let mut token = Vec::new();
+    let mut start = 0;
+    let mut n = 0;
     for &byte in value {
         if byte == b',' {
-            if is_close(&token) { return true; }
-            token = Vec::new();
-        } else {
-            token.push(lower(byte));
+            if is_close(value.split_at(n).0.split_at(start).1) { return true; }
+            start = n + 1;
         }
+        n += 1;
     }
-    is_close(&token)
+    is_close(value.split_at(n).0.split_at(start).1)
 }
 
 // Host seen, connection must close, declared content length.
@@ -206,15 +209,15 @@ fn apply(key: &[u8], value: &[u8], state: State) -> Option<State>
     ensures { result ≡ http.apply key.now value.now state }
 {
     let (host, close, size) = state;
-    if key == &b"host"[..] {
+    if same_name(key, b"host") {
         if host || value.is_empty() { return None; }
         return Some((true, close, size));
     }
-    if key == &b"connection"[..] {
+    if same_name(key, b"connection") {
         return Some((host, close || closes(value), size));
     }
-    if key == &b"transfer-encoding"[..] || key == &b"expect"[..] { return None; }
-    if key == &b"content-length"[..] {
+    if same_name(key, b"transfer-encoding") || same_name(key, b"expect") { return None; }
+    if same_name(key, b"content-length") {
         if size.is_some() { return None; }
         return match decimal(value) {
             Some(n) => Some((host, close, Some(n))),
@@ -230,34 +233,37 @@ fn field(line: &[u8], state: State) -> Option<State>
 {
     let (name, raw) = cut(line, b':');
     if name.is_empty() || name.len() == line.len() { return None; }
-    let key = lowercase(name);
-    if !valid(&key, true) || !valid(raw, false) { return None; }
-    apply(&key, trim(raw), state)
+    if !valid(name, true) || !valid(raw, false) { return None; }
+    apply(name, trim(raw), state)
 }
 
 #[total]
 fn headers(bytes: &[u8]) -> Option<(bool, Option<usize>)>
-    ensures { result ≡ http.headers bytes.now [] false (false, false, None) }
+    ensures { result ≡ http.headers bytes.now bytes.now 0 0 false (false, false, None) }
 {
     let mut state: State = (false, false, None);
-    let mut line = Vec::new();
+    let mut start = 0;
+    let mut end = 0;
     let mut cr = false;
     for &byte in bytes {
         if cr {
             if byte != 10 { return None; }
-            if line.is_empty() {
+            if start == end {
                 return if state.0 { Some((state.1, state.2)) } else { None };
             }
-            state = match field(&line, state) {
+            let line = bytes.split_at(end).0.split_at(start).1;
+            state = match field(line, state) {
                 None => return None,
                 Some(next) => next,
             };
-            line = Vec::new();
+            end += 2;
+            start = end;
             cr = false;
+            continue;
         } else if byte == 13 {
             cr = true;
         } else {
-            line.push(byte);
+            end += 1;
         }
     }
     None
