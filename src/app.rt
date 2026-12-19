@@ -22,16 +22,38 @@ impl Next<'_> {
     }
 }
 
-pub struct App {
+struct Group {
+    prefix: String,
+    parent: Option<usize>,
     routes: [Vec<Route<'static>>; 4],
+    middleware: Vec<Middleware>,
+}
+
+impl Group {
+    fn new(prefix: String, parent: Option<usize>) -> Self {
+        Self {
+            prefix, parent,
+            routes: [Vec::new(), Vec::new(), Vec::new(), Vec::new()],
+            middleware: Vec::new(),
+        }
+    }
+}
+
+pub struct App {
+    groups: Vec<Group>,
+    current: usize,
     handlers: Vec<(&'static str, Handler)>,
+}
+
+struct CompiledGroup {
+    prefix: String,
+    trees: [Tree<'static>; 4],
     middleware: Vec<Middleware>,
 }
 
 pub struct Service {
-    trees: [Tree<'static>; 4],
+    groups: Vec<CompiledGroup>,
     handlers: Vec<(&'static str, Handler)>,
-    middleware: Vec<Middleware>,
 }
 
 pub struct Context<'a> {
@@ -115,6 +137,11 @@ fn parse(pattern: &'static str) -> Option<(&'static str, Kind, &'static str)> {
     Some((pattern, Kind::Exact, ""))
 }
 
+fn valid_prefix(prefix: &str) -> bool {
+    prefix.starts_with('/') && !prefix.ends_with('/') && !prefix.contains("//")
+        && !prefix.contains(':') && !prefix.contains('*') && !prefix.contains('?') && !prefix.contains('#')
+}
+
 fn slot(method: Method) -> usize {
     match method {
         Method::Get => 0,
@@ -127,20 +154,31 @@ fn slot(method: Method) -> usize {
 impl App {
     pub fn new() -> Self {
         Self {
-            routes: [Vec::new(), Vec::new(), Vec::new(), Vec::new()],
+            groups: vec![Group::new(String::new(), None)],
+            current: 0,
             handlers: Vec::new(),
-            middleware: Vec::new(),
         }
     }
 
     pub fn use_middleware(&mut self, layer: Middleware) {
-        self.middleware.push(layer);
+        self.groups[self.current].middleware.push(layer);
+    }
+
+    pub fn group(&mut self, prefix: &str, register: fn(&mut App)) {
+        assert!(valid_prefix(prefix), "expected a literal group prefix");
+        let parent = self.current;
+        let mut full = self.groups[parent].prefix.clone();
+        full.push_str(prefix);
+        self.groups.push(Group::new(full, Some(parent)));
+        self.current = self.groups.len() - 1;
+        register(self);
+        self.current = parent;
     }
 
     fn register(&mut self, method: Method, pattern: &'static str, handler: Handler) {
         let (prefix, kind, name) = parse(pattern).expect("unsupported route pattern");
         self.handlers.push((name, handler));
-        self.routes[slot(method)].push((prefix.as_bytes(), kind, self.handlers.len()));
+        self.groups[self.current].routes[slot(method)].push((prefix.as_bytes(), kind, self.handlers.len()));
     }
 
     pub fn get(&mut self, pattern: &'static str, handler: Handler) {
@@ -160,21 +198,31 @@ impl App {
     }
 
     pub fn compile(self) -> Service {
-        let [get, post, put, delete] = self.routes;
-        Service {
-            trees: [
-                router::build(get, 64), router::build(post, 64),
-                router::build(put, 64), router::build(delete, 64),
-            ],
-            handlers: self.handlers,
-            middleware: self.middleware,
+        let mut groups: Vec<CompiledGroup> = Vec::new();
+        for group in self.groups {
+            let [get, post, put, delete] = group.routes;
+            let mut middleware = match group.parent {
+                None => Vec::new(),
+                Some(parent) => groups[parent].middleware.clone(),
+            };
+            middleware.extend_from_slice(&group.middleware);
+            groups.push(CompiledGroup {
+                prefix: group.prefix,
+                trees: [
+                    router::build(get, 64), router::build(post, 64),
+                    router::build(put, 64), router::build(delete, 64),
+                ],
+                middleware,
+            });
         }
+        Service { groups, handlers: self.handlers }
     }
 }
 
 impl Service {
+    // The root table is exposed for the router-only benchmark.
     pub fn tree(&self, method: Method) -> &Tree<'static> {
-        &self.trees[slot(method)]
+        &self.groups[0].trees[slot(method)]
     }
 
     pub fn dispatch(&self, path: &str) -> Response {
@@ -188,14 +236,31 @@ impl Service {
 
     pub(crate) fn request_parts(&self, method: Method, path: &str, raw_query: &str,
         fields: &[u8], body: &[u8]) -> Response {
-        let (handler, name, value): (Handler, &str, &str) = match router::search(self.tree(method), path.as_bytes()) {
+        // Each table returns its earliest registration. IDs span all groups,
+        // so the lowest matching ID also wins across overlapping prefixes.
+        let index = slot(method);
+        let mut owner = &self.groups[0];
+        let mut hit = router::search(&owner.trees[index], path.as_bytes());
+        for group in &self.groups[1..] {
+            let Some(rest) = path.strip_prefix(group.prefix.as_str()) else { continue; };
+            if !rest.is_empty() && !rest.starts_with('/') { continue; }
+            if let Some((id, capture)) = router::search(&group.trees[index], rest.as_bytes()) {
+                if hit.is_none() || id < hit.unwrap().0 {
+                    owner = group;
+                    hit = Some((id, capture));
+                }
+            }
+        }
+        let (handler, name, value): (Handler, &str, &str) = match hit {
             Some((id, capture)) => {
                 let (name, handler) = self.handlers[id - 1];
                 (handler, name, std::str::from_utf8(capture).unwrap())
             }
             None => (not_found, "", ""),
         };
-        Next { chain: &self.middleware, handler }.run(&Context { path, name, value, method, body, raw_query, fields })
+        Next { chain: &owner.middleware, handler }.run(&Context {
+            path, name, value, method, body, raw_query, fields,
+        })
     }
 }
 
@@ -264,4 +329,72 @@ fn methods_have_independent_priority() {
     assert_eq!(service.request(Method::Delete, "/p/7", &[]).body, "deleted");
     assert_eq!(service.dispatch("/p/7").body, "get");
     assert_eq!(service.dispatch("/p/8").status, 404);
+}
+
+#[test]
+fn grouped_routes_preserve_registration_order() {
+    for prefix in ["", "/", "foo", "/v1/", "//x", "/:id", "/x/*", "/a?b", "/a#b"] {
+        assert!(!valid_prefix(prefix));
+    }
+    let mut app = App::new();
+    app.get("/v1/items/me", |c| c.text("early"));
+    app.group("/v1", |api| {
+        api.get("/", |c| c.text("index"));
+        api.group("/items", |items| {
+            items.get("/:id", |c| c.text(c.param("id").unwrap()));
+            items.put("/:id", |c| c.text(c.path));
+            items.delete("/*", |c| c.text(c.param("*").unwrap()));
+        });
+        api.post("/items", |c| c.text("post"));
+        api.get("/items/late", |c| c.text("shadowed"));
+    });
+    app.group("/v1/items", |items| items.get("/:id", |c| c.text("duplicate")));
+    app.get("/v1/items/late", |c| c.text("also shadowed"));
+    app.get("/after", |c| c.text("restored"));
+    let service = app.compile();
+    assert_eq!(service.dispatch("/v1/items/me").body, "early");
+    assert_eq!(service.dispatch("/v1/items/late").body, "late");
+    assert_eq!(service.dispatch("/v1/").body, "index");
+    assert_eq!(service.dispatch("/v1").status, 404);
+    assert_eq!(service.dispatch("/v10/items/1").status, 404);
+    assert_eq!(service.dispatch("/after").body, "restored");
+    assert_eq!(service.request(Method::Post, "/v1/items", &[]).body, "post");
+    assert_eq!(service.request(Method::Put, "/v1/items/3?a", &[]).body, "/v1/items/3");
+    assert_eq!(service.request(Method::Delete, "/v1/items/3/tags", &[]).body, "3/tags");
+    assert_eq!(service.request(Method::Delete, "/v1/items", &[]).body, "");
+    assert_eq!(service.request(Method::Delete, "/v1/itemsX", &[]).status, 404);
+}
+
+#[test]
+fn middleware_belongs_to_the_winning_group() {
+    let mut app = App::new();
+    app.get("/api/free", |c| c.text("free"));
+    app.group("/api", |api| {
+        api.group("/users", |users| {
+            users.use_middleware(|c, next| {
+                if c.query("deny").is_some() { return c.text("denied"); }
+                let mut r = next.run(c);
+                r.body.push_str(" users");
+                r
+            });
+            users.get("/:id", |c| c.text(c.param("id").unwrap()));
+        });
+        api.use_middleware(|c, next| {
+            let mut r = next.run(c);
+            r.body.push_str(" api");
+            r
+        });
+        api.get("/:value", |c| c.text("handler"));
+    });
+    app.use_middleware(|c, next| {
+        let mut r = next.run(c);
+        r.body.push_str(" global");
+        r
+    });
+    let service = app.compile();
+    assert_eq!(service.dispatch("/api/users/42").body, "42 users api global");
+    assert_eq!(service.dispatch("/api/users/42?deny").body, "denied api global");
+    assert_eq!(service.dispatch("/api/x").body, "handler api global");
+    assert_eq!(service.dispatch("/api/free").body, "free global");
+    assert_eq!(service.dispatch("/api/no/match").body, "not found global");
 }
