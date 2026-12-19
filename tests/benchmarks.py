@@ -843,6 +843,8 @@ class Sustained(unittest.TestCase):
                         self.assertEqual(max([0] + [r for r in rates if r <= rate]), rate)
                         confirmed = [s[3:] for s in steps if s[0] == "confirm"]
                         self.assertEqual(confirmed, [(rate, 30000)] if rate else [])
+                        floor = [s[3:] for s in steps if s[0] == "floor"]
+                        self.assertEqual(floor, [] if rate else [(5000, 30000)])
 
     def test_single_conservative_fallback(self):
         for rate in sustained.GRID:

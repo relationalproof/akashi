@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
+import re
 
 from cost_report import check_hashes
 import paced
@@ -57,6 +58,11 @@ def plan(probes):
         if not ok and lo > 0:
             lower = max(r for r in GRID if 4*r <= 3*GRID[lo])
             yield "fallback", *cell, lower, CONFIRM
+    # Every eligible server gets a long run, even when a short stall
+    # prevented any screen from passing. Preserve every earlier miss.
+    for cell in cells:
+        if bounds[cell][0] < 0:
+            yield "floor", *cell, GRID[0], CONFIRM
 
 
 def settings(data, core, rate, ms):
@@ -74,6 +80,12 @@ def replay(data, *, partial=False):
             or data["p99_us"] != P99_US or set(eligible(data["probes"], 1)) != set(APPS)):
         raise ValueError("unexpected sustained settings")
     schedule = plan(data["probes"])
+    previous = 0
+    for resume in data.get("resumes", []):
+        if (type(resume["after"]) is not int or not previous < resume["after"] <= len(data["pairs"])
+                or not re.fullmatch("[0-9a-f]{40}", resume["revision"])):
+            raise ValueError("invalid checkpoint boundary")
+        previous = resume["after"]
     step = next(schedule)
     cores = [core for core, _ in data["groups"]]
     for i, pair in enumerate(data["pairs"], 1):
@@ -110,6 +122,8 @@ def main():
         saved = json.loads(args.out.read_text())
         if any(saved[k] != v for k, v in data.items() if k not in ("revision", "pairs")):
             parser.error("output has incompatible settings or builds")
+        if saved["pairs"] and replay(saved, partial=True) is not None:
+            saved.setdefault("resumes", []).append(dict(after=len(saved["pairs"]), revision=data["revision"]))
         data = saved
     else:
         data["probes"] = preflight(groups[0][0], cases)
