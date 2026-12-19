@@ -1,0 +1,85 @@
+//! Direct decoding for an object with one required string and arbitrary metadata.
+#![dialect(Rust)]
+
+use akashi::{App, Context, Field, FieldKind, Response};
+use rason::direct::{Decode, Fields, Input, Text, from_slice_with_max_depth};
+use rason::Error;
+use std::marker::PhantomData;
+
+/// The handler borrows the decoded string for the duration of the call.
+/// Unescaped text points directly into the request body.
+pub trait TextEndpoint {
+    fn fields() -> &'static [Field; 1];
+    fn handle(c: &Context, text: &str) -> Response;
+}
+
+pub fn post_text<T: TextEndpoint + 'static>(app: &mut App, pattern: &'static str) {
+    let fields = T::fields();
+    assert!(fields[0].required && matches!(fields[0].kind, FieldKind::Text(_, _)),
+            "expected one required text field");
+    app.post_json_with(pattern, fields, dispatch::<T>);
+}
+
+enum State<'a> {
+    Missing,
+    Value(Text<'a>),
+    Invalid(&'static str, &'static str),
+}
+
+struct Record<'a, T> {
+    state: State<'a>,
+    endpoint: PhantomData<T>,
+}
+
+impl<'a, T: TextEndpoint> Decode<'a> for Record<'a, T> {
+    fn decode(input: Input<'_, 'a>) -> Result<Self, Error> {
+        let mut record = Record { state: State::Missing, endpoint: PhantomData };
+        if input.starts_object() {
+            input.object(&mut record)?;
+        } else {
+            input.skip()?;
+            record.state = State::Invalid("", "expected a JSON object");
+        }
+        Ok(record)
+    }
+}
+
+impl<'a, T: TextEndpoint> Fields<'a> for Record<'a, T> {
+    fn field(&mut self, key: &str, input: Input<'_, 'a>) -> Result<(), Error> {
+        let field = &T::fields()[0];
+        // Syntax errors anywhere in the document outrank schema errors.
+        // Once a field fails, preserve its first error and validate the rest.
+        if key != field.name || matches!(self.state, State::Invalid(_, _)) {
+            return input.skip();
+        }
+        self.state = if matches!(self.state, State::Value(_)) {
+            input.skip()?;
+            State::Invalid(field.name, "duplicate field")
+        } else if !input.starts_string() {
+            input.skip()?;
+            State::Invalid(field.name, "expected a string")
+        } else {
+            let text: Text = input.read()?;
+            if field.kind.accepts_text(text.as_str()) {
+                State::Value(text)
+            } else {
+                State::Invalid(field.name, "string length out of range")
+            }
+        };
+        Ok(())
+    }
+}
+
+fn dispatch<T: TextEndpoint>(c: &Context) -> Response {
+    let Ok(record) = from_slice_with_max_depth::<Record<T>>(c.body, 64) else {
+        return c.json_error("", "invalid JSON document");
+    };
+    match record.state {
+        State::Value(text) => T::handle(c, text.as_str()),
+        State::Missing => c.json_error(T::fields()[0].name, "required field"),
+        State::Invalid(key, message) => c.json_error(key, message),
+    }
+}
+
+#[cfg(test)]
+mod tests;

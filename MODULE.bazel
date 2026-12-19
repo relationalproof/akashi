@@ -1,3 +1,13 @@
 module(name = "akashi")
 bazel_dep(name = "rattle")
 local_path_override(module_name = "rattle", path = "../rattle/rattle")
+
+# Only the optional Rason adapter needs this repository.
+git_repository = use_repo_rule("@bazel_tools//tools/build_defs/repo:git.bzl", "git_repository")
+git_repository(
+    name = "rason",
+    remote = "https://github.com/relationalproof/rason.git",
+    commit = "93c85bdb6801a0bb4bedeec4702e3f96acafa4e6",
+    patches = ["//adapters/rason:direct.patch"],
+    patch_args = ["-p1"],
+)

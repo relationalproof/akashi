@@ -1,0 +1,75 @@
+use super::*;
+use akashi::{Json, JsonEndpoint, Method, Service};
+
+struct Name;
+static FIELDS: [Field; 1] = [
+    Field { name: "name", kind: FieldKind::Text(1, 2), required: true },
+];
+
+impl TextEndpoint for Name {
+    fn fields() -> &'static [Field; 1] { &FIELDS }
+    fn handle(c: &Context, text: &str) -> Response {
+        c.json(&[("name", text)])
+    }
+}
+
+struct Native(String);
+impl JsonEndpoint for Native {
+    fn fields() -> &'static [Field] { &FIELDS }
+    fn decode(doc: &Json) -> Result<Self, &'static str> {
+        Ok(Self(doc.get("name").unwrap().as_str().unwrap().to_string()))
+    }
+    fn handle(self, c: &Context) -> Response { Name::handle(c, &self.0) }
+}
+
+fn services() -> (Service, Service) {
+    let mut a = App::new();
+    let mut b = App::new();
+    a.group("/v1", |app| app.post_json::<Native>("/names"));
+    b.group("/v1", |app| post_text::<Name>(app, "/names"));
+    assert_eq!(a.openapi("Names", "1").unwrap(), b.openapi("Names", "1").unwrap());
+    (a.compile(), b.compile())
+}
+
+fn compare(pair: &(Service, Service), body: &[u8], status: u16) {
+    let native = pair.0.request(Method::Post, "/v1/names", body);
+    let direct = pair.1.request(Method::Post, "/v1/names", body);
+    assert_eq!(direct.status, status);
+    assert_eq!(direct.status, native.status);
+    assert_eq!(direct.body, native.body);
+    assert_eq!(direct.is_json, native.is_json);
+    assert_eq!(direct.headers(), native.headers());
+}
+
+#[test]
+fn borrowing_and_scalar_bounds() {
+    let pair = services();
+    for body in [r#"{"name":"台😀"}"#, r#"{"\u006eame":"\ud83d\ude00"}"#,
+                 r#"{"x":1,"name":"ok","x":true}"#, r#"{"name":"e\u0301"}"#] {
+        compare(&pair, body.as_bytes(), 200);
+    }
+    let record = from_slice_with_max_depth::<Record<Name>>(br#"{"name":"a"}"#, 64).unwrap();
+    assert!(matches!(record.state, State::Value(Text::Borrowed(_))));
+    let escaped = from_slice_with_max_depth::<Record<Name>>(br#"{"name":"\n"}"#, 64).unwrap();
+    assert!(matches!(escaped.state, State::Value(Text::Decoded(_))));
+}
+
+#[test]
+fn syntax_precedes_the_first_schema_error() {
+    let pair = services();
+    for body in ["", "{}", "[]", "null", "true trailing", "[1,]", "{", r#"{"name":""}"#,
+                 r#"{"name":"台😀x"}"#, r#"{"name":"abc","name":false}"#,
+                 r#"{"name":false,"name":"ok"}"#, r#"{"name":false,"x":[1,]}"#,
+                 r#"{"name":"ok","\u006eame":true}"#, r#"{"name":{},"x":"\ud800"}"#,
+                 r#"{"name":"ok","name":1,"z":0e}"#, r#"{"name":4} []"#] {
+        compare(&pair, body.as_bytes(), 400);
+    }
+    compare(&pair, b"{\"name\":false,\"x\":\"\xff\"}", 400);
+    for n in [63, 64] {
+        let nested = format!("{}0{}", "[".repeat(n), "]".repeat(n));
+        let body = format!(r#"{{"name":false,"extra":{}}}"#, nested);
+        compare(&pair, body.as_bytes(), 400);
+        let body = format!(r#"{{"name":"ok","extra":{}}}"#, nested);
+        compare(&pair, body.as_bytes(), if n == 63 { 200 } else { 400 });
+    }
+}

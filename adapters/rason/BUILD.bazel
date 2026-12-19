@@ -1,0 +1,15 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+exports_files(["direct.patch"])
+
+rattle_library(
+    name = "akashi_rason",
+    visibility = ["//visibility:public"],
+    deps = ["//:akashi", "@rason//:rason", "@rattle//library/std"],
+)
+
+rattle_test(
+    name = "akashi_rason_test",
+    size = "small",
+    crate = ":akashi_rason",
+)
