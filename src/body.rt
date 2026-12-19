@@ -466,3 +466,26 @@ fn streamed_values() {
         compare_decoders(bytes);
     }
 }
+
+#[test]
+fn mixed_container_depth_and_reuse() {
+    // Each sibling overwrites the previous closing delimiter at its depth.
+    let mut value = String::from("[null]");
+    for depth in 2..=65 {
+        value = if depth % 2 == 0 {
+            format!("{{\"x\":{value},\"y\":[],\"z\":{{}}}}")
+        } else {
+            format!("[{value},{{}},[]]")
+        };
+        assert_eq!(valid_json(value.as_bytes()), depth <= 64);
+        compare_decoders(value.as_bytes());
+    }
+    let doc = format!("{}0{}", "[{\"a\":".repeat(32), "}]".repeat(32));
+    assert!(valid_json(doc.as_bytes()));
+    for i in doc.len() - 64..doc.len() {
+        let mut bytes = doc.as_bytes().to_vec();
+        bytes[i] = if bytes[i] == b']' { b'}' } else { b']' };
+        assert!(!valid_json(&bytes));
+        compare_decoders(&bytes);
+    }
+}

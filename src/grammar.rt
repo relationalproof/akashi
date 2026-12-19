@@ -38,39 +38,43 @@ fn atom(bytes: &[u8]) -> bool
 // required key (3), colon (4), completed value (5). Stack entries are
 // the expected closing delimiters. Strings use token 34 and atoms use 0.
 #[total]
-fn step(mut stack: Vec<u8>, state: u8, token: u8) -> Option<(Vec<u8>, u8)>
-    ensures { result ≡ json.step stack state token }
+fn step(stack: &mut [u8; 64], depth: usize, state: u8, token: u8) -> Option<(usize, u8)>
+    requires { depth ≤ 64 }
+    ensures bound { (r : ℕ × ℕ) → result ≡ Some r → r.0 ≤ 64 }
+    ensures {
+        (elim result [ None ↦ None | Some r ↦ Some (take r.0 stack.new, r.1) ])
+            ≡ json.step (take depth stack.old) state token
+    }
 {
     if token == b']' || token == b'}' {
-        if stack.is_empty() { return None; }
-        let last = stack.len() - 1;
+        if depth == 0 { return None; }
+        let last = depth - 1;
         if stack[last] != token { return None; }
         if state != 5 && !(token == b']' && state == 1) && !(token == b'}' && state == 2) {
             return None;
         }
-        stack.truncate(last);
-        return Some((stack, 5));
+        return Some((last, 5));
     }
     if state == 5 {
-        if token != b',' || stack.is_empty() { return None; }
-        let next = if stack[stack.len() - 1] == b']' { 0 } else { 3 };
-        return Some((stack, next));
+        if token != b',' || depth == 0 { return None; }
+        let next = if stack[depth - 1] == b']' { 0 } else { 3 };
+        return Some((depth, next));
     }
     if state == 4 {
-        return if token == b':' { Some((stack, 0)) } else { None };
+        return if token == b':' { Some((depth, 0)) } else { None };
     }
     if state == 2 || state == 3 {
-        return if token == b'"' { Some((stack, 4)) } else { None };
+        return if token == b'"' { Some((depth, 4)) } else { None };
     }
-    if token == 0 || token == b'"' { return Some((stack, 5)); }
-    if stack.len() >= 64 { return None; }
+    if token == 0 || token == b'"' { return Some((depth, 5)); }
+    if depth >= 64 { return None; }
     if token == b'[' {
-        stack.push(b']');
-        return Some((stack, 1));
+        stack[depth] = b']';
+        return Some((depth + 1, 1));
     }
     if token == b'{' {
-        stack.push(b'}');
-        return Some((stack, 2));
+        stack[depth] = b'}';
+        return Some((depth + 1, 2));
     }
     None
 }
@@ -123,12 +127,17 @@ fn marker(b: u8) -> bool
 }
 
 #[total]
-fn flush(bytes: &[u8], stack: Vec<u8>, state: u8) -> Option<(Vec<u8>, u8)>
-    ensures { result ≡ json.flush bytes.now stack state }
+fn flush(bytes: &[u8], stack: &mut [u8; 64], depth: usize, state: u8) -> Option<(usize, u8)>
+    requires { depth ≤ 64 }
+    ensures bound { (r : ℕ × ℕ) → result ≡ Some r → r.0 ≤ 64 }
+    ensures {
+        (elim result [ None ↦ None | Some r ↦ Some (take r.0 stack.new, r.1) ])
+            ≡ json.flush bytes.now (take depth stack.old) state
+    }
 {
-    if bytes.is_empty() { return Some((stack, state)); }
+    if bytes.is_empty() { return Some((depth, state)); }
     if !atom(bytes) { return None; }
-    step(stack, state, 0)
+    step(stack, depth, state, 0)
 }
 
 // The sink cannot influence acceptance. A consumer must discard partial
@@ -157,7 +166,8 @@ pub fn valid(bytes: &[u8]) -> bool
 pub fn visit<S: Sink>(bytes: &[u8], sink: &mut S) -> bool
     ensures { result ≡ json.valid bytes.now }
 {
-    let mut stack = Vec::new();
+    let mut stack = [0u8; 64];
+    let mut depth = 0;
     let mut state = 0;
     let mut n = 0;
     let mut start = 0;
@@ -181,14 +191,14 @@ pub fn visit<S: Sink>(bytes: &[u8], sink: &mut S) -> bool
             continue;
         }
         if space(byte) || marker(byte) {
-            let Some((next, control)) = flush(bytes.split_at(n).0.split_at(start).1, stack, state)
+            let Some((next, control)) = flush(bytes.split_at(n).0.split_at(start).1, &mut stack, depth, state)
                 else { return false; };
             if start < n { sink.token(0, start, n, false); }
-            stack = next;
+            depth = next;
             state = control;
             if marker(byte) {
-                let Some((next, control)) = step(stack, state, byte) else { return false; };
-                stack = next;
+                let Some((next, control)) = step(&mut stack, depth, state, byte) else { return false; };
+                depth = next;
                 state = control;
                 if byte == 34 {
                     quote = n;
@@ -203,10 +213,10 @@ pub fn visit<S: Sink>(bytes: &[u8], sink: &mut S) -> bool
         n += 1;
     }
     if mode != 0 { return false; }
-    let Some((next, control)) = flush(bytes.split_at(n).0.split_at(start).1, stack, state)
+    let Some((next, control)) = flush(bytes.split_at(n).0.split_at(start).1, &mut stack, depth, state)
         else { return false; };
     if start < n { sink.token(0, start, n, false); }
-    next.is_empty() && control == 5
+    next == 0 && control == 5
 }
 
 #[total]

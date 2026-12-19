@@ -15,6 +15,9 @@ from native.List use get_or-take, length-take
 from std.List use append-nil, append_assoc
 from std.Path use refl
 
+from native.List use set, take-suc, length-set, take-set_of_le, get_or-set_same, take-take, length-take_of_le
+from RattleGenerated.Prelude use ◌+◌, ◌++◌
+
 -- Every matching prefix agrees with the path on each constrained bit.
 pub retains : (p b : List ℕ) (i m : ℕ) → starts_with eqb p b ≡ true
     → keep b i m (right p i m) ≡ true
@@ -32,7 +35,16 @@ pub selection : (rs : List Route) (p : List ℕ) (i m : ℕ)
 selection [] _ _ _ = refl
 selection (r ∷ rs) p i m = grind (selection rs p i m, retains p r.0.now i m)
 
-pub ruleset default_tactic = (auto, with_elements, drop_of_length-le, append-nil, append_assoc)
+-- The active prefix represents the specification's list of closing delimiters.
+pub push-prefix : (xs : List ℕ) (i x : ℕ) → i < length xs →
+    take (i + 1) (set xs i x) ≡ take i xs ++ [ x ]
+push-prefix xs i x h =
+    let inside : i < length (set xs i x) = grind (length-set xs i x) in
+    let same : i ≤ i = omega in
+    grind (take-suc (set xs i x) i 0 inside, take-set_of_le i xs i x same, get_or-set_same xs i x 0 h)
+
+pub ruleset default_tactic = (auto, with_elements, drop_of_length-le, append-nil, append_assoc,
+    length-take_of_le, get_or-take, take-take, push-prefix)
 
 pub router-build-returns-in-Some {𝓁} : router-build-returns-in-Some-goal {𝓁}
 router-build-returns-in-Some known p =

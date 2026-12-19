@@ -24,8 +24,10 @@ GRAMMAR = [
     ("scalar", "(first - 0xd800) * 1024", "(first - 0xd800) * 1023"),
     ("advance", "state == 3 && digit", "state == 2 && digit"),
     ("string_step", "if low { 5 }", "if low { 6 }"),
-    ("step", "stack.len() >= 64", "stack.len() > 64"),
-    ("flush", "step(stack, state, 0)", "step(stack, state, 34)"),
+    ("step", "depth >= 64", "depth >= 63"),
+    ("step", "stack[depth] = b']'", "stack[depth] = b'}'"),
+    ("step", "return Some((last, 5))", "return Some((depth, 5))"),
+    ("flush", "step(stack, depth, state, 0)", "step(stack, depth, state, 34)"),
     ("visit", "byte != 34 && byte != 92", "byte != 34 && byte != 91"),
     ("visit", "if mode == 99", "if mode == 98"),
 ]
