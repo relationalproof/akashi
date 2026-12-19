@@ -99,18 +99,22 @@ def schedule(probes, flush=False):
                     yield i+1, d, app
 
 
+def load_batches(port, depth, args, cases, ms, *, cycle=False, singles=None):
+    config = dict(Port=port, Clients=args.clients, Cases=cases, WarmMS=0, MeasureMS=ms,
+                  Meter=False, ReuseBody=False, Pipeline=depth)
+    if singles is not None:
+        config["PipelineSingles"] = singles
+    if cycle:
+        config["PipelineCycle"] = True
+    return json.loads(subprocess.check_output(["taskset", "-c", args.clients_cpu, RUST],
+                      input=json.dumps(config).encode(), timeout=10+ms/1000,
+                      env=dict(os.environ, TOKIO_WORKER_THREADS=str(len(cpu_list(args.clients_cpu))))))
+
+
 def trial(command, depth, args, cases, *, cycle=False, singles=None):
     with server(["taskset", "-c", args.cpu, *command], with_pid=True) as (port, pid):
         def run(ms):
-            config = dict(Port=port, Clients=args.clients, Cases=cases, WarmMS=0, MeasureMS=ms,
-                          Meter=False, ReuseBody=False, Pipeline=depth)
-            if singles is not None:
-                config["PipelineSingles"] = singles
-            if cycle:
-                config["PipelineCycle"] = True
-            return json.loads(subprocess.check_output(["taskset", "-c", args.clients_cpu, RUST],
-                              input=json.dumps(config).encode(), timeout=10+ms/1000,
-                              env=dict(os.environ, TOKIO_WORKER_THREADS=str(len(cpu_list(args.clients_cpu))))))
+            return load_batches(port, depth, args, cases, ms, cycle=cycle, singles=singles)
         run(args.warm_ms)
         # Linux MAKE_PROCESS_CPUCLOCK(pid, CPUCLOCK_SCHED) includes all server
         # threads, even ones that exit before the client finishes.
