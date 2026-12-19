@@ -17,7 +17,7 @@ from posts import executables, workload
 from run import load_client
 
 
-def instrument(source, *, paced=False):
+def instrument(source, *, paced=False, send=None):
     # Benchmark copies only. No instrumentation or per-request clock reads
     # in the public server. Reject runs that violate the one-read workload.
     def patch(old, new):
@@ -34,7 +34,9 @@ struct Client {
     port: u16,""")
     scratch = ", scratch: &mut Scratch" if "struct Scratch {" in source else ""
     borrowed = "let output = if writing" in source
-    width = 7 if paced else 6
+    if send is not None and (not paced or scratch or send not in ("stream", "direct")):
+        raise ValueError("send probes require a paced default worker")
+    width = 11 if send else 7 if paced else 6
     wait = "wait, " if paced else ""
     signature = "fd: u32, service: &Service" + scratch
     patch(signature + ")", signature + (", wait: u64" if paced else "")
@@ -51,7 +53,25 @@ struct Client {
     write = "while self.sent < " + ("output" if borrowed else "self.output") + ".len() {"
     patch(write, "let decoded = stamp();\n        " + write)
     done = "if writing { self.output = Vec::new(); }" if borrowed else "self.output.clear();"
-    patch(done, f"log.push([self.port as u64, {wait}poll, begin, read, decoded, stamp()]);\n        " + done)
+    suffix = "stamp()"
+    if send:
+        # One request and one full write per event. Reject retries instead of
+        # misreporting the duration of only the final attempt.
+        call = "let result = self.stream.write(bytes);\n            returned = stamp();"
+        if send == "direct":
+            call = """let rc = linux::sendto(fd, bytes, 0x4000, None, 0); // MSG_NOSIGNAL
+            returned = stamp();
+            let result = syscall(rc).map(|n| n as usize);"""
+        patch(write, """let mut entered = 0u64;
+        let mut returned = 0u64;
+        """ + write)
+        patch("match self.stream.write(&self.output[self.sent..]) {", """assert_eq!(entered, 0);
+            let bytes = &self.output[self.sent..];
+            entered = stamp();
+            """ + call + """
+            match result {""")
+        suffix = "entered, returned, stamp(), stamp(), self.sent as u64"
+    patch(done, f"log.push([self.port as u64, {wait}poll, begin, read, decoded, {suffix}]);\n        " + done)
     patch("let mut swept = Instant::now();", """let mut log = Vec::with_capacity(500000);
     let mut live = 0usize;
     let mut swept = Instant::now();""")
