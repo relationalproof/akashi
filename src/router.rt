@@ -5,6 +5,7 @@ pub enum Kind {
     Exact,
     Param,
     Wildcard,
+    Segments(&'static [u8]),
 }
 
 // Literal prefix (without the /:id or /* suffix), match kind, handler ID.
@@ -23,12 +24,42 @@ fn segment(bytes: &[u8]) -> bool
 }
 
 #[total]
+fn piece(pattern: &[u8], value: &[u8]) -> bool
+    ensures { result ≡ specs.piece pattern.now value.now }
+{
+    if pattern.starts_with(b":") {
+        return !value.is_empty() && segment(value);
+    }
+    pattern == value
+}
+
+#[total]
+fn segments(pattern: &[u8], path: &[u8]) -> bool
+    ensures { result ≡ specs.segments pattern.now pattern.now 0 0 path.now }
+{
+    let mut rest = path;
+    let mut start = 0;
+    let mut n = 0;
+    for &byte in pattern {
+        if byte == b'/' {
+            let part = pattern.split_at(n).0.split_at(start).1;
+            let (value, tail) = crate::parser::cut(rest, b'/');
+            if value.len() == rest.len() || !piece(part, value) { return false; }
+            rest = tail;
+            start = n + 1;
+        }
+        n += 1;
+    }
+    piece(pattern.split_at(n).0.split_at(start).1, rest)
+}
+
+#[total]
 fn accepts(kind: Kind, tail: &[u8]) -> bool
     ensures { result ≡ specs.accepts kind tail.now }
 {
     match tail.split_first() {
         None => match kind {
-            Kind::Param => false,
+            Kind::Param | Kind::Segments(_) => false,
             _ => true,
         },
         Some((first, rest)) => {
@@ -39,6 +70,7 @@ fn accepts(kind: Kind, tail: &[u8]) -> bool
                 Kind::Exact => false,
                 Kind::Param => !rest.is_empty() && segment(rest),
                 Kind::Wildcard => true,
+                Kind::Segments(pattern) => segments(pattern, rest),
             }
         }
     }

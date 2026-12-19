@@ -5,17 +5,33 @@ from RattleGenerated.Prelude use
     Bool, List, None, Option, Some, [], cond, drop, eqb, false, length, ltb, true, ℕ, ◌&&◌, ◌∷◌, ◌+◌
 from Rattle.core.specs.Sequences.Search use starts_with
 from RattleOwnership.References use RefValue
-from Rattle.akashi.types use router-Kind, Exact, Param, Wildcard
+from Rattle.akashi.types use router-Kind, Exact, Param, Wildcard, Segments
+from Rattle.akashi.specs.Http use before, after, same, part
 
 abbrev pub no_slash : List ℕ → Bool
 no_slash [] = true
 no_slash (b ∷ rest) = cond (eqb b 47) false (no_slash rest)
+
+abbrev pub piece : List ℕ → List ℕ → Bool
+piece pattern value = cond (starts_with eqb pattern [ 58 ])
+    (ltb 0 (length value) && no_slash value) (same pattern value)
+
+abbrev pub segments : List ℕ → List ℕ → ℕ → ℕ → List ℕ → Bool
+segments [] pattern start n rest = piece (part pattern start n) rest
+segments (b ∷ bs) pattern start n rest =
+    cond (eqb b 47)
+        (let value = before rest 47 in
+            not (eqb (length value) (length rest)) && piece (part pattern start n) value
+            && segments bs pattern (n + 1) (n + 1) (after rest 47))
+        (segments bs pattern start (n + 1) rest)
 
 abbrev pub accepts : router-Kind → List ℕ → Bool
 accepts Exact [] = true
 accepts Exact (_ ∷ _) = false
 accepts Param [] = false
 accepts Param (b ∷ rest) = eqb b 47 && ltb 0 (length rest) && no_slash rest
+accepts (Segments _) [] = false
+accepts (Segments pattern) (b ∷ rest) = eqb b 47 && segments pattern.now pattern.now 0 0 rest
 accepts Wildcard [] = true
 accepts Wildcard (b ∷ _) = eqb b 47
 

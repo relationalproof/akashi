@@ -8,6 +8,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 BAZEL = os.environ.get("BAZEL", "../rattle/rattle/build/bazel")
 ROUTER = [
+    ("segments", "rest = tail;", "rest = value;"),
     ("earlier", "b.0 < a.0", "b.0 > a.0"),
     ("candidate", "path.split_at(group.0.len()).1", "path"),
     ("partition", "i >= prefix.len() || right(prefix, i, mask) == side", "right(prefix, i, mask) == side"),

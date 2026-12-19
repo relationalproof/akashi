@@ -1,8 +1,8 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
-from Rattle.akashi.crate.given use router-grouped-given
-from Rattle.akashi.specs use grouped
+from Rattle.akashi.crate.given use router-grouped-given, router-segments-given
+from Rattle.akashi.specs use grouped, segments
 from RattleGenerated.Prelude use Some
 
 from Rattle.akashi.crate.given use parser-headers-given
@@ -117,4 +117,12 @@ router-grouped = record {
     loop-group = λ now. grouped now.group-iterator now.path.now
         (elim now.best [ None ↦ None | Some hit ↦ Some (hit.0, hit.1.now) ])
         ≡ grouped now.groups.now now.path.now None;
+}
+
+abbrev pub router-segments {𝓁} : router-segments-given {𝓁, _}
+router-segments = record {
+    loop-byte = λ now. (now.start ≤ now.n)
+        × (now.n + length now.byte-iterator ≡ length now.pattern.now)
+        × (segments now.byte-iterator now.pattern.now now.start now.n now.rest.now
+            ≡ segments now.pattern.now now.pattern.now 0 0 now.path.now);
 }

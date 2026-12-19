@@ -99,7 +99,19 @@ impl Context<'_> {
     }
 
     pub fn param(&self, key: &str) -> Option<&str> {
-        if !self.name.is_empty() && self.name == key { Some(self.value) } else { None }
+        if !self.name.starts_with(':') {
+            return if !self.name.is_empty() && self.name == key { Some(self.value) } else { None };
+        }
+        let mut pattern = self.name;
+        let mut capture = self.value;
+        loop {
+            let (part, next) = pattern.split_once('/').unwrap_or((pattern, ""));
+            let (value, tail) = capture.split_once('/').unwrap_or((capture, ""));
+            if part.strip_prefix(':') == Some(key) { return Some(value); }
+            if next.is_empty() { return None; }
+            pattern = next;
+            capture = tail;
+        }
     }
 
     pub fn json(&self, fields: &[(&str, &str)]) -> Response {
@@ -111,19 +123,44 @@ impl Context<'_> {
     }
 }
 
+fn valid_key(key: &str) -> bool {
+    !key.is_empty() && key.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+}
+
+// Keep the literal prefix in the radix tree. The suffix doubles as the
+// parameter map so dispatch can borrow captures directly from the path.
+fn multi(pattern: &'static str) -> Option<(&'static str, Kind, &'static str)> {
+    let (base, _) = pattern.split_once("/:")?;
+    if base.contains(':') || pattern.contains('*') { return None; }
+    let suffix = &pattern[base.len() + 1..];
+    let mut rest = suffix;
+    let mut keys = Vec::new();
+    loop {
+        let (part, next) = rest.split_once('/').unwrap_or((rest, ""));
+        if let Some(name) = part.strip_prefix(':') {
+            if !valid_key(name) || keys.contains(&name) { return None; }
+            keys.push(name);
+        } else if part.contains(':') {
+            return None;
+        }
+        if next.is_empty() { break; }
+        rest = next;
+    }
+    Some((base, Kind::Segments(suffix.as_bytes()), suffix))
+}
+
 fn parse(pattern: &'static str) -> Option<(&'static str, Kind, &'static str)> {
     if !pattern.starts_with('/') || pattern.contains('?') || pattern.contains('#') {
         return None;
     }
     let (prefix, tail) = pattern.rsplit_once('/')?;
-    if prefix.contains(':') || prefix.contains('*') {
-        return None;
-    }
+    if prefix.contains(':') { return multi(pattern); }
+    if prefix.contains('*') { return None; }
     if tail == "*" {
         return Some((prefix, Kind::Wildcard, "*"));
     }
     if let Some(key) = tail.strip_prefix(':') {
-        if key.is_empty() || !key.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
+        if !valid_key(key) {
             return None;
         }
         return Some((prefix, Kind::Param, key));
@@ -247,7 +284,7 @@ fn not_found(_: &Context) -> Response {
 
 #[test]
 fn patterns() {
-    for invalid in ["no-slash", "/:missing/path", "/p/*/x", "/:", "/bad:*", "/x?q"] {
+    for invalid in ["no-slash", "/:id/:id", "/:id/:bad-key", "/:x/*", "/:/path", "/p/*/x", "/:", "/bad:*", "/x?q"] {
         assert!(parse(invalid).is_none());
     }
     let mut app = App::new();
@@ -374,4 +411,30 @@ fn middleware_belongs_to_the_winning_group() {
     assert_eq!(service.dispatch("/api/x").body, "handler api global");
     assert_eq!(service.dispatch("/api/free").body, "free global");
     assert_eq!(service.dispatch("/api/no/match").body, "not found global");
+}
+
+#[test]
+fn multiple_named_segments() {
+    let mut app = App::new();
+    app.group("/v1", |api| {
+        api.get("/users/me/posts/latest", |c| c.text("static"));
+        api.get("/users/:id/posts/:post_id", |c| {
+            assert_eq!(c.param("missing"), None);
+            c.text(&format!("{}:{}", c.param("id").unwrap(), c.param("post_id").unwrap()))
+        });
+        api.get("/users/:id/posts/latest", |c| c.text("shadowed"));
+        api.get("/users/:id/profile", |c| c.text(c.param("id").unwrap()));
+        api.put("/:one/:two", |c| c.text(c.param("two").unwrap()));
+        api.get("/users/*", |c| c.text("fallback"));
+    });
+    let service = app.compile();
+    assert_eq!(service.dispatch("/v1/users/me/posts/latest").body, "static");
+    assert_eq!(service.dispatch("/v1/users/a/posts/latest").body, "a:latest");
+    assert_eq!(service.dispatch("/v1/users/42/posts/a%2Fb?q=1").body, "42:a%2Fb");
+    assert_eq!(service.dispatch("/v1/users/42/profile").body, "42");
+    assert_eq!(service.request(Method::Put, "/v1/a/b", &[]).body, "b");
+    for path in ["/v1/users//posts/a", "/v1/users/1/posts/", "/v1/users/1/posts/2/x",
+                 "/v1/users/a/post/b", "/v1/users/a/posts"] {
+        assert_eq!(service.dispatch(path).body, "fallback");
+    }
 }
