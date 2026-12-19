@@ -21,6 +21,10 @@ def passed(pair):
     return all(map(passes, pair["rows"]))
 
 
+def formatted(rates, select=max):
+    return f"{select(rates):,}" if rates else "—"
+
+
 def overview(groups):
     yield "| Server | Depth | Highest 5 s pass | Lowest 5 s miss | 30 s pass |"
     yield "|---|---:|---:|---:|---:|"
@@ -29,10 +33,18 @@ def overview(groups):
         good = [p["rate"] for p in screen if passed(p)]
         bad = [p["rate"] for p in screen if not passed(p)]
         confirmed = [p["rate"] for p in pairs if p["phase"] != "screen" and passed(p)]
-        def value(rates, select=max):
-            return f"{select(rates):,}" if rates else "—"
-        yield (f"| {app} | {depth} | {value(good)} | {value(bad, min)} | "
-               f"{value(confirmed)} |")
+        yield (f"| {app} | {depth} | {formatted(good)} | {formatted(bad, min)} | "
+               f"{formatted(confirmed)} |")
+
+
+def common(groups):
+    yield "| Server | Depth | CPU | Full/s | p99 ms | p99.9 ms | Release p99 ms | Pending | CPU ns/req |"
+    yield "|---|---:|---:|---:|---:|---:|---:|---:|---:|"
+    for (app, depth), pairs in groups.items():
+        for r in pairs[0]["rows"]:
+            yield (f'| {app} | {depth} | {r["core"]} | {full_rate(r):,.0f} | '
+                   f'{r["p99_us"]/1000:,.2f} | {r["p999_us"]/1000:,.2f} | '
+                   f'{r["release_p99_us"]/1000:,.2f} | {r["past_end"]/r["count"]:.3%} | {cpu(r):,.0f} |')
 
 
 def confirmations(groups):
@@ -81,7 +93,8 @@ def tables(data):
     warm = sum(r["warm_count"] for r in rows)
     summary = (f'{n:,} measured responses and {warm:,} warmup responses in {len(rows)} trials. '
                f'The one-minute host load average ranged from {min(loads):.1f} to {max(loads):.1f}.')
-    return [summary, "\n".join(overview(groups)), "\n".join(confirmations(groups)), "\n".join(stress(data))]
+    return [summary, "\n".join(overview(groups)), "\n".join(confirmations(groups)),
+            "\n".join(common(groups)), "\n".join(stress(data))]
 
 
 def chart(data):
