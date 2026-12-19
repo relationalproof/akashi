@@ -119,6 +119,8 @@ def render(data):
             lines.extend(worker_rows(groups, rate, rounds))
         elif paired or pacers:
             headings = "Shared | Split" if pacers else "Default | Recheck"
+            if opts.get("baseline"):
+                headings = "Baseline | Candidate"
             lines.extend([f"| Metric | {headings} | Median paired change | Improved pairs |",
                           "|---|---:|---:|---:|---:|"])
             for key, title in [("cpu_ns", "CPU ns/request"), ("p50_us", "p50 µs"), ("p99_us", "p99 µs"),

@@ -185,7 +185,7 @@ class Paced(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 render_paced(dict(data, trials=[{**trials[0], key: value}, *trials[1:]]))
         for changes in [dict(clients=20000), dict(clients_cpu="10-14"), dict(clients_cpu="8"),
-                        dict(warm_ms=-1), dict(rates=[1, 2])]:
+                        dict(warm_ms=-1), dict(rates=[1, 2]), dict(baseline="other")]:
             with self.assertRaises(ValueError):
                 paced.validate({**data["options"], **changes}, data["cores"])
 

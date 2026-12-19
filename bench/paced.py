@@ -31,6 +31,8 @@ def schedule(rounds, rates, paired, compare_pacer=False):
 
 def validate(opts, cores):
     pool = cpu_list(opts["clients_cpu"])
+    if opts.get("baseline") and not opts.get("candidate"):
+        raise ValueError("--baseline requires a paired candidate")
     if opts.get("compare_pacer") and (opts.get("pacer_cpu") is None or opts["candidate"]):
         raise ValueError("compare pacing with --pacer-cpu on a single server build")
     if opts.get("pacer_cpu") is not None and opts["pacer_cpu"] not in pool:
@@ -107,6 +109,7 @@ def main():
     parser.add_argument("--rates", type=int, nargs=2, default=[10000, 30000])
     parser.add_argument("--warm-ms", type=int, default=300)
     parser.add_argument("--measure-ms", type=int, default=1000)
+    parser.add_argument("--baseline", type=Path, help="override the reference build for a candidate pair")
     parser.add_argument("--candidate", type=Path, help="pair another build with the Rason example")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
@@ -115,7 +118,8 @@ def main():
     cores = topology([(args.cpu, args.clients_cpu)])
     validate(vars(args), cores)
     orders = list(schedule(args.rounds, args.rates, args.candidate, args.compare_pacer))
-    servers = {"Akashi": ["bazel-bin/examples/rason/rason_server"]}
+    reference = str(args.baseline.resolve()) if args.baseline else "bazel-bin/examples/rason/rason_server"
+    servers = {"Akashi": [reference]}
     if args.candidate:
         servers["candidate"] = [str(args.candidate.resolve())]
     elif not args.compare_pacer:
