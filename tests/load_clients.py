@@ -103,6 +103,10 @@ class LoadClients(unittest.TestCase):
         self.assertGreater(data["lag_p50_us"], 20000)
         self.assertGreater(data["p50_us"], data["lag_p50_us"])
         self.assertNotIn("rps", data)
+        tail = data["tail999"]
+        self.assertEqual(tail["cutoff_ns"] / 1000, data["p999_us"])
+        self.assertEqual(tail["total_ns"], sum(tail[k + "_ns"] for k in
+                         ("release", "busy", "dispatch", "response")))
         for fault in ("status", "body", "close"):
             with self.subTest(fault=fault):
                 self.exercise(RUST, fault, False, paced=True)

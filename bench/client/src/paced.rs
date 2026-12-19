@@ -26,15 +26,39 @@ fn offset(index: usize, rate: u64) -> Duration {
 }
 
 struct Arrival {
+    released: Instant,
     due: Instant,
     index: usize,
     measured: bool,
 }
 
 struct Sample {
+    released: Instant,
+    available: Instant,
     due: Instant,
     sent: Instant,
     done: Instant,
+}
+
+// Use the same order statistic as summarize. Keep the individual components of
+// each selected request together, including every tie at the cutoff.
+fn tail(samples: &[Sample]) -> serde_json::Value {
+    let mut durations: Vec<_> = samples.iter().map(|s| s.done - s.due).collect();
+    let rank = durations.len() * 999 / 1000;
+    let cutoff = *durations.select_nth_unstable(rank).1;
+    let mut stages = [0_u64; 4];
+    let mut count = 0;
+    let mut total = 0;
+    for s in samples.iter().filter(|s| s.done - s.due >= cutoff) {
+        count += 1;
+        total += (s.done - s.due).as_nanos() as u64;
+        let marks = [s.due, s.released, s.available, s.sent, s.done];
+        for (sum, pair) in stages.iter_mut().zip(marks.windows(2)) {
+            *sum += (pair[1] - pair[0]).as_nanos() as u64;
+        }
+    }
+    json!({"count": count, "cutoff_ns": cutoff.as_nanos() as u64, "total_ns": total,
+           "release_ns": stages[0], "busy_ns": stages[1], "dispatch_ns": stages[2], "response_ns": stages[3]})
 }
 
 pub(super) async fn run(cfg: Config, rate: u64) -> io::Result<()> {
@@ -64,6 +88,7 @@ pub(super) async fn run(cfg: Config, rate: u64) -> io::Result<()> {
         tasks.push(tokio::spawn(async move {
             let mut buf = vec![0; 8192];
             let mut samples = Vec::with_capacity(n.div_ceil(cfg.clients));
+            let mut previous = Instant::now();
             ready.wait().await;
             while let Some(item) = rx.recv().await {
                 let (wire, case) = &cases[item.index % cases.len()];
@@ -77,10 +102,13 @@ pub(super) async fn run(cfg: Config, rate: u64) -> io::Result<()> {
                 if item.measured {
                     samples.push(Sample {
                         due: item.due,
+                        released: item.released,
+                        available: previous.max(item.released),
                         sent,
                         done,
                     });
                 }
+                previous = done;
             }
             Ok::<_, io::Error>(samples)
         }));
@@ -94,12 +122,14 @@ pub(super) async fn run(cfg: Config, rate: u64) -> io::Result<()> {
         while Instant::now() < due {
             std::hint::spin_loop();
         }
+        let released = Instant::now();
         if index >= warm {
-            release.push(due.elapsed().as_nanos() as u64);
+            release.push((released - due).as_nanos() as u64);
         }
         if queues[index % cfg.clients]
             .send(Arrival {
                 due,
+                released,
                 index,
                 measured: index >= warm,
             })
@@ -131,6 +161,7 @@ pub(super) async fn run(cfg: Config, rate: u64) -> io::Result<()> {
         result[format!("lag_{key}")] = lag[key].clone();
         result[format!("wire_{key}")] = wire[key].clone();
     }
+    result["tail999"] = tail(&samples);
     result["warm_count"] = json!(warm);
     result["past_end"] = json!(samples.iter().filter(|s| s.done >= end).count());
     let last = samples.iter().map(|s| s.done).max().unwrap();
@@ -149,6 +180,26 @@ mod tests {
         assert_eq!(offset(1, 3), Duration::from_nanos(333_333_333));
         assert_eq!(offset(3, 3), Duration::from_secs(1));
         assert_eq!(offset(30000, 30000), Duration::from_secs(1));
+    }
+
+    #[test]
+    fn tail_keeps_ties_and_sums_each_interval() {
+        let due = Instant::now();
+        let at = |ns| due + Duration::from_nanos(ns);
+        let samples: Vec<_> = (0..1000)
+            .map(|i| Sample {
+                due,
+                released: at(2),
+                available: at(5),
+                sent: at(9),
+                done: at(if i < 2 { 14 } else { 10 }),
+            })
+            .collect();
+        assert_eq!(
+            tail(&samples),
+            json!({"count": 2, "cutoff_ns": 14, "total_ns": 28,
+            "release_ns": 4, "busy_ns": 6, "dispatch_ns": 8, "response_ns": 10})
+        );
     }
 
     #[test]
