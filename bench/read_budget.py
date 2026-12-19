@@ -35,6 +35,14 @@ def schedule(groups, names=BUILDS, depths=DEPTHS):
             yield 1, core, 32, app, SUSTAINED
 
 
+def sequential(groups):
+    # Follow up on the default runtime only. Each pair stays together.
+    for i in range(8):
+        for core, _ in groups:
+            for app in rotation(RESPONSE_BUILDS[:2])[i % 2]:
+                yield i + 1, core, 1, app, 1
+
+
 def main():
     os.chdir(ROOT)
     parser = argparse.ArgumentParser(description=__doc__)
@@ -44,7 +52,10 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--response-baseline", type=Path, help="compare two builds with the same socket policies")
     mode.add_argument("--adaptive", action="store_true", help="compare adaptive reads with three fixed controls")
+    parser.add_argument("--sequential", action="store_true", help="repeat only the stock depth-1 comparison")
     args = parser.parse_args()
+    if args.sequential and not args.response_baseline:
+        parser.error("--sequential requires --response-baseline")
     names = builds(args.adaptive)
     groups = args.group or [("14", "8-13"), ("6", "0-5")]
     cores = topology(groups)
@@ -58,6 +69,9 @@ def main():
                 servers[f"{policy}-{label}"] = commands(folder, (build,))[build]
     else:
         servers = commands(args.bin, names)
+    if args.sequential:
+        names, depths = RESPONSE_BUILDS[:2], (1,)
+        servers = {name: servers[name] for name in names}
     data = dict(**environment(), groups=groups, cores=cores, clients=32, warm_ms=400,
                 adaptive=args.adaptive, sha256=hashes(servers), trials=[])
     if len(set(data["sha256"].values())) != len(servers) + 1:
@@ -71,7 +85,8 @@ def main():
                     result = probe(port, cases, depth, offset)
                     if result["completed"] != depth or result["error"]:
                         raise ValueError((app, depth, offset, result))
-    for number, core, depth, app, duration in schedule(groups, names, depths):
+    plan = sequential(groups) if args.sequential else schedule(groups, names, depths)
+    for number, core, depth, app, duration in plan:
         options = SimpleNamespace(cpu=core, clients_cpu=dict(groups)[core], clients=data["clients"],
                                   warm_ms=data["warm_ms"], measure_ms=duration * 1000)
         load = os.getloadavg()[0]
