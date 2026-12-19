@@ -1,0 +1,84 @@
+{
+  "sha256": {
+    "Akashi": "3c33aa9d1522178cc032265a98b0bd4669f2a19c9ed56bb788754c76db88ebb1",
+    "Hono-Node": "d931c649850ffa7155b8ceffb400dc916ef325866e509cc52ae36e33e8fbb9a9",
+    "Hono-Bun": "323303f7f3d43ff465f76d452a6a3a4a95c1493f76a4441b3f819f9a4e197f63",
+    "Axum-ND": "d95a632e357a88da61273a1a0f60d37282b3a4727d9455eec1223e3608cda4a1",
+    "Ohkami": "90c9cf25713258678a1a6a9c83b6aa72de6d0604a0d99aa27d2cd8a884492dad",
+    "Actix Web": "2322540c5372ecf66c330a58cd2d3ee6194258178d5a3c1f5e023e9032f6be07",
+    "Rust": "fdbb21215b2d8d3130048af8ea71cebbb55ec4cbf4b8e7a00d8c0c91f13bfb0a",
+    "script": "63447a6d28fc66e43504d05754f47df2e82c37c8e5f004ed358355ecc635190c"
+  },
+  "groups": [
+    [
+      "14",
+      "8-13"
+    ],
+    [
+      "6",
+      "0-5"
+    ]
+  ],
+  "clients": 64,
+  "warm_ms": 75,
+  "measure_ms": 250,
+  "drain_seconds": 10,
+  "attempts": [
+    {
+      "core": "14",
+      "rate": 200000,
+      "depth": 4,
+      "app": "Ohkami",
+      "outcome": "timeout"
+    },
+    {
+      "core": "6",
+      "rate": 200000,
+      "depth": 4,
+      "app": "Ohkami",
+      "outcome": "timeout"
+    },
+    {
+      "core": "14",
+      "rate": 200000,
+      "depth": 8,
+      "app": "Ohkami",
+      "outcome": "timeout"
+    },
+    {
+      "core": "6",
+      "rate": 200000,
+      "depth": 8,
+      "app": "Ohkami",
+      "outcome": "timeout"
+    },
+    {
+      "core": "14",
+      "rate": 400000,
+      "depth": 4,
+      "app": "Ohkami",
+      "outcome": "timeout"
+    },
+    {
+      "core": "6",
+      "rate": 400000,
+      "depth": 4,
+      "app": "Ohkami",
+      "outcome": "timeout"
+    },
+    {
+      "core": "14",
+      "rate": 400000,
+      "depth": 8,
+      "app": "Ohkami",
+      "outcome": "timeout"
+    },
+    {
+      "core": "6",
+      "rate": 400000,
+      "depth": 8,
+      "app": "Ohkami",
+      "outcome": "timeout"
+    }
+  ]
+}
