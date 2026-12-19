@@ -813,6 +813,48 @@ class Windows(unittest.TestCase):
             with self.assertRaises(ValueError):
                 windows_report.group({**data, **changes})
 
+    def test_window_reports_and_chart(self):
+        from xml.etree import ElementTree
+        a, b = self.load("trials"), self.load("stress")
+        report = (self.folder / "README.md").read_text()
+        plot = windows_report.chart(a, b)
+        self.assertEqual(plot, (self.folder / "latency.svg").read_text())
+        labels = list(ElementTree.fromstring(plot).iter("{http://www.w3.org/2000/svg}title"))
+        self.assertEqual(len(labels), 401)
+        for data, rate in [(a, 200000), (b, 400000)]:
+            self.assertEqual((data["rate"], data["measure_ms"], data["warm_ms"]), (rate, 1000, 300))
+            for table in windows_report.tables(data):
+                self.assertIn(table, report)
+            # Check paired medians from the raw schedule, independent of
+            # grouping by CPU and experimental label in the renderer.
+            for core, _ in data["groups"]:
+                rounds = {}
+                for r in data["trials"]:
+                    if r["core"] == core:
+                        rounds.setdefault(r["round"], {})[r["app"]] = r["p999_us"]
+                for label in ("32x8", "64x4"):
+                    ratios = [r[label] / r["256x1"] for r in rounds.values()]
+                    repeats = [r[label] / r["repeat"] for r in rounds.values()]
+                    wins = sum(max(x, y) < 1 for x, y in zip(ratios, repeats))
+                    line = (f"| {core} | {label} | {median(ratios)-1:+.1%} | "
+                            f"{median(repeats)-1:+.1%} | {wins}/10 |")
+                    self.assertIn(line, windows_report.tables(data)[2])
+        with self.assertRaisesRegex(ValueError, "matching"):
+            windows_report.chart(a, dict(b, sha256={}))
+        with self.assertRaisesRegex(ValueError, "increasing"):
+            windows_report.chart(b, a)
+
+    def test_window_probes_against_both_rates(self):
+        report = (self.folder / "README.md").read_text()
+        probes = [self.load("probe"), self.load("stress-probe")]
+        self.assertEqual(probes[0]["sha256"], probes[1]["sha256"])
+        for name, probe in zip(("trials", "stress"), probes):
+            self.assertEqual(len(probe["observations"]), 18)
+            self.assertIn(windows_probe.render(self.load(name), probe), report)
+            for row in probe["observations"]:
+                if row["app"].endswith("x1"):
+                    self.assertEqual(row["reads"][1], row["count"])
+
     def test_balanced_window_rotation(self):
         groups = [("14", "8-13"), ("6", "0-5")]
         order = list(windows.schedule(groups))
