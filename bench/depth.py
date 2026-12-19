@@ -57,8 +57,9 @@ def response(conn, payload):
     return reply.status, reply.getheaders(), body
 
 
-def compare(candidate):
-    commands = {"baseline": COMMANDS["Akashi"], "Akashi": [str(candidate.resolve())]}
+def compare(candidate, baseline=None):
+    native = [str(baseline.resolve())] if baseline else COMMANDS["Akashi"]
+    commands = {"baseline": native, "Akashi": [str(candidate.resolve())]}
     hashes = executables(commands)
     if hashes["baseline"] == hashes["Akashi"]:
         raise ValueError("expected different server builds")
@@ -83,8 +84,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("candidate", type=Path)
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--baseline", type=Path, help="path to a reference native CLI")
     args = parser.parse_args()
-    result = json.dumps(compare(args.candidate), indent=2)
+    result = json.dumps(compare(args.candidate, args.baseline), indent=2)
     print(result)
     if args.out:
         args.out.write_text(result + "\n")
