@@ -205,6 +205,30 @@ class Paced(unittest.TestCase):
             with self.assertRaises(ValueError):
                 list(paced.schedule(rounds, rates, candidate, pacer, True))
 
+    def test_borrowed_trials(self):
+        folder = BENCH / "borrowed"
+        ids = json.loads((folder / "buffers.json").read_text())["sha256"]
+        client = json.loads((folder / "costs.json").read_text())["sha256"]["Rust"]
+        expected = {"Akashi": ids["accept"], "intermediate": ids["shared"],
+                    "candidate": ids["borrowed"], "Rust": client}
+        for mode, rounds in [("cpu", 12)]:
+            groups, cores = [], {}
+            for cpu, pool, pacer in [("14", "8-13", 8), ("6", "0-5", 0)]:
+                data = json.loads((folder / f"{mode}{cpu}.json").read_text())
+                self.assertEqual(data["sha256"], expected)
+                opts = data["options"]
+                self.assertEqual((opts["cpu"], opts["clients_cpu"]), (cpu, pool))
+                self.assertEqual(opts["pacer_cpu"], pacer if mode == "cpu" else None)
+                self.assertEqual((opts["rates"], opts["clients"], opts["rounds"]), ([10000, 30000], 256, rounds))
+                self.assertEqual((opts["warm_ms"], opts["measure_ms"]), (300, 1000))
+                groups.append((cpu, pool))
+                cores.update(data["cores"])
+                self.assertIn("Paired vs. intermediate", render_paced(data))
+                data["trials"][0], data["trials"][1] = data["trials"][1], data["trials"][0]
+                with self.assertRaisesRegex(ValueError, "rotation"):
+                    render_paced(data)
+            placement.validate_groups(groups, cores)
+
     def test_pacing_captures(self):
         root = BENCH / "pacing"
         report = (root / "README.md").read_text()
