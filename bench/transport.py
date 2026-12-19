@@ -10,6 +10,7 @@ import socket
 import time
 
 from costs import stats
+from pipeline import receive as receive_frame, request
 from posts import environment, executables, workload
 from run import ROOT, server
 from socket_events import probe
@@ -61,13 +62,12 @@ def receive(peers, case):
                 raise ValueError("unexpected HTTP response")
 
 
-def snapshot(binary, args):
-    case = workload()[2]
-    payload = case["JSON"].encode()
+def snapshot(binary, args, *, pipeline_depth=0):
+    cases = workload()
+    case = cases[2]
     with server(["taskset", "-c", args.cpu, binary, "json"], with_pid=True) as (port, pid), ExitStack() as stack:
         proc = Path(f"/proc/{pid}")
-        wire = (f'POST {case["Path"]} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n'
-                f'Content-Type: application/json\r\nContent-Length: {len(payload)}\r\n\r\n').encode() + payload
+        wire = request(port, case)
         before = stats(pid)[str(pid)][0]
         peers = [stack.enter_context(socket.create_connection(("127.0.0.1", port), timeout=5))
                  for _ in range(args.clients)]
@@ -89,8 +89,20 @@ def snapshot(binary, args):
         for peer in peers:
             peer.sendall(wire[-1:])
         receive(peers, case)
-        return dict(idle=idle, complete=complete, partial=partial, resumed=rss(proc),
-                    cpu_ns=after-before, responses=2*len(peers))
+        result = dict(idle=idle, complete=complete, partial=partial, resumed=rss(proc),
+                      cpu_ns=after-before, responses=2*len(peers))
+        if pipeline_depth:
+            batch = [cases[i % len(cases)] for i in range(pipeline_depth)]
+            wire = b"".join(request(port, item) for item in batch)
+            for peer in peers:
+                peer.sendall(wire)
+            for peer in peers:
+                with peer.makefile("rb") as source:
+                    for item in batch:
+                        receive_frame(source, item)
+            result["pipeline"] = rss(proc)
+            result["responses"] += pipeline_depth * len(peers)
+        return result
 
 
 def main():
