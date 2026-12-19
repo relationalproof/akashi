@@ -5,12 +5,19 @@ fn main() {
     let service = app.compile();
     for title in ["short".to_string(), "台灣\\\"\\n😀".repeat(32), "x".repeat(1024)] {
         let body = format!("{{\"title\":\"{}\"}}", title);
-        let size = body.len();
-        let head = format!("POST /echo HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\nContent-Length: {size}\r\n\r\n");
-        let mut input = head.as_bytes().to_vec();
-        input.extend_from_slice(body.as_bytes());
-        let expected = format!("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {size}\r\n\r\n{body}");
-        let metrics = measure(&service, &input, input.len(), expected.as_bytes());
-        println!("{} {size} {} {} {} {}", head.len(), input.len(), metrics.0, metrics.1, metrics.2);
+        run_case(&service, &body, &body);
     }
+    // Look past a nested title and skip unrelated fields on both sides.
+    let nested = r#"{"metadata":{"title":"ignored","tags":["one","two"]},"title":"short","items":[1,2,3,4]}"#;
+    run_case(&service, nested, r#"{"title":"short"}"#);
+}
+
+fn run_case(service: &Service, body: &str, response: &str) {
+    let size = body.len();
+    let head = format!("POST /echo HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\nContent-Length: {size}\r\n\r\n");
+    let mut input = head.as_bytes().to_vec();
+    input.extend_from_slice(body.as_bytes());
+    let expected = format!("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{response}", response.len());
+    let metrics = measure(service, &input, input.len(), expected.as_bytes());
+    println!("{} {size} {} {} {} {}", head.len(), input.len(), metrics.0, metrics.1, metrics.2);
 }

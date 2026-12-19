@@ -7,6 +7,7 @@ import statistics
 import subprocess
 import tempfile
 
+ECHO_SIZES = [17, 460, 1036, 87]
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "f938a456f4c6dc773692a81efbc82401f43cb985"  # v0.1.0-poc.1
 BAZEL = os.environ.get("BAZEL", "../rattle/rattle/build/bazel")
@@ -93,7 +94,10 @@ def main():
                     case = results.setdefault((head, body, step), {label: [], "current": []})
                     case[key].append(dict(elapsed_ns=elapsed, cpu_ns=cpu, requests=count))
             commands.reverse()
-    if len(results) != 3:
+    if args.codec:
+        if [body for _, body, _ in results] != ECHO_SIZES:
+            raise ValueError("unexpected JSON echo cases")
+    elif len(results) != 3:
         raise ValueError("expected three matching input shapes")
     rows = []
     for (head, body, step), trials in results.items():

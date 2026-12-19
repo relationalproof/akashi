@@ -6,7 +6,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from fragments import ROOT, build, git
+from fragments import ECHO_SIZES, ROOT, build, git
 
 
 def parse(text):
@@ -47,7 +47,7 @@ def parse(text):
             cases.append(dict(body_bytes=body, allocations=allocated, resizes=resized,
                               requested_bytes=sum(allocated) + sum(resized)))
             samples = []
-    if active is not None or samples or [r["body_bytes"] for r in cases] != [17, 460, 1036]:
+    if active is not None or samples or [r["body_bytes"] for r in cases] != ECHO_SIZES:
         raise ValueError("incomplete JSON cases")
     return cases
 

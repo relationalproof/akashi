@@ -20,11 +20,11 @@ class Allocations(unittest.TestCase):
         calibration = "METER marker 1\nMETER alloc 37\nMETER resize 101\nMETER free 101\nMETER marker 0\n"
         sample = "METER marker 1\nMETER alloc 8\nMETER resize 16\nMETER free 16\nMETER marker 0\n"
         self.trace = "".join(calibration + sample * 3 + f"84 {size} {84+size} 37 101 3\n"
-                             for size in (17, 460, 1036))
+                             for size in (17, 460, 1036, 87))
 
     def test_byte_totals(self):
         rows = parse_heap(self.trace)
-        self.assertEqual([r["requested_bytes"] for r in rows], [24] * 3)
+        self.assertEqual([r["requested_bytes"] for r in rows], [24] * 4)
         self.assertEqual(rows[0]["resizes"], [16])
 
     def test_saved_heap_samples(self):
