@@ -31,6 +31,7 @@ check: rust-bench rust-client build hello test node_modules/.package-lock.json
 	python3 -B tests/load_clients.py
 	python3 -B tests/benchmarks.py
 	python3 tests/runtime.py
+	python3 -B tests/worker_balance.py Ownership.test_replacement_and_progress
 
 bench: axum build node_modules/.package-lock.json
 	python3 bench/run.py $(ARGS)
