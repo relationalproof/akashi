@@ -26,6 +26,7 @@ node_modules/.package-lock.json: package-lock.json package.json
 check: rust-bench build hello test node_modules/.package-lock.json
 	python3 bench/run.py --check
 	python3 -B bench/posts.py --check
+	python3 -B tests/benchmarks.py
 	python3 tests/runtime.py
 
 bench: axum build node_modules/.package-lock.json
