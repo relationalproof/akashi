@@ -1,68 +1,95 @@
 # Akashi 証
 
-Akashi 是用 Rattle 寫的 HTTP Router 概念驗證。核心問題是能不能讓編譯器檢查「第一個匹配的 handler 和它取得的路徑參數都正確」，再量出這個實作在本機處理 GET 請求的成本。
+Akashi 是用 Rattle 寫的 HTTP 框架原型。路由器會保留註冊順序，用壓縮二元 Radix Tree 縮小搜尋範圍。Rattle 與 AnTT 檢查建樹及查找結果是否符合線性匹配規格，包含第一個 handler 的 ID、擷取內容及未命中。
 
-## 執行
+**只供本機可信測試流量使用。** [Rattle](../rattle/README.md) 是研究預覽，工具鏈有已知限制。Akashi 只處理 HTTP/1.1 無 body 的 GET，沒有 TLS，也沒有驗證完整 HTTP 協定。
 
-使用 x86-64 Linux，並依照 [Rattle 建置指南](../rattle/rattle/README.md) 準備好 `../rattle/rattle/build/rattle`。Bazel 9.3.1 預設取用同目錄的 `bazel` 或 PATH 裡的版本。可以用 `BAZEL` 指定位置。
+## 快速開始
+
+使用 x86-64 Linux，依 [Rattle 建置指南](../rattle/rattle/README.md) 準備好 `../rattle/rattle/build/rattle`。預設使用同目錄的 Bazel 或 PATH 中的版本，可用 `BAZEL` 覆寫。這裡測試的 Bazel 為 9.3.1。
 
 ```sh
-make run
+make build
+bazel-bin/akashi demo
 ```
 
-程式只監聽 127.0.0.1，第一行會印出系統分配的 port。在另一個終端機把下方的 12345 換成該數字。按 Ctrl+C 停止服務。
+程式監聽 127.0.0.1，第一行印出系統分配的 port。在另一個終端機把 12345 換成該數字。按 Ctrl+C 停止服務。
 
 ```sh
-curl -i http://127.0.0.1:12345/users/me
-curl -i 'http://127.0.0.1:12345/users/42?tab=info'
+curl -i 'http://127.0.0.1:12345/api/42?tab=info'
+curl -i http://127.0.0.1:12345/api/blocked
 curl -i http://127.0.0.1:12345/users/42/posts
-curl -i http://127.0.0.1:12345/missing
 ```
 
-[路由表](src/main.rt) 按註冊順序線性搜尋。每筆以固定前綴、匹配種類及 handler ID 表示。預設為 `overlap`，執行 `bazel-bin/akashi disjoint` 可切換另一組。
+第一個請求回傳 `{"id":"42","path":"/api/42"}`，第二個由 middleware 提前回傳 403，第三個命中萬用路由。
 
-| overlap | disjoint | 回應 |
-|---|---|---|
-| `/` | `/` | Hello, Akashi! |
-| `/health` | `/health` | ok |
-| `/users/me` | `/me` | me |
-| `/users/:id` | `/users/:id` | 原始 id |
-| `/users/*` | `/files/*` | fallback |
-| 其餘路徑 | 其餘路徑 | 404 和 not found |
+## 寫一個 GET handler
 
-`:id` 只接受非空的單一路徑段。萬用字元也匹配前綴本身和尾端斜線，例如 `/users` 與 `/users/`，但不匹配 `/usersX`。HTTP 層先移除 query。Router 直接借用輸入 bytes，保留百分比編碼，沒有做 URL 正規化。這個範例只支援末尾一個參數或萬用字元。
+以下是 [範例程式](src/main.rt) 使用的 API。框架目前與範例放在同一個 Rattle crate。
 
-## 驗證範圍
+```rattle
+let mut app = app::App::new();
+app.use_middleware(|c, next| {
+    if c.path == "/api/blocked" {
+        let mut denied = c.json(&[("error", "denied")]);
+        denied.status = 403;
+        return denied;
+    }
+    next.run(c)
+});
+app.get("/health", |c| c.text("ok"));
+app.get("/api/:id", |c| c.json(&[("id", c.param("id").unwrap()), ("path", c.path)]));
+let service = app.compile();
+runtime::serve(&service)
+```
 
-[AnTT 規格](specs/Lib.antt) 用遞迴定義第一個符合條件的 handler 和擷取值。[Rattle 實作](src/router.rt) 用兩個迴圈做搜尋與斜線檢查。[迴圈不變量](proofs/Invariants.antt) 指出每次跳過不匹配的規則後，剩餘表的第一個匹配結果仍等於原表的答案。
+- [App](src/app.rt) 接受靜態 pattern 與函式指標，可傳不擷取外部變數的 closure。無效 pattern 會在註冊時 panic。只支援末尾一個命名參數或萬用字元。
+- `:id` 匹配單一非空路徑段。`/users/*` 也匹配 `/users` 與 `/users/`，但不匹配 `/usersX`。用 `c.param("*")` 取得萬用字元擷取值。HTTP 層會先移除 query，保留百分比編碼。
+- Middleware 全域生效，也包住 404。按註冊順序進入、反向退出，`next.run(c)` 消耗當前的 Next。直接回傳 Response 可以停止後續處理。
+- [JSON helper](src/json.rt) 支援字串鍵值物件，會跳脫引號、反斜線與控制字元。尚未提供巢狀物件、數字或請求 body 解析。
 
-對任意符合型別的路由表和路徑，`lookup` 的契約要求回傳值與規格一致，涵蓋命中、擷取內容與未命中的 `None`。四個核心函式都標了 `#[total]`，由一般 Bazel build 檢查終止與不 panic 的義務，並開啟 O3。HTTP 解析、狀態碼映射和執行緒行為靠測試檢查，沒有這些功能契約。
+## 路由器與執行環境
+
+[規格](specs/Lib.antt) 以 `first` 定義第一筆匹配的答案。[建樹](src/router.rt) 跳過共同位元，每次選取可區分前綴的位元。短前綴會留在左右兩邊，兩個子表都保留原順序。候選數不超過四、沒有可區分的位元、複製量超過四分之一，或到達深度上限時，葉節點改用線性搜尋。應用程式設定最大深度 64。
+
+[AnTT 證明](proofs/Lib.antt) 說明匹配前綴與請求在受約束位元上必然一致，依此分流不會漏掉第一個匹配。結合[迴圈不變量](proofs/Invariants.antt)，`build` 的契約涵蓋任意符合型別的路由表、深度及路徑，`search` 的契約則要求查找實作與樹的求值規格一致。核心函式使用 `#[total]`。驗證依賴 Rattle 的工具鏈與資源假設，未涵蓋 pattern 解析、middleware、JSON、HTTP 或排程的功能正確性。
+
+[Runtime](src/runtime.rt) 使用單執行緒、level-triggered epoll 與非阻塞 TCP。每次最多讀取 8192 bytes，完整請求可用 keep-alive 與 pipelining。寫入阻塞時只監聽可寫事件，保留未送完的部分。每秒檢查一次，清理閒置滿 10 秒的連線。拒絕 fd ≥ 4096 的新連線，未處理系統資源耗盡時的持續服務。請求行和 header 合計上限 8192 bytes，拒絕 Content-Length 與 Transfer-Encoding。
+
+## 測試
 
 ```sh
 make test       # Rattle 單元測試
-make mutations  # 在暫存副本修改三處行為，逐一確認證明失敗
-make check      # 建置、單元測試、兩組 Akashi 與 Hono 的 HTTP 和路由比對
+make check      # 建置、單元、四個 HTTP 伺服器的回應比對、socket 回歸測試
+make mutations  # 暫存副本中逐一改錯，確認六個變體都被證明檢查拒絕
+make verify     # 上述檢查加上四種規模的逐鍵比對
 ```
 
-`make check` 使用 Python 3、Node.js 和 npm，會依 lockfile 安裝 Hono。測試也涵蓋反轉註冊順序、空路由表、跨段擷取、前綴邊界、缺少或重複 Host、過長 header、HTTP pipelining 與關閉連線。
+`make check` 需要 Python 3、可用的 Rust 2024 工具鏈、Node.js 和 npm。第一次執行會使用 lockfile 安裝 Hono 和 Bun，並編譯 Axum。可用 `CARGO` 指定執行檔。測試涵蓋 [Radix 邊界](src/radix_tests.rt)、[優先權與擷取](src/main.rt)、[middleware](src/app.rt)、[JSON 跳脫](src/json.rt)、[連線生命週期和背壓](tests/runtime.py) 與 [證明回歸](tests/mutations.py)。
 
-**限本機可信測試流量。** [Rattle](../rattle/README.md) 是研究預覽，工具鏈存在已知限制。這裡使用簡化的 [HTTP/1.1 伺服器](src/http.rt)，每條 TCP 連線一個執行緒，支援 keep-alive，請求頭連同請求行最多 8192 bytes。只接受無 body 的 GET，拒絕 Content-Length 與 Transfer-Encoding。沒有 TLS、連線數上限或完整的 HTTP 相容性保證。
+## 效能測量
 
-## 和 Hono 比較
+[四方比較](bench/comparison.md) · [每輪數據](bench/comparison.json) · [路由規模](bench/scale.json) · [初版線性路由基準](bench/RESULTS.md)
 
 ```sh
-make bench
-# 可調整 CPU 編號、試驗輪數與輸出位置
-make bench ARGS="--cpu 2 --clients-cpu 3-6 --rounds 3 --out /tmp/akashi.json"
+make scale
+make bench ARGS="--warm-ms 750 --measure-ms 1250"
+python3 bench/report.py > bench/comparison.md
 ```
 
-另需 Go 1.22 以上和 taskset。可用 `GO` 指定 go 執行檔。預設把兩個伺服器依序固定在 CPU 5，Go client 用 CPU 8–13。請依機器調整，讓兩者分開使用實體核心。
+使用 taskset 和 Go 1.22 以上版本，可用 `GO` 覆寫路徑。預設將各伺服器輪流固定在 CPU 5，[Go client](bench/load.go) 使用 CPU 8–13。可用 `ARGS="--cpu 2 --clients-cpu 3-6"` 調整 HTTP 測量，規模測試只需指定 `--cpu`。重跑會更新對應的 JSON。只想試跑時，可在 `make bench` 的 ARGS 加上 `--out /tmp/akashi.json`。
 
-- 每張表輪流請求靜態路徑、`/users/42`、多段萬用路徑與 `/missing`，各占四分之一。兩邊使用相同請求和預期回應。
-- 純匹配測試先暖身 2 萬次循環，再測 100 萬次循環，共 400 萬次查找。比較 `lookup` 和 Hono 預設 `app.router.match`，累加第一個 handler 的 ID 並核對。只計匹配和迴圈成本。重複的短路徑有利於快取與分支預測。
-- 重疊表讓 Hono 選用 TrieRouter，一次可能回傳多個匹配。Akashi 找到第一個就停止。分離表讓 Hono 選用 RegExpRouter，兩邊每次最多匹配一條規則。
-- HTTP 測試使用 [Go client](bench/load.go) 透過 loopback 發送 GET，每條連線同時只有一個未完成請求，先暖身 1 秒，再量 2 秒。逐筆核對狀態碼與 body。延遲從寫出請求量到讀完回應，包含 client 解析成本。這是封閉迴路量測。
-- 各跑五輪，交替兩邊的執行順序。每輪的兩個連線數共用同一次純匹配結果。輸出包含原始資料與各指標的中位數，p99 是五個單輪 p99 的中位數。
-- HTTP 比較包含 Node.js adapter、框架工作量、執行緒排程和不同的預設回應標頭。結果僅適用於這兩個小型 GET 範例。
+| 順序 | overlap（make run 預設） | disjoint | 回應 |
+|---|---|---|---|
+| 1 | `/` | `/` | Hello, Akashi! |
+| 2 | `/health` | `/health` | ok |
+| 3 | `/users/me` | `/me` | me |
+| 4 | `/users/:id` | `/users/:id` | 原始 id |
+| 5 | `/users/*` | `/files/*` | fallback |
+| 未命中 | 其他 | 其他 | 404 和 not found |
 
-[實測摘要](bench/RESULTS.md) · [原始數據](bench/results.json) · [測試流程](bench/run.py) · [Hono 程式](bench/hono.mjs)
+- [比較流程](bench/run.py) 每輪輪換執行順序。靜態命中、參數命中、多段萬用命中、404 各約四分之一。每條連線同時只有一個未完成請求，逐筆核對狀態碼和 body，延遲包含 client 讀取與解析。各組的 p99 為單輪 p99 的中位數。
+- [Hono](bench/hono.mjs) 使用 Node adapter 或 Bun.serve。純匹配比較預設的 `app.router.match` 與 Akashi 的 `search`，用第一個 handler ID 累加校驗。重疊表讓 Hono 選用 TrieRouter，需要收集多個匹配。分離表使用 RegExpRouter。Akashi 都只取第一個匹配項。
+- [Axum](bench/axum/src/main.rs) 使用單執行緒 Tokio。Axum 不允許參數與萬用規則共用同一層，重疊組改由 fallback_service 處理萬用路徑。兩組都為裸前綴及尾斜線補上明確路由。Axum 僅比較 HTTP。
+- 伺服器都使用相同請求及預期狀態碼和 body，支援的協定功能、回應標頭和執行環境不同。數字只代表本機短 GET 負載。純匹配重複使用少量短路徑，容易受快取和分支預測影響。
+- [規模測試](src/scale.rt) 只比較 Akashi 內部的兩種演算法。每個規模都先核對所有已註冊的固定路徑，再對 128 筆請求反覆測量，其中四分之一為未命中。這組結果不能外推到大量重疊或動態路由。
