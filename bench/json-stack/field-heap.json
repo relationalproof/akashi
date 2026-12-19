@@ -1,0 +1,90 @@
+{
+  "baseline": "91f21489aa54850ae662eb1569014d725a091b33",
+  "field": true,
+  "current": "91f21489aa54850ae662eb1569014d725a091b33",
+  "modified": false,
+  "results": {
+    "baseline": [
+      {
+        "body_bytes": 17,
+        "allocations": [
+          224,
+          18
+        ],
+        "resizes": [],
+        "requested_bytes": 242
+      },
+      {
+        "body_bytes": 460,
+        "allocations": [
+          448,
+          224,
+          397
+        ],
+        "resizes": [
+          794
+        ],
+        "requested_bytes": 1863
+      },
+      {
+        "body_bytes": 1036,
+        "allocations": [
+          224,
+          1037
+        ],
+        "resizes": [],
+        "requested_bytes": 1261
+      },
+      {
+        "body_bytes": 87,
+        "allocations": [
+          224,
+          224,
+          128,
+          224,
+          128,
+          18
+        ],
+        "resizes": [],
+        "requested_bytes": 946
+      }
+    ],
+    "current": [
+      {
+        "body_bytes": 17,
+        "allocations": [
+          18
+        ],
+        "resizes": [],
+        "requested_bytes": 18
+      },
+      {
+        "body_bytes": 460,
+        "allocations": [
+          448,
+          397
+        ],
+        "resizes": [
+          794
+        ],
+        "requested_bytes": 1639
+      },
+      {
+        "body_bytes": 1036,
+        "allocations": [
+          1037
+        ],
+        "resizes": [],
+        "requested_bytes": 1037
+      },
+      {
+        "body_bytes": 87,
+        "allocations": [
+          18
+        ],
+        "resizes": [],
+        "requested_bytes": 18
+      }
+    ]
+  }
+}
