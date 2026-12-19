@@ -1,0 +1,24 @@
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, drop, eqb, false, length, ltb, true, ℕ, ◌&&◌, ◌∷◌, ◌+◌,
+    not, take, leb, ◌||◌, ◌-◌, ◌*◌, ◌≡◌
+from native.List use get_or
+
+-- Number of bytes of CR LF CR LF matched after reading b.
+abbrev pub advance : ℕ → ℕ → ℕ
+advance s b = cond (eqb b 13) (cond (eqb s 2) 3 1)
+    (cond (eqb b 10) (cond (eqb s 1) 2 (cond (eqb s 3) 4 0)) 0)
+
+abbrev pub boundary : List ℕ → ℕ → ℕ → Option ℕ
+boundary [] _ _ = None
+boundary (b ∷ rest) s n = cond (eqb (advance s b) 4) (Some (n + 1))
+    (boundary rest (advance s b) (n + 1))
+
+abbrev pub span : List ℕ → ℕ → ℕ → ℕ
+span [] _ n = n
+span (b ∷ rest) sep n = cond (eqb b sep) n (span rest sep (n + 1))
+
+abbrev pub before : List ℕ → ℕ → List ℕ
+before bs sep = take (span bs sep 0) bs
+
+abbrev pub after : List ℕ → ℕ → List ℕ
+after bs sep = drop (span bs sep 0 + 1) bs

@@ -3,6 +3,7 @@
 mod app;
 mod json;
 mod http;
+mod parser;
 mod runtime;
 mod router;
 mod scale;
@@ -169,3 +170,12 @@ fn radix_preserves_short_fallbacks() {
 
 #[cfg(test)]
 mod radix_tests;
+
+#[test]
+fn header_boundary() {
+    for bytes in [&b""[..], b"\r\n\r", b"\n\n", b"x\r\n\ny"] {
+        assert_eq!(parser::boundary(bytes), None);
+    }
+    assert_eq!(parser::boundary(b"\r\r\n\r\n"), Some(5));
+    assert_eq!(parser::boundary(b"x\r\n\r\ny\r\n\r\n"), Some(5));
+}

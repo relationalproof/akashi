@@ -1,0 +1,55 @@
+#![dialect(Rattle)]
+
+ghost { use Rattle.akashi.specs.Http as http };
+#[total]
+fn advance(state: u8, byte: u8) -> u8
+    ensures { result ≡ http.advance state byte }
+{
+    if byte == 13 {
+        return if state == 2 { 3 } else { 1 };
+    }
+    if byte == 10 {
+        if state == 1 { return 2; }
+        if state == 3 { return 4; }
+    }
+    0
+}
+
+// The first complete head, including its final empty line.
+#[total]
+pub fn boundary(bytes: &[u8]) -> Option<usize>
+    ensures { result ≡ http.boundary bytes.now 0 0 }
+    ensures bound { (n : ℕ) → result ≡ Some n → (0 < n) × (n ≤ length bytes.now) }
+{
+    let mut state = 0;
+    let mut n = 0;
+    for &byte in bytes {
+        n += 1;
+        state = advance(state, byte);
+        if state == 4 { return Some(n); }
+    }
+    None
+}
+
+#[total]
+fn span(bytes: &[u8], sep: u8) -> usize
+    ensures { result ≡ http.span bytes.now sep 0 }
+    ensures bound { result ≤ length bytes.now }
+{
+    let mut n = 0;
+    for &byte in bytes {
+        if byte == sep { return n; }
+        n += 1;
+    }
+    n
+}
+
+#[total]
+fn cut(bytes: &[u8], sep: u8) -> (&[u8], &[u8])
+    ensures front { result.0.now ≡ http.before bytes.now sep }
+    ensures back { result.1.now ≡ http.after bytes.now sep }
+{
+    let n = span(bytes, sep);
+    let start = if n < bytes.len() { n + 1 } else { n };
+    (bytes.split_at(n).0, bytes.split_at(start).1)
+}

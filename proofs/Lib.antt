@@ -1,6 +1,7 @@
 from RattleGenerated.Prelude use ThisTarget
 mod proofs ⦃this_target : ThisTarget⦄ where
 
+from native.List use drop_of_length-le
 from Rattle.akashi.crate.needs use router-build-returns-in-Some-goal
 from Rattle.core.specs.Lemmas.Auto use auto, with_elements
 from Rattle.core.specs.Lemmas.Traits.CmpLists use same_if_list_eq
@@ -29,7 +30,7 @@ pub selection : (rs : List Route) (p : List ℕ) (i m : ℕ)
 selection [] _ _ _ = refl
 selection (r ∷ rs) p i m = grind (selection rs p i m, retains p r.0.now i m)
 
-pub ruleset default_tactic = (auto, with_elements, append-nil, append_assoc)
+pub ruleset default_tactic = (auto, with_elements, drop_of_length-le, append-nil, append_assoc)
 
 pub router-build-returns-in-Some {𝓁} : router-build-returns-in-Some-goal {𝓁}
 router-build-returns-in-Some known p =

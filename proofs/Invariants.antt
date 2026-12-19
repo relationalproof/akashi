@@ -1,6 +1,9 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
+from Rattle.akashi.crate.given use parser-boundary-given, parser-span-given
+from Rattle.akashi.specs.Http use boundary, span
+from RattleGenerated.Prelude use length
 from RattleGenerated.Prelude use List, ℕ, ◌+◌
 from RattleOwnership.References use RefValue
 from Rattle.akashi.specs use Index, leaf, fork, Route
@@ -37,3 +40,15 @@ router-build-size _ depth = depth
 
 abbrev pub router-search-size : RefValue Index → RefValue (List ℕ) → ℕ
 router-search-size tree _ = size tree.now
+
+abbrev pub parser-boundary {𝓁} : parser-boundary-given {𝓁, _}
+parser-boundary = record {
+    loop-byte = λ now. (now.n + length now.byte-iterator ≡ length now.bytes.now)
+        × (boundary now.byte-iterator now.state now.n ≡ boundary now.bytes.now 0 0);
+}
+
+abbrev pub parser-span {𝓁} : parser-span-given {𝓁, _}
+parser-span = record {
+    loop-byte = λ now. (now.n + length now.byte-iterator ≡ length now.bytes.now)
+        × (span now.byte-iterator now.sep now.n ≡ span now.bytes.now now.sep 0);
+}

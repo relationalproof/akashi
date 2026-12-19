@@ -48,15 +48,15 @@ pub fn consume(service: &crate::app::Service, bytes: &[u8], out: &mut Vec<u8>) -
     let mut used = 0;
     while used < bytes.len() {
         let rest = &bytes[used..];
-        let Some(at) = rest.windows(4).position(|w| w == b"\r\n\r\n") else {
+        let Some(end) = crate::parser::boundary(rest) else {
             if rest.len() == LIMIT {
                 out.extend_from_slice(b"HTTP/1.1 431 Request Header Fields Too Large\r\nConnection: close\r\nContent-Length: 0\r\n\r\n");
                 return Ok((bytes.len(), true));
             }
             break;
         };
-        used += at + 4;
-        let Some((path, close)) = request(&rest[..at + 4]) else {
+        used += end;
+        let Some((path, close)) = request(&rest[..end]) else {
             out.extend_from_slice(b"HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length: 0\r\n\r\n");
             return Ok((bytes.len(), true));
         };
