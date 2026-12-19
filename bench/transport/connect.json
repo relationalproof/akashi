@@ -1,0 +1,225 @@
+{
+  "revision": "36931b7a789356f84487af51eb58891a0e778448",
+  "node": "v26.13.1",
+  "bun": "1.5.0",
+  "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+  "go": "go version go1.27.3 linux/amd64",
+  "versions": {
+    "@hono/node-server": "2.1.13",
+    "hono": "5.0.3",
+    "actix-web": "4.24.2",
+    "axum": "0.8.9",
+    "ohkami": "0.24.10",
+    "serde": "1.0.230",
+    "serde_json": "1.0.157",
+    "tokio": "1.54.1"
+  },
+  "kernel": "7.2.15-1-omarchy",
+  "options": {
+    "base": "/tmp/ak24/base/rason_server",
+    "accept": "bazel-bin/examples/rason/rason_server",
+    "cpu": "14",
+    "client_cpu": "9",
+    "rounds": 12,
+    "count": 2048,
+    "out": "bench/transport/connect.json"
+  },
+  "sha256": {
+    "base": "300f7164bd658a696cb037e4eca8a0019e6edd0e8386e340616ab31e135a00b5",
+    "accept": "7027eaaf87450584f17b01ad0bd5cb4b4f963b6944e63a311a6d2fb9729b991c"
+  },
+  "trials": [
+    {
+      "round": 1,
+      "app": "base",
+      "cpu_ns": 22090924,
+      "load1": 55.15869140625,
+      "instructions": 27477087,
+      "cycles": 14698792
+    },
+    {
+      "round": 1,
+      "app": "accept",
+      "cpu_ns": 23475355,
+      "load1": 55.15869140625,
+      "instructions": 27130321,
+      "cycles": 15537035
+    },
+    {
+      "round": 2,
+      "app": "accept",
+      "cpu_ns": 23255426,
+      "load1": 55.15869140625,
+      "instructions": 27109176,
+      "cycles": 14783519
+    },
+    {
+      "round": 2,
+      "app": "base",
+      "cpu_ns": 23860942,
+      "load1": 55.15869140625,
+      "instructions": 27394811,
+      "cycles": 15737672
+    },
+    {
+      "round": 3,
+      "app": "base",
+      "cpu_ns": 22824919,
+      "load1": 52.8232421875,
+      "instructions": 27377410,
+      "cycles": 14973746
+    },
+    {
+      "round": 3,
+      "app": "accept",
+      "cpu_ns": 24335042,
+      "load1": 52.8232421875,
+      "instructions": 27061498,
+      "cycles": 16638070
+    },
+    {
+      "round": 4,
+      "app": "accept",
+      "cpu_ns": 20773741,
+      "load1": 52.8232421875,
+      "instructions": 27181493,
+      "cycles": 13284010
+    },
+    {
+      "round": 4,
+      "app": "base",
+      "cpu_ns": 21085253,
+      "load1": 52.8232421875,
+      "instructions": 27484810,
+      "cycles": 13611257
+    },
+    {
+      "round": 5,
+      "app": "base",
+      "cpu_ns": 23499444,
+      "load1": 52.8232421875,
+      "instructions": 27391157,
+      "cycles": 15351845
+    },
+    {
+      "round": 5,
+      "app": "accept",
+      "cpu_ns": 22847586,
+      "load1": 52.8232421875,
+      "instructions": 27121965,
+      "cycles": 14912461
+    },
+    {
+      "round": 6,
+      "app": "accept",
+      "cpu_ns": 28279237,
+      "load1": 52.8232421875,
+      "instructions": 26962952,
+      "cycles": 19731769
+    },
+    {
+      "round": 6,
+      "app": "base",
+      "cpu_ns": 25665177,
+      "load1": 52.8232421875,
+      "instructions": 27377082,
+      "cycles": 17890760
+    },
+    {
+      "round": 7,
+      "app": "base",
+      "cpu_ns": 39155353,
+      "load1": 52.8232421875,
+      "instructions": 27136184,
+      "cycles": 32302927
+    },
+    {
+      "round": 7,
+      "app": "accept",
+      "cpu_ns": 26800835,
+      "load1": 52.2763671875,
+      "instructions": 26996737,
+      "cycles": 19167072
+    },
+    {
+      "round": 8,
+      "app": "accept",
+      "cpu_ns": 33288303,
+      "load1": 52.2763671875,
+      "instructions": 26966924,
+      "cycles": 24954911
+    },
+    {
+      "round": 8,
+      "app": "base",
+      "cpu_ns": 37511625,
+      "load1": 52.2763671875,
+      "instructions": 27360129,
+      "cycles": 25714891
+    },
+    {
+      "round": 9,
+      "app": "base",
+      "cpu_ns": 32888724,
+      "load1": 52.2763671875,
+      "instructions": 27187729,
+      "cycles": 25335857
+    },
+    {
+      "round": 9,
+      "app": "accept",
+      "cpu_ns": 25395023,
+      "load1": 52.2763671875,
+      "instructions": 26985994,
+      "cycles": 17573022
+    },
+    {
+      "round": 10,
+      "app": "accept",
+      "cpu_ns": 25698155,
+      "load1": 52.2763671875,
+      "instructions": 26995505,
+      "cycles": 17053410
+    },
+    {
+      "round": 10,
+      "app": "base",
+      "cpu_ns": 26604032,
+      "load1": 52.2763671875,
+      "instructions": 27229008,
+      "cycles": 19986250
+    },
+    {
+      "round": 11,
+      "app": "base",
+      "cpu_ns": 27533418,
+      "load1": 50.01171875,
+      "instructions": 27423885,
+      "cycles": 19330075
+    },
+    {
+      "round": 11,
+      "app": "accept",
+      "cpu_ns": 24370116,
+      "load1": 50.01171875,
+      "instructions": 27060456,
+      "cycles": 16644655
+    },
+    {
+      "round": 12,
+      "app": "accept",
+      "cpu_ns": 24676322,
+      "load1": 50.01171875,
+      "instructions": 26989744,
+      "cycles": 16354845
+    },
+    {
+      "round": 12,
+      "app": "base",
+      "cpu_ns": 26479713,
+      "load1": 50.01171875,
+      "instructions": 27257893,
+      "cycles": 18835085
+    }
+  ]
+}

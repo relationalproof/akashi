@@ -5,11 +5,32 @@ from pathlib import Path
 from statistics import median
 
 from cost_report import check_hashes
+from connect import schedule as connections
+from paired import compare
 from posts import workload
 from transport import BUILDS, schedule
 
 
+def render_connections(data):
+    opts, rows = data["options"], data["trials"]
+    check_hashes(data, ("base", "accept"))
+    n = opts["count"]
+    if [(r["round"], r["app"]) for r in rows] != list(connections(opts["rounds"], n)):
+        raise ValueError("invalid connection schedule")
+    loads = [r["load1"] for r in rows]
+    lines = [f"{len(rows)*n:,} connections in {len(rows)} trials. Host load ranged from "
+             f"{min(loads):.1f} to {max(loads):.1f}.", "",
+             "| Per connection | Original | accept4 | Median paired change | Lower pairs |",
+             "|---|---:|---:|---:|"]
+    for key, title in [("instructions", "User instructions"), ("cycles", "User cycles"), ("cpu_ns", "CPU ns")]:
+        values = [[r[key]/n for r in rows if r["app"] == app] for app in ("base", "accept")]
+        lines.append(compare(title, *values, opts["rounds"]))
+    return "\n".join(lines)
+
+
 def render(data):
+    if "bursts" not in data:
+        return render_connections(data)
     opts = data["options"]
     rows = data["trials"]
     check_hashes(data, BUILDS)
