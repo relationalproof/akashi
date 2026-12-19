@@ -457,6 +457,26 @@ class Runtime(unittest.TestCase):
             sock.sendall(request)
             self.assertEqual(source.read(len(expected)), expected)
 
+    def test_interleaved_pipeline_suffixes(self):
+        # Completing one request also leaves a new partial request. Read its
+        # predecessor's response before advancing either connection again.
+        def advance(sock, source, prefix, token, suffix):
+            sock.sendall(prefix + b" HTTP/1.1\r\nHost: x\r\n\r\n" + suffix)
+            self.assertEqual(source.readline(), b"HTTP/1.1 200 OK\r\n")
+            headers = http.client.parse_headers(source)
+            self.assertEqual(int(headers["Content-Length"]), len(token))
+            self.assertEqual(source.read(len(token)), token)
+
+        start = b"GET /users/"
+        with self.connect() as a, self.connect() as b, a.makefile("rb") as left, b.makefile("rb") as right:
+            advance(a, left, start + b"one", b"one", start + b"alpha")
+            advance(b, right, start + b"two", b"two", start + b"b")
+            advance(a, left, b"-1", b"alpha-1", start + b"c")
+            advance(b, right, b"-2", b"b-2", start + b"delta")
+            self.health()
+            advance(b, right, b"-3", b"delta-3", b"")
+            advance(a, left, b"-4", b"c-4", b"")
+
     def test_more_ready_peers_than_batch_slots(self):
         # More than two full epoll batches. Establish every connection first
         # so all sockets are already watched when their requests arrive.
