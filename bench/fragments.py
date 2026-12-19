@@ -32,7 +32,7 @@ def git(*args):
 
 
 def build(folder, baseline, driver, *, meter=Path("bench/measure.rt"), field=False,
-          codegen="o3"):
+          codegen="o3", extra_dep=None):
     # Keep the decoder private by compiling the driver in a disposable crate.
     folder.mkdir()
     trees = ["src", "specs", "proofs"]
@@ -45,9 +45,12 @@ def build(folder, baseline, driver, *, meter=Path("bench/measure.rt"), field=Fal
         dest.parent.mkdir(parents=True, exist_ok=True)
         content = subprocess.check_output(["git", "show", f"{baseline}:{path}"]) if baseline else Path(path).read_bytes()
         dest.write_bytes(content)
+    deps = ["@rattle//library/std"]
+    if extra_dep:
+        deps.append(extra_dep)
     (folder / "BUILD.bazel").write_text(
         'load("@rattle//bazel:rules.bzl", "rattle_binary")\n'
-        f'rattle_binary(name = "akashi", const_eval = True, {codegen} = True, deps = ["@rattle//library/std"])\n'
+        f'rattle_binary(name = "akashi", const_eval = True, {codegen} = True, deps = {json.dumps(deps)})\n'
     )
     main = folder / "src/main.rt"
     (folder / "src/lib.rt").rename(main)

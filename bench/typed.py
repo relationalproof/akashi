@@ -8,7 +8,7 @@ def sizes():
     return [len(case["JSON"].encode()) for case in workload()]
 
 
-def driver():
+def driver(cases=None):
     # Use the same handler source for both library revisions. Keep the
     # expected wire bytes independent of the server's response encoder.
     cli = Path("cli/src/main.rt").read_text()
@@ -17,7 +17,7 @@ def driver():
     route = next(line for line in cli.splitlines() if "api.group(" in line and "post_json::<CreatePost>" in line)
     lines = [handler, "fn main() {", "    let mut api = App::new();", route,
              "    let service = api.compile();"]
-    for case in workload():
+    for case in workload() if cases is None else cases:
         body = case["JSON"].encode()
         head = (f'POST {case["Path"]} HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\n'
                 f'Content-Length: {len(body)}\r\n\r\n').encode()
