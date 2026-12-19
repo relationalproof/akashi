@@ -1,0 +1,126 @@
+{
+  "strace": "strace -- version 7.3",
+  "sha256": {
+    "Axum-Off": "d95a632e357a88da61273a1a0f60d37282b3a4727d9455eec1223e3608cda4a1",
+    "Axum-On": "d95a632e357a88da61273a1a0f60d37282b3a4727d9455eec1223e3608cda4a1",
+    "Akashi": "7027eaaf87450584f17b01ad0bd5cb4b4f963b6944e63a311a6d2fb9729b991c",
+    "Rust": "aa5823034564db2c9a95bcf1f91a50954340fd948f9c499383e403b137e0d7ad"
+  },
+  "requests": 128,
+  "servers": {
+    "Axum-Off": {
+      "1": {
+        "calls": {
+          "recvfrom": 128,
+          "writev": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 55168
+      },
+      "4": {
+        "calls": {
+          "recvfrom": 32,
+          "writev": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 55168
+      },
+      "16": {
+        "calls": {
+          "recvfrom": 8,
+          "writev": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 55168
+      },
+      "32": {
+        "calls": {
+          "recvfrom": 5,
+          "writev": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 55168
+      }
+    },
+    "Axum-On": {
+      "1": {
+        "calls": {
+          "recvfrom": 128,
+          "sendto": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 55168
+      },
+      "4": {
+        "calls": {
+          "recvfrom": 32,
+          "sendto": 32
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 55168
+      },
+      "16": {
+        "calls": {
+          "recvfrom": 8,
+          "sendto": 8
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 55168
+      },
+      "32": {
+        "calls": {
+          "recvfrom": 5,
+          "sendto": 4
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 55168
+      }
+    },
+    "Akashi": {
+      "1": {
+        "calls": {
+          "read": 128,
+          "sendto": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "4": {
+        "calls": {
+          "read": 32,
+          "sendto": 32
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "16": {
+        "calls": {
+          "read": 8,
+          "sendto": 8
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "32": {
+        "calls": {
+          "read": 8,
+          "sendto": 8
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      }
+    }
+  }
+}

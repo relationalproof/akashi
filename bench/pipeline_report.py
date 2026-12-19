@@ -7,18 +7,21 @@ from pathlib import Path
 from statistics import median
 
 from cost_report import check_hashes
-from pipeline import DEPTHS, PROBES, SERVERS, eligible, schedule
+from pipeline import DEPTHS, FLUSH, PROBES, SERVERS, eligible, schedule
 from pipeline_io import READ, WRITE
 from placement import cpu_list
 
 
 def validate(data, trace):
     opts, probes, rows = data["options"], data["probes"], data["trials"]
+    flush = opts.get("flush", False)
+    servers = FLUSH if flush else SERVERS
+    alias, reference = ("Axum-On", "Axum-Off") if flush else ("Axum-ND", "Axum")
     ids = data["sha256"].copy()
-    if trace["sha256"] != ids or ids.pop("Axum-ND") != ids["Axum"]:
+    if trace["sha256"] != ids or ids.pop(alias) != ids[reference]:
         raise ValueError("mismatched executables")
-    check_hashes({"sha256": ids}, (set(SERVERS)-{"Axum-ND"}) | {"script", "Rust"})
-    if set(probes) != set(SERVERS) or set(trace["servers"]) != set(SERVERS):
+    check_hashes({"sha256": ids}, (set(servers)-{alias}) | ({"Rust"} if flush else {"script", "Rust"}))
+    if list(probes) != list(servers) or set(trace["servers"]) != set(servers):
         raise ValueError("missing server")
     for app, results in probes.items():
         if set(results) != set(map(str, PROBES)):
@@ -38,7 +41,7 @@ def validate(data, trace):
                 raise ValueError("invalid socket calls")
     if trace["requests"] <= 0 or any(trace["requests"] % d for d in DEPTHS):
         raise ValueError("incomplete socket batch")
-    if [(r["round"], r["depth"], r["app"]) for r in rows] != list(schedule(probes)):
+    if [(r["round"], r["depth"], r["app"]) for r in rows] != list(schedule(probes, flush)):
         raise ValueError("invalid pipeline rotation")
     clients = opts["clients"]
     siblings = cpu_list(data["cores"][opts["cpu"]]["siblings"])
@@ -64,7 +67,7 @@ def render(data, trace):
              f'Host load ranged from {min(loads):.1f} to {max(loads):.1f}.', "",
              "| Server | " + " | ".join(f"Depth {d}" for d in PROBES) + " |",
              "|---|" + "---:|"*len(PROBES)]
-    for name in sorted(SERVERS):
+    for name in sorted(probes):
         completions = []
         for d in PROBES:
             attempts = probes[name][str(d)]
@@ -93,7 +96,7 @@ def render(data, trace):
                   'Each cell shows reads / writes.', "",
                   "| Server | " + " | ".join(f"Depth {d}" for d in DEPTHS) + " |",
                   "|---|" + "---:|"*len(DEPTHS)])
-    for app in sorted(SERVERS):
+    for app in sorted(probes):
         values = []
         for depth in DEPTHS:
             entry = trace["servers"][app].get(str(depth))

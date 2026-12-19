@@ -1,0 +1,1293 @@
+{
+  "revision": "96dea4864da59ae757e7ca3dee9d0ca5d79403be",
+  "node": "v26.13.1",
+  "bun": "1.5.0",
+  "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+  "go": "go version go1.27.3 linux/amd64",
+  "versions": {
+    "@hono/node-server": "2.1.13",
+    "hono": "5.0.3",
+    "actix-web": "4.24.2",
+    "axum": "0.8.9",
+    "hyper": "1.12.0",
+    "hyper-util": "0.1.21",
+    "ohkami": "0.24.10",
+    "serde": "1.0.230",
+    "serde_json": "1.0.157",
+    "tokio": "1.54.1"
+  },
+  "kernel": "7.2.15-1-omarchy",
+  "sha256": {
+    "Axum-Off": "d95a632e357a88da61273a1a0f60d37282b3a4727d9455eec1223e3608cda4a1",
+    "Axum-On": "d95a632e357a88da61273a1a0f60d37282b3a4727d9455eec1223e3608cda4a1",
+    "Akashi": "7027eaaf87450584f17b01ad0bd5cb4b4f963b6944e63a311a6d2fb9729b991c",
+    "Rust": "aa5823034564db2c9a95bcf1f91a50954340fd948f9c499383e403b137e0d7ad"
+  },
+  "cores": {
+    "14": {
+      "l3": "8-15,24-31",
+      "siblings": "14,30"
+    },
+    "8": {
+      "l3": "8-15,24-31",
+      "siblings": "8,24"
+    },
+    "9": {
+      "l3": "8-15,24-31",
+      "siblings": "9,25"
+    },
+    "10": {
+      "l3": "8-15,24-31",
+      "siblings": "10,26"
+    },
+    "11": {
+      "l3": "8-15,24-31",
+      "siblings": "11,27"
+    },
+    "12": {
+      "l3": "8-15,24-31",
+      "siblings": "12,28"
+    },
+    "13": {
+      "l3": "8-15,24-31",
+      "siblings": "13,29"
+    }
+  },
+  "options": {
+    "clients": 32,
+    "cpu": "14",
+    "clients_cpu": "8-13",
+    "warm_ms": 400,
+    "measure_ms": 1000,
+    "out": "bench/pipeline/flush.json",
+    "flush": true
+  },
+  "probes": {
+    "Axum-Off": {
+      "1": [
+        {
+          "completed": 1,
+          "error": null
+        },
+        {
+          "completed": 1,
+          "error": null
+        },
+        {
+          "completed": 1,
+          "error": null
+        }
+      ],
+      "2": [
+        {
+          "completed": 2,
+          "error": null
+        },
+        {
+          "completed": 2,
+          "error": null
+        },
+        {
+          "completed": 2,
+          "error": null
+        }
+      ],
+      "4": [
+        {
+          "completed": 4,
+          "error": null
+        },
+        {
+          "completed": 4,
+          "error": null
+        },
+        {
+          "completed": 4,
+          "error": null
+        }
+      ],
+      "16": [
+        {
+          "completed": 16,
+          "error": null
+        },
+        {
+          "completed": 16,
+          "error": null
+        },
+        {
+          "completed": 16,
+          "error": null
+        }
+      ],
+      "32": [
+        {
+          "completed": 32,
+          "error": null
+        },
+        {
+          "completed": 32,
+          "error": null
+        },
+        {
+          "completed": 32,
+          "error": null
+        }
+      ]
+    },
+    "Axum-On": {
+      "1": [
+        {
+          "completed": 1,
+          "error": null
+        },
+        {
+          "completed": 1,
+          "error": null
+        },
+        {
+          "completed": 1,
+          "error": null
+        }
+      ],
+      "2": [
+        {
+          "completed": 2,
+          "error": null
+        },
+        {
+          "completed": 2,
+          "error": null
+        },
+        {
+          "completed": 2,
+          "error": null
+        }
+      ],
+      "4": [
+        {
+          "completed": 4,
+          "error": null
+        },
+        {
+          "completed": 4,
+          "error": null
+        },
+        {
+          "completed": 4,
+          "error": null
+        }
+      ],
+      "16": [
+        {
+          "completed": 16,
+          "error": null
+        },
+        {
+          "completed": 16,
+          "error": null
+        },
+        {
+          "completed": 16,
+          "error": null
+        }
+      ],
+      "32": [
+        {
+          "completed": 32,
+          "error": null
+        },
+        {
+          "completed": 32,
+          "error": null
+        },
+        {
+          "completed": 32,
+          "error": null
+        }
+      ]
+    },
+    "Akashi": {
+      "1": [
+        {
+          "completed": 1,
+          "error": null
+        },
+        {
+          "completed": 1,
+          "error": null
+        },
+        {
+          "completed": 1,
+          "error": null
+        }
+      ],
+      "2": [
+        {
+          "completed": 2,
+          "error": null
+        },
+        {
+          "completed": 2,
+          "error": null
+        },
+        {
+          "completed": 2,
+          "error": null
+        }
+      ],
+      "4": [
+        {
+          "completed": 4,
+          "error": null
+        },
+        {
+          "completed": 4,
+          "error": null
+        },
+        {
+          "completed": 4,
+          "error": null
+        }
+      ],
+      "16": [
+        {
+          "completed": 16,
+          "error": null
+        },
+        {
+          "completed": 16,
+          "error": null
+        },
+        {
+          "completed": 16,
+          "error": null
+        }
+      ],
+      "32": [
+        {
+          "completed": 32,
+          "error": null
+        },
+        {
+          "completed": 32,
+          "error": null
+        },
+        {
+          "completed": 32,
+          "error": null
+        }
+      ]
+    }
+  },
+  "trials": [
+    {
+      "round": 1,
+      "depth": 1,
+      "app": "Axum-Off",
+      "load1": 60.486328125,
+      "batch_p50_ns": 208342,
+      "batch_p99_ns": 1785079,
+      "batches": 118964,
+      "count": 118964,
+      "elapsed_ns": 1000848898,
+      "max_batches": 3740,
+      "min_batches": 3696,
+      "cpu_ns": 546732319
+    },
+    {
+      "round": 1,
+      "depth": 1,
+      "app": "Axum-On",
+      "load1": 60.486328125,
+      "batch_p50_ns": 207971,
+      "batch_p99_ns": 1701301,
+      "batches": 128836,
+      "count": 128836,
+      "elapsed_ns": 1005813527,
+      "max_batches": 4056,
+      "min_batches": 3996,
+      "cpu_ns": 575865911
+    },
+    {
+      "round": 1,
+      "depth": 1,
+      "app": "Akashi",
+      "load1": 60.486328125,
+      "batch_p50_ns": 99628,
+      "batch_p99_ns": 1113605,
+      "batches": 232176,
+      "count": 232176,
+      "elapsed_ns": 1000937391,
+      "max_batches": 7368,
+      "min_batches": 7092,
+      "cpu_ns": 554758456
+    },
+    {
+      "round": 1,
+      "depth": 4,
+      "app": "Axum-Off",
+      "load1": 61.16845703125,
+      "batch_p50_ns": 825694,
+      "batch_p99_ns": 2731359,
+      "batches": 35897,
+      "count": 143588,
+      "elapsed_ns": 1000759445,
+      "max_batches": 1146,
+      "min_batches": 1099,
+      "cpu_ns": 618079532
+    },
+    {
+      "round": 1,
+      "depth": 4,
+      "app": "Axum-On",
+      "load1": 61.16845703125,
+      "batch_p50_ns": 454876,
+      "batch_p99_ns": 2642362,
+      "batches": 55845,
+      "count": 223380,
+      "elapsed_ns": 1000533919,
+      "max_batches": 1754,
+      "min_batches": 1726,
+      "cpu_ns": 657654953
+    },
+    {
+      "round": 1,
+      "depth": 4,
+      "app": "Akashi",
+      "load1": 61.16845703125,
+      "batch_p50_ns": 193203,
+      "batch_p99_ns": 1730806,
+      "batches": 125776,
+      "count": 503104,
+      "elapsed_ns": 1000406928,
+      "max_batches": 3999,
+      "min_batches": 3831,
+      "cpu_ns": 576925597
+    },
+    {
+      "round": 1,
+      "depth": 32,
+      "app": "Axum-Off",
+      "load1": 63.5576171875,
+      "batch_p50_ns": 4065008,
+      "batch_p99_ns": 9944951,
+      "batches": 7000,
+      "count": 224000,
+      "elapsed_ns": 1003240088,
+      "max_batches": 241,
+      "min_batches": 125,
+      "cpu_ns": 741107794
+    },
+    {
+      "round": 1,
+      "depth": 32,
+      "app": "Axum-On",
+      "load1": 63.5576171875,
+      "batch_p50_ns": 1968855,
+      "batch_p99_ns": 4896152,
+      "batches": 14283,
+      "count": 457056,
+      "elapsed_ns": 1002217443,
+      "max_batches": 492,
+      "min_batches": 332,
+      "cpu_ns": 966569782
+    },
+    {
+      "round": 1,
+      "depth": 32,
+      "app": "Akashi",
+      "load1": 63.5576171875,
+      "batch_p50_ns": 955949,
+      "batch_p99_ns": 1807802,
+      "batches": 35388,
+      "count": 1132416,
+      "elapsed_ns": 1000869735,
+      "max_batches": 1124,
+      "min_batches": 1047,
+      "cpu_ns": 852926721
+    },
+    {
+      "round": 1,
+      "depth": 16,
+      "app": "Axum-Off",
+      "load1": 63.5576171875,
+      "batch_p50_ns": 3007779,
+      "batch_p99_ns": 3490497,
+      "batches": 12058,
+      "count": 192928,
+      "elapsed_ns": 1001978590,
+      "max_batches": 381,
+      "min_batches": 372,
+      "cpu_ns": 738322660
+    },
+    {
+      "round": 1,
+      "depth": 16,
+      "app": "Axum-On",
+      "load1": 60.6298828125,
+      "batch_p50_ns": 1026502,
+      "batch_p99_ns": 1468222,
+      "batches": 30638,
+      "count": 490208,
+      "elapsed_ns": 1001080840,
+      "max_batches": 961,
+      "min_batches": 951,
+      "cpu_ns": 956938374
+    },
+    {
+      "round": 1,
+      "depth": 16,
+      "app": "Akashi",
+      "load1": 60.6298828125,
+      "batch_p50_ns": 320132,
+      "batch_p99_ns": 1063331,
+      "batches": 81460,
+      "count": 1303360,
+      "elapsed_ns": 1001762121,
+      "max_batches": 2633,
+      "min_batches": 2333,
+      "cpu_ns": 862004659
+    },
+    {
+      "round": 2,
+      "depth": 4,
+      "app": "Axum-On",
+      "load1": 60.6298828125,
+      "batch_p50_ns": 448774,
+      "batch_p99_ns": 1830052,
+      "batches": 67446,
+      "count": 269784,
+      "elapsed_ns": 1001124751,
+      "max_batches": 2119,
+      "min_batches": 2094,
+      "cpu_ns": 784908569
+    },
+    {
+      "round": 2,
+      "depth": 4,
+      "app": "Akashi",
+      "load1": 59.1376953125,
+      "batch_p50_ns": 193073,
+      "batch_p99_ns": 1348937,
+      "batches": 140620,
+      "count": 562480,
+      "elapsed_ns": 1000361504,
+      "max_batches": 4510,
+      "min_batches": 4293,
+      "cpu_ns": 647362020
+    },
+    {
+      "round": 2,
+      "depth": 4,
+      "app": "Axum-Off",
+      "load1": 59.1376953125,
+      "batch_p50_ns": 761092,
+      "batch_p99_ns": 2100332,
+      "batches": 41766,
+      "count": 167064,
+      "elapsed_ns": 1000738001,
+      "max_batches": 1326,
+      "min_batches": 1285,
+      "cpu_ns": 680504583
+    },
+    {
+      "round": 2,
+      "depth": 16,
+      "app": "Axum-On",
+      "load1": 59.1376953125,
+      "batch_p50_ns": 1486116,
+      "batch_p99_ns": 4259504,
+      "batches": 20635,
+      "count": 330160,
+      "elapsed_ns": 1003193569,
+      "max_batches": 654,
+      "min_batches": 635,
+      "cpu_ns": 857922336
+    },
+    {
+      "round": 2,
+      "depth": 16,
+      "app": "Akashi",
+      "load1": 59.1376953125,
+      "batch_p50_ns": 515840,
+      "batch_p99_ns": 2887562,
+      "batches": 50922,
+      "count": 814752,
+      "elapsed_ns": 1000709274,
+      "max_batches": 1624,
+      "min_batches": 1527,
+      "cpu_ns": 727252339
+    },
+    {
+      "round": 2,
+      "depth": 16,
+      "app": "Axum-Off",
+      "load1": 58.56591796875,
+      "batch_p50_ns": 3210259,
+      "batch_p99_ns": 5805783,
+      "batches": 10778,
+      "count": 172448,
+      "elapsed_ns": 1002828711,
+      "max_batches": 343,
+      "min_batches": 331,
+      "cpu_ns": 723203882
+    },
+    {
+      "round": 2,
+      "depth": 1,
+      "app": "Axum-On",
+      "load1": 58.56591796875,
+      "batch_p50_ns": 189677,
+      "batch_p99_ns": 667355,
+      "batches": 173008,
+      "count": 173008,
+      "elapsed_ns": 1000856720,
+      "max_batches": 5432,
+      "min_batches": 5388,
+      "cpu_ns": 714855987
+    },
+    {
+      "round": 2,
+      "depth": 1,
+      "app": "Akashi",
+      "load1": 58.56591796875,
+      "batch_p50_ns": 102433,
+      "batch_p99_ns": 1127612,
+      "batches": 226120,
+      "count": 226120,
+      "elapsed_ns": 1002497195,
+      "max_batches": 7208,
+      "min_batches": 6904,
+      "cpu_ns": 559961293
+    },
+    {
+      "round": 2,
+      "depth": 1,
+      "app": "Axum-Off",
+      "load1": 57.0791015625,
+      "batch_p50_ns": 198433,
+      "batch_p99_ns": 1579040,
+      "batches": 135768,
+      "count": 135768,
+      "elapsed_ns": 1002060633,
+      "max_batches": 4276,
+      "min_batches": 4200,
+      "cpu_ns": 609005159
+    },
+    {
+      "round": 2,
+      "depth": 32,
+      "app": "Axum-On",
+      "load1": 57.0791015625,
+      "batch_p50_ns": 2750534,
+      "batch_p99_ns": 7350018,
+      "batches": 10357,
+      "count": 331424,
+      "elapsed_ns": 1001817885,
+      "max_batches": 341,
+      "min_batches": 296,
+      "cpu_ns": 876377264
+    },
+    {
+      "round": 2,
+      "depth": 32,
+      "app": "Akashi",
+      "load1": 57.0791015625,
+      "batch_p50_ns": 1070313,
+      "batch_p99_ns": 2989353,
+      "batches": 27498,
+      "count": 879936,
+      "elapsed_ns": 1002287738,
+      "max_batches": 881,
+      "min_batches": 831,
+      "cpu_ns": 745465220
+    },
+    {
+      "round": 2,
+      "depth": 32,
+      "app": "Axum-Off",
+      "load1": 57.0791015625,
+      "batch_p50_ns": 5812945,
+      "batch_p99_ns": 14019554,
+      "batches": 4905,
+      "count": 156960,
+      "elapsed_ns": 1005524706,
+      "max_batches": 165,
+      "min_batches": 140,
+      "cpu_ns": 684610826
+    },
+    {
+      "round": 3,
+      "depth": 16,
+      "app": "Akashi",
+      "load1": 57.3134765625,
+      "batch_p50_ns": 501653,
+      "batch_p99_ns": 2986388,
+      "batches": 48813,
+      "count": 781008,
+      "elapsed_ns": 1001235536,
+      "max_batches": 1572,
+      "min_batches": 1487,
+      "cpu_ns": 680870974
+    },
+    {
+      "round": 3,
+      "depth": 16,
+      "app": "Axum-Off",
+      "load1": 57.3134765625,
+      "batch_p50_ns": 2993211,
+      "batch_p99_ns": 8873763,
+      "batches": 10476,
+      "count": 167616,
+      "elapsed_ns": 1003029851,
+      "max_batches": 333,
+      "min_batches": 322,
+      "cpu_ns": 692140724
+    },
+    {
+      "round": 3,
+      "depth": 16,
+      "app": "Axum-On",
+      "load1": 57.3134765625,
+      "batch_p50_ns": 1391217,
+      "batch_p99_ns": 3149464,
+      "batches": 22258,
+      "count": 356128,
+      "elapsed_ns": 1001392541,
+      "max_batches": 704,
+      "min_batches": 688,
+      "cpu_ns": 897215206
+    },
+    {
+      "round": 3,
+      "depth": 32,
+      "app": "Akashi",
+      "load1": 57.84912109375,
+      "batch_p50_ns": 1007004,
+      "batch_p99_ns": 3328722,
+      "batches": 27364,
+      "count": 875648,
+      "elapsed_ns": 1001552170,
+      "max_batches": 872,
+      "min_batches": 831,
+      "cpu_ns": 716435697
+    },
+    {
+      "round": 3,
+      "depth": 32,
+      "app": "Axum-Off",
+      "load1": 57.84912109375,
+      "batch_p50_ns": 5334335,
+      "batch_p99_ns": 17466418,
+      "batches": 5320,
+      "count": 170240,
+      "elapsed_ns": 1004313043,
+      "max_batches": 177,
+      "min_batches": 150,
+      "cpu_ns": 670624075
+    },
+    {
+      "round": 3,
+      "depth": 32,
+      "app": "Axum-On",
+      "load1": 57.84912109375,
+      "batch_p50_ns": 2584793,
+      "batch_p99_ns": 6368350,
+      "batches": 10971,
+      "count": 351072,
+      "elapsed_ns": 1002165312,
+      "max_batches": 356,
+      "min_batches": 315,
+      "cpu_ns": 919596730
+    },
+    {
+      "round": 3,
+      "depth": 4,
+      "app": "Akashi",
+      "load1": 57.84912109375,
+      "batch_p50_ns": 203202,
+      "batch_p99_ns": 1835653,
+      "batches": 115264,
+      "count": 461056,
+      "elapsed_ns": 1000574718,
+      "max_batches": 3652,
+      "min_batches": 3510,
+      "cpu_ns": 557931595
+    },
+    {
+      "round": 3,
+      "depth": 4,
+      "app": "Axum-Off",
+      "load1": 56.97998046875,
+      "batch_p50_ns": 610478,
+      "batch_p99_ns": 1340702,
+      "batches": 50497,
+      "count": 201988,
+      "elapsed_ns": 1000398797,
+      "max_batches": 1607,
+      "min_batches": 1561,
+      "cpu_ns": 728899170
+    },
+    {
+      "round": 3,
+      "depth": 4,
+      "app": "Axum-On",
+      "load1": 56.97998046875,
+      "batch_p50_ns": 417966,
+      "batch_p99_ns": 1537984,
+      "batches": 71669,
+      "count": 286676,
+      "elapsed_ns": 1000386493,
+      "max_batches": 2263,
+      "min_batches": 2221,
+      "cpu_ns": 805620104
+    },
+    {
+      "round": 3,
+      "depth": 1,
+      "app": "Akashi",
+      "load1": 56.97998046875,
+      "batch_p50_ns": 103805,
+      "batch_p99_ns": 602514,
+      "batches": 264964,
+      "count": 264964,
+      "elapsed_ns": 1000580348,
+      "max_batches": 8404,
+      "min_batches": 8116,
+      "cpu_ns": 605150737
+    },
+    {
+      "round": 3,
+      "depth": 1,
+      "app": "Axum-Off",
+      "load1": 55.7802734375,
+      "batch_p50_ns": 179568,
+      "batch_p99_ns": 728410,
+      "batches": 173388,
+      "count": 173388,
+      "elapsed_ns": 1000648986,
+      "max_batches": 5444,
+      "min_batches": 5392,
+      "cpu_ns": 712930559
+    },
+    {
+      "round": 3,
+      "depth": 1,
+      "app": "Axum-On",
+      "load1": 55.7802734375,
+      "batch_p50_ns": 196640,
+      "batch_p99_ns": 1686422,
+      "batches": 125888,
+      "count": 125888,
+      "elapsed_ns": 1002598122,
+      "max_batches": 3952,
+      "min_batches": 3904,
+      "cpu_ns": 575018182
+    },
+    {
+      "round": 4,
+      "depth": 32,
+      "app": "Akashi",
+      "load1": 55.7802734375,
+      "batch_p50_ns": 1070043,
+      "batch_p99_ns": 4666177,
+      "batches": 23916,
+      "count": 765312,
+      "elapsed_ns": 1001858420,
+      "max_batches": 763,
+      "min_batches": 736,
+      "cpu_ns": 686492025
+    },
+    {
+      "round": 4,
+      "depth": 32,
+      "app": "Axum-On",
+      "load1": 55.7802734375,
+      "batch_p50_ns": 2725176,
+      "batch_p99_ns": 5945855,
+      "batches": 10679,
+      "count": 341728,
+      "elapsed_ns": 1003495609,
+      "max_batches": 356,
+      "min_batches": 303,
+      "cpu_ns": 937574944
+    },
+    {
+      "round": 4,
+      "depth": 32,
+      "app": "Axum-Off",
+      "load1": 56.03857421875,
+      "batch_p50_ns": 6365233,
+      "batch_p99_ns": 20158710,
+      "batches": 4293,
+      "count": 137376,
+      "elapsed_ns": 1020508682,
+      "max_batches": 148,
+      "min_batches": 118,
+      "cpu_ns": 620127450
+    },
+    {
+      "round": 4,
+      "depth": 1,
+      "app": "Akashi",
+      "load1": 56.03857421875,
+      "batch_p50_ns": 101721,
+      "batch_p99_ns": 1234101,
+      "batches": 225872,
+      "count": 225872,
+      "elapsed_ns": 1000543505,
+      "max_batches": 7188,
+      "min_batches": 6920,
+      "cpu_ns": 564845310
+    },
+    {
+      "round": 4,
+      "depth": 1,
+      "app": "Axum-On",
+      "load1": 56.03857421875,
+      "batch_p50_ns": 197912,
+      "batch_p99_ns": 1589230,
+      "batches": 128732,
+      "count": 128732,
+      "elapsed_ns": 1000932376,
+      "max_batches": 4044,
+      "min_batches": 4004,
+      "cpu_ns": 597836898
+    },
+    {
+      "round": 4,
+      "depth": 1,
+      "app": "Axum-Off",
+      "load1": 54.353515625,
+      "batch_p50_ns": 188364,
+      "batch_p99_ns": 1055645,
+      "batches": 155940,
+      "count": 155940,
+      "elapsed_ns": 1000973474,
+      "max_batches": 4892,
+      "min_batches": 4824,
+      "cpu_ns": 679510793
+    },
+    {
+      "round": 4,
+      "depth": 16,
+      "app": "Akashi",
+      "load1": 54.353515625,
+      "batch_p50_ns": 496223,
+      "batch_p99_ns": 2681444,
+      "batches": 53116,
+      "count": 849856,
+      "elapsed_ns": 1000878334,
+      "max_batches": 1718,
+      "min_batches": 1608,
+      "cpu_ns": 722419865
+    },
+    {
+      "round": 4,
+      "depth": 16,
+      "app": "Axum-On",
+      "load1": 54.353515625,
+      "batch_p50_ns": 1361952,
+      "batch_p99_ns": 2503700,
+      "batches": 24112,
+      "count": 385792,
+      "elapsed_ns": 1001547232,
+      "max_batches": 761,
+      "min_batches": 746,
+      "cpu_ns": 937683381
+    },
+    {
+      "round": 4,
+      "depth": 16,
+      "app": "Axum-Off",
+      "load1": 54.353515625,
+      "batch_p50_ns": 2783085,
+      "batch_p99_ns": 4495857,
+      "batches": 11995,
+      "count": 191920,
+      "elapsed_ns": 1002795670,
+      "max_batches": 382,
+      "min_batches": 367,
+      "cpu_ns": 725328955
+    },
+    {
+      "round": 4,
+      "depth": 4,
+      "app": "Akashi",
+      "load1": 51.4423828125,
+      "batch_p50_ns": 209504,
+      "batch_p99_ns": 2012947,
+      "batches": 116990,
+      "count": 467960,
+      "elapsed_ns": 1000386969,
+      "max_batches": 3738,
+      "min_batches": 3591,
+      "cpu_ns": 555714089
+    },
+    {
+      "round": 4,
+      "depth": 4,
+      "app": "Axum-On",
+      "load1": 51.4423828125,
+      "batch_p50_ns": 460707,
+      "batch_p99_ns": 2195400,
+      "batches": 63601,
+      "count": 254404,
+      "elapsed_ns": 1000505342,
+      "max_batches": 2001,
+      "min_batches": 1970,
+      "cpu_ns": 765481564
+    },
+    {
+      "round": 4,
+      "depth": 4,
+      "app": "Axum-Off",
+      "load1": 51.4423828125,
+      "batch_p50_ns": 815103,
+      "batch_p99_ns": 3046180,
+      "batches": 34856,
+      "count": 139424,
+      "elapsed_ns": 1000847195,
+      "max_batches": 1117,
+      "min_batches": 1065,
+      "cpu_ns": 608293836
+    },
+    {
+      "round": 5,
+      "depth": 1,
+      "app": "Axum-Off",
+      "load1": 52.6083984375,
+      "batch_p50_ns": 215666,
+      "batch_p99_ns": 1838298,
+      "batches": 118316,
+      "count": 118316,
+      "elapsed_ns": 1000793884,
+      "max_batches": 3720,
+      "min_batches": 3676,
+      "cpu_ns": 557334158
+    },
+    {
+      "round": 5,
+      "depth": 1,
+      "app": "Akashi",
+      "load1": 52.6083984375,
+      "batch_p50_ns": 107252,
+      "batch_p99_ns": 1080021,
+      "batches": 230620,
+      "count": 230620,
+      "elapsed_ns": 1000491485,
+      "max_batches": 7356,
+      "min_batches": 7108,
+      "cpu_ns": 562926603
+    },
+    {
+      "round": 5,
+      "depth": 1,
+      "app": "Axum-On",
+      "load1": 52.6083984375,
+      "batch_p50_ns": 201389,
+      "batch_p99_ns": 1423528,
+      "batches": 137792,
+      "count": 137792,
+      "elapsed_ns": 1002124377,
+      "max_batches": 4324,
+      "min_batches": 4284,
+      "cpu_ns": 618964005
+    },
+    {
+      "round": 5,
+      "depth": 4,
+      "app": "Axum-Off",
+      "load1": 52.6083984375,
+      "batch_p50_ns": 842375,
+      "batch_p99_ns": 3102486,
+      "batches": 34742,
+      "count": 138968,
+      "elapsed_ns": 1001525380,
+      "max_batches": 1108,
+      "min_batches": 1064,
+      "cpu_ns": 610824640
+    },
+    {
+      "round": 5,
+      "depth": 4,
+      "app": "Akashi",
+      "load1": 52.96044921875,
+      "batch_p50_ns": 199064,
+      "batch_p99_ns": 1437854,
+      "batches": 136424,
+      "count": 545696,
+      "elapsed_ns": 1000377440,
+      "max_batches": 4378,
+      "min_batches": 4154,
+      "cpu_ns": 629195486
+    },
+    {
+      "round": 5,
+      "depth": 4,
+      "app": "Axum-On",
+      "load1": 52.96044921875,
+      "batch_p50_ns": 459024,
+      "batch_p99_ns": 1633643,
+      "batches": 67573,
+      "count": 270292,
+      "elapsed_ns": 1000520851,
+      "max_batches": 2124,
+      "min_batches": 2098,
+      "cpu_ns": 799301520
+    },
+    {
+      "round": 5,
+      "depth": 32,
+      "app": "Axum-Off",
+      "load1": 52.96044921875,
+      "batch_p50_ns": 6095144,
+      "batch_p99_ns": 14871411,
+      "batches": 4596,
+      "count": 147072,
+      "elapsed_ns": 1008403196,
+      "max_batches": 157,
+      "min_batches": 111,
+      "cpu_ns": 661183756
+    },
+    {
+      "round": 5,
+      "depth": 32,
+      "app": "Akashi",
+      "load1": 56.0869140625,
+      "batch_p50_ns": 1079651,
+      "batch_p99_ns": 4443147,
+      "batches": 23226,
+      "count": 743232,
+      "elapsed_ns": 1000911425,
+      "max_batches": 742,
+      "min_batches": 714,
+      "cpu_ns": 665419009
+    },
+    {
+      "round": 5,
+      "depth": 32,
+      "app": "Axum-On",
+      "load1": 56.0869140625,
+      "batch_p50_ns": 2856302,
+      "batch_p99_ns": 7342050,
+      "batches": 9645,
+      "count": 308640,
+      "elapsed_ns": 1002374085,
+      "max_batches": 324,
+      "min_batches": 266,
+      "cpu_ns": 866850018
+    },
+    {
+      "round": 5,
+      "depth": 16,
+      "app": "Axum-Off",
+      "load1": 56.0869140625,
+      "batch_p50_ns": 3697956,
+      "batch_p99_ns": 10522572,
+      "batches": 8315,
+      "count": 133040,
+      "elapsed_ns": 1002180883,
+      "max_batches": 264,
+      "min_batches": 255,
+      "cpu_ns": 607586672
+    },
+    {
+      "round": 5,
+      "depth": 16,
+      "app": "Akashi",
+      "load1": 56.0869140625,
+      "batch_p50_ns": 518034,
+      "batch_p99_ns": 2461650,
+      "batches": 51932,
+      "count": 830912,
+      "elapsed_ns": 1001340652,
+      "max_batches": 1672,
+      "min_batches": 1545,
+      "cpu_ns": 741120924
+    },
+    {
+      "round": 5,
+      "depth": 16,
+      "app": "Axum-On",
+      "load1": 60.404296875,
+      "batch_p50_ns": 2410464,
+      "batch_p99_ns": 8630042,
+      "batches": 11550,
+      "count": 184800,
+      "elapsed_ns": 1003531553,
+      "max_batches": 367,
+      "min_batches": 353,
+      "cpu_ns": 558638312
+    },
+    {
+      "round": 6,
+      "depth": 4,
+      "app": "Axum-On",
+      "load1": 60.404296875,
+      "batch_p50_ns": 504048,
+      "batch_p99_ns": 4243642,
+      "batches": 40088,
+      "count": 160352,
+      "elapsed_ns": 1000510802,
+      "max_batches": 1273,
+      "min_batches": 1237,
+      "cpu_ns": 518681949
+    },
+    {
+      "round": 6,
+      "depth": 4,
+      "app": "Axum-Off",
+      "load1": 60.404296875,
+      "batch_p50_ns": 891717,
+      "batch_p99_ns": 3517907,
+      "batches": 29307,
+      "count": 117228,
+      "elapsed_ns": 1001937886,
+      "max_batches": 938,
+      "min_batches": 898,
+      "cpu_ns": 530732969
+    },
+    {
+      "round": 6,
+      "depth": 4,
+      "app": "Akashi",
+      "load1": 62.1337890625,
+      "batch_p50_ns": 215064,
+      "batch_p99_ns": 2409261,
+      "batches": 90641,
+      "count": 362564,
+      "elapsed_ns": 1000630167,
+      "max_batches": 2909,
+      "min_batches": 2721,
+      "cpu_ns": 450804889
+    },
+    {
+      "round": 6,
+      "depth": 16,
+      "app": "Axum-On",
+      "load1": 62.1337890625,
+      "batch_p50_ns": 1961860,
+      "batch_p99_ns": 7708969,
+      "batches": 13955,
+      "count": 223280,
+      "elapsed_ns": 1021514396,
+      "max_batches": 442,
+      "min_batches": 428,
+      "cpu_ns": 642895235
+    },
+    {
+      "round": 6,
+      "depth": 16,
+      "app": "Axum-Off",
+      "load1": 62.1337890625,
+      "batch_p50_ns": 4491668,
+      "batch_p99_ns": 10351960,
+      "batches": 7138,
+      "count": 114208,
+      "elapsed_ns": 1005680235,
+      "max_batches": 225,
+      "min_batches": 220,
+      "cpu_ns": 532531137
+    },
+    {
+      "round": 6,
+      "depth": 16,
+      "app": "Akashi",
+      "load1": 62.1337890625,
+      "batch_p50_ns": 536008,
+      "batch_p99_ns": 2987549,
+      "batches": 41490,
+      "count": 663840,
+      "elapsed_ns": 1001135488,
+      "max_batches": 1331,
+      "min_batches": 1225,
+      "cpu_ns": 599498469
+    },
+    {
+      "round": 6,
+      "depth": 1,
+      "app": "Axum-On",
+      "load1": 63.88525390625,
+      "batch_p50_ns": 217048,
+      "batch_p99_ns": 2103877,
+      "batches": 96316,
+      "count": 96316,
+      "elapsed_ns": 1001584623,
+      "max_batches": 3036,
+      "min_batches": 2984,
+      "cpu_ns": 463342337
+    },
+    {
+      "round": 6,
+      "depth": 1,
+      "app": "Axum-Off",
+      "load1": 63.88525390625,
+      "batch_p50_ns": 229652,
+      "batch_p99_ns": 2150604,
+      "batches": 92276,
+      "count": 92276,
+      "elapsed_ns": 1001822711,
+      "max_batches": 2900,
+      "min_batches": 2860,
+      "cpu_ns": 468140054
+    },
+    {
+      "round": 6,
+      "depth": 1,
+      "app": "Akashi",
+      "load1": 63.88525390625,
+      "batch_p50_ns": 107742,
+      "batch_p99_ns": 2050055,
+      "batches": 165800,
+      "count": 165800,
+      "elapsed_ns": 1001623086,
+      "max_batches": 5300,
+      "min_batches": 5092,
+      "cpu_ns": 430016430
+    },
+    {
+      "round": 6,
+      "depth": 32,
+      "app": "Axum-On",
+      "load1": 65.576171875,
+      "batch_p50_ns": 3654683,
+      "batch_p99_ns": 11713951,
+      "batches": 7774,
+      "count": 248768,
+      "elapsed_ns": 1003498394,
+      "max_batches": 269,
+      "min_batches": 188,
+      "cpu_ns": 713394309
+    },
+    {
+      "round": 6,
+      "depth": 32,
+      "app": "Axum-Off",
+      "load1": 65.576171875,
+      "batch_p50_ns": 8008642,
+      "batch_p99_ns": 18991068,
+      "batches": 3699,
+      "count": 118368,
+      "elapsed_ns": 1006051235,
+      "max_batches": 128,
+      "min_batches": 98,
+      "cpu_ns": 541212932
+    },
+    {
+      "round": 6,
+      "depth": 32,
+      "app": "Akashi",
+      "load1": 65.576171875,
+      "batch_p50_ns": 1297570,
+      "batch_p99_ns": 4643834,
+      "batches": 20542,
+      "count": 657344,
+      "elapsed_ns": 1001345776,
+      "max_batches": 657,
+      "min_batches": 623,
+      "cpu_ns": 596531000
+    }
+  ]
+}
