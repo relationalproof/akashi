@@ -407,6 +407,12 @@ class JsonProfiles(unittest.TestCase):
         for n, data, path in [(128, small, "trace128.json"), (256, normal, "trace.json")]:
             with self.subTest(clients=n):
                 self.check_batches(folder, data, n, path)
+                repeat = json.loads((folder / f"repeat{n}.json").read_text())
+                self.assertEqual(repeat["sha256"], {"baseline": data["sha256"]["baseline"],
+                                                    "current": data["sha256"]["events128"]})
+                self.assertEqual(repeat["options"]["clients"], n)
+                self.assertEqual(repeat["options"]["rounds"], 12)
+                self.assertIn("\n".join(paired_rows(repeat)), (folder / "README.md").read_text())
 
     def check_batches(self, folder, data, n, path):
         trace = json.loads((folder / path).read_text())
@@ -428,7 +434,8 @@ class JsonProfiles(unittest.TestCase):
                          "tail/reserved-profile.json", "epoll/ohkami-before.json", "epoll/clock.json",
                          "epoll/edge.json", "epoll/rotation.json", "epoll/ohkami-edge.json",
                          "epoll/ohkami-clock.json", "epoll/repeat.json", "json-stack/profile.json",
-                         "strings/profile.json", "batches/rotation.json", "batches/rotation128.json"):
+                         "strings/profile.json", "batches/rotation.json", "batches/rotation128.json",
+                         "batches/repeat128.json", "batches/repeat256.json"):
             data = json.loads((BENCH / filename).read_text())
             variants = [v.split("=", 1)[0] for v in data["options"].get("variant", [])]
             metrics = 5 if "p999_us" in data["medians"]["baseline"] else 4

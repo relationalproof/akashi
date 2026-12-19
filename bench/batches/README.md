@@ -2,11 +2,13 @@
 
 The [six-server run](../concurrency.md) showed Akashi's highest median p99 at 128 connections. We used 128 and 256 persistent connections for separate tests of how many ready events the worker should fetch per `epoll_wait` call.
 
+**We kept the default of 64 events.** In the two-build follow-up, 128 events reduced paired p99 by 4.4% at 128 connections but cost 5.8% in throughput. At 256 connections, throughput rose 3.6% and p99 rose 0.5%. Paired p99.9 increased by 10.6% and 6.4%, respectively. The shared host showed substantial variation in runnable wait. These results do not support a general reduction in tail latency by changing the batch limit alone.
+
 ## What changed
 
 The [builder](../batches.py) makes disposable copies of the library and CLI. Only the size of the event buffer, its event limit and the corresponding timestamp scratch array vary. The listener accepts at most 64 connections on each ready event in every build. All workers still timestamp successful I/O at the end of a batch. A larger limit allows more sockets to be serviced before the next poll, and can delay that shared timestamp. It does not require the kernel to wait for a full batch.
 
-| Trial label | Maximum events |
+| Four-build trial label | Maximum events |
 |---|---:|
 | baseline | 64 (the binary from the six-server comparison) |
 | current | 16 |
@@ -76,6 +78,34 @@ In these [trials](rotation.json), the one-minute load average ranged from 88.5 t
 | events256 p99 µs | 19,859.77 | 21,206.75 | +1.3% | 6/12 |
 | events256 p99.9 µs | 35,209.93 | 33,806.66 | -5.1% | 9/12 |
 
+## Two-build follow-up
+
+The 128-event candidate had a lower paired median p99 and higher throughput at both connection counts in the four-build experiment. Its p99 improved in seven of twelve pairs at each count. For p99.9, exactly six pairs improved at each count. We repeated just this comparison with the same binaries, alternating the order across twelve rounds per connection count. In these two tables **Current** is the 128-event candidate and **Baseline** is the 64-event default.
+
+### [128 connections](repeat128.json)
+
+Server runnable wait ranged from 473 to 742 ms per trial.
+
+| Metric | Baseline | Current | Median paired change | Improved pairs |
+|---|---:|---:|---:|---:|
+| CPU µs/request | 6.44 | 6.76 | +3.0% | 5/12 |
+| Requests/s | 31,117.00 | 32,637.50 | -5.8% | 5/12 |
+| p50 µs | 3,619.96 | 3,408.75 | +2.2% | 6/12 |
+| p99 µs | 12,389.42 | 12,845.33 | -4.4% | 7/12 |
+| p99.9 µs | 16,535.04 | 17,100.57 | +10.6% | 5/12 |
+
+### [256 connections](repeat256.json)
+
+Server runnable wait ranged from 64 to 784 ms per trial.
+
+| Metric | Baseline | Current | Median paired change | Improved pairs |
+|---|---:|---:|---:|---:|
+| CPU µs/request | 6.27 | 6.35 | +1.6% | 4/12 |
+| Requests/s | 66,177.50 | 74,524.00 | +3.6% | 7/12 |
+| p50 µs | 2,956.44 | 2,642.02 | -3.8% | 9/12 |
+| p99 µs | 15,022.03 | 17,085.04 | +0.5% | 6/12 |
+| p99.9 µs | 22,022.05 | 25,249.90 | +6.4% | 5/12 |
+
 ## Reproduce
 
 Run from the repository root with the Rattle toolchain, Go and Linux perf available. The scheduler capture requires permission to record switches for a child process. The baseline is the regular CLI build.
@@ -92,5 +122,10 @@ for n in 256 128; do
   make tail ARGS="--clients $n --threshold-us 5000 --rounds 4 --out /tmp/trace$n.json"
   make profile ARGS="--clients $n --rounds 12 --baseline bazel-bin/cli/akashi_cli --binary /tmp/akashi-batches/events16 --variant events128=/tmp/akashi-batches/events128 --variant events256=/tmp/akashi-batches/events256 --out /tmp/rotation$n.json"
   python3 -B bench/paired.py /tmp/rotation$n.json
+done
+
+for n in 128 256; do
+  make profile ARGS="--clients $n --rounds 12 --baseline bazel-bin/cli/akashi_cli --binary /tmp/akashi-batches/events128 --out /tmp/repeat$n.json"
+  python3 -B bench/paired.py /tmp/repeat$n.json
 done
 ```

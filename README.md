@@ -311,6 +311,8 @@ python3 -B bench/posts_report.py /tmp/concurrency.json --summary
 
 ### Profiling Akashi
 
+The [event batch experiments](bench/batches/README.md) compare 16, 64, 128 and 256 events per poll. Akashi keeps the 64-event default. In a direct follow-up, the 128-event candidate had a higher paired p99.9 at both 128 and 256 connections. The report includes scheduler traces, build instructions, and both sets of paired results.
+
 The [string scan report](bench/strings/README.md) compares the new verified loop with poc.7. For the 1 KiB ASCII title, paired in-process CPU time fell 27.2% with full decoding and 24.9% with `json_field`. The typed HTTP workload used less server CPU in ten of twelve pairs, with mixed throughput and latency results.
 
 The [JSON allocation report](bench/json-stack/README.md) compares the fixed stack with poc.6 and measures `json_field` separately. A nested echo request went from six heap allocations to one with single-field lookup. Median paired CPU time fell 28.9% for that input and rose 27.2% for a 1 KiB title with no siblings. The shared-host HTTP run with the fixed stack showed 2.1% lower throughput and 7.4% higher p99. The six-server comparison above still uses the full typed decoder.
