@@ -3,7 +3,9 @@ import concurrent.futures
 from pathlib import Path
 import http.client
 import json
+import os
 import random
+import signal
 import socket
 import subprocess
 import tempfile
@@ -391,6 +393,37 @@ class Runtime(unittest.TestCase):
                 sock.sendall(request[i:])
                 with sock.makefile("rb") as source:
                     self.assertTrue(source.read().endswith(b"\r\n\r\nabc"))
+
+    def queue_input(self, sock, payload, half_close):
+        # Deliver the bytes and optional FIN before the worker sees readiness.
+        self.server.send_signal(signal.SIGSTOP)
+        try:
+            _, status = os.waitpid(self.server.pid, os.WUNTRACED)
+            self.assertTrue(os.WIFSTOPPED(status))
+            sock.sendall(payload)
+            if half_close:
+                sock.shutdown(socket.SHUT_WR)
+        finally:
+            self.server.send_signal(signal.SIGCONT)
+
+    def test_queued_fin_after_short_read(self):
+        request = b"GET /health HTTP/1.1\r\nHost: x\r\n\r\n"
+        expected = self.health().replace(b"Connection: close\r\n", b"")
+        for suffix in (b"", b"GET /partial"):
+            with self.subTest(suffix=suffix), self.connect() as sock:
+                self.queue_input(sock, request + suffix, True)
+                with sock.makefile("rb") as source:
+                    self.assertEqual(source.read(), expected)
+
+    def test_queued_pipeline_across_read_budget(self):
+        request = b"GET /health HTTP/1.1\r\nHost: x\r\n\r\n"
+        expected = self.health().replace(b"Connection: close\r\n", b"")
+        count = 3 * 8192 // len(request) + 1
+        with self.connect() as sock, sock.makefile("rb") as source:
+            self.queue_input(sock, request * count, False)
+            self.assertEqual(source.read(len(expected) * count), expected * count)
+            sock.sendall(request)
+            self.assertEqual(source.read(len(expected)), expected)
 
     def test_idle_cleanup(self):
         with self.connect() as sock:
