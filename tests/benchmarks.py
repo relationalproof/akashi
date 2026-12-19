@@ -822,9 +822,11 @@ class WindowCross(unittest.TestCase):
         keys = list(window_recheck.excluded(data))
         self.assertEqual(len(keys), 4)
         for error, expected in ((subprocess.TimeoutExpired("client", 10), "timeout"),
-                                (subprocess.CalledProcessError(1, "client"), "client error")):
+                                (subprocess.CalledProcessError(1, "client", stderr="bad frame\n"), "client error")):
             with patch.object(window_recheck, "trial", side_effect=error):
                 attempts = [window_recheck.attempt(data, *key) for key in keys]
+            if expected == "client error":
+                self.assertEqual(attempts[0]["stderr"], "bad frame")
             checks = dict(data, drain_seconds=10, attempts=attempts)
             self.assertEqual(window_recheck.render(data, checks).count(expected), 4)
             attempts[0]["sample"] = {}

@@ -80,7 +80,7 @@ def check_affinity(sample, opts, app):
         raise ValueError("unexpected client affinity")
 
 
-def load(port, app, rate, args, cases, *, window=None, drain_timeout=15):
+def load(port, app, rate, args, cases, *, window=None, drain_timeout=15, stderr=None):
     cfg = dict(Port=port, Clients=args.clients, Cases=cases, WarmMS=args.warm_ms,
                MeasureMS=args.measure_ms, Rate=rate, Meter=False, ReuseBody=False)
     if window is not None:
@@ -91,7 +91,7 @@ def load(port, app, rate, args, cases, *, window=None, drain_timeout=15):
     sample = json.loads(subprocess.check_output(
         ["taskset", "-c", ",".join(map(str, pool)), RUST], input=json.dumps(cfg), text=True,
         env=dict(os.environ, TOKIO_WORKER_THREADS=str(threads)),
-        timeout=drain_timeout + (args.warm_ms + args.measure_ms) / 1000))
+        stderr=stderr, timeout=drain_timeout + (args.warm_ms + args.measure_ms) / 1000))
     check_affinity(sample, vars(args), app)
     return sample
 

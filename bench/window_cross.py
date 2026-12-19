@@ -82,7 +82,7 @@ def validate(data):
         paced.validate(options(data, core), data["cores"])
 
 
-def trial(data, key, cases, *, drain_timeout=60):
+def trial(data, key, cases, *, drain_timeout=60, stderr=None):
     number, core, rate, depth, app = key
     opts = SimpleNamespace(**options(data, core))
     with server(["taskset", "-c", core, *APPS[app]], with_pid=True) as (port, pid):
@@ -91,7 +91,7 @@ def trial(data, key, cases, *, drain_timeout=60):
         clock = ((~pid) << 3) | 2
         load1 = os.getloadavg()[0]
         start = time.clock_gettime_ns(clock)
-        sample = paced.load(port, app, rate, opts, cases, window=depth, drain_timeout=drain_timeout)
+        sample = paced.load(port, app, rate, opts, cases, window=depth, drain_timeout=drain_timeout, stderr=stderr)
         cpu = time.clock_gettime_ns(clock) - start
     return dict(round=number, core=core, rate=rate, app=app, clients=CLIENTS,
                 cpu_ns=cpu, load1=load1, **sample)

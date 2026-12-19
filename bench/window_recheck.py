@@ -26,11 +26,12 @@ def excluded(data):
 def attempt(data, core, rate, depth, app):
     row = dict(core=core, rate=rate, depth=depth, app=app)
     try:
-        sample = trial(data, (0, core, rate, depth, app), workload(), drain_timeout=DRAIN_SECONDS)
+        sample = trial(data, (0, core, rate, depth, app), workload(),
+                       drain_timeout=DRAIN_SECONDS, stderr=subprocess.PIPE)
     except subprocess.TimeoutExpired:
         return dict(row, outcome="timeout")
     except subprocess.CalledProcessError as err:
-        return dict(row, outcome="client error", exit_code=err.returncode)
+        return dict(row, outcome="client error", exit_code=err.returncode, stderr=(err.stderr or "").strip())
     return dict(row, outcome="completed", sample=sample)
 
 
