@@ -53,8 +53,9 @@ def parse(text, sizes=ECHO_SIZES):
     return cases
 
 
-def measure(folder, baseline, field=False, post=False):
-    exe = build(folder, baseline, None if post else Path("bench/codec.rt"), meter=Path("bench/allocations.rt"), field=field)
+def measure(folder, baseline, field=False, post=False, codegen="o3"):
+    exe = build(folder, baseline, None if post else Path("bench/codec.rt"),
+                meter=Path("bench/allocations.rt"), field=field, codegen=codegen)
     command = ["gdb", "-nx", "-batch", "-iex", "set debuginfod enabled off",
                "-x", "bench/allocations.gdb", exe]
     return parse(subprocess.check_output(command, text=True, timeout=30), typed.sizes() if post else ECHO_SIZES)
@@ -75,11 +76,16 @@ def main():
     if args.baseline is None:
         args.baseline = "HEAD" if args.field else "f2d39c3"
     baseline = git("rev-parse", "--verify", "--end-of-options", args.baseline + "^{commit}")
+    # O3 inlines header string deallocations when dropping a vector.
+    # Keep the GDB entry points visible for both typed builds.
+    codegen = "baseline" if args.typed else "o3"
     with tempfile.TemporaryDirectory(prefix="fragment_", dir=".") as temp:
         folder = Path(temp).relative_to(ROOT)
-        results = {name: measure(folder / name, revision, field=args.field and name == "current", post=args.typed)
+        results = {name: measure(folder / name, revision, field=args.field and name == "current", post=args.typed,
+                                 codegen=codegen)
                    for name, revision in (("baseline", baseline), ("current", None))}
-    report = dict(baseline=baseline, typed=args.typed, field=args.field, current=git("rev-parse", "HEAD"),
+    report = dict(baseline=baseline, typed=args.typed, field=args.field, codegen=codegen,
+                  current=git("rev-parse", "HEAD"),
                   modified=bool(git("status", "--porcelain", "--", "src", "proofs", "specs")),
                   results=results)
     output = json.dumps(report, indent=2)
