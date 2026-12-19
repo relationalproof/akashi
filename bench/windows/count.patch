@@ -1,0 +1,110 @@
+--- a/src/http.rt
++++ b/src/http.rt
+@@ -90,7 +90,7 @@
+     }
+
+     // The next call must retain bytes[used..] and append any new input.
+-    pub fn consume(&mut self, service: &Service, bytes: &[u8], out: &mut Vec<u8>) -> io::Result<(usize, bool)> {
++    pub fn consume(&mut self, service: &Service, bytes: &[u8], out: &mut Vec<u8>, requests: &mut usize) -> io::Result<(usize, bool)> {
+         let mut used = 0;
+         while used < bytes.len() {
+             let (response, next, close) = match self.dispatch(service, &bytes[used..], out) {
+@@ -98,6 +98,7 @@
+                 Err(reason) => return reject(out, reason, bytes.len()),
+                 Ok(Some(done)) => done,
+             };
++            *requests += 1;
+             used += next;
+             if let Some(response) = response { write_response(out, response, close)?; }
+             if close {
+--- a/src/runtime.rt
++++ b/src/runtime.rt
+@@ -26,6 +26,13 @@
+     Ok(())
+ }
+
++struct Counts {
++    reads: [usize; 9],
++    writes: usize,
++    incoming: usize,
++    outgoing: usize,
++}
++
+ struct Client {
+     stream: TcpStream,
+     decoder: http::Decoder,
+@@ -44,7 +51,7 @@
+ }
+
+ impl Client {
+-    fn ready(&mut self, ep: u32, fd: u32, service: &Service) -> io::Result<Activity> {
++    fn ready(&mut self, ep: u32, fd: u32, service: &Service, counts: &mut Counts) -> io::Result<Activity> {
+         let mut activity = Activity::Blocked;
+         let writing = self.sent < self.output.len();
+         if !writing {
+@@ -61,7 +68,10 @@
+             if n == 0 { return Ok(Activity::Close); }
+             activity = Activity::Progress;
+             self.filled += n;
+-            let (used, close) = self.decoder.consume(service, &self.input[..self.filled], &mut self.output)?;
++            let mut requests = 0usize;
++            let (used, close) = self.decoder.consume(service, &self.input[..self.filled], &mut self.output, &mut requests)?;
++            counts.incoming += n;
++            counts.reads[requests] += 1;
+             self.input.copy_within(used..self.filled, 0);
+             self.filled -= used;
+             self.closing = close;
+@@ -70,6 +80,8 @@
+             match self.stream.write(&self.output[self.sent..]) {
+                 Ok(0) => return Ok(Activity::Close),
+                 Ok(n) => {
++                    counts.writes += 1;
++                    counts.outgoing += n;
+                     self.sent += n;
+                     activity = Activity::Progress;
+                 }
+@@ -161,6 +173,9 @@
+     let mut slots: Vec<Option<Client>> = (0..SLOTS).map(|_| None).collect();
+     let mut events = [0u8; BATCH * EVENT];
+     let mut touched = [0usize; BATCH];
++    let mut live = 0usize;
++    let mut opened = 0usize;
++    let mut counts = Counts { reads: [0usize; 9], writes: 0, incoming: 0, outgoing: 0 };
+     let mut swept = Instant::now();
+     while !stop.load(Ordering::Relaxed) {
+         let count = linux::epoll_wait(ep, &mut events, BATCH as u32, 1000);
+@@ -183,6 +198,8 @@
+                     if key >= SLOTS || stream.set_nodelay(true).is_err() || watch(ep, key as u32, true, false).is_err() {
+                         continue;
+                     }
++                    live += 1;
++                    opened += 1;
+                     slots[key] = Some(Client {
+                         stream, decoder: http::Decoder::new(), input: vec![0; http::LIMIT], filled: 0, output: Vec::with_capacity(256),
+                         sent: 0, closing: false, active: Instant::now(),
+@@ -192,15 +209,21 @@
+             }
+             let slot = &mut slots[fd as usize];
+             if let Some(client) = slot {
+-                match client.ready(ep, fd, service) {
++                match client.ready(ep, fd, service, &mut counts) {
+                     Ok(Activity::Progress) => {
+                         touched[used] = fd as usize;
+                         used += 1;
+                     }
+                     Ok(Activity::Blocked) => {}
+-                    Ok(Activity::Close) | Err(_) => *slot = None,
+-                }
+-            }
++                    Ok(Activity::Close) => { live -= 1; *slot = None; }
++                    Err(e) => return Err(e),
++                }
++            }
++        }
++        if live == 0 && opened > 0 {
++            println!("{} {} {} {}", opened, counts.writes, counts.incoming, counts.outgoing);
++            for n in counts.reads { println!("{n}"); }
++            return Ok(());
+         }
+         // Timestamp successful I/O at batch completion. Readiness alone
+         // must not keep a stalled peer alive. At most BATCH clients moved.
