@@ -1,5 +1,6 @@
 """Audit the checked-in POST, scheduler, and in-process JSON trials."""
 from contextlib import redirect_stdout
+from hashlib import sha256
 from io import StringIO
 import json
 from pathlib import Path
@@ -11,6 +12,7 @@ import unittest
 
 BENCH = Path(__file__).resolve().parents[1] / "bench"
 sys.path.insert(0, str(BENCH))
+import depth
 import rason
 from costs import PEERS, counters, schedule as cost_schedule
 from cost_report import render as render_cost
@@ -252,6 +254,40 @@ worker 1 [5] 10.000004000: PERF_RECORD_SWITCH OUT"""))
                         "1.000000001: PERF_RECORD_SWITCH OUT\n0.000000002: PERF_RECORD_SWITCH IN"):
             with self.assertRaises(ValueError):
                 list(switches(records))
+
+
+class BoundedDecoder(unittest.TestCase):
+    folder = BENCH / "depth"
+
+    def test_patch_only_targets_known_sources(self):
+        with tempfile.TemporaryDirectory() as temp:
+            lib = Path(temp)
+            source = lib / "src/parser/direct.rt"
+            source.parent.mkdir(parents=True)
+            source.write_text("different source")
+            with self.assertRaisesRegex(ValueError, "Rason"):
+                rason.depth_api(lib)
+            self.assertEqual(source.read_text(), "different source")
+            source.write_text("pub fn from_slice_with_max_depth<T>() {}")
+            self.assertIsNone(rason.depth_api(lib))
+
+    def test_socket_corpus(self):
+        digest = sha256()
+        cases = list(depth.samples())
+        for payload, _ in cases:
+            digest.update(len(payload).to_bytes(4, "big"))
+            digest.update(payload)
+        self.assertEqual(len(cases), 14922)
+        self.assertEqual(max(len(body) for body, _ in cases), 65536)
+        nested = list(depth.nesting())
+        self.assertEqual(len(nested), 60)
+        for body, expected in nested:
+            count = body.count(b"{") + body.count(b"[")
+            self.assertEqual(expected, 201 if count <= 64 else 400)
+        result = json.loads((self.folder / "parity.json").read_text())
+        self.assertEqual(result["inputs_sha256"], digest.hexdigest())
+        self.assertEqual(result["matches"], {"201": 765, "400": 14157})
+        self.assertEqual(sum(result["matches"].values()), len(cases))
 
 
 class RasonAdapters(unittest.TestCase):
