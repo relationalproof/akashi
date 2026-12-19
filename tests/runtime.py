@@ -117,6 +117,28 @@ class Runtime(unittest.TestCase):
         self.assertTrue(response.endswith(b"\r\n\r\nok"))
         return response
 
+    def test_duplicate_preflight_fields(self):
+        conn = http.client.HTTPConnection(*self.addr, timeout=3)
+        self.addCleanup(conn.close)
+        for name, value, status in [
+            ("Origin", "https://example.org", 403),
+            ("Access-Control-Request-Method", "POST", 403),
+            ("Access-Control-Request-Headers", "Authorization", 403),
+            ("Access-Control-Request-Headers", "X-Request-ID", 204),
+        ]:
+            with self.subTest(name=name, value=value):
+                conn.putrequest("OPTIONS", "/v1/users/42/posts/7")
+                conn.putheader("Origin", "https://example.org")
+                conn.putheader("Access-Control-Request-Method", "POST")
+                conn.putheader("Access-Control-Request-Headers", "Content-Type")
+                conn.putheader(name.lower(), value)
+                conn.endheaders()
+                response = conn.getresponse()
+                self.assertEqual(response.status, status)
+                self.assertEqual(response.getheader("Access-Control-Allow-Origin"),
+                                 "https://example.org" if status == 204 else None)
+                response.read()
+
     def test_builtin_middleware(self):
         conn = http.client.HTTPConnection(*self.addr, timeout=3)
         self.addCleanup(conn.close)
@@ -210,7 +232,8 @@ class Runtime(unittest.TestCase):
         self.assertEqual(redirect.read(), b"")
         path = "/v1/users/42/posts/7?source=test"
         headers = {"Content-Type": "application/json"}
-        for body in [b'{"title": 7}', b'{"title":"\xff"}', b'{"title":"abc"} extra',
+        for body in [b'{"title":"first","ti\\u0074le":"second"}',
+                     b'{"title": 7}', b'{"title":"\xff"}', b'{"title":"abc"} extra',
                      b'{"title":"bad",}', b'[]', b"[" * 65 + b"]" * 65]:
             conn.request("POST", path, body, headers)
             response = conn.getresponse()
