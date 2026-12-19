@@ -1,5 +1,5 @@
-// Edge-triggered client reads and level-triggered accepts and writes.
-// A blocked reply pauses reads, bounding each queue to one input batch.
+// One level-triggered epoll loop per worker. While a reply is blocked the client
+// is registered only for writes, bounding its queue to one input batch.
 use crate::{http, app::Service};
 use std::io::{self, Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -12,17 +12,9 @@ const SLOTS: usize = 4096;
 const EVENT: usize = 12; // packed Linux x86-64 epoll_event
 const BATCH: usize = 64;
 
-const EPOLLIN: u32 = 1;
-const EPOLLOUT: u32 = 4;
-const EPOLLERR: u32 = 8;
-const EPOLLHUP: u32 = 16;
-const EPOLLRDHUP: u32 = 0x2000;
-const EPOLLET: u32 = 1 << 31;
-const READ: u32 = EPOLLIN | EPOLLRDHUP | EPOLLET;
-
-fn watch(ep: u32, fd: u32, add: bool, interest: u32) -> io::Result<()> {
+fn watch(ep: u32, fd: u32, add: bool, write: bool) -> io::Result<()> {
     let mut event = [0u8; EVENT];
-    event[..4].copy_from_slice(&interest.to_le_bytes());
+    event[0] = if write { 4 } else { 1 };
     event[4..8].copy_from_slice(&fd.to_le_bytes());
     let rc = if add {
         linux::epoll_ctl_add(ep, 1, fd, Some(&event))
@@ -44,30 +36,30 @@ struct Client {
     active: Instant,
 }
 
+enum Activity {
+    Close,
+    Blocked,
+    Progress,
+}
+
 impl Client {
-    fn ready(&mut self, ep: u32, fd: u32, flags: u32, service: &Service) -> io::Result<bool> {
+    fn ready(&mut self, ep: u32, fd: u32, service: &Service) -> io::Result<Activity> {
+        let mut activity = Activity::Blocked;
         let writing = self.sent < self.output.len();
-        let mut recheck = writing;
         if !writing {
             // Grow only when a partial body fills the current buffer.
             if self.filled == self.input.len() {
                 self.input.resize((self.filled + http::LIMIT).min(http::CAPACITY), 0);
             }
             let end = self.input.len().min(self.filled + http::LIMIT);
-            let n = loop {
-                match self.stream.read(&mut self.input[self.filled..end]) {
-                    Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
-                    Err(e) if e.kind() == io::ErrorKind::WouldBlock => return Ok(true),
-                    result => break result?,
-                }
+            let n = match self.stream.read(&mut self.input[self.filled..end]) {
+                Err(e) if e.kind() == io::ErrorKind::WouldBlock
+                    || e.kind() == io::ErrorKind::Interrupted => return Ok(Activity::Blocked),
+                result => result?,
             };
-            if n == 0 { return Ok(false); }
-            self.active = Instant::now();
+            if n == 0 { return Ok(Activity::Close); }
+            activity = Activity::Progress;
             self.filled += n;
-            // A short TCP read exhausts the available bytes. A full read
-            // may leave more queued, and FIN can arrive with the last bytes.
-            // MOD asks epoll to check again without monopolizing this batch.
-            recheck = self.filled == end || flags & (EPOLLRDHUP | EPOLLHUP | EPOLLERR) != 0;
             let (used, close) = self.decoder.consume(service, &self.input[..self.filled], &mut self.output)?;
             self.input.copy_within(used..self.filled, 0);
             self.filled -= used;
@@ -75,23 +67,23 @@ impl Client {
         }
         while self.sent < self.output.len() {
             match self.stream.write(&self.output[self.sent..]) {
-                Ok(0) => return Ok(false),
+                Ok(0) => return Ok(Activity::Close),
                 Ok(n) => {
                     self.sent += n;
-                    self.active = Instant::now();
+                    activity = Activity::Progress;
                 }
                 Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
                 Err(e) if e.kind() == io::ErrorKind::WouldBlock => {
-                    if !writing { watch(ep, fd, false, EPOLLOUT)?; }
-                    return Ok(true);
+                    if !writing { watch(ep, fd, false, true)?; }
+                    return Ok(activity);
                 }
                 Err(e) => return Err(e),
             }
         }
         self.output.clear();
         self.sent = 0;
-        if recheck && !self.closing { watch(ep, fd, false, READ)?; }
-        Ok(!self.closing)
+        if writing && !self.closing { watch(ep, fd, false, false)?; }
+        Ok(if self.closing { Activity::Close } else { activity })
     }
 }
 
@@ -115,7 +107,7 @@ fn worker(port: u16) -> io::Result<(TcpListener, OwnedFd)> {
     let ep = syscall(linux::epoll_create1(0x80000))?;
     // SAFETY: the poller owns the newly created epoll descriptor.
     let poller = unsafe { OwnedFd::from_raw_fd(ep) };
-    watch(ep as u32, fd, true, EPOLLIN)?;
+    watch(ep as u32, fd, true, false)?;
     Ok((listener, poller))
 }
 
@@ -161,11 +153,13 @@ fn run(service: &Service, pair: (TcpListener, OwnedFd), stop: &AtomicBool) -> io
     let server = listener.as_raw_fd() as u32;
     let mut slots: Vec<Option<Client>> = (0..SLOTS).map(|_| None).collect();
     let mut events = [0u8; BATCH * EVENT];
+    let mut touched = [0usize; BATCH];
     let mut swept = Instant::now();
     while !stop.load(Ordering::Relaxed) {
         let count = linux::epoll_wait(ep, &mut events, BATCH as u32, 1000);
         if count == -4 { continue; }
         if count < 0 { return Err(io::Error::from_raw_os_error(-count as i32)); }
+        let mut used = 0;
         for i in 0..count as usize {
             let p = i * EVENT + 4;
             let fd = u32::from_le_bytes([events[p], events[p + 1], events[p + 2], events[p + 3]]);
@@ -180,7 +174,7 @@ fn run(service: &Service, pair: (TcpListener, OwnedFd), stop: &AtomicBool) -> io
                     };
                     let key = stream.as_raw_fd() as usize;
                     if key >= SLOTS || stream.set_nonblocking(true).is_err()
-                        || stream.set_nodelay(true).is_err() || watch(ep, key as u32, true, READ).is_err() {
+                        || stream.set_nodelay(true).is_err() || watch(ep, key as u32, true, false).is_err() {
                         continue;
                     }
                     slots[key] = Some(Client {
@@ -192,18 +186,29 @@ fn run(service: &Service, pair: (TcpListener, OwnedFd), stop: &AtomicBool) -> io
             }
             let slot = &mut slots[fd as usize];
             if let Some(client) = slot {
-                let flags = u32::from_le_bytes([events[p - 4], events[p - 3], events[p - 2], events[p - 1]]);
-                let keep = client.ready(ep, fd, flags, service).unwrap_or(false);
-                if !keep { *slot = None; }
-            }
-        }
-        if swept.elapsed() >= Duration::from_secs(1) {
-            for slot in &mut slots {
-                if let Some(client) = slot {
-                    if client.active.elapsed() >= Duration::from_secs(10) { *slot = None; }
+                match client.ready(ep, fd, service) {
+                    Ok(Activity::Progress) => {
+                        touched[used] = fd as usize;
+                        used += 1;
+                    }
+                    Ok(Activity::Blocked) => {}
+                    Ok(Activity::Close) | Err(_) => *slot = None,
                 }
             }
-            swept = Instant::now();
+        }
+        // Timestamp successful I/O at batch completion. Readiness alone
+        // must not keep a stalled peer alive. At most BATCH clients moved.
+        let now = Instant::now();
+        for &key in &touched[..used] {
+            if let Some(client) = &mut slots[key] { client.active = now; }
+        }
+        if now.duration_since(swept) >= Duration::from_secs(1) {
+            for slot in &mut slots {
+                if let Some(client) = slot {
+                    if now.duration_since(client.active) >= Duration::from_secs(10) { *slot = None; }
+                }
+            }
+            swept = now;
         }
     }
     Ok(())
