@@ -828,6 +828,15 @@ class Saturation(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "four"):
             saturation_report.check_backlog(row, 256)
 
+    def test_completion_chart_leaves_untested_cells_blank(self):
+        from xml.etree import ElementTree
+        runs = [({"options": {"cpu": cpu}}, {(10000, "Akashi"): [self.trial(500, 1500)]})
+                for cpu in ("14", "6")]
+        svg = ElementTree.fromstring(saturation_report.chart(runs))
+        labels = [item.text for item in svg.findall(".//{http://www.w3.org/2000/svg}text")]
+        self.assertEqual(labels.count("80.0%"), 2)
+        self.assertEqual(labels.count("–"), 2 * (len(saturation.RATES) * len(paced.SERVERS) - 1))
+
     def test_shared_l3_and_whole_cases(self):
         data = json.loads((BENCH / "paced/servers.json").read_text())
         opts = dict(data["options"], reverse=False, rates=saturation.RATES, pacer_cpu=8)

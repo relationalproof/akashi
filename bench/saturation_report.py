@@ -114,16 +114,63 @@ def queues(runs):
             yield f'| {data["options"]["cpu"]} | {rate:,} | {cells} |'
 
 
-def tables(folder):
+def chart(runs):
+    """Show how much of the offered rate the client actually completed."""
+    lines = [
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 944 618" role="img" aria-labelledby="title desc">',
+        '<title id="title">Second-half completions as a percentage of scheduled arrivals</title>',
+        '<desc id="desc">Each row shows one server. Darker cells indicate a larger shortfall. '
+        'Dashes mark untested rates. The tables below give the completion rates in requests per second.</desc>',
+        '<rect width="944" height="618" rx="12" fill="#f8fafc"/>',
+        '<g font-family="DejaVu Sans, sans-serif" font-size="15" fill="#192d42">',
+        '<text x="24" y="36" font-weight="bold" font-size="21">Completions relative to scheduled load</text>',
+        '<text x="24" y="62">Median completion rate in the second half ÷ offered rate. Darker cells show larger shortfalls.</text>',
+    ]
+    colors = ("#173652", "#205676", "#397a91", "#94c9d1", "#d6e7eb", "#eaf2f4")
+    for i, (data, groups) in enumerate(runs):
+        y = 100 + 256 * i
+        cpu = data["options"]["cpu"]
+        lines.append(f'<text x="24" y="{y}" font-weight="bold">CPU {cpu}</text>')
+        for col, rate in enumerate(RATES):
+            x = 192 + 96 * col
+            lines.append(f'<text x="{x}" y="{y}" text-anchor="middle">{rate // 1000}k</text>')
+        for j, app in enumerate(("Akashi", "Ohkami", "Axum", "Actix Web", "Hono-Bun", "Hono-Node")):
+            baseline = y + 32 + 35 * j
+            lines.append(f'<text x="24" y="{baseline}">{app}</text>')
+            for col, rate in enumerate(RATES):
+                x = 192 + 96 * col
+                rows = groups.get((rate, app))
+                if not rows:
+                    lines.append(f'<text x="{x}" y="{baseline}" text-anchor="middle" fill="#758698">–</text>')
+                    continue
+                ratio = median(map(progress, rows))
+                level = sum(ratio >= cutoff for cutoff in (.2, .4, .6, .8, .95))
+                ink = "#fff" if level < 3 else "#192d42"
+                lines.append(f'<rect x="{x-46}" y="{baseline-21}" width="92" height="32" rx="4" fill="{colors[level]}"/>')
+                lines.append(f'<text x="{x}" y="{baseline}" text-anchor="middle" fill="{ink}">{ratio:.1%}</text>')
+    lines.append('<text x="24" y="597" font-size="14">Columns show scheduled requests/s. A rate above 100% includes catch-up work. A dash means untested.</text>')
+    return "\n".join([*lines, "</g>", "</svg>", ""])
+
+
+def read_runs(folder):
     runs = []
     for name in ("forward", "reverse"):
         data = json.loads((folder / f"{name}.json").read_text())
         runs.append((data, group(data)))
     check_pair(runs[0][0], runs[1][0])
+    return runs
+
+
+def tables(runs):
     return ["\n".join(lines) for lines in [overview(runs), queues(runs), *(details(*run) for run in runs)]]
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
-    print("\n\n".join(tables(parser.parse_args().folder)))
+    parser.add_argument("--chart", type=Path, help="write the completion chart as SVG")
+    args = parser.parse_args()
+    runs = read_runs(args.folder)
+    print("\n\n".join(tables(runs)))
+    if args.chart:
+        args.chart.write_text(chart(runs))
