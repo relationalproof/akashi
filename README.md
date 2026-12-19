@@ -141,3 +141,17 @@ The [in-process benchmark](bench/fragments.rt) feeds each decoder a growing POST
 | 7,960 | 65,536 | 128 | 10,916.71 µs | 25.31 µs |
 
 The [raw trials](bench/fragments.json) show substantial variation on the shared host. The single-read ranges overlap. The fragmented cases isolate the cost of repeatedly scanning and parsing an unusually long header.
+
+### Worker scaling
+
+Run `make workers` to compare Akashi with 1, 2, and 4 workers. The [runner](bench/workers.py) rotates the order over three rounds. Each configuration serves the same mix of overlapping GET routes over 64 persistent loopback connections. The server can use CPUs 2–5 and the Go client uses CPUs 8–13. To change the CPU sets and save a separate run, use `make workers ARGS="--cpu 0-3 --clients-cpu 4-7 --out /tmp/workers.json"`.
+
+The client checked the status and body of 3,852,223 measured requests across all nine trials. Each trial used a 750 ms warmup and a 1,250 ms measurement window. Values are medians of the per-round metrics.
+
+| Workers | Req/s | Req/s range | p50 µs | p99 µs |
+|---:|---:|---:|---:|---:|
+| 1 | 182,510 | 173,762–193,651 | 305.1 | 1,293.4 |
+| 2 | 302,118 | 263,145–321,307 | 156.8 | 1,591.9 |
+| 4 | 538,337 | 517,682–589,266 | 72.2 | 1,241.2 |
+
+On this shared host, four workers delivered 2.95 times the throughput of one worker. The [raw trials](bench/workers.json) show that p99 latency varied substantially and peaked at two workers by median. Linux assigns each connection to a listener, so the load per worker can vary. The Hono and Axum comparison uses different CPU and connection counts.
