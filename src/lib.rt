@@ -4,6 +4,7 @@ mod app;
 mod json;
 mod http;
 mod parser;
+mod query;
 mod runtime;
 pub mod router;
 
