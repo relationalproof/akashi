@@ -24,3 +24,7 @@ check: build test node_modules/.package-lock.json
 
 bench: build node_modules/.package-lock.json
 	python3 bench/run.py $(ARGS)
+
+.PHONY: scale
+scale: build
+	python3 bench/scale.py $(ARGS)

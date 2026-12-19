@@ -1,0 +1,54 @@
+// Timed paths are prepared up front. Every registered route is also checked
+// against linear lookup once, outside the measurements.
+use crate::router::{self, Kind, Route, Tree};
+use std::hint::black_box;
+use std::time::Instant;
+
+pub fn batch(tree: &Tree, paths: &[&[u8]], repeats: usize) -> usize {
+    let mut sum = 0;
+    for _ in 0..repeats {
+        for &path in paths {
+            if let Some((id, _)) = router::search(tree, path) {
+                sum += id;
+            }
+        }
+    }
+    sum
+}
+
+pub fn measure(n: usize) {
+    assert!((10..=10000).contains(&n));
+    let names: Vec<String> = (0..n).map(|i| format!("/items/{i:05}")).collect();
+    let routes: Vec<Route> = names.iter().enumerate()
+        .map(|(i, key)| (key.as_bytes(), Kind::Exact, i + 1)).collect();
+    let input = routes.clone();
+    let start = Instant::now();
+    let tree = black_box(router::build(input, 64));
+    let build_ns = start.elapsed().as_nanos();
+    assert!(matches!(&tree, Tree::Fork(..)));
+    for name in &names {
+        let path = name.as_bytes();
+        assert_eq!(router::search(&tree, path), router::lookup(&routes, path));
+    }
+    let mut paths: Vec<&[u8]> = Vec::new();
+    for j in 0..128 {
+        if j % 4 == 3 {
+            paths.push(b"/items/xxxxx");
+        } else {
+            paths.push(names[(j * 7919) % n].as_bytes());
+        }
+    }
+    let paths = black_box(paths);
+    let repeats = 200000 / n;
+    let sum = crate::batch(&routes, &paths, 1);
+    assert_eq!(batch(&tree, &paths, 1), sum);
+    let start = Instant::now();
+    let linear = crate::batch(&routes, &paths, repeats);
+    let linear_ns = start.elapsed().as_nanos();
+    assert_eq!(linear, sum * repeats);
+    let start = Instant::now();
+    let radix = batch(&tree, &paths, 5000);
+    let radix_ns = start.elapsed().as_nanos();
+    assert_eq!(radix, sum * 5000);
+    println!("{build_ns} {linear_ns} {radix_ns} {sum}");
+}
