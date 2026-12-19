@@ -9,6 +9,25 @@ import time
 import unittest
 
 
+class Hello(unittest.TestCase):
+    def test_standalone_example(self):
+        with subprocess.Popen(["bazel-bin/examples/hello/hello"], stdout=subprocess.PIPE) as server:
+            try:
+                conn = http.client.HTTPConnection("127.0.0.1", int(server.stdout.readline()), timeout=4)
+                self.addCleanup(conn.close)
+                for method, path, body, expected in [
+                    ("GET", "/health", None, b"ok"),
+                    ("GET", "/api/42", None, b'{"id":"42"}'),
+                    ("POST", "/size", b"abc", b"3"),
+                ]:
+                    conn.request(method, path, body)
+                    response = conn.getresponse()
+                    self.assertEqual(response.status, 200)
+                    self.assertEqual(response.read(), expected)
+            finally:
+                server.terminate()
+
+
 class Workers(unittest.TestCase):
     def test_invalid_counts(self):
         for count in ["0", "65", "abc"]:

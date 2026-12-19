@@ -3,13 +3,16 @@ GO ?= $(or $(wildcard $(HOME)/.local/share/mise/installs/go/latest/bin/go),go)
 CARGO ?= $(or $(wildcard $(HOME)/.cargo/bin/cargo),cargo)
 export BAZEL GO CARGO
 
-.PHONY: build run test mutations check bench
+.PHONY: build run hello test mutations check bench
 
 build:
 	$(BAZEL) build //cli:akashi_cli
 
 run: build
 	bazel-bin/cli/akashi_cli
+
+hello:
+	$(BAZEL) build //examples/hello
 
 test:
 	$(BAZEL) test //:akashi_test --test_output=errors
@@ -20,7 +23,7 @@ mutations:
 node_modules/.package-lock.json: package-lock.json package.json
 	npm ci --ignore-scripts --no-audit --no-fund
 
-check: axum build test node_modules/.package-lock.json
+check: axum build hello test node_modules/.package-lock.json
 	python3 bench/run.py --check
 	python3 tests/runtime.py
 

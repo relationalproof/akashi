@@ -1,0 +1,11 @@
+#![dialect(Rust)]
+
+use akashi::{App, serve_workers};
+
+fn main() -> std::io::Result<()> {
+    let mut app = App::new();
+    app.get("/health", |c| c.text("ok"));
+    app.get("/api/:id", |c| c.json(&[("id", c.param("id").unwrap())]));
+    app.post("/size", |c| c.text(&c.body.len().to_string()));
+    serve_workers(&app.compile(), 2)
+}
