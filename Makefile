@@ -142,3 +142,7 @@ transport: rason-server
 .PHONY: connect-costs
 connect-costs: rason-server
 	python3 -B bench/connect.py $(ARGS)
+
+.PHONY: pipeline
+pipeline: rust-bench rust-client rason-server node_modules/.package-lock.json
+	python3 -B bench/pipeline.py $(ARGS)
