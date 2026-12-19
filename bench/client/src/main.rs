@@ -32,6 +32,8 @@ struct Config {
     #[serde(default)]
     pipeline: Option<usize>,
     #[serde(default)]
+    window: Option<usize>,
+    #[serde(default)]
     pipeline_cycle: bool,
     #[serde(default)]
     pipeline_singles: Option<usize>,
@@ -201,6 +203,9 @@ async fn main() -> io::Result<()> {
                 || cfg.pipeline != Some(32)
                 || cfg.pipeline_cycle
                 || cfg.cases.len() != 4
+        })
+        || cfg.window.is_some_and(|depth| {
+            !(1..=64).contains(&depth) || cfg.rate.is_none() || cfg.pipeline.is_some()
         })
         || cfg.meter
         || cfg.reuse_body

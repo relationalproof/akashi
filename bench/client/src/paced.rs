@@ -1,5 +1,7 @@
 // The main thread releases work at absolute deadlines, independently of responses.
 // Each socket drains its FIFO, including work still pending at the end of the run.
+mod window;
+
 use super::{Config, invalid, response, summarize};
 use serde_json::json;
 use std::io;
@@ -193,8 +195,22 @@ pub(super) async fn run(cfg: Config, rate: u64) -> io::Result<()> {
         let ready = ready.clone();
         let cases = cases.clone();
         tasks.push(tokio::spawn(async move {
-            let mut buf = vec![0; 8192];
             let mut samples = Vec::with_capacity(n.div_ceil(cfg.clients));
+            if let Some(depth) = cfg.window {
+                ready.wait().await;
+                let occupancy = window::drain(
+                    stream,
+                    rx,
+                    &cases,
+                    cfg.clients,
+                    cfg.rotate_cases,
+                    depth,
+                    &mut samples,
+                )
+                .await?;
+                return Ok((samples, occupancy));
+            }
+            let mut buf = vec![0; 8192];
             let mut previous = Instant::now();
             ready.wait().await;
             while let Some(item) = rx.recv().await {
@@ -218,7 +234,7 @@ pub(super) async fn run(cfg: Config, rate: u64) -> io::Result<()> {
                 }
                 previous = done;
             }
-            Ok::<_, io::Error>(samples)
+            Ok::<_, io::Error>((samples, Vec::new()))
         }));
     }
     let mut release = Vec::with_capacity(n);
@@ -255,8 +271,13 @@ pub(super) async fn run(cfg: Config, rate: u64) -> io::Result<()> {
     drop(queues);
     let mut samples = Vec::with_capacity(n);
     let mut ends = Vec::new();
+    let mut occupancy = vec![0_usize; cfg.window.unwrap_or(0)];
     for task in tasks {
-        samples.append(&mut task.await??);
+        let (mut rows, counts) = task.await??;
+        samples.append(&mut rows);
+        for (total, count) in occupancy.iter_mut().zip(counts) {
+            *total += count;
+        }
         if mapping.is_some() || cfg.phases {
             ends.push(samples.len());
         }
@@ -278,6 +299,11 @@ pub(super) async fn run(cfg: Config, rate: u64) -> io::Result<()> {
         result[format!("release_{key}")] = release[key].clone();
         result[format!("lag_{key}")] = lag[key].clone();
         result[format!("wire_{key}")] = wire[key].clone();
+    }
+    if let Some(depth) = cfg.window {
+        result["window"] = json!(depth);
+        result["send_occupancy"] = json!(occupancy);
+        result["rotate_cases"] = json!(cfg.rotate_cases);
     }
     result["affinity"] = masks;
     result["tail999"] = tail(&samples);
