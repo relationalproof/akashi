@@ -162,3 +162,7 @@ fairness: rust-client node_modules/.package-lock.json
 .PHONY: saturation
 saturation: rust-bench rust-client rason-server node_modules/.package-lock.json
 	python3 -B bench/saturation.py $(ARGS)
+
+.PHONY: windows
+windows: rust-client rason-server
+	python3 -B bench/windows.py $(ARGS)

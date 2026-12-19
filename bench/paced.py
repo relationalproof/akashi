@@ -80,9 +80,11 @@ def check_affinity(sample, opts, app):
         raise ValueError("unexpected client affinity")
 
 
-def load(port, app, rate, args, cases):
+def load(port, app, rate, args, cases, *, window=None):
     cfg = dict(Port=port, Clients=args.clients, Cases=cases, WarmMS=args.warm_ms,
                MeasureMS=args.measure_ms, Rate=rate, Meter=False, ReuseBody=False)
+    if window is not None:
+        cfg["Window"] = window
     threads = len(cpu_list(args.clients_cpu)) - 1
     pacer, pool = layout(vars(args), app)
     cfg["PacerCpu"] = pacer
@@ -94,15 +96,16 @@ def load(port, app, rate, args, cases):
     return sample
 
 
-def trial(command, app, rate, args, cases):
+def trial(command, app, rate, args, cases, *, window=None, server_cpu=False):
     with server(["taskset", "-c", args.cpu, *command, "json"], with_pid=True) as (port, pid):
         check(port, app, cases)
         # Only compare schedstat for the single-threaded Akashi builds.
         stats = Path(f"/proc/{pid}/schedstat")
-        if args.candidate:
+        measure_cpu = server_cpu or bool(getattr(args, "candidate", None))
+        if measure_cpu:
             before = int(stats.read_text().split()[0])
-        sample = load(port, app, rate, args, cases)
-        if args.candidate:
+        sample = load(port, app, rate, args, cases, window=window)
+        if measure_cpu:
             if len(list(Path(f"/proc/{pid}/task").iterdir())) != 1:
                 raise ValueError("expected one server thread")
             sample["cpu_ns"] = int(stats.read_text().split()[0]) - before
