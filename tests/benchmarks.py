@@ -29,6 +29,10 @@ worker 1 [5] 10.000004000: PERF_RECORD_SWITCH OUT"""))
         self.assertEqual(row["slow_majority_other"], 1)
         self.assertEqual(row["slow_majority_off_cpu"], 2)
 
+    def test_clock_mismatch(self):
+        with self.assertRaisesRegex(ValueError, "do not overlap"):
+            analyze([(1, 100)], [(100000, 101000, False)], 1, 1)
+
     def test_lost_or_incomplete_sequence(self):
         for records in ("PERF_RECORD_LOST", "1.000000001: PERF_RECORD_SWITCH OUT\n" * 2,
                         "1.000000001: PERF_RECORD_SWITCH OUT\n0.000000002: PERF_RECORD_SWITCH IN"):

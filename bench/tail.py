@@ -47,12 +47,15 @@ def analyze(spans, intervals, duration_ms, threshold_us):
     # Interval ends are ordered. Binary search skips switches before a request.
     ends = [end for _, end, _ in intervals]
     lengths = []
+    aligned = False
     slow = overlap = majority = other_switch = mostly_other = mostly_off = preempted = 0
     for start, ns in spans:
         if ns <= 0:
             raise ValueError("invalid duration")
         lengths.append(ns)
         stop = start + ns
+        if intervals and start < ends[-1] and stop > intervals[0][0]:
+            aligned = True
         i = bisect_right(ends, start)
         forced = other = 0
         while i < len(intervals) and intervals[i][0] < stop:
@@ -73,6 +76,8 @@ def analyze(spans, intervals, duration_ms, threshold_us):
             mostly_off += 2 * (forced + other) >= ns
     if not lengths:
         raise ValueError("no requests")
+    if not aligned:
+        raise ValueError("switch times and client timestamps do not overlap")
     lengths.sort()
     n = len(lengths)
     return dict(count=n, rps=n * 1000 / duration_ms, p50_us=lengths[n // 2] / 1000,
@@ -93,7 +98,7 @@ def trial(exe, client, args):
                    "-p", str(pid), "-o", trace, "--", "taskset", "-c", args.clients_cpu, client]
         raw = subprocess.check_output(command, input=json.dumps(config).encode(),
                                       timeout=15 + (args.warm_ms + args.measure_ms) / 1000)
-        events = subprocess.check_output(["perf", "script", "-i", trace, "--show-switch-events", "--ns"],
+        events = subprocess.check_output(["perf", "script", "-i", trace, "--show-switch-events", "--show-lost-events", "--ns"],
                                          text=True)
     intervals = list(switches(events))
     if not intervals:
