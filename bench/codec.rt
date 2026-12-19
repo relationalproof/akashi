@@ -13,7 +13,7 @@ fn main() {
         let mut input = head.as_bytes().to_vec();
         input.extend_from_slice(body.as_bytes());
         let expected = format!("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {size}\r\n\r\n{body}");
-        let (ns, count) = measure(&service, &input, input.len(), expected.as_bytes());
-        println!("{} {size} {} {ns} {count}", head.len(), input.len());
+        let (ns, cpu, count) = measure(&service, &input, input.len(), expected.as_bytes());
+        println!("{} {size} {} {ns} {cpu} {count}", head.len(), input.len());
     }
 }

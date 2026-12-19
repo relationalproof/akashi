@@ -82,21 +82,23 @@ def main():
             for key, exe in commands:
                 output = subprocess.check_output(["taskset", "-c", args.cpu, exe], text=True, timeout=30)
                 for line in output.splitlines():
-                    head, body, step, elapsed, count = map(int, line.split())
+                    head, body, step, elapsed, cpu, count = map(int, line.split())
                     case = results.setdefault((head, body, step), {label: [], "current": []})
-                    case[key].append(dict(elapsed_ns=elapsed, requests=count))
+                    case[key].append(dict(elapsed_ns=elapsed, cpu_ns=cpu, requests=count))
             commands.reverse()
     if len(results) != 3:
         raise ValueError("expected three matching input shapes")
     rows = []
     for (head, body, step), trials in results.items():
         medians = {}
+        cpu_medians = {}
         for key, samples in trials.items():
             if len(samples) != args.rounds:
                 raise ValueError("incomplete trials")
             medians[key] = statistics.median(s["elapsed_ns"] / s["requests"] for s in samples)
-        print(head, body, step, medians)
-        rows.append(dict(head_bytes=head, body_bytes=body, step=step, median_ns=medians, trials=trials))
+            cpu_medians[key] = statistics.median(s["cpu_ns"] / s["requests"] for s in samples)
+        print(head, body, step, medians, cpu_medians)
+        rows.append(dict(head_bytes=head, body_bytes=body, step=step, median_ns=medians, median_cpu_ns=cpu_medians, trials=trials))
     dirty = bool(git("status", "--porcelain", "--", "src", "proofs", "specs"))
     report = dict(workload=workload, current=git("rev-parse", "HEAD"), modified=dirty,
                   cpu=args.cpu, rounds=args.rounds, results=rows)

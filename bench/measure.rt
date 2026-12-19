@@ -2,10 +2,19 @@
 use std::hint::black_box;
 use std::time::Instant;
 
-fn measure(service: &Service, input: &[u8], step: usize, expected: &[u8]) -> (u128, usize) {
+// Linux CLOCK_THREAD_CPUTIME_ID excludes time descheduled on a shared host.
+fn cpu_ns() -> u64 {
+    let mut bytes = [0u8; 16];
+    assert_eq!(std::os::linux::clock_gettime(3, &mut bytes), 0);
+    let (seconds, tail) = bytes.split_first_chunk::<8>().unwrap();
+    u64::from_le_bytes(*seconds) * 1000000000 + u64::from_le_bytes(*tail.first_chunk::<8>().unwrap())
+}
+
+fn measure(service: &Service, input: &[u8], step: usize, expected: &[u8]) -> (u128, u64, usize) {
     let mut out = Vec::new();
     let mut repeats = 1;
     loop {
+        let cpu = cpu_ns();
         let start = Instant::now();
         for _ in 0..repeats {
             let mut decoder = Decoder::new();
@@ -21,8 +30,9 @@ fn measure(service: &Service, input: &[u8], step: usize, expected: &[u8]) -> (u1
             assert_eq!(&out[..], expected);
         }
         let elapsed = start.elapsed().as_nanos();
-        if elapsed >= 50000000 {
-            return (elapsed, repeats);
+        let used = cpu_ns() - cpu;
+        if used >= 50000000 {
+            return (elapsed, used, repeats);
         }
         repeats *= 2;
     }

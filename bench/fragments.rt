@@ -8,7 +8,7 @@ fn main() {
         input.resize(input.len() + size, 42);
         let digits = size.to_string().len();
         let expected = format!("HTTP/1.1 200 OK\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Length: {digits}\r\n\r\n{size}");
-        let (ns, count) = measure(&service, &input, step, expected.as_bytes());
-        println!("{} {size} {step} {ns} {count}", head.len());
+        let (ns, cpu, count) = measure(&service, &input, step, expected.as_bytes());
+        println!("{} {size} {step} {ns} {cpu} {count}", head.len());
     }
 }
