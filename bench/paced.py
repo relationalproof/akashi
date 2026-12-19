@@ -12,10 +12,12 @@ from posts import COMMANDS, SERVERS, check, environment, executables, workload
 from run import ROOT, server
 
 PAIR = ("Akashi", "candidate")
+PACERS = ("shared", "split")
 
 
-def schedule(rounds, rates, paired):
-    apps = PAIR if paired else SERVERS
+def schedule(rounds, rates, paired, compare_pacer=False):
+    apps = PACERS if compare_pacer else PAIR if paired else SERVERS
+    paired = paired or compare_pacer
     if rounds <= 0 or rounds % (4 if paired else len(apps)) or len(rates) != 2 or not 0 < rates[0] < rates[1]:
         raise ValueError("expected two increasing rates and complete rotations")
     orders = rotation(apps)
@@ -29,6 +31,10 @@ def schedule(rounds, rates, paired):
 
 def validate(opts, cores):
     pool = cpu_list(opts["clients_cpu"])
+    if opts.get("compare_pacer") and (opts.get("pacer_cpu") is None or opts["candidate"]):
+        raise ValueError("compare pacing with --pacer-cpu on a single server build")
+    if opts.get("pacer_cpu") is not None and opts["pacer_cpu"] not in pool:
+        raise ValueError("pacer CPU must be in the client pool")
     used = set()
     for core in [int(opts["cpu"]), *pool]:
         siblings = set(cpu_list(cores[str(core)]["siblings"]))
@@ -44,20 +50,39 @@ def validate(opts, cores):
                 raise ValueError("invalid arrival count")
 
 
+def layout(opts, app):
+    pool = cpu_list(opts["clients_cpu"])
+    pacer = None if app == "shared" else opts.get("pacer_cpu")
+    return pacer, [c for c in pool if c != pacer]
+
+
+def check_affinity(sample, opts, app):
+    pacer, workers = layout(opts, app)
+    masks = sample["affinity"]
+    expected = set(workers) if pacer is None else {pacer}
+    if (set(cpu_list(masks["pacer"])) != expected
+            or len(masks["workers"]) != len(cpu_list(opts["clients_cpu"])) - 1
+            or any(set(cpu_list(mask)) != set(workers) for mask in masks["workers"])):
+        raise ValueError("unexpected client affinity")
+
+
 def trial(command, app, rate, args, cases):
     with server(["taskset", "-c", args.cpu, *command, "json"], with_pid=True) as (port, pid):
         check(port, app, cases)
         cfg = dict(Port=port, Clients=args.clients, Cases=cases, WarmMS=args.warm_ms,
                    MeasureMS=args.measure_ms, Rate=rate, Meter=False, ReuseBody=False)
         threads = len(cpu_list(args.clients_cpu)) - 1
+        pacer, pool = layout(vars(args), app)
+        cfg["PacerCpu"] = pacer
         # Only compare schedstat for the single-threaded Akashi pair.
         stats = Path(f"/proc/{pid}/schedstat")
         if args.candidate:
             before = int(stats.read_text().split()[0])
         sample = json.loads(subprocess.check_output(
-            ["taskset", "-c", args.clients_cpu, RUST], input=json.dumps(cfg), text=True,
+            ["taskset", "-c", ",".join(map(str, pool)), RUST], input=json.dumps(cfg), text=True,
             env=dict(os.environ, TOKIO_WORKER_THREADS=str(threads)),
             timeout=15 + (args.warm_ms + args.measure_ms) / 1000))
+        check_affinity(sample, vars(args), app)
         if args.candidate:
             if len(list(Path(f"/proc/{pid}/task").iterdir())) != 1:
                 raise ValueError("expected one server thread")
@@ -70,6 +95,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cpu", default="14")
     parser.add_argument("--clients-cpu", default="8-13")
+    parser.add_argument("--pacer-cpu", type=int, help="reserve one of the client CPUs for pacing")
+    parser.add_argument("--compare-pacer", action="store_true", help="pair shared and split client CPUs on Akashi")
     parser.add_argument("--clients", type=int, default=256)
     parser.add_argument("--rounds", type=int)
     parser.add_argument("--rates", type=int, nargs=2, default=[10000, 30000])
@@ -79,14 +106,14 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     if args.rounds is None:
-        args.rounds = 8 if args.candidate else 6
+        args.rounds = 8 if args.candidate or args.compare_pacer else 6
     cores = topology([(args.cpu, args.clients_cpu)])
     validate(vars(args), cores)
-    orders = list(schedule(args.rounds, args.rates, args.candidate))
+    orders = list(schedule(args.rounds, args.rates, args.candidate, args.compare_pacer))
     servers = {"Akashi": ["bazel-bin/examples/rason/rason_server"]}
     if args.candidate:
         servers["candidate"] = [str(args.candidate.resolve())]
-    else:
+    elif not args.compare_pacer:
         servers = {**COMMANDS, **servers}
     commands = {**servers, "Rust": [RUST]}
     hashes = executables(commands)
@@ -96,7 +123,7 @@ def main():
     data = dict(**environment(), options=vars(args), sha256=hashes, cores=cores, trials=[])
     for number, rate, app in orders:
         load = os.getloadavg()[0]
-        sample = trial(servers[app], app, rate, args, cases)
+        sample = trial(servers["Akashi" if args.compare_pacer else app], app, rate, args, cases)
         data["trials"].append(dict(round=number, rate=rate, app=app, load1=load, **sample))
         print(number, rate, app, sample["p999_us"], sample["past_end"], flush=True)
     if executables(commands) != hashes:

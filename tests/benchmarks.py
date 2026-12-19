@@ -37,6 +37,21 @@ class Paced(unittest.TestCase):
     def load(self, name):
         return json.loads((BENCH / "paced" / f"{name}.json").read_text())
 
+    def test_pacer_affinity(self):
+        opts = dict(clients_cpu="0-2", pacer_cpu=0, compare_pacer=True, candidate=None)
+        self.assertEqual(paced.layout(opts, "split"), (0, [1, 2]))
+        self.assertEqual(paced.layout(opts, "shared"), (None, [0, 1, 2]))
+        sample = dict(affinity=dict(pacer="0", workers=["1-2", "1,2"]))
+        paced.check_affinity(sample, opts, "split")
+        with self.assertRaises(ValueError):
+            paced.check_affinity(sample, opts, "shared")
+        for changes in [dict(pacer_cpu=3), dict(candidate="other"), dict(pacer_cpu=None)]:
+            with self.assertRaises(ValueError):
+                paced.validate({**opts, **changes}, {})
+        trials = list(paced.schedule(8, [10000, 30000], False, True))
+        self.assertCountEqual([app for _, _, app in trials], list(paced.PACERS) * 16)
+        self.assertEqual(len({(r, app) for _, r, app in trials[::4]}), 4)
+
     def test_paced_validation(self):
         data = self.load("servers")
         trials = data["trials"]
