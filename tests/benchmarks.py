@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from statistics import median
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -45,6 +46,11 @@ class Transport(unittest.TestCase):
 
     def load(self, name):
         return json.loads((self.folder / f"{name}.json").read_text())
+
+    def test_experiments_apply_to_default_worker(self):
+        for name in ("shared", "borrowed"):
+            subprocess.run(["git", "apply", "--check", self.folder / f"{name}.patch"],
+                           cwd=BENCH.parent, check=True)
 
     def test_transport_reports_and_builds(self):
         report = (self.folder / "README.md").read_text()
