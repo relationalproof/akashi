@@ -12,6 +12,21 @@ from saturation_report import check_backlog, full_rate
 from windows import CELLS, COMMANDS, CONTROLS, schedule, settings, validate
 
 
+def audit_window(row, opts, rate, depth):
+    clients = opts["clients"]
+    if (row["rate"] != rate or row["clients"] != clients
+            or row["window"] != depth or row["rotate_cases"] is not False
+            or type(row["cpu_ns"]) is not int or row["cpu_ns"] <= 0):
+        raise ValueError("unexpected window settings or CPU measurement")
+    audit(row, opts)
+    audit_tail(row, opts)
+    check_backlog(row, clients * depth)
+    counts = row["send_occupancy"]
+    if (len(counts) != depth or any(type(v) is not int or v < 0 for v in counts)
+            or sum(counts) != row["count"]):
+        raise ValueError("invalid send occupancy")
+
+
 def group(data):
     validate(data)
     check_hashes(data, COMMANDS)
@@ -26,19 +41,7 @@ def group(data):
     groups = defaultdict(list)
     for row in rows:
         core, name = row["core"], row["app"]
-        clients, depth = CELLS[name]
-        if (row["rate"] != data["rate"] or row["clients"] != clients
-                or row["window"] != depth or row["rotate_cases"] is not False
-                or type(row["cpu_ns"]) is not int or row["cpu_ns"] <= 0):
-            raise ValueError("unexpected window settings or CPU measurement")
-        opts = settings(data, core, name)
-        audit(row, opts)
-        audit_tail(row, opts)
-        check_backlog(row, clients * depth)
-        counts = row["send_occupancy"]
-        if (len(counts) != depth or any(type(v) is not int or v < 0 for v in counts)
-                or sum(counts) != row["count"]):
-            raise ValueError("invalid send occupancy")
+        audit_window(row, settings(data, core, name), data["rate"], CELLS[name][1])
         groups[core, name].append(row)
     return groups
 
