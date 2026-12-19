@@ -122,7 +122,7 @@ def tables(data):
                f'Host load ranged from {min(loads):.1f} to {max(loads):.1f}.')
     if data.get("resumed_after"):
         points = ", ".join(map(str, data["resumed_after"]))
-        summary += f" The runner resumed from a checkpoint after trial {points}."
+        summary += f" The runner resumed at completed trial counts of {points}."
     sections = [paired(groups, cores), equal_capacity(groups, cores), utilization(groups, cores)]
     sections.extend(results(groups, core) for core in cores)
     return [summary, *("\n".join(lines) for lines in sections)]

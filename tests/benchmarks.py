@@ -787,6 +787,32 @@ class Balance(unittest.TestCase):
 
 
 class Windows(unittest.TestCase):
+    folder = BENCH / "windows"
+
+    def load(self, name):
+        return json.loads((self.folder / f"{name}.json").read_text())
+
+    def test_timed_window_accounting(self):
+        data = self.load("trials")
+        self.assertEqual(data["rate"], 200000)
+        self.assertEqual(len(data["trials"]), 200)
+        related = json.loads((BENCH / "saturation/forward.json").read_text())
+        self.assertEqual(data["sha256"]["Akashi"], related["sha256"]["Akashi"])
+        windows_report.group(data)
+        first, second, *rest = data["trials"]
+        for changes in (dict(window=4), dict(clients=256), dict(rate=400000),
+                        dict(send_occupancy=[0]), dict(send_occupancy=[0, first["count"]]),
+                        dict(rotate_cases=True), dict(cpu_ns=0)):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                windows_report.group(dict(data, trials=[{**first, **changes}, second, *rest]))
+        with self.assertRaisesRegex(ValueError, "rotation"):
+            windows_report.group(dict(data, trials=[second, first, *rest]))
+        with self.assertRaisesRegex(ValueError, "checkpoint"):
+            windows_report.group(dict(data, resumed_after=[19]))
+        for changes in (dict(warm_ms=-1), dict(measure_ms=0), dict(rate=10001)):
+            with self.assertRaises(ValueError):
+                windows_report.group({**data, **changes})
+
     def test_balanced_window_rotation(self):
         groups = [("14", "8-13"), ("6", "0-5")]
         order = list(windows.schedule(groups))
