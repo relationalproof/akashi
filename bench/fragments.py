@@ -1,4 +1,4 @@
-"""Compare the current decoder with the first preview using identical read boundaries."""
+"""Compare the current decoder with a Git baseline using identical read boundaries."""
 import argparse
 import json
 import os
@@ -33,13 +33,13 @@ def build(folder, baseline):
     folder.mkdir()
     trees = ["src", "specs", "proofs"]
     if baseline:
-        paths = git("ls-tree", "-r", "--name-only", BASE, "--", *trees).splitlines()
+        paths = git("ls-tree", "-r", "--name-only", baseline, "--", *trees).splitlines()
     else:
         paths = [str(p) for tree in trees for p in Path(tree).rglob("*") if p.is_file()]
     for path in paths:
         dest = folder / path
         dest.parent.mkdir(parents=True, exist_ok=True)
-        content = subprocess.check_output(["git", "show", f"{BASE}:{path}"]) if baseline else Path(path).read_bytes()
+        content = subprocess.check_output(["git", "show", f"{baseline}:{path}"]) if baseline else Path(path).read_bytes()
         dest.write_bytes(content)
     (folder / "BUILD.bazel").write_text(
         'load("@rattle//bazel:rules.bzl", "rattle_binary")\n'
@@ -48,7 +48,7 @@ def build(folder, baseline):
     main = folder / "src/main.rt"
     (folder / "src/lib.rt").rename(main)
     with main.open("a") as src:
-        src.write(ADAPTER if baseline else "\nuse http::Decoder;\n")
+        src.write(ADAPTER if baseline == BASE else "\nuse http::Decoder;\n")
         src.write(Path("bench/fragments.rt").read_text())
     subprocess.run([BAZEL, "build", f"//{folder}:akashi"], check=True)
     return Path("bazel-bin") / folder / "akashi"
@@ -57,21 +57,25 @@ def build(folder, baseline):
 def main():
     os.chdir(ROOT)
     parser = argparse.ArgumentParser()
+    parser.add_argument("--baseline", default=BASE, help="local Git revision with a compatible decoder")
     parser.add_argument("--cpu", default="5")
     parser.add_argument("--rounds", type=int, default=6)
     parser.add_argument("--out", type=Path, default=Path("bench/fragments.json"))
     args = parser.parse_args()
     if args.rounds < 2 or args.rounds % 2:
         parser.error("use an even number of rounds to balance the order")
+    baseline = git("rev-parse", "--verify", "--end-of-options", args.baseline + "^{commit}")
+    label = "preview" if baseline == BASE else "baseline"
     results = {}
     with tempfile.TemporaryDirectory(prefix="fragment_", dir=".") as temp:
-        commands = [(key, build(Path(temp).relative_to(ROOT) / key, key == "preview")) for key in ("preview", "current")]
+        folder = Path(temp).relative_to(ROOT)
+        commands = [(label, build(folder / label, baseline)), ("current", build(folder / "current", None))]
         for i in range(args.rounds):
             for key, exe in commands:
                 output = subprocess.check_output(["taskset", "-c", args.cpu, exe], text=True, timeout=30)
                 for line in output.splitlines():
                     head, body, step, elapsed, count = map(int, line.split())
-                    case = results.setdefault((head, body, step), {"preview": [], "current": []})
+                    case = results.setdefault((head, body, step), {label: [], "current": []})
                     case[key].append(dict(elapsed_ns=elapsed, requests=count))
             commands.reverse()
     if len(results) != 3:
@@ -86,8 +90,9 @@ def main():
         print(head, body, step, medians)
         rows.append(dict(head_bytes=head, body_bytes=body, step=step, median_ns=medians, trials=trials))
     dirty = bool(git("status", "--porcelain", "--", "src", "proofs", "specs"))
-    report = dict(preview=BASE, current=git("rev-parse", "HEAD"), modified=dirty,
+    report = dict(current=git("rev-parse", "HEAD"), modified=dirty,
                   cpu=args.cpu, rounds=args.rounds, results=rows)
+    report[label] = baseline
     args.out.write_text(json.dumps(report, indent=2) + "\n")
 
 
