@@ -69,3 +69,7 @@ tail: build
 .PHONY: allocations
 allocations:
 	python3 -B bench/allocations.py $(ARGS)
+
+.PHONY: batches
+batches: build
+	python3 -B bench/batches.py $(ARGS)

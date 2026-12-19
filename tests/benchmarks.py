@@ -9,6 +9,7 @@ import unittest
 
 BENCH = Path(__file__).resolve().parents[1] / "bench"
 sys.path.insert(0, str(BENCH))
+from batches import SIZES, variant
 from allocations import parse as parse_heap
 from paired import compare, rotation, rows as paired_rows
 from posts import SERVERS, schedule
@@ -263,6 +264,16 @@ class Posts(unittest.TestCase):
 
 
 class JsonProfiles(unittest.TestCase):
+    def test_event_batches_keep_accept_limit(self):
+        source = (BENCH.parent / "src/runtime.rt").read_text()
+        for size in SIZES:
+            body = variant(source, size)
+            self.assertIn(f"const BATCH: usize = {size};", body)
+            self.assertIn("for _ in 0..64 {", body)
+            self.assertIn("epoll_wait(ep, &mut events, BATCH as u32", body)
+        with self.assertRaisesRegex(ValueError, "batch settings"):
+            variant(source + source, 16)
+
     def test_variant_rotation(self):
         for n in (1, 2, 3, 4, 6):
             labels = list(range(n))
