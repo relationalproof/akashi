@@ -6,7 +6,7 @@
 +use std::sync::Mutex;
  use std::sync::atomic::{AtomicBool, Ordering};
  use std::time::{Duration, Instant};
-@@ -100,7 +101,31 @@
+@@ -126,7 +127,31 @@
  }
 
 -// Linux assigns each new connection to one listener. All later I/O and
@@ -41,14 +41,14 @@
 +fn worker(port: u16) -> io::Result<Worker> {
      let fd = syscall(linux::socket(2, 1 | NONBLOCK_CLOEXEC, 0))?; // IPv4 TCP, nonblocking, close-on-exec
      // SAFETY: the new descriptor is adopted exactly once, including on setup errors.
-@@ -116,5 +141,5 @@
+@@ -142,5 +167,5 @@
      let poller = unsafe { OwnedFd::from_raw_fd(ep) };
      watch(ep as u32, fd, true, false)?;
 -    Ok((listener, poller))
 +    Ok(Worker { listener, poller, inbox: Mutex::new(Vec::new()) })
  }
 
-@@ -128,9 +153,13 @@
+@@ -154,9 +179,13 @@
      }
      let first = worker(0)?;
 -    let port = first.0.local_addr()?.port();
@@ -65,7 +65,7 @@
 +    let counts = &active;
      let stop = AtomicBool::new(false);
      let stop = &stop;
-@@ -139,12 +168,12 @@
+@@ -165,12 +194,12 @@
      std::thread::scope(|scope| {
          let mut handles = Vec::new();
 -        for pair in others {
@@ -81,7 +81,7 @@
 +        let result = run(service, workers, counts, 0, stop);
          stop.store(true, Ordering::Relaxed);
          for handle in handles {
-@@ -155,6 +184,8 @@
+@@ -181,6 +210,8 @@
  }
 
 -fn run(service: &Service, pair: (TcpListener, OwnedFd), stop: &AtomicBool) -> io::Result<()> {
@@ -92,14 +92,14 @@
 +    let poller = &worker.poller;
      let ep = poller.as_raw_fd() as u32;
      let server = listener.as_raw_fd() as u32;
-@@ -173,5 +204,5 @@
+@@ -200,5 +231,5 @@
              if fd == server {
                  for _ in 0..BATCH {
 -                    let stream = match accept(&listener) {
 +                    let stream = match accept(listener) {
                          Ok(stream) => stream,
                          Err(e) if e.kind() == io::ErrorKind::WouldBlock => break,
-@@ -181,14 +212,31 @@
+@@ -208,14 +239,31 @@
                      };
                      let key = stream.as_raw_fd() as usize;
 -                    if key >= SLOTS || stream.set_nodelay(true).is_err() || watch(ep, key as u32, true, false).is_err() {
@@ -108,7 +108,7 @@
                      }
 -                    slots[key] = Some(Client {
 +                    let client = Client {
-                         stream, decoder: http::Decoder::new(), input: vec![0; http::LIMIT], filled: 0, output: Vec::with_capacity(256),
+                         stream, decoder: http::Decoder::new(), input: Vec::new(), filled: 0, output: Vec::new(),
                          sent: 0, closing: false, active: Instant::now(),
 -                    });
 +                    };
@@ -134,14 +134,14 @@
 +            if slots[fd as usize].is_none() { adopt(worker, &mut slots); }
              let slot = &mut slots[fd as usize];
              if let Some(client) = slot {
-@@ -199,5 +247,5 @@
+@@ -226,5 +274,5 @@
                      }
                      Ok(Activity::Blocked) => {}
 -                    Ok(Activity::Close) | Err(_) => *slot = None,
 +                    Ok(Activity::Close) | Err(_) => { *slot = None; counts.lock().unwrap()[home] -= 1; }
                  }
              }
-@@ -210,7 +258,9 @@
+@@ -237,7 +285,9 @@
          }
          if now.duration_since(swept) >= Duration::from_secs(1) {
 +            // Include handed-off connections which never sent a first byte.

@@ -526,6 +526,48 @@ class Runtime(unittest.TestCase):
             with active.makefile("rb") as source:
                 self.assertEqual(source.read(), self.health())
 
+    def test_worker_buffers_with_two_blocked_writers(self):
+        # Require two real EPOLLOUT waits before reusing scratch on a third peer.
+        # A pending reply must never expose another connection's bytes.
+        def pipeline(sock, request):
+            sock.sendall(request * 12000)
+            sock.shutdown(socket.SHUT_WR)
+
+        with self.connect() as a, self.connect() as b, concurrent.futures.ThreadPoolExecutor(2) as pool:
+            jobs = []
+            for sock, token in ((a, b"a" * 512), (b, b"b" * 512)):
+                sock.settimeout(15)
+                sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 65536)
+                request = b"GET /users/" + token + b" HTTP/1.1\r\nHost: x\r\n\r\n"
+                with self.connect() as probe:
+                    probe.sendall(request)
+                    probe.shutdown(socket.SHUT_WR)
+                    with probe.makefile("rb") as source:
+                        expected = source.read()
+                    self.assertTrue(expected.endswith(token))
+                jobs.append((sock, pool.submit(pipeline, sock, request), expected))
+            until = time.monotonic() + 5
+            while True:
+                masks = []
+                for file in Path(f"/proc/{self.server.pid}/fdinfo").iterdir():
+                    try:
+                        masks.extend(int(line.split("events:")[1].split()[0], 16)
+                                     for line in file.read_text().splitlines() if line.startswith("tfd:"))
+                    except FileNotFoundError:
+                        pass
+                if sum(bool(mask & 4) for mask in masks) == 2:
+                    break
+                if time.monotonic() >= until:
+                    self.fail("expected two blocked sockets")
+                time.sleep(.01)
+            self.health()
+            for sock, job, expected in reversed(jobs):
+                with sock.makefile("rb") as source:
+                    received = source.read()
+                job.result()
+                self.assertTrue(received == expected * 12000)
+                self.health()
+
     def test_backpressure(self):
         # One client pipelines more than the kernel send buffer without reading.
         # A different client must still get a complete response.
