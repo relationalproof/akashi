@@ -5,7 +5,6 @@ from itertools import permutations
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import tempfile
 
@@ -38,11 +37,21 @@ def driver():
     return Path("bench/rason.rt").read_text() + "\n" + source.replace(route, register)
 
 
-def compile_probe(root, checkout, heap=False):
+def snapshot(checkout, revision, dest):
+    # Keep both probes reproducible even if the working tree changes mid-build.
+    repo = ["git", "-C", str(checkout)]
+    files = subprocess.check_output([*repo, "ls-tree", "-rz", "--name-only", revision,
+                                     "--", "src", "proofs", "specs"])
+    for name in files.decode().split("\0")[:-1]:
+        target = dest / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(subprocess.check_output([*repo, "show", f"{revision}:{name}"]))
+
+
+def compile_probe(root, checkout, revision, heap=False):
     lib = root / "rason"
     lib.mkdir()
-    for name in ("src", "proofs", "specs"):
-        shutil.copytree(checkout / name, lib / name)
+    snapshot(checkout, revision, lib)
     (lib / "BUILD.bazel").write_text(
         'load("@rattle//bazel:rules.bzl", "rattle_library")\n'
         'rattle_library(name = "rason", visibility = ["//visibility:public"], deps = ["@rattle//library/std"])\n')
@@ -144,6 +153,7 @@ def main():
     os.chdir(ROOT)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkout", type=Path)
+    parser.add_argument("--revision", default="HEAD", help="Rason commit to benchmark (default HEAD)")
     parser.add_argument("--heap", action="store_true")
     parser.add_argument("--cpu", default="5")
     parser.add_argument("--rounds", type=int, default=12)
@@ -157,12 +167,12 @@ def main():
         parser.error("specify --checkout and --out or use --report")
     list(schedule(args.rounds))
     checkout = args.checkout.resolve()
-    revision = git("-C", str(checkout), "rev-parse", "HEAD")
-    for project in (ROOT, checkout):
-        if git("-C", str(project), "status", "--porcelain", "--", "src", "specs", "proofs", "cli/src"):
-            parser.error(f"uncommitted sources in {project}")
+    revision = git("-C", str(checkout), "rev-parse", "--verify", "--end-of-options",
+                   args.revision + "^{commit}")
+    if git("status", "--porcelain", "--", "src", "specs", "proofs", "cli/src"):
+        parser.error(f"uncommitted sources in {ROOT}")
     with tempfile.TemporaryDirectory(prefix="probe_", dir=ROOT) as temp:
-        exe = compile_probe(Path(temp).relative_to(ROOT), checkout, args.heap)
+        exe = compile_probe(Path(temp).relative_to(ROOT), checkout, revision, args.heap)
         data = heap_probe(exe, revision) if args.heap else measure(exe, args.cpu, args.rounds, revision)
     print(render(data))
     args.out.write_text(json.dumps(data, indent=2) + "\n")
