@@ -1,0 +1,91 @@
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, eqb, false, length, true, ℕ, ◌&&◌, ◌∷◌,
+    not, take, leb, ◌||◌, ◌-◌, ◌++◌, ◌+◌, drop
+from Rattle.akashi.specs.Http use same, digit, part
+from native.List use get_or
+
+abbrev pub advance : ℕ → ℕ → ℕ
+advance s b =
+    cond (eqb s 0 && eqb b 45) 1
+    (cond (leb s 1 && digit b) (cond (eqb b 48) 2 3)
+    (cond (eqb s 3 && digit b) 3
+    (cond ((eqb s 2 || eqb s 3) && eqb b 46) 4
+    (cond ((eqb s 4 || eqb s 5) && digit b) 5
+    (cond ((eqb s 2 || eqb s 3 || eqb s 5) && (eqb b 101 || eqb b 69)) 6
+    (cond (eqb s 6 && (eqb b 45 || eqb b 43)) 7
+    (cond (leb 6 s && leb s 8 && digit b) 8 9)))))))
+
+abbrev pub number : List ℕ → ℕ → Bool
+number [] s = eqb s 2 || eqb s 3 || eqb s 5 || eqb s 8
+number (b ∷ bs) s = number bs (advance s b)
+
+abbrev pub atom : List ℕ → Bool
+atom bs = same bs [ 116, 114, 117, 101 ] || same bs [ 102, 97, 108, 115, 101 ]
+    || same bs [ 110, 117, 108, 108 ] || number bs 0
+
+abbrev pub step : List ℕ → ℕ → ℕ → Option (List ℕ × ℕ)
+step stack s b =
+    let last = length stack - 1 in
+    let close = get_or stack last 0 in
+    let nonempty = not (eqb (length stack) 0) in
+    cond (eqb b 93 || eqb b 125)
+        (cond (nonempty && eqb close b && (eqb s 5 || (eqb b 93 && eqb s 1) || (eqb b 125 && eqb s 2)))
+            (Some (take last stack, 5)) None)
+    (cond (eqb s 5) (cond (eqb b 44 && nonempty) (Some (stack, cond (eqb close 93) 0 3)) None)
+    (cond (eqb s 4) (cond (eqb b 58) (Some (stack, 0)) None)
+    (cond (eqb s 2 || eqb s 3) (cond (eqb b 34) (Some (stack, 4)) None)
+    (cond (eqb b 0 || eqb b 34) (Some (stack, 5))
+    (cond (leb 64 (length stack)) None
+    (cond (eqb b 91) (Some (stack ++ [ 93 ], 1))
+    (cond (eqb b 123) (Some (stack ++ [ 125 ], 2)) None)))))))
+
+abbrev pub structure : List ℕ → List ℕ → ℕ → Bool
+structure [] stack s = eqb (length stack) 0 && eqb s 5
+structure (b ∷ bs) stack s = elim (step stack s b) [
+    None ↦ false | Some next ↦ structure bs next.0 next.1 ]
+
+abbrev pub hex : ℕ → Bool
+hex b = digit b || (leb 65 b && leb b 70) || (leb 97 b && leb b 102)
+
+abbrev pub escaped : ℕ → Bool
+escaped b = eqb b 34 || eqb b 92 || eqb b 47 || eqb b 98 || eqb b 102 || eqb b 110 || eqb b 114 || eqb b 116
+
+abbrev pub string_step : ℕ → ℕ → ℕ
+string_step m b =
+    let d = eqb b 68 || eqb b 100 in
+    let low = (leb 67 b && leb b 70) || (leb 99 b && leb b 102) in
+    cond (eqb m 1) (cond (leb 32 b) (cond (eqb b 34) 0 (cond (eqb b 92) 2 1)) 99)
+    (cond (eqb m 2) (cond (eqb b 117) 3 (cond (escaped b) 1 99))
+    (cond (eqb m 10) (cond (eqb b 92) 11 99)
+    (cond (eqb m 11) (cond (eqb b 117) 12 99)
+    (cond (not (hex b)) 99
+    (cond (eqb m 3) (cond d 7 4)
+    (cond (eqb m 7) (cond low 99 (cond (leb 56 b) 8 5))
+    (cond (eqb m 12) (cond d 13 99)
+    (cond (eqb m 13) (cond low 5 99)
+    (cond (eqb m 6) 1
+    (cond (eqb m 4 || eqb m 5 || eqb m 8 || eqb m 9) (m + 1) 99))))))))))
+
+abbrev pub space : ℕ → Bool
+space b = eqb b 32 || eqb b 9 || eqb b 10 || eqb b 13
+
+abbrev pub marker : ℕ → Bool
+marker b = eqb b 34 || eqb b 91 || eqb b 93 || eqb b 123 || eqb b 125 || eqb b 44 || eqb b 58
+
+abbrev pub flush : List ℕ → List ℕ → Option (List ℕ)
+flush bytes out = cond (eqb (length bytes) 0) (Some out) (cond (atom bytes) (Some (out ++ [ 0 ])) None)
+
+abbrev pub lex : List ℕ → List ℕ → ℕ → ℕ → ℕ → List ℕ → Option (List ℕ)
+lex [] bytes n start m out = cond (eqb m 0) (flush (part bytes start n) out) None
+lex (b ∷ bs) bytes n start m out =
+    let next = string_step m b in
+    cond (eqb m 0)
+        (cond (space b || marker b)
+            (elim (flush (part bytes start n) out) [
+                None ↦ None | Some ts ↦ lex bs bytes (n + 1) (n + 1) (cond (eqb b 34) 1 0)
+                    (cond (marker b) (ts ++ [ b ]) ts) ])
+            (lex bs bytes (n + 1) start 0 out))
+        (cond (eqb next 99) None (lex bs bytes (n + 1) (n + 1) next out))
+
+abbrev pub valid : List ℕ → Bool
+valid bs = elim (lex bs bs 0 0 0 []) [ None ↦ false | Some ts ↦ structure ts [] 0 ]

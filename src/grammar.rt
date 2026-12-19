@@ -1,0 +1,187 @@
+#![dialect(Rattle)]
+
+ghost { use Rattle.akashi.specs.Json as json };
+
+// Number states: start, minus, zero, integer, dot, fraction, exponent,
+// exponent sign, exponent digits, invalid.
+#[total]
+fn advance(state: u8, byte: u8) -> u8
+    ensures { result ≡ json.advance state byte }
+{
+    let digit = byte >= b'0' && byte <= b'9';
+    if state == 0 && byte == b'-' { return 1; }
+    if state <= 1 && digit { return if byte == b'0' { 2 } else { 3 }; }
+    if state == 3 && digit { return 3; }
+    if (state == 2 || state == 3) && byte == b'.' { return 4; }
+    if (state == 4 || state == 5) && digit { return 5; }
+    if (state == 2 || state == 3 || state == 5) && (byte == b'e' || byte == b'E') { return 6; }
+    if state == 6 && (byte == b'-' || byte == b'+') { return 7; }
+    if state >= 6 && state <= 8 && digit { return 8; }
+    9
+}
+
+#[total]
+fn atom(bytes: &[u8]) -> bool
+    ensures { result ≡ json.atom bytes.now }
+{
+    if bytes == &b"true"[..] || bytes == &b"false"[..] || bytes == &b"null"[..] {
+        return true;
+    }
+    let mut state = 0;
+    for &byte in bytes {
+        state = advance(state, byte);
+    }
+    state == 2 || state == 3 || state == 5 || state == 8
+}
+
+// Control states: value (0), first array element (1), first key (2),
+// required key (3), colon (4), completed value (5). Stack entries are
+// the expected closing delimiters. Strings use token 34 and atoms use 0.
+#[total]
+fn step(mut stack: Vec<u8>, state: u8, token: u8) -> Option<(Vec<u8>, u8)>
+    ensures { result ≡ json.step stack state token }
+{
+    if token == b']' || token == b'}' {
+        if stack.is_empty() { return None; }
+        let last = stack.len() - 1;
+        if stack[last] != token { return None; }
+        if state != 5 && !(token == b']' && state == 1) && !(token == b'}' && state == 2) {
+            return None;
+        }
+        stack.truncate(last);
+        return Some((stack, 5));
+    }
+    if state == 5 {
+        if token != b',' || stack.is_empty() { return None; }
+        let next = if stack[stack.len() - 1] == b']' { 0 } else { 3 };
+        return Some((stack, next));
+    }
+    if state == 4 {
+        return if token == b':' { Some((stack, 0)) } else { None };
+    }
+    if state == 2 || state == 3 {
+        return if token == b'"' { Some((stack, 4)) } else { None };
+    }
+    if token == 0 || token == b'"' { return Some((stack, 5)); }
+    if stack.len() >= 64 { return None; }
+    if token == b'[' {
+        stack.push(b']');
+        return Some((stack, 1));
+    }
+    if token == b'{' {
+        stack.push(b'}');
+        return Some((stack, 2));
+    }
+    None
+}
+
+#[total]
+fn structure(tokens: &[u8]) -> bool
+    ensures { result ≡ json.structure tokens.now [] 0 }
+{
+    let mut stack = Vec::new();
+    let mut state = 0;
+    for &token in tokens {
+        let Some((next, control)) = step(stack, state, token) else { return false; };
+        stack = next;
+        state = control;
+    }
+    stack.is_empty() && state == 5
+}
+
+// String states: 1 inside quotes, 2 escaped, 3-6 hex digits. A leading
+// D selects state 7. States 8-13 require a second escape for a high surrogate.
+#[total]
+fn string_step(mode: u8, b: u8) -> u8
+    ensures { result ≡ json.string_step mode b }
+{
+    if mode == 1 {
+        if b < 32 { return 99; }
+        if b == 34 { return 0; }
+        return if b == 92 { 2 } else { 1 };
+    }
+    if mode == 2 {
+        if b == 117 { return 3; }
+        return if b == 34 || b == 92 || b == 47 || b == 98 || b == 102
+            || b == 110 || b == 114 || b == 116 { 1 } else { 99 };
+    }
+    if mode == 10 { return if b == 92 { 11 } else { 99 }; }
+    if mode == 11 { return if b == 117 { 12 } else { 99 }; }
+    if !(b >= 48 && b <= 57) && !(b >= 65 && b <= 70) && !(b >= 97 && b <= 102) { return 99; }
+    let d = b == 68 || b == 100;
+    let low = (b >= 67 && b <= 70) || (b >= 99 && b <= 102);
+    if mode == 3 { return if d { 7 } else { 4 }; }
+    if mode == 7 {
+        if low { return 99; }
+        return if b >= 56 { 8 } else { 5 };
+    }
+    if mode == 12 { return if d { 13 } else { 99 }; }
+    if mode == 13 { return if low { 5 } else { 99 }; }
+    if mode == 6 { return 1; }
+    if mode == 4 || mode == 5 || mode == 8 || mode == 9 { return mode + 1; }
+    99
+}
+
+#[total]
+fn space(b: u8) -> bool
+    ensures { result ≡ json.space b }
+{
+    b == 32 || b == 9 || b == 10 || b == 13
+}
+
+#[total]
+fn marker(b: u8) -> bool
+    ensures { result ≡ json.marker b }
+{
+    b == 34 || b == 91 || b == 93 || b == 123 || b == 125 || b == 44 || b == 58
+}
+
+#[total]
+fn flush(bytes: &[u8], mut out: Vec<u8>) -> Option<Vec<u8>>
+    ensures { result ≡ json.flush bytes.now out }
+{
+    if !bytes.is_empty() {
+        if !atom(bytes) { return None; }
+        out.push(0);
+    }
+    Some(out)
+}
+
+#[total]
+fn tokens(bytes: &[u8]) -> Option<Vec<u8>>
+    ensures { result ≡ json.lex bytes.now bytes.now 0 0 0 [] }
+{
+    let mut out = Vec::new();
+    let mut n = 0;
+    let mut start = 0;
+    let mut mode = 0;
+    for &byte in bytes {
+        if mode != 0 {
+            mode = string_step(mode, byte);
+            if mode == 99 { return None; }
+            start = n + 1;
+            n += 1;
+            continue;
+        }
+        if space(byte) || marker(byte) {
+            let Some(next) = flush(bytes.split_at(n).0.split_at(start).1, out) else { return None; };
+            out = next;
+            if marker(byte) { out.push(byte); }
+            if byte == 34 { mode = 1; }
+            start = n + 1;
+        }
+        n += 1;
+    }
+    if mode != 0 { return None; }
+    flush(bytes.split_at(n).0.split_at(start).1, out)
+}
+
+#[total]
+pub fn valid(bytes: &[u8]) -> bool
+    ensures { result ≡ json.valid bytes.now }
+{
+    match tokens(bytes) {
+        Some(ts) => structure(&ts),
+        None => false,
+    }
+}

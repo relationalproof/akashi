@@ -1,3 +1,4 @@
+pub mod Json
 pub mod Http
 from RattleGenerated.Prelude use bit_and, not, ◌||◌
 from native.List use get_or

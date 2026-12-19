@@ -19,6 +19,13 @@ ROUTER = [
     ("lookup", "if matches(path, prefix, kind) {", "if id != 3 && matches(path, prefix, kind) {"),
 ]
 
+GRAMMAR = [
+    ("advance", "state == 3 && digit", "state == 2 && digit"),
+    ("string_step", "if low { 5 }", "if low { 6 }"),
+    ("step", "stack.len() >= 64", "stack.len() > 64"),
+    ("tokens", "if mode == 99", "if mode == 98"),
+]
+
 PARSER = [
     ("scan", "state == 4", "state == 3"),
     ("scan", "(None, state)", "(None, 0)"),
@@ -40,7 +47,7 @@ def main():
         shutil.copy("BUILD.bazel", pkg)
         build = [BAZEL, "build", f"//{pkg.name}:akashi"]
         subprocess.run(build, check=True)
-        for module, mutations in [("router", ROUTER), ("parser", PARSER)]:
+        for module, mutations in [("router", ROUTER), ("parser", PARSER), ("grammar", GRAMMAR)]:
             mutate(pkg / f"src/{module}.rt", mutations, build)
 
 

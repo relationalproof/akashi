@@ -2,6 +2,7 @@
 
 mod app;
 mod body;
+mod grammar;
 mod json;
 mod http;
 mod parser;
@@ -11,7 +12,7 @@ mod runtime;
 pub mod router;
 
 pub use app::{App, Context, Handler, Middleware, Next, Response, Service};
-pub use body::Json;
+pub use body::{Json, valid_json};
 pub use parser::Method;
 pub use runtime::{serve, serve_workers};
 
