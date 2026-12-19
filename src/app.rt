@@ -1,5 +1,6 @@
 // Registration consumes static patterns. The compiled application borrows
 // request data only until its handler has produced a response.
+use crate::parser::Method;
 use crate::router::{self, Kind, Route, Tree};
 
 pub type Handler = fn(&Context) -> Response;
@@ -22,19 +23,21 @@ impl Next<'_> {
 }
 
 pub struct App {
-    routes: Vec<Route<'static>>,
+    routes: [Vec<Route<'static>>; 4],
     handlers: Vec<(&'static str, Handler)>,
     middleware: Vec<Middleware>,
 }
 
 pub struct Service {
-    pub tree: Tree<'static>,
+    trees: [Tree<'static>; 4],
     handlers: Vec<(&'static str, Handler)>,
     middleware: Vec<Middleware>,
 }
 
 pub struct Context<'a> {
     pub path: &'a str,
+    pub method: Method,
+    pub body: &'a [u8],
     name: &'static str,
     value: &'a str,
 }
@@ -80,36 +83,81 @@ fn parse(pattern: &'static str) -> Option<(&'static str, Kind, &'static str)> {
     Some((pattern, Kind::Exact, ""))
 }
 
+fn slot(method: Method) -> usize {
+    match method {
+        Method::Get => 0,
+        Method::Post => 1,
+        Method::Put => 2,
+        Method::Delete => 3,
+    }
+}
+
 impl App {
     pub fn new() -> Self {
-        Self { routes: Vec::new(), handlers: Vec::new(), middleware: Vec::new() }
+        Self {
+            routes: [Vec::new(), Vec::new(), Vec::new(), Vec::new()],
+            handlers: Vec::new(),
+            middleware: Vec::new(),
+        }
     }
 
     pub fn use_middleware(&mut self, layer: Middleware) {
         self.middleware.push(layer);
     }
 
-    pub fn get(&mut self, pattern: &'static str, handler: Handler) {
-        let (prefix, kind, name) = parse(pattern).expect("unsupported GET pattern");
+    fn register(&mut self, method: Method, pattern: &'static str, handler: Handler) {
+        let (prefix, kind, name) = parse(pattern).expect("unsupported route pattern");
         self.handlers.push((name, handler));
-        self.routes.push((prefix.as_bytes(), kind, self.handlers.len()));
+        self.routes[slot(method)].push((prefix.as_bytes(), kind, self.handlers.len()));
+    }
+
+    pub fn get(&mut self, pattern: &'static str, handler: Handler) {
+        self.register(Method::Get, pattern, handler);
+    }
+
+    pub fn post(&mut self, pattern: &'static str, handler: Handler) {
+        self.register(Method::Post, pattern, handler);
+    }
+
+    pub fn put(&mut self, pattern: &'static str, handler: Handler) {
+        self.register(Method::Put, pattern, handler);
+    }
+
+    pub fn delete(&mut self, pattern: &'static str, handler: Handler) {
+        self.register(Method::Delete, pattern, handler);
     }
 
     pub fn compile(self) -> Service {
-        Service { tree: router::build(self.routes, 64), handlers: self.handlers, middleware: self.middleware }
+        let [get, post, put, delete] = self.routes;
+        Service {
+            trees: [
+                router::build(get, 64), router::build(post, 64),
+                router::build(put, 64), router::build(delete, 64),
+            ],
+            handlers: self.handlers,
+            middleware: self.middleware,
+        }
     }
 }
 
 impl Service {
+    pub fn tree(&self, method: Method) -> &Tree<'static> {
+        &self.trees[slot(method)]
+    }
+
     pub fn dispatch(&self, path: &str) -> Response {
-        let (handler, name, value): (Handler, &str, &str) = match router::search(&self.tree, path.as_bytes()) {
+        self.request(Method::Get, path, &[])
+    }
+
+    pub fn request(&self, method: Method, path: &str, body: &[u8]) -> Response {
+        let (handler, name, value): (Handler, &str, &str) = match router::search(self.tree(method), path.as_bytes()) {
             Some((id, capture)) => {
                 let (name, handler) = self.handlers[id - 1];
                 (handler, name, std::str::from_utf8(capture).unwrap())
             }
             None => (not_found, "", ""),
         };
-        Next { chain: &self.middleware, handler }.run(&Context { path, name, value })
+        Next { chain: &self.middleware, handler }.run(&Context { path, name, value, method, body })
     }
 }
 
@@ -158,4 +206,24 @@ fn middleware_order_and_short_circuit() {
     let denied = service.dispatch("/blocked");
     assert_eq!(denied.status, 403);
     assert_eq!(denied.body, "denied outer");
+}
+
+#[test]
+fn methods_have_independent_priority() {
+    let mut app = App::new();
+    app.post("/p/:id", |c| {
+        assert!(matches!(c.method, Method::Post));
+        assert_eq!(c.body, &[0, 255]);
+        c.text(c.param("id").unwrap())
+    });
+    app.delete("/p/*", |c| c.text("deleted"));
+    app.put("/p/:id", |c| c.text("updated"));
+    app.get("/p/7", |c| c.text("get"));
+    app.post("/p/7", |c| c.text("shadowed"));
+    let service = app.compile();
+    assert_eq!(service.request(Method::Post, "/p/7", &[0, 255]).body, "7");
+    assert_eq!(service.request(Method::Put, "/p/7", &[]).body, "updated");
+    assert_eq!(service.request(Method::Delete, "/p/7", &[]).body, "deleted");
+    assert_eq!(service.dispatch("/p/7").body, "get");
+    assert_eq!(service.dispatch("/p/8").status, 404);
 }

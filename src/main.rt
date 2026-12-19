@@ -88,7 +88,7 @@ fn main() -> io::Result<()> {
         let repeats = args.next().unwrap().parse::<usize>().unwrap();
         let inputs: Vec<String> = args.collect();
         let paths: Vec<&[u8]> = inputs.iter().map(|s| s.as_bytes()).collect();
-        let tree = std::hint::black_box(&service.tree);
+        let tree = std::hint::black_box(service.tree(parser::Method::Get));
         std::hint::black_box(scale::batch(tree, &paths, 20000));
         let start = Instant::now();
         let sum = scale::batch(tree, &paths, repeats);
