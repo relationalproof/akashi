@@ -3,7 +3,7 @@
 [![Stage: research preview](https://img.shields.io/badge/stage-research%20preview-8b5cf6)](#scope)
 [![Rattle and AnTT](https://img.shields.io/badge/proofs-Rattle%20%2B%20AnTT-0f766e)](#what-the-proofs-cover)
 [![Linux x86-64](https://img.shields.io/badge/platform-Linux%20x86--64-2563eb?logo=linux&logoColor=white)](#quick-start)
-[![Benchmarks](https://img.shields.io/badge/benchmarks-Hono%20%26%20Axum-b45309)](#benchmarks)
+[![Benchmarks](https://img.shields.io/badge/benchmarks-Hono%20%7C%20Axum%20%7C%20Ohkami-b45309)](#benchmarks)
 
 Akashi is an experimental HTTP framework written in [Rattle](https://github.com/anthropics/rattle). It pairs a small, Hono-inspired API with a compressed binary radix tree. A machine-checked proof shows that the tree returns the same first handler and captured bytes as a scan in registration order.
 
@@ -214,13 +214,13 @@ make mutations  # Verify that 22 deliberate defects fail proof checking
 make verify     # All checks plus exhaustive key lookups at four table sizes
 ```
 
-For `make check`, install Python 3, a Rust 2024 toolchain, Node.js, and npm. The first run installs the pinned Hono and Bun packages and builds Axum. Set `CARGO` to select a Cargo executable.
+For `make check`, install Python 3, a Rust 2024 toolchain, Node.js, and npm. The first run installs the pinned Hono and Bun packages and builds the [Rust comparison servers](bench/rust/Cargo.toml) with the checked-in Cargo lockfile. Set `CARGO` to select a Cargo executable.
 
 The [integration tests](tests/runtime.py) cover the standalone example, OpenAPI export, CORS preflights, cross-worker request IDs, access logs, 200 seeded JSON round trips, redirects, repeated cookies, body limits, request fragmentation, pipelining under backpressure, idle cleanup, descriptor reuse, and worker distribution. The [mutation suite](tests/mutations.py) runs on temporary copies and checks that each change fails the expected proof.
 
 ## Benchmarks
 
-[Four-server comparison](bench/comparison.md) · [Raw HTTP trials](bench/comparison.json) · [Router scaling](bench/scale.json) · [Original linear baseline](bench/RESULTS.md)
+[JSON POST comparison](bench/posts.md) · [GET comparison](bench/comparison.md) · [Raw GET trials](bench/comparison.json) · [Router scaling](bench/scale.json) · [Original linear baseline](bench/RESULTS.md)
 
 We measured GET requests against [Akashi 8637dc7](https://github.com/relationalproof/akashi/commit/8637dc712691393c5af10b812b6a3bb983c599cc) on a shared host with one worker per Akashi process. The trials cover two route layouts and one or 16 concurrent connections. These GET workloads use the root group. They do not measure nested groups, multi-parameter handlers, JSON decoding, or worker scaling. Other workloads were active during the trials, so differences from earlier runs cannot be attributed to individual code changes.
 
@@ -238,24 +238,36 @@ Each workload mixes static hits, parameters, wildcard paths, and misses. The cli
 
 ### Validated JSON POST requests
 
-Run `make posts ARGS="--out /tmp/posts.json"` to repeat the [three-server benchmark](bench/posts.py). The [raw trials](bench/posts.json) use [Akashi 705e3cd](https://github.com/relationalproof/akashi/commit/705e3cdd0dafe6df07083281021a9e7d9863e332), Hono 5.0.3, Node.js v26.13.1, and Bun 1.5.0.
+The [five-server report](bench/posts.md) compares Akashi with Hono on Node.js and Bun and two Rust frameworks. [Axum](https://docs.rs/axum/0.8.9/axum/) provides a reference for extractor-based routing. [Ohkami](https://github.com/ohkami-rs/ohkami) supports multiple runtimes and declarative routes. Both Rust servers use single-threaded Tokio here.
 
-Each server handles `POST /v1/users/42/posts/7` without CORS, logging, or request IDs. Three requests out of four return 201. They use a short title, an escaped Unicode title, and a 1 KiB ASCII title. The fourth request sends a boolean title and returns 400. Akashi uses `post_json::<CreatePost>`. [Hono](bench/hono.mjs) uses `c.req.json()` and explicit field checks. The client checks each response status and body byte for byte. The sample excludes duplicate keys and inputs exceeding Akashi's nesting limit.
+Each server handles `POST /v1/users/42/posts/7` without CORS, logging, or request IDs. Three requests out of four return 201. They use a short title, an escaped Unicode title, and a 1 KiB ASCII title. The fourth request sends a boolean title and returns 400.
 
-The table gives medians across three rounds on a shared host. We rotated server order and pinned each server to CPU 5 and the Go client to CPUs 8–13. Each trial used one second of warmup and two seconds of measurement over persistent loopback connections.
+- [Akashi](cli/src/main.rt) uses `post_json::<CreatePost>` with a syntax check followed by value construction.
+- [Hono](bench/hono.mjs) uses `c.req.json()` and explicit field checks.
+- [Axum](bench/rust/src/bin/akashi-axum.rs) and [Ohkami](bench/rust/src/bin/akashi-ohkami.rs) each use their own `Json<Value>` extractor and share [validation and response types](bench/rust/src/lib.rs).
 
-| Connections | Server | Requests/s | p50 (µs) | p99 (µs) |
-|---:|---|---:|---:|---:|
-| 1 | Akashi | 34,976.5 | 20.6 | 140.4 |
-| 1 | Hono-Node | 30,896.0 | 28.7 | 87.9 |
-| 1 | Hono-Bun | 29,507.5 | 25.9 | 153.5 |
-| 16 | Akashi | 134,836.5 | 108.2 | 357.2 |
-| 16 | Hono-Node | 70,207.5 | 195.2 | 568.9 |
-| 16 | Hono-Bun | 84,247.5 | 176.6 | 665.1 |
+The client checks every response status and body byte for byte. Before timing, it also checks the content type, the success header, malformed input, missing fields, non-object JSON, and a second pair of path parameters. The sample excludes duplicate keys and inputs exceeding Akashi's nesting limit.
 
-At 16 connections, Akashi handled 1.92 times as many requests per second as Hono on Node and 1.60 times as many as Hono on Bun by median. With one connection, Hono on Node had the lowest median p99 latency. Akashi's single-connection throughput ranged from 30,062.5 to 65,128 requests per second.
+The table shows median requests per second across five rounds.
 
-The one-minute load average at trial start ranged from 30.7 to 45.1. Other processes shared the host. The results include the HTTP stack, client overhead, JSON parsing, validation, and response encoding. They cannot isolate the cost of the syntax check.
+| Server | 1 connection | 16 connections |
+|---|---:|---:|
+| Akashi | 42,119.0 | 98,273.0 |
+| Hono-Node | 20,337.5 | 75,885.0 |
+| Hono-Bun | 33,752.5 | 89,116.5 |
+| Axum | 39,666.5 | 127,792.0 |
+| Ohkami | 44,032.5 | 96,820.5 |
+
+At 16 connections, Axum led in median throughput and had the lowest median p99 latency. Akashi and Ohkami were within 2% of each other in median throughput, with wide, overlapping ranges. Akashi's median p99 was the highest at 2.20 ms, compared with 0.27 ms for Axum.
+
+The [raw trials](bench/posts.json) include host load, versions, and the measured revision. Each server runs once in each position over five rounds. Shared-host load varies, so check the throughput ranges in the report. These measurements include client and HTTP overhead. They cannot isolate the cost of syntax checking.
+
+Use Go and `taskset` as described above. The [report generator](bench/posts_report.py) checks the rotation order, counts, percentile ordering, and medians before rendering the table.
+
+```sh
+make posts ARGS="--out /tmp/posts.json"
+python3 bench/posts_report.py /tmp/posts.json
+```
 
 ### Fragmented requests
 
@@ -293,4 +305,4 @@ The client checked the status and body of 3,852,223 measured requests across all
 | 2 | 302,118 | 263,145–321,307 | 156.8 | 1,591.9 |
 | 4 | 538,337 | 517,682–589,266 | 72.2 | 1,241.2 |
 
-On this shared host, four workers delivered 2.95 times the throughput of one worker. The [raw trials](bench/workers.json) show that p99 latency varied substantially and peaked at two workers by median. Linux assigns each connection to a listener, so the load per worker can vary. The Hono and Axum comparison uses different CPU and connection counts.
+On this shared host, four workers delivered 2.95 times the throughput of one worker. The [raw trials](bench/workers.json) show that p99 latency varied substantially and peaked at two workers by median. Linux assigns each connection to a listener, so the load per worker can vary. The GET comparison with Hono and Axum uses different CPU and connection counts.
