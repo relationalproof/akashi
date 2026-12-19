@@ -273,6 +273,8 @@ class LoadClients(unittest.TestCase):
     def test_paced_drain_and_validation(self):
         data = self.exercise(RUST, None, False, paced=True)
         self.assertEqual((data["warm_count"], data["count"], data["past_end"]), (1, 4, 4))
+        self.assertEqual([sum(q.values()) for q in data["backlog"]], [1, 2, 3, 4])
+        self.assertTrue(all(q["in_flight"] == 0 for q in data["backlog"]))
         self.assertGreater(data["drain_us"], 20000)
         self.assertGreater(data["lag_p50_us"], 20000)
         self.assertGreater(data["p50_us"], data["lag_p50_us"])

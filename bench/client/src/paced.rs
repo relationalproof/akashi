@@ -45,6 +45,31 @@ struct Sample {
     done: Instant,
 }
 
+// Reconstruct the queue after the drain so sampling cannot delay releases.
+// The snapshot immediately before each boundary covers measured slots only.
+fn backlog(samples: &[Sample], start: Instant, duration: Duration) -> serde_json::Value {
+    let snapshots: Vec<_> = (1..=4)
+        .map(|quarter| {
+            let boundary = start + (duration / 4) * quarter;
+            let (mut unreleased, mut queued, mut in_flight) = (0, 0, 0);
+            for s in samples {
+                if s.due >= boundary || s.done < boundary {
+                    continue;
+                }
+                if s.released >= boundary {
+                    unreleased += 1;
+                } else if s.sent >= boundary {
+                    queued += 1;
+                } else {
+                    in_flight += 1;
+                }
+            }
+            json!({"unreleased": unreleased, "queued": queued, "in_flight": in_flight})
+        })
+        .collect();
+    json!(snapshots)
+}
+
 // Use the same order statistic as summarize. Keep the individual components of
 // each selected request together, including every tie at the cutoff.
 fn tail(samples: &[Sample]) -> serde_json::Value {
@@ -292,6 +317,7 @@ pub(super) async fn run(cfg: Config, rate: u64) -> io::Result<()> {
         result["tail_by_worker"] = json!(&by_worker[..]);
     }
     result["warm_count"] = json!(warm);
+    result["backlog"] = backlog(&samples, end - duration, duration);
     result["past_end"] = json!(samples.iter().filter(|s| s.done >= end).count());
     let last = samples.iter().map(|s| s.done).max().unwrap();
     result["drain_us"] = json!(last.saturating_duration_since(end).as_secs_f64() * 1e6);
@@ -303,6 +329,37 @@ pub(super) async fn run(cfg: Config, rate: u64) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn backlog_uses_half_open_windows_and_keeps_overdue_work() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let samples = [
+            Sample {
+                due: start,
+                released: at(1),
+                available: at(1),
+                sent: at(2),
+                done: at(3),
+            },
+            Sample {
+                due: at(1),
+                released: at(1),
+                available: at(3),
+                sent: at(3),
+                done: at(4),
+            },
+        ];
+        assert_eq!(
+            backlog(&samples, start, Duration::from_millis(4)),
+            json!([
+                {"unreleased": 1, "queued": 0, "in_flight": 0},
+                {"unreleased": 0, "queued": 2, "in_flight": 0},
+                {"unreleased": 0, "queued": 1, "in_flight": 1},
+                {"unreleased": 0, "queued": 0, "in_flight": 1}
+            ])
+        );
+    }
 
     #[test]
     fn rotate_payloads_without_changing_the_mix() {
