@@ -1,0 +1,35 @@
+// The initial JSON helper supports objects with string keys and values.
+fn quoted(out: &mut String, text: &str) {
+    out.push('"');
+    for ch in text.chars() {
+        match ch {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 32 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+}
+
+pub fn object(fields: &[(&str, &str)]) -> String {
+    let mut body = String::from("{");
+    for (i, &(key, value)) in fields.iter().enumerate() {
+        if i != 0 { body.push(','); }
+        quoted(&mut body, key);
+        body.push(':');
+        quoted(&mut body, value);
+    }
+    body.push('}');
+    body
+}
+
+#[test]
+fn escapes() {
+    assert_eq!(object(&[]), "{}");
+    assert_eq!(object(&[("\"", "台灣\\\n"), ("id", "\0\r\t")]),
+        "{\"\\\"\":\"台灣\\\\\\n\",\"id\":\"\\u0000\\r\\t\"}");
+}

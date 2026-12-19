@@ -1,6 +1,7 @@
 #![dialect(Rust)]
 
 mod app;
+mod json;
 mod http;
 mod runtime;
 mod router;
@@ -52,8 +53,10 @@ fn batch(routes: &[Route], paths: &[&[u8]], repeats: usize) -> usize {
 
 fn main() -> io::Result<()> {
     let mut args = std::env::args().skip(1);
+    let mut demo = false;
     let overlap = match args.next() {
         None => true,
+        Some(mode) if mode == "demo" => { demo = true; true }
         Some(mode) if mode == "scale" => {
             scale::measure(args.next().unwrap().parse().unwrap());
             return Ok(());
@@ -62,7 +65,19 @@ fn main() -> io::Result<()> {
         Some(table) if table == "disjoint" => false,
         _ => panic!("expected overlap or disjoint"),
     };
-    let service = application(overlap).compile();
+    let mut app = application(overlap);
+    if demo {
+        app.use_middleware(|c, next| {
+            if c.path == "/api/blocked" {
+                let mut denied = c.json(&[("error", "denied")]);
+                denied.status = 403;
+                return denied;
+            }
+            next.run(c)
+        });
+        app.get("/api/:id", |c| c.json(&[("id", c.param("id").unwrap()), ("path", c.path)]));
+    }
+    let service = app.compile();
     if let Some(mode) = args.next() {
         assert!(mode == "router");
         let repeats = args.next().unwrap().parse::<usize>().unwrap();

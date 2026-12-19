@@ -72,7 +72,8 @@ pub fn consume(service: &crate::app::Service, bytes: &[u8], out: &mut Vec<u8>) -
         if close {
             out.extend_from_slice(b"Connection: close\r\n");
         }
-        write!(out, "Content-Type: text/plain; charset=UTF-8\r\nContent-Length: {}\r\n\r\n", body.len())?;
+        let mime = if response.is_json { "application/json" } else { "text/plain; charset=UTF-8" };
+        write!(out, "Content-Type: {mime}\r\nContent-Length: {}\r\n\r\n", body.len())?;
         out.extend_from_slice(body);
         if close {
             return Ok((bytes.len(), true));

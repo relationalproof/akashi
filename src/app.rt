@@ -41,6 +41,7 @@ pub struct Context<'a> {
 
 pub struct Response {
     pub status: u16,
+    pub is_json: bool,
     pub body: String,
 }
 
@@ -49,8 +50,12 @@ impl Context<'_> {
         if !self.name.is_empty() && self.name == key { Some(self.value) } else { None }
     }
 
+    pub fn json(&self, fields: &[(&str, &str)]) -> Response {
+        Response { is_json: true, status: 200, body: crate::json::object(fields) }
+    }
+
     pub fn text(&self, text: &str) -> Response {
-        Response { status: 200, body: text.to_string() }
+        Response { is_json: false, status: 200, body: text.to_string() }
     }
 }
 
@@ -109,7 +114,7 @@ impl Service {
 }
 
 fn not_found(_: &Context) -> Response {
-    Response { status: 404, body: "not found".to_string() }
+    Response { is_json: false, status: 404, body: "not found".to_string() }
 }
 
 #[test]
@@ -139,7 +144,7 @@ fn middleware_order_and_short_circuit() {
     });
     app.use_middleware(|c, next| {
         if c.path == "/blocked" {
-            return Response { status: 403, body: "denied".to_string() };
+            return Response { is_json: false, status: 403, body: "denied".to_string() };
         }
         let mut r = next.run(c);
         r.body.push_str(" inner");
