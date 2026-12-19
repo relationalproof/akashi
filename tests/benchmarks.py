@@ -116,7 +116,8 @@ worker 1 [5] 10.000004000: PERF_RECORD_SWITCH OUT"""))
         self.assertEqual(row["slow_majority_other"], 0)
 
     def test_saved_traces(self):
-        for name in ("tail/baseline", "tail/current", "epoll/initial-trace", "epoll/loaded-trace"):
+        for name in ("tail/baseline", "tail/current", "epoll/initial-trace", "epoll/loaded-trace",
+                     "batches/trace", "batches/trace128"):
             data = json.loads((BENCH / f"{name}.json").read_text())
             opts = data["options"]
             self.assertEqual(len(data["trials"]), opts["rounds"])
@@ -398,16 +399,40 @@ class JsonProfiles(unittest.TestCase):
             data = json.loads((BENCH / f"epoll/{name}.json").read_text())
             self.assertIn("\n".join(paired_rows(data)), report)
 
+    def test_batch_experiment(self):
+        folder = BENCH / "batches"
+        normal = json.loads((folder / "rotation.json").read_text())
+        small = json.loads((folder / "rotation128.json").read_text())
+        self.assertEqual(normal["sha256"], small["sha256"])
+        for n, data, path in [(128, small, "trace128.json"), (256, normal, "trace.json")]:
+            with self.subTest(clients=n):
+                self.check_batches(folder, data, n, path)
+
+    def check_batches(self, folder, data, n, path):
+        trace = json.loads((folder / path).read_text())
+        high = json.loads((BENCH / "concurrency.json").read_text())
+        self.assertEqual(trace["sha256"], high["sha256"]["Akashi"])
+        self.assertEqual(data["sha256"]["baseline"], trace["sha256"])
+        self.assertEqual(len(set(data["sha256"].values())), 4)
+        self.assertEqual(trace["options"]["clients"], n)
+        self.assertEqual(data["options"]["clients"], n)
+        self.assertEqual(data["options"]["rounds"], 12)
+        self.assertIn("\n".join(paired_rows(data)), (folder / "README.md").read_text())
+        for row in data["trials"]:
+            self.assertTrue(0 < row["p50_us"] <= row["p99_us"] <= row["p999_us"])
+            self.assertTrue(0 < row["min_count"] <= row["count"] / n <= row["max_count"])
+
     def test_scheduler_accounting(self):
         for filename in ("profile-json.json", "profile.json", "tail/profile.json",
                          "tail/poll-experiment.json", "tail/syntax-only.json", "tail/plain-profile.json",
                          "tail/reserved-profile.json", "epoll/ohkami-before.json", "epoll/clock.json",
                          "epoll/edge.json", "epoll/rotation.json", "epoll/ohkami-edge.json",
                          "epoll/ohkami-clock.json", "epoll/repeat.json", "json-stack/profile.json",
-                         "strings/profile.json"):
+                         "strings/profile.json", "batches/rotation.json", "batches/rotation128.json"):
             data = json.loads((BENCH / filename).read_text())
             variants = [v.split("=", 1)[0] for v in data["options"].get("variant", [])]
-            self.assertEqual(len(list(paired_rows(data))), 4 * (1 + len(variants)))
+            metrics = 5 if "p999_us" in data["medians"]["baseline"] else 4
+            self.assertEqual(len(list(paired_rows(data))), metrics * (1 + len(variants)))
             opts = data["options"]
             rows = data["trials"]
             labels = ["current", "baseline"] + variants

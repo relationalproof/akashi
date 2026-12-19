@@ -1,0 +1,69 @@
+{
+  "sha256": "c8b1ed0b260f55716ce8a4470f51088abdd11b24bf1c36003a2d95fd84d50408",
+  "options": {
+    "cpu": "5",
+    "clients_cpu": "8-13",
+    "clients": 128,
+    "warm_ms": 500,
+    "measure_ms": 1500,
+    "binary": "bazel-bin/cli/akashi_cli",
+    "mmap_pages": 64,
+    "threshold_us": 5000,
+    "rounds": 4,
+    "out": "bench/batches/trace128.json"
+  },
+  "trials": [
+    {
+      "count": 170358,
+      "rps": 113572.0,
+      "p50_us": 992.202,
+      "p99_us": 5859.658,
+      "preempted": 25169,
+      "slow": 2414,
+      "slow_preempted": 1276,
+      "slow_majority_preempted": 1,
+      "slow_other_switch": 2336,
+      "slow_majority_other": 86,
+      "slow_majority_off_cpu": 145
+    },
+    {
+      "count": 134672,
+      "rps": 89781.33333333333,
+      "p50_us": 1075.088,
+      "p99_us": 7922.739,
+      "preempted": 38812,
+      "slow": 3575,
+      "slow_preempted": 2607,
+      "slow_majority_preempted": 259,
+      "slow_other_switch": 3265,
+      "slow_majority_other": 929,
+      "slow_majority_off_cpu": 1385
+    },
+    {
+      "count": 108565,
+      "rps": 72376.66666666667,
+      "p50_us": 1232.693,
+      "p99_us": 8407.429,
+      "preempted": 49272,
+      "slow": 5072,
+      "slow_preempted": 4365,
+      "slow_majority_preempted": 1797,
+      "slow_other_switch": 3287,
+      "slow_majority_other": 665,
+      "slow_majority_off_cpu": 2893
+    },
+    {
+      "count": 122314,
+      "rps": 81542.66666666667,
+      "p50_us": 1194.622,
+      "p99_us": 7152.183,
+      "preempted": 47950,
+      "slow": 3782,
+      "slow_preempted": 2928,
+      "slow_majority_preempted": 529,
+      "slow_other_switch": 3342,
+      "slow_majority_other": 673,
+      "slow_majority_off_cpu": 1753
+    }
+  ]
+}
