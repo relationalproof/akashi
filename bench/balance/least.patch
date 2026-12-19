@@ -1,0 +1,147 @@
+--- a/src/runtime.rt
++++ b/src/runtime.rt
+@@ -6,4 +6,5 @@
+ use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
+ use std::os::linux;
++use std::sync::Mutex;
+ use std::sync::atomic::{AtomicBool, Ordering};
+ use std::time::{Duration, Instant};
+@@ -93,7 +94,31 @@
+ }
+
+-// Linux assigns each new connection to one listener. All later I/O and
+-// timeouts on that connection are handled by the accepting worker.
+-fn worker(port: u16) -> io::Result<(TcpListener, OwnedFd)> {
++// Benchmark candidate. Accept on the original listeners, then register
++// the client on the least populated poller. No migration after registration.
++struct Worker {
++    listener: TcpListener,
++    poller: OwnedFd,
++    inbox: Mutex<Vec<Client>>,
++}
++
++fn reserve(counts: &Mutex<Vec<usize>>, home: usize) -> usize {
++    let mut active = counts.lock().unwrap();
++    let mut best = home;
++    for i in 0..active.len() {
++        if active[i] < active[best] { best = i; }
++    }
++    active[best] += 1;
++    best
++}
++
++fn adopt(worker: &Worker, slots: &mut [Option<Client>]) {
++    let mut inbox = worker.inbox.lock().unwrap();
++    while let Some(client) = inbox.pop() {
++        let key = client.stream.as_raw_fd() as usize;
++        slots[key] = Some(client);
++    }
++}
++
++fn worker(port: u16) -> io::Result<Worker> {
+     let fd = syscall(linux::socket(2, 1 | 0x80800, 0))?; // IPv4 TCP, nonblocking, close-on-exec
+     // SAFETY: the new descriptor is adopted exactly once, including on setup errors.
+@@ -109,5 +134,5 @@
+     let poller = unsafe { OwnedFd::from_raw_fd(ep) };
+     watch(ep as u32, fd, true, false)?;
+-    Ok((listener, poller))
++    Ok(Worker { listener, poller, inbox: Mutex::new(Vec::new()) })
+ }
+
+@@ -121,9 +146,13 @@
+     }
+     let first = worker(0)?;
+-    let port = first.0.local_addr()?.port();
+-    let mut others = Vec::new();
++    let port = first.listener.local_addr()?.port();
++    let mut all = Vec::new();
++    all.push(first);
+     for _ in 1..count {
+-        others.push(worker(port)?);
++        all.push(worker(port)?);
+     }
++    let workers = all.as_slice();
++    let active = Mutex::new(vec![0usize; count]);
++    let counts = &active;
+     let stop = AtomicBool::new(false);
+     let stop = &stop;
+@@ -132,12 +161,12 @@
+     std::thread::scope(|scope| {
+         let mut handles = Vec::new();
+-        for pair in others {
++        for index in 1..count {
+             handles.push(scope.spawn(move || {
+-                let result = run(service, pair, stop);
++                let result = run(service, workers, counts, index, stop);
+                 stop.store(true, Ordering::Relaxed);
+                 result
+             }));
+         }
+-        let result = run(service, first, stop);
++        let result = run(service, workers, counts, 0, stop);
+         stop.store(true, Ordering::Relaxed);
+         for handle in handles {
+@@ -148,6 +177,8 @@
+ }
+
+-fn run(service: &Service, pair: (TcpListener, OwnedFd), stop: &AtomicBool) -> io::Result<()> {
+-    let (listener, poller) = pair;
++fn run(service: &Service, workers: &[Worker], counts: &Mutex<Vec<usize>>, home: usize, stop: &AtomicBool) -> io::Result<()> {
++    let worker = &workers[home];
++    let listener = &worker.listener;
++    let poller = &worker.poller;
+     let ep = poller.as_raw_fd() as u32;
+     let server = listener.as_raw_fd() as u32;
+@@ -175,14 +206,31 @@
+                     let key = stream.as_raw_fd() as usize;
+                     if key >= SLOTS || stream.set_nonblocking(true).is_err()
+-                        || stream.set_nodelay(true).is_err() || watch(ep, key as u32, true, false).is_err() {
++                        || stream.set_nodelay(true).is_err() {
+                         continue;
+                     }
+-                    slots[key] = Some(Client {
++                    let client = Client {
+                         stream, decoder: http::Decoder::new(), input: vec![0; http::LIMIT], filled: 0, output: Vec::with_capacity(256),
+                         sent: 0, closing: false, active: Instant::now(),
+-                    });
++                    };
++                    let dest = reserve(counts, home);
++                    if dest == home {
++                        if watch(ep, key as u32, true, false).is_ok() {
++                            slots[key] = Some(client);
++                            continue;
++                        }
++                    } else {
++                        let target = &workers[dest];
++                        // Do not let a receiver see the event before the socket.
++                        let mut inbox = target.inbox.lock().unwrap();
++                        if watch(target.poller.as_raw_fd() as u32, key as u32, true, false).is_ok() {
++                            inbox.push(client);
++                            continue;
++                        }
++                    }
++                    counts.lock().unwrap()[dest] -= 1;
+                 }
+                 continue;
+             }
++            if slots[fd as usize].is_none() { adopt(worker, &mut slots); }
+             let slot = &mut slots[fd as usize];
+             if let Some(client) = slot {
+@@ -193,5 +241,5 @@
+                     }
+                     Ok(Activity::Blocked) => {}
+-                    Ok(Activity::Close) | Err(_) => *slot = None,
++                    Ok(Activity::Close) | Err(_) => { *slot = None; counts.lock().unwrap()[home] -= 1; }
+                 }
+             }
+@@ -204,7 +252,9 @@
+         }
+         if now.duration_since(swept) >= Duration::from_secs(1) {
++            // Include handed-off connections which never sent a first byte.
++            adopt(worker, &mut slots);
+             for slot in &mut slots {
+                 if let Some(client) = slot {
+-                    if now.duration_since(client.active) >= Duration::from_secs(10) { *slot = None; }
++                    if now.duration_since(client.active) >= Duration::from_secs(10) { *slot = None; counts.lock().unwrap()[home] -= 1; }
+                 }
+             }
