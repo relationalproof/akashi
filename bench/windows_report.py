@@ -128,7 +128,76 @@ def tables(data):
     return [summary, *("\n".join(lines) for lines in sections)]
 
 
+def chart(low, high):
+    """Plot every per-trial p99.9, separating the two placements by shape."""
+    from math import ceil, floor, log10
+
+    if low["rate"] >= high["rate"] or any(low[k] != high[k] for k in
+            ("sha256", "cores", "groups", "measure_ms", "warm_ms")):
+        raise ValueError("expected increasing rates on matching builds and CPU groups")
+    groups = [group(data) for data in (low, high)]
+    cores = [core for core, _ in low["groups"]]
+    values = [r["p999_us"] / 1000 for data in (low, high) for r in data["trials"]]
+    left, right = floor(log10(min(values))), ceil(log10(max(values)))
+    right = max(right, left + 1)
+    lines = [
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 970 566" role="img" aria-labelledby="title desc">',
+        '<title id="title">Scheduled p99.9 by socket count and pipeline depth</title>',
+        '<desc id="desc">Each mark shows one trial. Lower latency is to the left on a logarithmic scale.</desc>',
+        '<rect width="970" height="566" rx="10" fill="#f8fafc"/>',
+        '<g font-family="DejaVu Sans, sans-serif" font-size="14" fill="#172d42">',
+        '<text x="22" y="33" font-size="21" font-weight="bold">Scheduled p99.9 per trial</text>',
+        '<text x="22" y="58">Milliseconds on a log scale. Lower is better.</text>',
+        '<circle cx="648" cy="29" r="4" fill="#00746e"/>',
+        f'<text x="661" y="34">CPU {cores[0]}</text>',
+        '<rect x="744" y="25" width="8" height="8" fill="#af4816"/>',
+        f'<text x="762" y="34">CPU {cores[1]}</text>',
+        '<text x="22" y="95" font-weight="bold">Sockets × depth</text>',
+    ]
+    for j, name in enumerate(CELLS):
+        y = 145 + 41*j
+        if j % 2 == 0:
+            lines.append(f'<rect x="14" y="{y-19}" width="942" height="39" fill="#e7eef4"/>')
+        label = name.replace("x", "×") if name != "repeat" else "256×1 repeat"
+        lines.append(f'<text x="24" y="{y+5}">{label}</text>')
+    for i, data in enumerate((low, high)):
+        start = 168 + i*417
+        lines.append(f'<text x="{start+175}" y="95" text-anchor="middle" font-weight="bold">'
+                     f'{data["rate"]:,} requests/s</text>')
+        def x(power):
+            return start + (power - left) * 350 / (right - left)
+        for power in range(left, right+1):
+            pos = x(power)
+            lines.append(f'<line x1="{pos}" x2="{pos}" y1="125" y2="534" stroke="#c3d2de"/>')
+            lines.append(f'<text x="{pos}" y="117" text-anchor="middle">{10**power:g}</text>')
+        for j, name in enumerate(CELLS):
+            for k, core in enumerate(cores):
+                y = 139 + j*41 + k*12
+                for row in groups[i][core, name]:
+                    ms = row["p999_us"] / 1000
+                    pos = x(log10(ms))
+                    title = f'<title>CPU {core}, round {row["round"]}, {ms:,.3f} ms</title>'
+                    if k:
+                        lines.append(f'<rect x="{pos-3.5:.2f}" y="{y-3.5}" width="7" height="7" '
+                                     f'fill="#af4816" opacity=".68">{title}</rect>')
+                    else:
+                        lines.append(f'<circle cx="{pos:.2f}" cy="{y}" r="4" fill="#00746e" opacity=".68">{title}</circle>')
+    lines.append('<text x="22" y="552">Each row contains ten trials per CPU at each rate. Darker marks overlap.</text>')
+    return "\n".join([*lines, "</g>", "</svg>", ""])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("file", type=Path)
-    print("\n\n".join(tables(json.loads(parser.parse_args().file.read_text()))))
+    parser.add_argument("--stress", type=Path)
+    parser.add_argument("--chart", type=Path)
+    args = parser.parse_args()
+    if args.chart and not args.stress:
+        parser.error("--chart needs the second run with --stress")
+    data = json.loads(args.file.read_text())
+    print("\n\n".join(tables(data)))
+    if args.stress:
+        stress = json.loads(args.stress.read_text())
+        print("\n\n".join(tables(stress)))
+        if args.chart:
+            args.chart.write_text(chart(data, stress))
