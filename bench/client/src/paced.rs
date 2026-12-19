@@ -122,15 +122,29 @@ fn owners(path: &str, ports: &[u16]) -> io::Result<Vec<usize>> {
     Ok(ids)
 }
 
+// Bracket CLOCK_REALTIME with Instant reads. Keep the narrowest bracket so
+// descheduling during calibration does not shift the whole worker trace.
+fn anchor() -> (Instant, u64, Duration) {
+    (0..16)
+        .map(|_| {
+            let before = Instant::now();
+            let wall = super::realtime_ns();
+            let span = before.elapsed();
+            (before + span / 2, wall, span)
+        })
+        .min_by_key(|v| v.2)
+        .unwrap()
+}
+
 pub(super) async fn run(cfg: Config, rate: u64) -> io::Result<()> {
     let warm = count(rate, cfg.warm_ms)?;
     let n = count(rate, cfg.measure_ms)?;
     if cfg.rotate_cases && !cfg.clients.is_multiple_of(cfg.cases.len()) {
         return Err(invalid("rotate whole case cycles across sockets"));
     }
-    if cfg.phases || n < cfg.clients {
+    if n < cfg.clients {
         return Err(invalid(
-            "paced mode requires a measured arrival per connection and no tracing",
+            "paced mode requires a measured arrival per connection",
         ));
     }
     let cases = Arc::new(
@@ -146,7 +160,7 @@ pub(super) async fn run(cfg: Config, rate: u64) -> io::Result<()> {
     for _ in 0..cfg.clients {
         let mut stream = TcpStream::connect((std::net::Ipv4Addr::LOCALHOST, cfg.port)).await?;
         stream.set_nodelay(true)?;
-        if cfg.socket_map.is_some() {
+        if cfg.socket_map.is_some() || cfg.phases {
             ports.push(stream.local_addr()?.port());
         }
         let (tx, mut rx) = mpsc::unbounded_channel::<Arrival>();
@@ -189,6 +203,7 @@ pub(super) async fn run(cfg: Config, rate: u64) -> io::Result<()> {
         .map(|path| owners(&path, &ports))
         .transpose()?;
     let masks = affinity(cfg.pacer_cpu)?;
+    let clock = cfg.phases.then(anchor);
     let start = Instant::now();
     let end = start + offset(warm + n, rate);
     for index in 0..warm + n {
@@ -217,7 +232,7 @@ pub(super) async fn run(cfg: Config, rate: u64) -> io::Result<()> {
     let mut ends = Vec::new();
     for task in tasks {
         samples.append(&mut task.await??);
-        if mapping.is_some() {
+        if mapping.is_some() || cfg.phases {
             ends.push(samples.len());
         }
     }
@@ -241,6 +256,28 @@ pub(super) async fn run(cfg: Config, rate: u64) -> io::Result<()> {
     }
     result["affinity"] = masks;
     result["tail999"] = tail(&samples);
+    if let Some((origin, wall, span)) = clock {
+        let stamp = |t: Instant| wall + (t - origin).as_nanos() as u64;
+        let (end, actual, last_span) = anchor();
+        result["clock_ns"] = json!([
+            span.as_nanos(),
+            last_span.as_nanos(),
+            stamp(end).abs_diff(actual)
+        ]);
+        // Socket order and FIFO order are preserved when draining the tasks.
+        // Serialize only after every response has passed validation.
+        let mut start = 0;
+        let mut traces = Vec::with_capacity(cfg.clients);
+        for (port, &end) in ports.iter().zip(&ends) {
+            let rows = samples[start..end]
+                .iter()
+                .map(|s| [s.due, s.released, s.available, s.sent, s.done].map(stamp))
+                .collect::<Vec<_>>();
+            traces.push((port, rows));
+            start = end;
+        }
+        result["timeline"] = json!(traces);
+    }
     if let Some(ids) = mapping {
         let cutoff = Duration::from_nanos(result["tail999"]["cutoff_ns"].as_u64().unwrap());
         let mut by_worker = [0_usize; 64];

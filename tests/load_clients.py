@@ -164,6 +164,21 @@ class LoadClients(unittest.TestCase):
             with self.subTest(fault=fault):
                 self.exercise(RUST, fault, False, paced=True)
 
+    def test_paced_timeline(self):
+        data = self.exercise(RUST, None, True, paced=True)
+        [(port, rows)] = data["timeline"]
+        self.assertGreater(port, 0)
+        self.assertEqual(len(rows), 4)
+        self.assertEqual(len(data["clock_ns"]), 3)
+        for i, marks in enumerate(rows):
+            self.assertEqual(len(marks), 5)
+            self.assertEqual(marks, sorted(marks))
+            self.assertEqual(marks[0] - rows[0][0], i * 1_000_000)
+            if i:
+                self.assertEqual(marks[2], max(marks[1], rows[i-1][-1]))
+        self.assertEqual(max(r[-1] - r[0] for r in rows), data["tail999"]["cutoff_ns"])
+        self.exercise(RUST, "body", True, paced=True)
+
     def test_wire_and_response_validation(self):
         with load_client() as go:
             for client in (go, RUST):
