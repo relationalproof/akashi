@@ -80,6 +80,10 @@ fn main() -> io::Result<()> {
     }
     let service = app.compile();
     if let Some(mode) = args.next() {
+        if mode == "--workers" {
+            let count = args.next().and_then(|s| s.parse().ok()).unwrap_or(0);
+            return runtime::serve_workers(&service, count);
+        }
         assert!(mode == "router");
         let repeats = args.next().unwrap().parse::<usize>().unwrap();
         let inputs: Vec<String> = args.collect();

@@ -1,10 +1,11 @@
-// One level-triggered epoll loop. While a reply is blocked the client
+// One level-triggered epoll loop per worker. While a reply is blocked the client
 // is registered only for writes, bounding its queue to one input batch.
 use crate::{http, app::Service};
 use std::io::{self, Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
 use std::os::linux;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 const SLOTS: usize = 4096;
@@ -69,22 +70,74 @@ impl Client {
     }
 }
 
+fn syscall(rc: isize) -> io::Result<i32> {
+    if rc < 0 { return Err(io::Error::from_raw_os_error(-rc as i32)); }
+    Ok(rc as i32)
+}
+
+// Linux assigns each new connection to one listener. All later I/O and
+// timeouts on that connection are handled by the accepting worker.
+fn worker(port: u16) -> io::Result<(TcpListener, OwnedFd)> {
+    let fd = syscall(linux::socket(2, 1 | 0x80800, 0))?; // IPv4 TCP, nonblocking, close-on-exec
+    // SAFETY: the new descriptor is adopted exactly once, including on setup errors.
+    let listener = unsafe { TcpListener::from_raw_fd(fd) };
+    let fd = fd as u32;
+    syscall(linux::setsockopt_reuseport(fd, 1, 15, Some(&1u32.to_ne_bytes()), 4))?;
+    let [hi, lo] = port.to_be_bytes();
+    let addr = [2, 0, hi, lo, 127, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0];
+    syscall(linux::bind(fd, Some(&addr), 16))?;
+    syscall(linux::listen(fd, 128))?;
+    let ep = syscall(linux::epoll_create1(0x80000))?;
+    // SAFETY: the poller owns the newly created epoll descriptor.
+    let poller = unsafe { OwnedFd::from_raw_fd(ep) };
+    watch(ep as u32, fd, true, false)?;
+    Ok((listener, poller))
+}
+
 pub fn serve(service: &Service) -> io::Result<()> {
-    let listener = TcpListener::bind("127.0.0.1:0")?;
-    listener.set_nonblocking(true)?;
-    let raw = linux::epoll_create1(0x80000);
-    if raw < 0 { return Err(io::Error::from_raw_os_error(-raw as i32)); }
-    // SAFETY: epoll_create1 returned a new fd, owned only by this handle.
-    let poller = unsafe { OwnedFd::from_raw_fd(raw as i32) };
+    serve_workers(service, 1)
+}
+
+pub fn serve_workers(service: &Service, count: usize) -> io::Result<()> {
+    if count == 0 || count > 64 {
+        return Err(io::Error::new(io::ErrorKind::InvalidInput, "expected 1 to 64 workers"));
+    }
+    let first = worker(0)?;
+    let port = first.0.local_addr()?.port();
+    let mut others = Vec::new();
+    for _ in 1..count {
+        others.push(worker(port)?);
+    }
+    let stop = AtomicBool::new(false);
+    let stop = &stop;
+    println!("{port}");
+    io::stdout().flush()?;
+    std::thread::scope(|scope| {
+        let mut handles = Vec::new();
+        for pair in others {
+            handles.push(scope.spawn(move || {
+                let result = run(service, pair, stop);
+                stop.store(true, Ordering::Relaxed);
+                result
+            }));
+        }
+        let result = run(service, first, stop);
+        stop.store(true, Ordering::Relaxed);
+        for handle in handles {
+            handle.join().unwrap()?;
+        }
+        result
+    })
+}
+
+fn run(service: &Service, pair: (TcpListener, OwnedFd), stop: &AtomicBool) -> io::Result<()> {
+    let (listener, poller) = pair;
     let ep = poller.as_raw_fd() as u32;
     let server = listener.as_raw_fd() as u32;
-    watch(ep, server, true, false)?;
     let mut slots: Vec<Option<Client>> = (0..SLOTS).map(|_| None).collect();
     let mut events = [0u8; BATCH * EVENT];
     let mut swept = Instant::now();
-    println!("{}", listener.local_addr()?.port());
-    io::stdout().flush()?;
-    loop {
+    while !stop.load(Ordering::Relaxed) {
         let count = linux::epoll_wait(ep, &mut events, BATCH as u32, 1000);
         if count == -4 { continue; }
         if count < 0 { return Err(io::Error::from_raw_os_error(-count as i32)); }
@@ -130,4 +183,5 @@ pub fn serve(service: &Service) -> io::Result<()> {
             swept = Instant::now();
         }
     }
+    Ok(())
 }

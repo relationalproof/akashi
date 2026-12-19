@@ -1,4 +1,4 @@
-"""Socket regressions for the single epoll loop, using only loopback."""
+"""Socket regressions for single and multi-worker epoll loops, using only loopback."""
 import concurrent.futures
 from pathlib import Path
 import http.client
@@ -7,6 +7,44 @@ import socket
 import subprocess
 import time
 import unittest
+
+
+class Workers(unittest.TestCase):
+    def test_invalid_counts(self):
+        for count in ["0", "65", "abc"]:
+            run = subprocess.run(["bazel-bin/akashi", "demo", "--workers", count],
+                                 capture_output=True, timeout=4)
+            self.assertNotEqual(run.returncode, 0)
+            self.assertEqual(run.stdout, b"")
+
+    def test_distribution(self):
+        with subprocess.Popen(["bazel-bin/akashi", "demo", "--workers", "4"],
+                              stdout=subprocess.PIPE) as server:
+            clients = []
+            try:
+                addr = ("127.0.0.1", int(server.stdout.readline()))
+                # Keep every client connected so all listener queues remain observable.
+                for i in range(96):
+                    c = http.client.HTTPConnection(*addr, timeout=4)
+                    clients.append(c)
+                    c.request("GET", f"/users/{i}")
+                for i, c in enumerate(clients):
+                    self.assertEqual(c.getresponse().read(), str(i).encode())
+                proc = Path(f"/proc/{server.pid}")
+                self.assertEqual(len(list((proc / "task").iterdir())), 4)
+                counts = [f.read_text().count("tfd:") for f in (proc / "fdinfo").iterdir()]
+                # One registration per worker is its listener.
+                occupied = [n - 1 for n in counts if n]
+                self.assertEqual(len(occupied), 4)
+                self.assertGreater(min(occupied), 0)
+                self.assertEqual(sum(occupied), len(clients))
+                for c in clients:
+                    c.request("GET", "/health")
+                    self.assertEqual(c.getresponse().read(), b"ok")
+            finally:
+                for c in clients:
+                    c.close()
+                server.terminate()
 
 
 class Runtime(unittest.TestCase):
