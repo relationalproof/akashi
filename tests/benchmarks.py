@@ -36,6 +36,9 @@ import depth
 import fairness
 import fairness_io
 import fairness_report
+import scheduling_io
+import scheduling_report
+import scheduling_probe
 import direct_output
 import direct_report
 import paced
@@ -58,6 +61,37 @@ from posts import SERVERS, schedule
 from posts_report import leaders, render, summary_table, validate
 from tail import analyze, switches
 
+
+class AdaptiveScheduling(unittest.TestCase):
+    folder = BENCH / "adaptive-scheduling"
+
+    def load(self, name):
+        return json.loads((self.folder / f"{name}.json").read_text())
+
+    def test_read_and_event_boundaries_with_history_reset(self):
+        events = self.load("io")["servers"]["adaptive"]
+        scheduling_io.verify("adaptive", events)
+        self.assertEqual([len(r["ready"]) for r in events if r["served"] != r["ready"]], [2, 32, 32])
+        with self.assertRaisesRegex(ValueError, "order"):
+            scheduling_io.verify("priority", events)
+        with self.assertRaisesRegex(ValueError, "order"):
+            scheduling_io.verify("stock", events)
+        with patch.dict(events[2], served=events[2]["ready"][::-1]), self.assertRaisesRegex(ValueError, "order"):
+            scheduling_io.verify("adaptive", events)
+        with patch.dict(events[0], sizes=[4096, 4096]), self.assertRaisesRegex(ValueError, "length"):
+            scheduling_io.verify("adaptive", events)
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            scheduling_io.verify("adaptive", events[:-1])
+
+    def test_padded_requests_and_probe_sites(self):
+        for size in (4095, 4096):
+            wire = scheduling_io.padded(12345, scheduling_io.workload()[0], size)
+            self.assertEqual(len(wire), size)
+            header, body = wire.split(b"\r\n\r\n")
+            self.assertIn(f"Content-Length: {len(body)}".encode(), header)
+            self.assertEqual(json.loads(body), {"title": "First post"})
+        with self.assertRaisesRegex(ValueError, "probe site"):
+            scheduling_probe.instrument("")
 
 class Fairness(unittest.TestCase):
     folder = BENCH / "fairness"
