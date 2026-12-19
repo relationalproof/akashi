@@ -45,3 +45,7 @@ verify: check mutations
 .PHONY: fragments
 fragments:
 	python3 bench/fragments.py $(ARGS)
+
+.PHONY: workers
+workers: build
+	python3 -B bench/workers.py $(ARGS)

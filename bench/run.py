@@ -97,6 +97,22 @@ def median(rows):
     return {k: statistics.median(row[k] for row in rows) for k in rows[0] if rows[0][k] is not None}
 
 
+@contextlib.contextmanager
+def load_client():
+    with tempfile.TemporaryDirectory() as tmp:
+        client = str(Path(tmp) / "load")
+        sp.run([os.environ.get("GO", "go"), "build", "-o", client, "bench/load.go"], check=True)
+        yield client
+
+
+def measure(client, args, port, cases, clients):
+    cfg = dict(Port=port, Clients=clients, Cases=cases,
+               WarmMS=args.warm_ms, MeasureMS=args.measure_ms)
+    return json.loads(sp.check_output(
+        ["taskset", "-c", args.clients_cpu, client],
+        text=True, input=json.dumps(cfg), timeout=15 + (args.warm_ms + args.measure_ms)/1000))
+
+
 def main():
     os.chdir(ROOT)
     parser = argparse.ArgumentParser()
@@ -130,9 +146,7 @@ def main():
                 go=sp.check_output([go, "version"], text=True).strip(),
                 versions=json.loads(Path("package.json").read_text())["dependencies"],
                 options=vars(args), trials=[], medians={})
-    with tempfile.TemporaryDirectory() as tmp:
-        client = str(Path(tmp) / "load")
-        sp.run([go, "build", "-o", client, "bench/load.go"], check=True)
+    with load_client() as client:
         for i in range(args.rounds):
             for table in TABLES:
                 cases = workload(table)
@@ -143,11 +157,7 @@ def main():
                     ns = None if app == "Axum" else router(cmd, cases, args.repeats)
                     with server(cmd) as port:
                         for clients in (1, 16):
-                            cfg = dict(Port=port, Clients=clients, Cases=cases,
-                                       WarmMS=args.warm_ms, MeasureMS=args.measure_ms)
-                            http = json.loads(sp.check_output(
-                                ["taskset", "-c", args.clients_cpu, client],
-                                text=True, input=json.dumps(cfg), timeout=15 + (args.warm_ms + args.measure_ms)/1000))
+                            http = measure(client, args, port, cases, clients)
                             row = dict(round=i+1, table=table, app=app, clients=clients,
                                        router_ns=ns, **http)
                             data["trials"].append(row)
