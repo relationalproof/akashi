@@ -7,10 +7,37 @@ from pathlib import Path
 from statistics import median
 
 from cost_report import check_hashes
-from paced import PAIR, SERVERS, cpu_list, schedule, validate
+from paced import PACERS, PAIR, SERVERS, check_affinity, cpu_list, schedule, validate
 from paired import compare
 
 QUANTILES = ("p50_us", "p99_us", "p999_us")
+
+
+STAGES = ("release_ns", "busy_ns", "dispatch_ns", "response_ns")
+
+
+def audit_tail(row, opts):
+    check_affinity(row, opts, row["app"])
+    tail = row["tail999"]
+    if (set(tail) != {*STAGES, "count", "cutoff_ns", "total_ns"}
+            or any(type(v) is not int or v < 0 for v in tail.values())
+            or not (row["count"] + 999) // 1000 <= tail["count"] <= row["count"]
+            or tail["cutoff_ns"] / 1000 != row["p999_us"]
+            or tail["total_ns"] < tail["cutoff_ns"] * tail["count"]
+            or tail["total_ns"] != sum(tail[k] for k in STAGES)):
+        raise ValueError("invalid p99.9 tail accounting")
+
+
+def breakdown(groups, rate, apps):
+    yield ""
+    yield "| At or above p99.9 | Requests | Release | Busy socket | Dispatch | Response |"
+    yield "|---|---:|---:|---:|---:|---:|"
+    for app in apps:
+        tails = [r["tail999"] for r in groups[rate, app]]
+        count = sum(t["count"] for t in tails)
+        total = sum(t["total_ns"] for t in tails)
+        shares = [sum(t[k] for t in tails) / total for k in STAGES]
+        yield f"| {app} | {count:,} | " + " | ".join(f"{v:.1%}" for v in shares) + " |"
 
 
 def audit(row, opts):
@@ -36,29 +63,35 @@ def audit(row, opts):
 
 def render(data):
     opts = data["options"]
+    pacers = opts.get("compare_pacer", False)
     paired = bool(opts["candidate"])
-    apps = PAIR if paired else SERVERS
-    check_hashes(data, (*apps, "Rust"))
+    apps = PACERS if pacers else PAIR if paired else SERVERS
+    check_hashes(data, ("Akashi", "Rust") if pacers else (*apps, "Rust"))
     validate(opts, data["cores"])
     rounds = opts["rounds"]
     rows = data["trials"]
-    if [(r["round"], r["rate"], r["app"]) for r in rows] != list(schedule(rounds, opts["rates"], paired)):
+    if [(r["round"], r["rate"], r["app"]) for r in rows] != list(schedule(rounds, opts["rates"], paired, pacers)):
         raise ValueError("invalid trial rotation")
     groups = defaultdict(list)
     for row in rows:
         audit(row, opts)
+        if "pacer_cpu" in opts:
+            audit_tail(row, opts)
         groups[row["rate"], row["app"]].append(row)
     loads = [row["load1"] for row in rows]
     lines = [f'{sum(r["count"] for r in rows):,} measured responses in {len(rows)} trials. '
              f'Host load ranged from {min(loads):.1f} to {max(loads):.1f}.']
     for rate in opts["rates"]:
         lines.extend(["", f"#### {rate:,} scheduled requests per second", ""])
-        if paired:
-            lines.extend(["| Metric | Default | Recheck | Median paired change | Improved pairs |",
+        if paired or pacers:
+            headings = "Shared | Split" if pacers else "Default | Recheck"
+            lines.extend([f"| Metric | {headings} | Median paired change | Improved pairs |",
                           "|---|---:|---:|---:|---:|"])
             for key, title in [("cpu_ns", "CPU ns/request"), ("p50_us", "p50 µs"), ("p99_us", "p99 µs"),
                                ("p999_us", "p99.9 µs"), ("release_p999_us", "Release p99.9 µs"),
                                ("lag_p999_us", "Send lag p99.9 µs"), ("wire_p999_us", "From send p99.9 µs")]:
+                if pacers and key == "cpu_ns":
+                    continue
                 def samples(app):
                     return [r[key] / (r["count"] + r["warm_count"]) if key == "cpu_ns" else r[key]
                             for r in groups[rate, app]]
@@ -76,6 +109,8 @@ def render(data):
                 late = sum(r["past_end"] for r in runs) / sum(r["count"] for r in runs)
                 wins = sum(r["p999_us"] == t for r, t in zip(runs, best))
                 lines.append(f"| {app} | {times} | {late:.2%} | {wins}/{rounds} |")
+        if "pacer_cpu" in opts:
+            lines.extend(breakdown(groups, rate, apps))
     return "\n".join(lines)
 
 

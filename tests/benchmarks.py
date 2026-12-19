@@ -37,6 +37,21 @@ class Paced(unittest.TestCase):
     def load(self, name):
         return json.loads((BENCH / "paced" / f"{name}.json").read_text())
 
+    def test_tail_integrity(self):
+        def load():
+            return json.loads((BENCH / "pacing/pairs.json").read_text())
+        self.assertIn("Shared | Split", render_paced(load()))
+        for name, value in (("release_ns", -1), ("busy_ns", 1), ("cutoff_ns", 1),
+                            ("count", 9), ("count", 10001), ("total_ns", 0)):
+            data = load()
+            data["trials"][0]["tail999"][name] = value
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "tail accounting"):
+                render_paced(data)
+        data = load()
+        data["trials"][0]["affinity"]["workers"][0] = "0-9"
+        with self.assertRaisesRegex(ValueError, "client affinity"):
+            render_paced(data)
+
     def test_pacer_affinity(self):
         opts = dict(clients_cpu="0-2", pacer_cpu=0, compare_pacer=True, candidate=None)
         self.assertEqual(paced.layout(opts, "split"), (0, [1, 2]))
