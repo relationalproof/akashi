@@ -1,7 +1,7 @@
 //! Direct decoding for an object with one required string and arbitrary metadata.
 #![dialect(Rust)]
 
-use akashi::{App, Context, Field, FieldKind, Response};
+use akashi::{App, Context, Field, FieldKind, JsonOutput, JsonReply, Response};
 use rason::direct::{Decode, Fields, Input, Text, from_slice_with_max_depth};
 use rason::Error;
 use std::marker::PhantomData;
@@ -13,11 +13,30 @@ pub trait TextEndpoint {
     fn handle(c: &Context, text: &str) -> Response;
 }
 
+/// Write a JSON reply while the decoded text is still borrowed.
+pub trait TextWriter {
+    fn fields() -> &'static [Field; 1];
+    fn write(c: &Context, text: &str, output: JsonOutput) -> JsonReply;
+}
+
+struct Owned<T>(PhantomData<T>);
+
+impl<T: TextEndpoint> TextWriter for Owned<T> {
+    fn fields() -> &'static [Field; 1] { T::fields() }
+    fn write(c: &Context, text: &str, output: JsonOutput) -> JsonReply {
+        output.response(T::handle(c, text))
+    }
+}
+
 pub fn post_text<T: TextEndpoint + 'static>(app: &mut App, pattern: &'static str) {
+    post_text_into::<Owned<T>>(app, pattern);
+}
+
+pub fn post_text_into<T: TextWriter + 'static>(app: &mut App, pattern: &'static str) {
     let fields = T::fields();
     assert!(fields[0].required && matches!(fields[0].kind, FieldKind::Text(_, _)),
             "expected one required text field");
-    app.post_json_with(pattern, fields, dispatch::<T>);
+    app.post_json_into(pattern, fields, dispatch::<T>);
 }
 
 enum State<'a> {
@@ -31,7 +50,7 @@ struct Record<'a, T> {
     endpoint: PhantomData<T>,
 }
 
-impl<'a, T: TextEndpoint> Decode<'a> for Record<'a, T> {
+impl<'a, T: TextWriter> Decode<'a> for Record<'a, T> {
     fn decode(input: Input<'_, 'a>) -> Result<Self, Error> {
         let mut record = Record { state: State::Missing, endpoint: PhantomData };
         if input.starts_object() {
@@ -44,7 +63,7 @@ impl<'a, T: TextEndpoint> Decode<'a> for Record<'a, T> {
     }
 }
 
-impl<'a, T: TextEndpoint> Fields<'a> for Record<'a, T> {
+impl<'a, T: TextWriter> Fields<'a> for Record<'a, T> {
     fn field(&mut self, key: &str, input: Input<'_, 'a>) -> Result<(), Error> {
         let field = &T::fields()[0];
         // Syntax errors anywhere in the document outrank schema errors.
@@ -70,15 +89,16 @@ impl<'a, T: TextEndpoint> Fields<'a> for Record<'a, T> {
     }
 }
 
-fn dispatch<T: TextEndpoint>(c: &Context) -> Response {
-    let Ok(record) = from_slice_with_max_depth::<Record<T>>(c.body, 64) else {
-        return c.json_error("", "invalid JSON document");
+fn dispatch<T: TextWriter>(c: &Context, output: JsonOutput) -> JsonReply {
+    let error = match from_slice_with_max_depth::<Record<T>>(c.body, 64) {
+        Err(_) => ("", "invalid JSON document"),
+        Ok(record) => match record.state {
+            State::Value(text) => return T::write(c, text.as_str(), output),
+            State::Missing => (T::fields()[0].name, "required field"),
+            State::Invalid(key, message) => (key, message),
+        },
     };
-    match record.state {
-        State::Value(text) => T::handle(c, text.as_str()),
-        State::Missing => c.json_error(T::fields()[0].name, "required field"),
-        State::Invalid(key, message) => c.json_error(key, message),
-    }
+    output.send(400, &[("error", error.1), ("field", error.0)], None).unwrap()
 }
 
 #[cfg(test)]

@@ -48,9 +48,9 @@ fn borrowing_and_scalar_bounds() {
                  r#"{"x":1,"name":"ok","x":true}"#, r#"{"name":"e\u0301"}"#] {
         compare(&pair, body.as_bytes(), 200);
     }
-    let record = from_slice_with_max_depth::<Record<Name>>(br#"{"name":"a"}"#, 64).unwrap();
+    let record = from_slice_with_max_depth::<Record<Owned<Name>>>(br#"{"name":"a"}"#, 64).unwrap();
     assert!(matches!(record.state, State::Value(Text::Borrowed(_))));
-    let escaped = from_slice_with_max_depth::<Record<Name>>(br#"{"name":"\n"}"#, 64).unwrap();
+    let escaped = from_slice_with_max_depth::<Record<Owned<Name>>>(br#"{"name":"\n"}"#, 64).unwrap();
     assert!(matches!(escaped.state, State::Value(Text::Decoded(_))));
 }
 

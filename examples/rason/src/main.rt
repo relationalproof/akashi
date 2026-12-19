@@ -1,7 +1,7 @@
 #![dialect(Rust)]
 
-use akashi::{App, Context, Field, FieldKind, Response, serve_workers};
-use akashi_rason::{TextEndpoint, post_text};
+use akashi::{App, Context, Field, FieldKind, JsonOutput, JsonReply, serve_workers};
+use akashi_rason::{TextWriter, post_text_into};
 
 struct CreatePost;
 
@@ -9,18 +9,15 @@ static POST_FIELDS: [Field; 1] = [
     Field { name: "title", kind: FieldKind::Text(0, 65536), required: true },
 ];
 
-impl TextEndpoint for CreatePost {
+impl TextWriter for CreatePost {
     fn fields() -> &'static [Field; 1] { &POST_FIELDS }
 
-    fn handle(c: &Context, title: &str) -> Response {
-        let mut response = c.json(&[
+    fn write(c: &Context, title: &str, output: JsonOutput) -> JsonReply {
+        output.send(201, &[
             ("user", c.param("id").unwrap()),
             ("post", c.param("post_id").unwrap()),
             ("title", title),
-        ]);
-        response.status = 201;
-        response.set_header("X-Route", "user-post").unwrap();
-        response
+        ], Some(("X-Route", "user-post"))).unwrap()
     }
 }
 
@@ -38,6 +35,6 @@ fn main() -> std::io::Result<()> {
             "usage: rason_server [json] [--workers 1..64]"));
     }
     let mut app = App::new();
-    app.group("/v1", |api| post_text::<CreatePost>(api, "/users/:id/posts/:post_id"));
+    app.group("/v1", |api| post_text_into::<CreatePost>(api, "/users/:id/posts/:post_id"));
     serve_workers(&app.compile(), workers)
 }
