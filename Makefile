@@ -166,3 +166,7 @@ saturation: rust-bench rust-client rason-server node_modules/.package-lock.json
 .PHONY: windows
 windows: rust-client rason-server
 	python3 -B bench/windows.py $(ARGS)
+
+.PHONY: window-cross
+window-cross: rust-bench rust-client rason-server node_modules/.package-lock.json
+	python3 -B bench/window_cross.py $(ARGS)
