@@ -1,0 +1,51 @@
+// Optional benchmark only. The unguarded path accepts deeper unknown
+// fields than Akashi. Neither adapter is linked into the public server.
+#[derive(rason::Decode)]
+struct Record<T> {
+    title: T,
+}
+
+fn direct(c: &Context) -> Response {
+    let Ok(record) = rason::direct::from_slice::<Record<rason::direct::Text>>(c.body) else {
+        // Retain the CLI's detailed error messages for rejected inputs.
+        return validation::dispatch::<CreatePost>(c);
+    };
+    let title = record.title.as_str();
+    if title.len() > 65536 { return validation::dispatch::<CreatePost>(c); }
+    let mut response = c.json(&[
+        ("user", c.param("id").unwrap()),
+        ("post", c.param("post_id").unwrap()),
+        ("title", title),
+    ]);
+    response.status = 201;
+    response.set_header("X-Route", "user-post").unwrap();
+    response
+}
+
+fn guarded(c: &Context) -> Response {
+    if valid_json(c.body) { direct(c) } else { validation::dispatch::<CreatePost>(c) }
+}
+
+// Exercise the schema and error paths outside the timed interval.
+fn check_modes(service: &Service, unguarded: bool) {
+    let post = |input: &[u8]| service.request(Method::Post, "/v1/users/42/posts/7", input);
+    let raw = br#"{"title":"plain","extra":{"n":1e400}}"#;
+    let row = rason::direct::from_slice::<Record<rason::direct::Text>>(raw).unwrap();
+    assert!(matches!(row.title, rason::direct::Text::Borrowed(_)));
+    assert_eq!(post(raw).status, 201);
+    let escaped = br#"{"\u0074itle":"\ud83d\ude00"}"#;
+    let row = rason::direct::from_slice::<Record<rason::direct::Text>>(escaped).unwrap();
+    assert!(matches!(row.title, rason::direct::Text::Decoded(_)));
+    assert_eq!(post(escaped).body, r#"{"user":"42","post":"7","title":"😀"}"#);
+    for bad in [r#"{"title":"ok","\u0074itle":"bad"}"#, r#"{"title":"ok","x":[1,]}"#,
+                r#"{"title":"\ud800"}"#, r#"{"title":"ok"} null"#, "{}", "[]"] {
+        assert!(rason::direct::from_slice::<Record<rason::direct::Text>>(bad.as_bytes()).is_err());
+        assert_eq!(post(bad.as_bytes()).status, 400);
+    }
+    assert_eq!(post(b"{\"title\":\"ok\",\"x\":\"\xff\"}").status, 400);
+    for depth in [64, 65, 127, 128] {
+        let nested = format!("{{\"title\":\"ok\",\"x\":{}0{}}}", "[".repeat(depth-1), "]".repeat(depth-1));
+        let accepted = if unguarded { depth <= 127 } else { depth <= 64 };
+        assert_eq!(post(nested.as_bytes()).status, if accepted { 201 } else { 400 });
+    }
+}
