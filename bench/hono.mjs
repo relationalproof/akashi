@@ -9,11 +9,30 @@ function get(id, pattern, handle) {
   app.get(pattern, handle)
 }
 
-get(1, '/', c => c.text('Hello, Akashi!'))
-get(2, '/health', c => c.text('ok'))
-get(3, overlap ? '/users/me' : '/me', c => c.text('me'))
-get(4, '/users/:id', c => c.text(c.req.param('id')))
-get(5, overlap ? '/users/*' : '/files/*', c => c.text('fallback'))
+if (table === 'json') {
+  app.post('/v1/users/:id/posts/:post_id', async c => {
+    let doc
+    try {
+      doc = await c.req.json()
+    } catch {
+      return c.json({ error: 'invalid JSON document', field: '' }, 400)
+    }
+    if (!doc || typeof doc !== 'object' || Array.isArray(doc)) {
+      return c.json({ error: 'expected a JSON object', field: '' }, 400)
+    }
+    if (!Object.hasOwn(doc, 'title')) return c.json({ error: 'required field', field: 'title' }, 400)
+    if (typeof doc.title !== 'string') return c.json({ error: 'expected a string', field: 'title' }, 400)
+    if (doc.title.length > 65536 && [...doc.title].length > 65536) return c.json({ error: 'string length out of range', field: 'title' }, 400)
+    c.header('X-Route', 'user-post')
+    return c.json({ user: c.req.param('id'), post: c.req.param('post_id'), title: doc.title }, 201)
+  })
+} else {
+  get(1, '/', c => c.text('Hello, Akashi!'))
+  get(2, '/health', c => c.text('ok'))
+  get(3, overlap ? '/users/me' : '/me', c => c.text('me'))
+  get(4, '/users/:id', c => c.text(c.req.param('id')))
+  get(5, overlap ? '/users/*' : '/files/*', c => c.text('fallback'))
+}
 app.notFound(c => c.text('not found', 404))
 
 // Measure the default router directly, without allocating a Request or calling a handler.

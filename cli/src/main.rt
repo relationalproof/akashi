@@ -63,13 +63,18 @@ fn main() -> io::Result<()> {
         None => true,
         Some(mode) if mode == "demo" => { demo = true; true }
         Some(mode) if mode == "openapi" => { demo = true; schema = true; true }
+        Some(mode) if mode == "json" => {
+            let mut api = App::new();
+            api.group("/v1", |v1| v1.post_json::<CreatePost>("/users/:id/posts/:post_id"));
+            return serve(&api.compile());
+        }
         Some(mode) if mode == "scale" => {
             scale::measure(args.next().unwrap().parse().unwrap());
             return Ok(());
         }
         Some(table) if table == "overlap" => true,
         Some(table) if table == "disjoint" => false,
-        _ => panic!("expected overlap or disjoint"),
+        _ => panic!("expected overlap, disjoint, demo, openapi, json, or scale"),
     };
     let mut app = application(overlap);
     if demo {

@@ -25,6 +25,7 @@ node_modules/.package-lock.json: package-lock.json package.json
 
 check: axum build hello test node_modules/.package-lock.json
 	python3 bench/run.py --check
+	python3 -B bench/posts.py --check
 	python3 tests/runtime.py
 
 bench: axum build node_modules/.package-lock.json
@@ -49,3 +50,7 @@ fragments:
 .PHONY: workers
 workers: build
 	python3 -B bench/workers.py $(ARGS)
+
+.PHONY: posts
+posts: build node_modules/.package-lock.json
+	python3 -B bench/posts.py $(ARGS)

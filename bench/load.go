@@ -17,6 +17,7 @@ import (
 
 type sample struct {
 	Path, Body string
+	JSON       *string
 	Status     int
 	wire       []byte
 }
@@ -36,6 +37,11 @@ func main() {
 	check(json.NewDecoder(os.Stdin).Decode(&cfg))
 	addr := fmt.Sprintf("127.0.0.1:%d", cfg.Port)
 	for i, c := range cfg.Cases {
+		if c.JSON != nil {
+			cfg.Cases[i].wire = []byte(fmt.Sprintf("POST %s HTTP/1.1\r\nHost: %s\r\nContent-Type: application/json\r\nContent-Length: %d\r\n\r\n%s",
+				c.Path, addr, len(*c.JSON), *c.JSON))
+			continue
+		}
 		cfg.Cases[i].wire = []byte("GET " + c.Path + " HTTP/1.1\r\nHost: " + addr + "\r\n\r\n")
 	}
 	ready := sync.WaitGroup{}
