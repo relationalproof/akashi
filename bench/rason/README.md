@@ -1,5 +1,7 @@
 # Rason and Akashi JSON paths
 
+This report describes poc.13. The [follow-up](../depth/README.md) limits direct decoding to 64 containers and adds socket measurements.
+
 Rason helped most when the handler only needed one field from a larger document. Direct record decoding cut paired CPU time by 66.7% for the metadata case and 57.1% for the 1 KiB title. Keeping Akashi's grammar check reduced these gains to 30.3% and 19.3%. For a short title the guarded change was small. A boolean title cost 23.7% more with the guarded adapter because validation fell back to Akashi.
 
 ## Direct decoding on the same route
@@ -107,6 +109,8 @@ The [warmed single-connection probe](burst.json) shows the same allocation sizes
 | Ohkami | 8 | 8 | 8 | 8 | 25 futex | 10.50 | 2.00 | 3,152.50 |
 
 ## Reproduce
+
+Run these commands in a checkout of [v0.1.0-poc.13](https://github.com/relationalproof/akashi/tree/v0.1.0-poc.13). Newer versions of the probe set a different depth limit.
 
 Use the [Akashi build and test prerequisites](../../README.md#tests), GDB with Python, Linux perf and taskset. The Rason probe copies source and proof directories into a temporary Bazel package and removes it on exit. Pass the local Git repository to `--checkout`. The probe reads committed files at `--revision` (default `HEAD`) and ignores working tree changes. The report commands only need Python and this repository.
 

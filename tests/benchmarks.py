@@ -290,6 +290,32 @@ class BoundedDecoder(unittest.TestCase):
         self.assertEqual(sum(result["matches"].values()), len(cases))
 
 
+    def test_same_build_for_decoder_and_socket_trials(self):
+        def load(name):
+            return json.loads((self.folder / (name + ".json")).read_text())
+        cpu = load("decoders")
+        parity, costs, servers = load("parity"), load("costs"), load("servers")
+        self.assertEqual(cpu["max_depth"], 64)
+        self.assertEqual(cpu["patch_sha256"], sha256((self.folder / "direct.patch").read_bytes()).hexdigest())
+        for data in (parity, costs, servers):
+            self.assertEqual(data["sha256"]["Akashi"], cpu["sha256"])
+        self.assertEqual(parity["sha256"]["baseline"], costs["sha256"]["baseline"])
+        for driver in DRIVERS:
+            self.assertEqual(servers["sha256"][driver], costs["sha256"][driver])
+        for key in ("clients", "cpu", "clients_cpu"):
+            self.assertEqual(servers["options"][key], costs["options"][key])
+        self.assertEqual(servers["options"]["clients"], 256)
+        for experiment, durations in [(servers, (1000, 2000)), (costs, (300, 1000))]:
+            opts = experiment["options"]
+            self.assertEqual((opts["warm_ms"], opts["measure_ms"]), durations)
+        self.assertEqual(servers["options"]["rounds"], 6)
+        self.assertEqual(costs["options"]["rounds"], 12)
+        report = (self.folder / "README.md").read_text()
+        self.assertIn(rason.render(cpu), report)
+        self.assertIn(render_cross(servers), report)
+        self.assertIn(render_cost(costs), report)
+
+
 class RasonAdapters(unittest.TestCase):
     def test_snapshot_uses_recorded_sources(self):
         with tempfile.TemporaryDirectory() as temp:
