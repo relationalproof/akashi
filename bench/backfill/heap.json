@@ -1,0 +1,186 @@
+{
+  "baseline": "d74fb6d05490ad5f57bf87fd53b33ae022ad3f19",
+  "revision": "f190260879198b06ae3ef4eda31935dcda6825b5",
+  "results": {
+    "two-pass": [
+      {
+        "body_bytes": 23,
+        "allocations": [],
+        "resizes": [],
+        "requested_bytes": 0
+      },
+      {
+        "body_bytes": 49,
+        "allocations": [
+          8
+        ],
+        "resizes": [
+          16,
+          32
+        ],
+        "requested_bytes": 56
+      },
+      {
+        "body_bytes": 1037,
+        "allocations": [],
+        "resizes": [],
+        "requested_bytes": 0
+      },
+      {
+        "body_bytes": 15,
+        "allocations": [],
+        "resizes": [],
+        "requested_bytes": 0
+      },
+      {
+        "body_bytes": 78,
+        "allocations": [
+          63
+        ],
+        "resizes": [
+          126
+        ],
+        "requested_bytes": 189
+      },
+      {
+        "body_bytes": 982,
+        "allocations": [
+          963
+        ],
+        "resizes": [
+          1926
+        ],
+        "requested_bytes": 2889
+      }
+    ],
+    "single-pass": [
+      {
+        "body_bytes": 23,
+        "allocations": [],
+        "resizes": [],
+        "requested_bytes": 0
+      },
+      {
+        "body_bytes": 49,
+        "allocations": [
+          8
+        ],
+        "resizes": [
+          16,
+          32
+        ],
+        "requested_bytes": 56
+      },
+      {
+        "body_bytes": 1037,
+        "allocations": [],
+        "resizes": [],
+        "requested_bytes": 0
+      },
+      {
+        "body_bytes": 15,
+        "allocations": [],
+        "resizes": [],
+        "requested_bytes": 0
+      },
+      {
+        "body_bytes": 78,
+        "allocations": [
+          63
+        ],
+        "resizes": [
+          126
+        ],
+        "requested_bytes": 189
+      },
+      {
+        "body_bytes": 982,
+        "allocations": [
+          963
+        ],
+        "resizes": [
+          1926
+        ],
+        "requested_bytes": 2889
+      }
+    ]
+  },
+  "after_send": [
+    {
+      "allocations": 0,
+      "resizes": 0
+    },
+    {
+      "allocations": 0,
+      "resizes": 0
+    },
+    {
+      "allocations": 0,
+      "resizes": 0
+    },
+    {
+      "allocations": 0,
+      "resizes": 0
+    },
+    {
+      "allocations": 0,
+      "resizes": 0
+    },
+    {
+      "allocations": 0,
+      "resizes": 0
+    },
+    {
+      "allocations": 0,
+      "resizes": 0
+    },
+    {
+      "allocations": 0,
+      "resizes": 0
+    },
+    {
+      "allocations": 0,
+      "resizes": 0
+    },
+    {
+      "allocations": 0,
+      "resizes": 0
+    },
+    {
+      "allocations": 0,
+      "resizes": 0
+    },
+    {
+      "allocations": 0,
+      "resizes": 0
+    },
+    {
+      "allocations": 0,
+      "resizes": 0
+    },
+    {
+      "allocations": 0,
+      "resizes": 0
+    },
+    {
+      "allocations": 0,
+      "resizes": 0
+    },
+    {
+      "allocations": 0,
+      "resizes": 0
+    },
+    {
+      "allocations": 0,
+      "resizes": 0
+    },
+    {
+      "allocations": 0,
+      "resizes": 0
+    }
+  ],
+  "sha256": {
+    "two-pass": "ab3f5a36576958a864c1e55110986f8ce6bbfc86538bd91ef2b61509e72533fa",
+    "single-pass": "abfae09c0b54aa3d735fb6d3d9a5e620be5af090ce111621136c459ae78d640b"
+  }
+}
