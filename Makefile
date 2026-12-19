@@ -108,3 +108,7 @@ rason-server:
 rason-check: build rason-server
 	$(BAZEL) test //adapters/rason:akashi_rason_test --test_output=errors
 	python3 -B bench/depth.py bazel-bin/examples/rason/rason_server
+
+.PHONY: placement
+placement: rason-server rust-client
+	python3 -B bench/placement.py $(ARGS)
