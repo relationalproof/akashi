@@ -27,8 +27,10 @@ def main():
     os.chdir(ROOT)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--borrowed", action="store_true", help="borrow worker buffers until a request or write stalls")
     args = parser.parse_args()
-    build("bench/transport/shared.patch", args.out)
+    patch = "borrowed" if args.borrowed else "shared"
+    build(f"bench/transport/{patch}.patch", args.out)
 
 
 if __name__ == "__main__":

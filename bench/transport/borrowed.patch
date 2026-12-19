@@ -1,0 +1,123 @@
+--- a/src/runtime.rt
++++ b/src/runtime.rt
+@@ -26,11 +26,17 @@
+     Ok(())
+ }
+
++// A worker lends these buffers to one readiness event at a time.
++// Only incomplete requests and blocked replies need private storage.
++struct Scratch {
++    input: [u8; http::LIMIT],
++    output: Vec<u8>,
++}
++
+ struct Client {
+     stream: TcpStream,
+     decoder: http::Decoder,
+     input: Vec<u8>,
+-    filled: usize,
+     output: Vec<u8>,
+     sent: usize,
+     closing: bool,
+@@ -44,30 +50,41 @@
+ }
+
+ impl Client {
+-    fn ready(&mut self, ep: u32, fd: u32, service: &Service) -> io::Result<Activity> {
++    fn ready(&mut self, ep: u32, fd: u32, service: &Service, scratch: &mut Scratch) -> io::Result<Activity> {
+         let mut activity = Activity::Blocked;
+         let writing = self.sent < self.output.len();
+         if !writing {
+-            // Grow only when a partial body fills the current buffer.
+-            if self.filled == self.input.len() {
+-                self.input.resize((self.filled + http::LIMIT).min(http::CAPACITY), 0);
+-            }
+-            let end = self.input.len().min(self.filled + http::LIMIT);
+-            let n = match self.stream.read(&mut self.input[self.filled..end]) {
++            let end = http::LIMIT.min(http::CAPACITY - self.input.len());
++            let n = match self.stream.read(&mut scratch.input[..end]) {
+                 Err(e) if e.kind() == io::ErrorKind::WouldBlock
+                     || e.kind() == io::ErrorKind::Interrupted => return Ok(Activity::Blocked),
+                 result => result?,
+             };
+             if n == 0 { return Ok(Activity::Close); }
+             activity = Activity::Progress;
+-            self.filled += n;
+-            let (used, close) = self.decoder.consume(service, &self.input[..self.filled], &mut self.output)?;
+-            self.input.copy_within(used..self.filled, 0);
+-            self.filled -= used;
++            let fresh = self.input.is_empty();
++            let bytes = if fresh {
++                &scratch.input[..n]
++            } else {
++                self.input.extend_from_slice(&scratch.input[..n]);
++                &self.input[..]
++            };
++            scratch.output.clear();
++            let (used, close) = self.decoder.consume(service, bytes, &mut scratch.output)?;
++            if fresh {
++                if used < n { self.input.extend_from_slice(&scratch.input[used..n]); }
++            } else if used == self.input.len() {
++                self.input = Vec::new();
++            } else if used != 0 {
++                let left = self.input.len() - used;
++                self.input.copy_within(used.., 0);
++                self.input.truncate(left);
++            }
+             self.closing = close;
+         }
+-        while self.sent < self.output.len() {
+-            match self.stream.write(&self.output[self.sent..]) {
++        let output = if writing { &self.output[..] } else { &scratch.output[..] };
++        while self.sent < output.len() {
++            match self.stream.write(&output[self.sent..]) {
+                 Ok(0) => return Ok(Activity::Close),
+                 Ok(n) => {
+                     self.sent += n;
+@@ -75,13 +92,16 @@
+                 }
+                 Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
+                 Err(e) if e.kind() == io::ErrorKind::WouldBlock => {
+-                    if !writing { watch(ep, fd, false, true)?; }
++                    if !writing {
++                        watch(ep, fd, false, true)?;
++                        self.output = std::mem::take(&mut scratch.output);
++                    }
+                     return Ok(activity);
+                 }
+                 Err(e) => return Err(e),
+             }
+         }
+-        self.output.clear();
++        if writing { self.output = Vec::new(); }
+         self.sent = 0;
+         if writing && !self.closing { watch(ep, fd, false, false)?; }
+         Ok(if self.closing { Activity::Close } else { activity })
+@@ -161,6 +181,7 @@
+     let mut slots: Vec<Option<Client>> = (0..SLOTS).map(|_| None).collect();
+     let mut events = [0u8; BATCH * EVENT];
+     let mut touched = [0usize; BATCH];
++    let mut scratch = Scratch { input: [0; http::LIMIT], output: Vec::with_capacity(256) };
+     let mut swept = Instant::now();
+     while !stop.load(Ordering::Relaxed) {
+         let count = linux::epoll_wait(ep, &mut events, BATCH as u32, 1000);
+@@ -184,7 +205,7 @@
+                         continue;
+                     }
+                     slots[key] = Some(Client {
+-                        stream, decoder: http::Decoder::new(), input: vec![0; http::LIMIT], filled: 0, output: Vec::with_capacity(256),
++                        stream, decoder: http::Decoder::new(), input: Vec::new(), output: Vec::new(),
+                         sent: 0, closing: false, active: Instant::now(),
+                     });
+                 }
+@@ -192,7 +213,9 @@
+             }
+             let slot = &mut slots[fd as usize];
+             if let Some(client) = slot {
+-                match client.ready(ep, fd, service) {
++                let result = client.ready(ep, fd, service, &mut scratch);
++                if scratch.output.capacity() > http::CAPACITY { scratch.output = Vec::new(); }
++                match result {
+                     Ok(Activity::Progress) => {
+                         touched[used] = fd as usize;
+                         used += 1;
