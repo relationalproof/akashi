@@ -1,0 +1,215 @@
+{
+  "revision": "f1dfd2833d1e37fc9d2f3c2b51e67fe1266ee633",
+  "sha256": "a51db5041868c66857253a10b5fd4ad5287b2f63b2235a98a8cba5d75e9b9519",
+  "options": {
+    "clients": 128,
+    "cpu": "5",
+    "clients_cpu": "8-13",
+    "warm_ms": 300,
+    "measure_ms": 1000,
+    "rounds": 6,
+    "out": "bench/phases/phase128.json",
+    "binary": "/tmp/ak14/probe",
+    "save": null
+  },
+  "trials": [
+    {
+      "load1": 77.02294921875,
+      "all": {
+        "count": 96370,
+        "total_ns": 127817788293,
+        "clipped": 37,
+        "stages_ns": {
+          "before_poll": 57746956413,
+          "in_batch": 21639269767,
+          "read": 109417849,
+          "dispatch": 123064920,
+          "write": 564325718,
+          "until_first": 39764608808,
+          "receive": 7870144818
+        }
+      },
+      "tail": {
+        "count": 964,
+        "total_ns": 9743156146,
+        "clipped": 0,
+        "stages_ns": {
+          "before_poll": 746020321,
+          "in_batch": 201370848,
+          "read": 1116640,
+          "dispatch": 1211764,
+          "write": 5321669,
+          "until_first": 4599641475,
+          "receive": 4188473429
+        }
+      },
+      "p50_us": 1091.419,
+      "p99_us": 7006.822
+    },
+    {
+      "load1": 77.02294921875,
+      "all": {
+        "count": 89981,
+        "total_ns": 127687970880,
+        "clipped": 103,
+        "stages_ns": {
+          "before_poll": 59137579845,
+          "in_batch": 22661212438,
+          "read": 109745716,
+          "dispatch": 128097198,
+          "write": 547376998,
+          "until_first": 39128026074,
+          "receive": 5975932611
+        }
+      },
+      "tail": {
+        "count": 900,
+        "total_ns": 7400386126,
+        "clipped": 0,
+        "stages_ns": {
+          "before_poll": 545048521,
+          "in_batch": 178456050,
+          "read": 1190385,
+          "dispatch": 1150622,
+          "write": 4767112,
+          "until_first": 4035786719,
+          "receive": 2633986717
+        }
+      },
+      "p50_us": 1135.22,
+      "p99_us": 6378.272
+    },
+    {
+      "load1": 75.89990234375,
+      "all": {
+        "count": 110019,
+        "total_ns": 127733159715,
+        "clipped": 75,
+        "stages_ns": {
+          "before_poll": 64330882863,
+          "in_batch": 23608541680,
+          "read": 101036934,
+          "dispatch": 131962415,
+          "write": 592440003,
+          "until_first": 34047978807,
+          "receive": 4920317013
+        }
+      },
+      "tail": {
+        "count": 1101,
+        "total_ns": 7872717438,
+        "clipped": 0,
+        "stages_ns": {
+          "before_poll": 570551603,
+          "in_batch": 235616529,
+          "read": 1034865,
+          "dispatch": 1439541,
+          "write": 5600208,
+          "until_first": 5282901401,
+          "receive": 1775573291
+        }
+      },
+      "p50_us": 1019.674,
+      "p99_us": 5335.395
+    },
+    {
+      "load1": 75.89990234375,
+      "all": {
+        "count": 95743,
+        "total_ns": 127628827503,
+        "clipped": 77,
+        "stages_ns": {
+          "before_poll": 56884320903,
+          "in_batch": 20895475900,
+          "read": 108685250,
+          "dispatch": 125152406,
+          "write": 554419136,
+          "until_first": 41624406629,
+          "receive": 7436367279
+        }
+      },
+      "tail": {
+        "count": 958,
+        "total_ns": 10298889098,
+        "clipped": 0,
+        "stages_ns": {
+          "before_poll": 664791063,
+          "in_batch": 195174045,
+          "read": 965645,
+          "dispatch": 1317890,
+          "write": 5313176,
+          "until_first": 5790758978,
+          "receive": 3640568301
+        }
+      },
+      "p50_us": 1088.182,
+      "p99_us": 7772.98
+    },
+    {
+      "load1": 75.42724609375,
+      "all": {
+        "count": 103454,
+        "total_ns": 127589327677,
+        "clipped": 35,
+        "stages_ns": {
+          "before_poll": 50640443814,
+          "in_batch": 19812046309,
+          "read": 102320360,
+          "dispatch": 128800860,
+          "write": 560354225,
+          "until_first": 49106349885,
+          "receive": 7239012224
+        }
+      },
+      "tail": {
+        "count": 1035,
+        "total_ns": 10697335953,
+        "clipped": 0,
+        "stages_ns": {
+          "before_poll": 686123738,
+          "in_batch": 146493278,
+          "read": 1053231,
+          "dispatch": 1259910,
+          "write": 5421596,
+          "until_first": 6325913328,
+          "receive": 3531070872
+        }
+      },
+      "p50_us": 1016.017,
+      "p99_us": 7552.586
+    },
+    {
+      "load1": 75.42724609375,
+      "all": {
+        "count": 104211,
+        "total_ns": 127690842072,
+        "clipped": 55,
+        "stages_ns": {
+          "before_poll": 57452890643,
+          "in_batch": 21720357037,
+          "read": 102375966,
+          "dispatch": 130969433,
+          "write": 584420414,
+          "until_first": 40784153633,
+          "receive": 6915674946
+        }
+      },
+      "tail": {
+        "count": 1043,
+        "total_ns": 8512143852,
+        "clipped": 0,
+        "stages_ns": {
+          "before_poll": 532803889,
+          "in_batch": 190895617,
+          "read": 1011607,
+          "dispatch": 1294355,
+          "write": 5577064,
+          "until_first": 4487895677,
+          "receive": 3292665643
+        }
+      },
+      "p50_us": 1085.598,
+      "p99_us": 6123.123
+    }
+  ]
+}
