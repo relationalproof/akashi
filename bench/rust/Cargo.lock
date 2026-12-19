@@ -184,6 +184,8 @@ version = "0.1.0"
 dependencies = [
  "actix-web",
  "axum",
+ "hyper",
+ "hyper-util",
  "ohkami",
  "serde",
  "serde_json",
