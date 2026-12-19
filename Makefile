@@ -125,3 +125,7 @@ paced: rust-bench rust-client rason-server node_modules/.package-lock.json
 .PHONY: paced-workers
 paced-workers: rust-client rason-server
 	python3 -B bench/paced_workers.py $(ARGS)
+
+.PHONY: balance
+balance: rust-client rason-server
+	python3 -B bench/balance.py $(ARGS)
