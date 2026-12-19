@@ -84,9 +84,63 @@ def tables(data):
     return [summary, "\n".join(overview(groups)), "\n".join(confirmations(groups)), "\n".join(stress(data))]
 
 
+def chart(data):
+    groups = results(data)
+    height = 160 + 56 * len(groups)
+    out = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1110 {height}" width="1110" height="{height}">',
+        '<title>Scheduled JSON POSTs meeting the latency and completion targets on both CPUs</title>',
+        '<rect width="100%" height="100%" fill="#ffffff"/>',
+        '<g font-family="DejaVu Sans, sans-serif" font-size="14" fill="#1c3345">',
+    ]
+
+    def label(x, y, text, style=""):
+        out.append(f'<text x="{x}" y="{y}" {style}>{text}</text>')
+
+    def mark(x, y, ok, title):
+        out.append(f'<g transform="translate({x} {y})"><title>{title}</title>')
+        if ok:
+            out.append('<circle r="8" fill="#00796b"/><path d="M-4 0L-1 3L4 -3" fill="none" stroke="white" stroke-width="2"/>')
+        else:
+            out.append('<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>')
+        out.append('</g>')
+
+    center = 'text-anchor="middle"'
+    label(20, 33, "Scheduled POSTs per second", 'font-weight="bold" font-size="22"')
+    mark(671, 27, True, "Both placements passed")
+    label(687, 32, "Both passed")
+    mark(817, 27, False, "One or both placements missed")
+    label(833, 32, "Miss")
+    label(914, 32, "Blank = untested")
+    label(20, 63, "Columns show offered rates in thousands. The gaps between rates vary.")
+    label(20, 96, "Server")
+    label(153, 96, "Depth", center)
+    label(214, 96, "Time", center)
+    for i, rate in enumerate(GRID):
+        label(261 + i*45, 96, str(rate // 1000), center)
+    for j, ((name, depth), pairs) in enumerate(groups.items()):
+        y = 109 + j*56
+        out.append(f'<rect x="10" y="{y}" width="1088" height="54" fill="{("#f0f5f9", "#fafbfc")[j%2]}"/>')
+        label(20, y+32, name, 'font-weight="bold"')
+        label(153, y+32, depth, center)
+        label(214, y+20, "5 s", center)
+        label(214, y+44, "30 s", center)
+        for p in pairs:
+            times = ", ".join(f'CPU {r["core"]} p99 {r["p99_us"]/1000:,.2f} ms' for r in p["rows"])
+            ok = passed(p)
+            title = (f'{name}, depth {depth}, {p["ms"]//1000} s, {p["rate"]:,}/s, '
+                     f'{"pass" if ok else "miss"}, {times}')
+            mark(261 + GRID.index(p["rate"])*45, y + (15 if p["phase"] == "screen" else 39), ok, title)
+    label(20, height-19, "Each CPU must reach p99 ≤ 10 ms, finish ≥ 99% by the deadline and complete ≥ 99% of the second half’s volume in that half.")
+    return "\n".join([*out, "</g>", "</svg>", ""])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("file", type=Path)
+    parser.add_argument("--chart", type=Path)
     args = parser.parse_args()
     data = json.loads(args.file.read_text())
     print("\n\n".join(tables(data)))
+    if args.chart:
+        args.chart.write_text(chart(data))
