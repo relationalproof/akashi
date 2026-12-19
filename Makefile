@@ -92,3 +92,7 @@ cross: rust-bench rust-client build node_modules/.package-lock.json
 .PHONY: costs
 costs: rust-bench rust-client build node_modules/.package-lock.json
 	python3 -B bench/costs.py $(ARGS)
+
+.PHONY: socket-events
+socket-events: rust-bench build
+	python3 -B bench/socket_events.py $(ARGS)
