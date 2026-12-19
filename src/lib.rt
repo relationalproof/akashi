@@ -14,7 +14,7 @@ mod runtime;
 mod validation;
 pub mod router;
 
-pub use app::{App, Context, Handler, Middleware, Next, Response, Service};
+pub use app::{App, Context, Handler, JsonOutput, JsonReply, Middleware, Next, Response, Service};
 pub use body::{Json, valid_json};
 pub use parser::Method;
 pub use validation::{Field, FieldKind, JsonEndpoint};

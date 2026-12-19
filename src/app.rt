@@ -7,19 +7,56 @@ use crate::router::{self, Kind, Route, Tree};
 
 pub type Handler = fn(&Context) -> Response;
 
+type JsonHandler = fn(&Context, JsonOutput) -> JsonReply;
+
+#[derive(Copy, Clone)]
+enum Endpoint {
+    Owned(Handler),
+    Json(JsonHandler),
+}
+
+/// A single-use destination. Only the HTTP decoder can supply a wire buffer.
+pub struct JsonOutput<'a>(Option<(&'a mut Vec<u8>, bool)>);
+
+/// A completed response, either owned or already appended to the current batch.
+pub struct JsonReply(Option<Response>);
+
+impl JsonOutput<'_> {
+    pub fn send(self, status: u16, fields: &[(&str, &str)], header: Option<(&str, &str)>)
+        -> Result<JsonReply, &'static str> {
+        if let Some((out, close)) = self.0 {
+            if let Some((name, value)) = header { crate::response::check(name, value)?; }
+            crate::http::write_json(out, close, status, fields, header);
+            Ok(JsonReply(None))
+        } else {
+            let mut response = Response::new(status, crate::json::object(fields));
+            response.is_json = true;
+            if let Some((name, value)) = header { response.set_header(name, value)?; }
+            Ok(JsonReply(Some(response)))
+        }
+    }
+
+    pub fn response(self, response: Response) -> JsonReply {
+        JsonReply(Some(response))
+    }
+}
+
 pub type Middleware = fn(&Context, Next) -> Response;
 
 // Each middleware owns the remaining chain. Calling run consumes it.
 pub struct Next<'a> {
     chain: &'a [Middleware],
-    handler: Handler,
+    handler: Endpoint,
 }
 
 impl Next<'_> {
     pub fn run(self, c: &Context) -> Response {
         match self.chain.split_first() {
             Some((layer, rest)) => layer(c, Next { chain: rest, handler: self.handler }),
-            None => (self.handler)(c),
+            None => match self.handler {
+                Endpoint::Owned(handler) => handler(c),
+                Endpoint::Json(handler) => handler(c, JsonOutput(None)).0.unwrap(),
+            },
         }
     }
 }
@@ -51,13 +88,13 @@ pub struct App {
     pub(crate) operations: Vec<Operation>,
     groups: Vec<Group>,
     current: usize,
-    handlers: Vec<(&'static str, Handler, usize)>,
+    handlers: Vec<(&'static str, Endpoint, usize)>,
 }
 
 pub struct Service {
     pub(crate) sequence: AtomicUsize,
     tables: [Vec<router::Mount>; 5],
-    handlers: Vec<(&'static str, Handler, usize)>,
+    handlers: Vec<(&'static str, Endpoint, usize)>,
     middleware: Vec<Vec<Middleware>>,
 }
 
@@ -220,7 +257,7 @@ impl App {
         self.current = parent;
     }
 
-    fn register(&mut self, method: Method, pattern: &'static str, handler: Handler) {
+    fn register(&mut self, method: Method, pattern: &'static str, handler: Endpoint) {
         let (prefix, kind, name) = parse(pattern).expect("unsupported route pattern");
         let mut full = self.groups[self.current].prefix.clone();
         full.push_str(pattern);
@@ -230,11 +267,11 @@ impl App {
     }
 
     pub fn get(&mut self, pattern: &'static str, handler: Handler) {
-        self.register(Method::Get, pattern, handler);
+        self.register(Method::Get, pattern, Endpoint::Owned(handler));
     }
 
     pub fn post(&mut self, pattern: &'static str, handler: Handler) {
-        self.register(Method::Post, pattern, handler);
+        self.register(Method::Post, pattern, Endpoint::Owned(handler));
     }
 
     pub fn post_json<T: JsonEndpoint + 'static>(&mut self, pattern: &'static str) {
@@ -249,16 +286,24 @@ impl App {
         self.operations.last_mut().unwrap().fields = Some(fields);
     }
 
+    /// Opt into direct JSON output on HTTP requests with no middleware.
+    /// In-process calls and middleware always receive an owned response.
+    pub fn post_json_into(&mut self, pattern: &'static str, fields: &'static [Field], handler: JsonHandler) {
+        validation::check_schema(fields);
+        self.register(Method::Post, pattern, Endpoint::Json(handler));
+        self.operations.last_mut().unwrap().fields = Some(fields);
+    }
+
     pub fn put(&mut self, pattern: &'static str, handler: Handler) {
-        self.register(Method::Put, pattern, handler);
+        self.register(Method::Put, pattern, Endpoint::Owned(handler));
     }
 
     pub fn delete(&mut self, pattern: &'static str, handler: Handler) {
-        self.register(Method::Delete, pattern, handler);
+        self.register(Method::Delete, pattern, Endpoint::Owned(handler));
     }
 
     pub fn options(&mut self, pattern: &'static str, handler: Handler) {
-        self.register(Method::Options, pattern, handler);
+        self.register(Method::Options, pattern, Endpoint::Owned(handler));
     }
 
     pub fn compile(self) -> Service {
@@ -295,22 +340,29 @@ impl Service {
 
     pub fn request(&self, method: Method, path: &str, body: &[u8]) -> Response {
         let (path, query) = path.split_once('?').unwrap_or((path, ""));
-        self.request_parts(method, path, query, &[], body)
+        self.request_parts(method, path, query, &[], body, None).unwrap()
     }
 
     pub(crate) fn request_parts(&self, method: Method, path: &str, raw_query: &str,
-        fields: &[u8], body: &[u8]) -> Response {
+        fields: &[u8], body: &[u8], wire: Option<(&mut Vec<u8>, bool)>) -> Option<Response> {
         let hit = router::grouped(&self.tables[slot(method)], path.as_bytes());
-        let (handler, name, value, owner): (Handler, &str, &str, usize) = match hit {
+        let (handler, name, value, owner): (Endpoint, &str, &str, usize) = match hit {
             Some((id, capture)) => {
                 let (name, handler, group) = self.handlers[id - 1];
                 (handler, name, std::str::from_utf8(capture).unwrap(), group)
             }
-            None => (not_found, "", "", 0),
+            None => (Endpoint::Owned(not_found), "", "", 0),
         };
-        Next { chain: &self.middleware[owner], handler }.run(&Context {
+        let context = Context {
             service: self, request_id: None, path, name, value, method, body, raw_query, fields,
-        })
+        };
+        let chain = &self.middleware[owner];
+        if chain.is_empty() {
+            if let Endpoint::Json(send) = handler {
+                return send(&context, JsonOutput(wire)).0;
+            }
+        }
+        Some(Next { chain, handler }.run(&context))
     }
 }
 

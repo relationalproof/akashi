@@ -54,8 +54,8 @@ impl Decoder {
         Self::Head { scanned: 0, state: 0 }
     }
 
-    fn dispatch(&mut self, service: &Service, bytes: &[u8])
-        -> Result<Option<(Response, usize, bool)>, &'static str>
+    fn dispatch(&mut self, service: &Service, bytes: &[u8], out: &mut Vec<u8>)
+        -> Result<Option<(Option<Response>, usize, bool)>, &'static str>
     {
         let (meta, end) = match &*self {
             Self::Head { scanned, state } => {
@@ -84,7 +84,7 @@ impl Decoder {
         let path = std::str::from_utf8(&bytes[meta.path_start..meta.path_end]).map_err(|_| BAD_REQUEST)?;
         let query = std::str::from_utf8(&bytes[meta.path_end..meta.query_end]).map_err(|_| BAD_REQUEST)?;
         let response = service.request_parts(meta.method, path, query.strip_prefix('?').unwrap_or(""),
-            &bytes[meta.fields_start..end], &bytes[end..next]);
+            &bytes[meta.fields_start..end], &bytes[end..next], Some((out, meta.close)));
         *self = Self::new();
         Ok(Some((response, next, meta.close)))
     }
@@ -93,13 +93,13 @@ impl Decoder {
     pub fn consume(&mut self, service: &Service, bytes: &[u8], out: &mut Vec<u8>) -> io::Result<(usize, bool)> {
         let mut used = 0;
         while used < bytes.len() {
-            let (response, next, close) = match self.dispatch(service, &bytes[used..]) {
+            let (response, next, close) = match self.dispatch(service, &bytes[used..], out) {
                 Ok(None) => break,
                 Err(reason) => return reject(out, reason, bytes.len()),
                 Ok(Some(done)) => done,
             };
             used += next;
-            write_response(out, response, close)?;
+            if let Some(response) = response { write_response(out, response, close)?; }
             if close {
                 return Ok((bytes.len(), true));
             }
@@ -108,31 +108,34 @@ impl Decoder {
     }
 }
 
+pub(crate) fn write_json(out: &mut Vec<u8>, close: bool, status: u16,
+    fields: &[(&str, &str)], header: Option<(&str, &str)>) {
+    // All fields are validated before the first append. A Vec write cannot fail.
+    write_status(out, status, close).unwrap();
+    let mut custom_type = false;
+    if let Some((name, value)) = header {
+        custom_type = name.eq_ignore_ascii_case("content-type");
+        out.extend_from_slice(name.as_bytes());
+        out.extend_from_slice(b": ");
+        out.extend_from_slice(value.as_bytes());
+        out.extend_from_slice(b"\r\n");
+    }
+    if matches!(status, 204 | 304) {
+        out.extend_from_slice(b"\r\n");
+        return;
+    }
+    if !custom_type { out.extend_from_slice(b"Content-Type: application/json\r\n"); }
+    out.extend_from_slice(b"Content-Length: ");
+    let mut length = 0;
+    crate::json::emit_object(fields, |part| length += part.len());
+    write_length(out, length);
+    out.reserve(length);
+    crate::json::emit_object(fields, |part| out.extend_from_slice(part.as_bytes()));
+}
+
 fn write_response(out: &mut Vec<u8>, response: Response, close: bool) -> io::Result<()> {
     let body = response.body.as_bytes();
-    let status_line = match response.status {
-        200 => "HTTP/1.1 200 OK\r\n",
-        201 => "HTTP/1.1 201 Created\r\n",
-        204 => "HTTP/1.1 204 No Content\r\n",
-        301 => "HTTP/1.1 301 Moved Permanently\r\n",
-        302 => "HTTP/1.1 302 Found\r\n",
-        303 => "HTTP/1.1 303 See Other\r\n",
-        304 => "HTTP/1.1 304 Not Modified\r\n",
-        307 => "HTTP/1.1 307 Temporary Redirect\r\n",
-        308 => "HTTP/1.1 308 Permanent Redirect\r\n",
-        400 => "HTTP/1.1 400 Bad Request\r\n",
-        403 => "HTTP/1.1 403 Forbidden\r\n",
-        404 => "HTTP/1.1 404 Not Found\r\n",
-        _ => "",
-    };
-    if status_line.is_empty() {
-        write!(out, "HTTP/1.1 {} Unknown\r\n", response.status)?;
-    } else {
-        out.extend_from_slice(status_line.as_bytes());
-    }
-    if close {
-        out.extend_from_slice(b"Connection: close\r\n");
-    }
+    write_status(out, response.status, close)?;
     for (name, value) in response.headers() {
         out.extend_from_slice(name.as_bytes());
         out.extend_from_slice(b": ");
@@ -154,6 +157,33 @@ fn write_response(out: &mut Vec<u8>, response: Response, close: bool) -> io::Res
     }
     write_length(out, body.len());
     out.extend_from_slice(body);
+    Ok(())
+}
+
+fn write_status(out: &mut Vec<u8>, status: u16, close: bool) -> io::Result<()> {
+    let status_line = match status {
+        200 => "HTTP/1.1 200 OK\r\n",
+        201 => "HTTP/1.1 201 Created\r\n",
+        204 => "HTTP/1.1 204 No Content\r\n",
+        301 => "HTTP/1.1 301 Moved Permanently\r\n",
+        302 => "HTTP/1.1 302 Found\r\n",
+        303 => "HTTP/1.1 303 See Other\r\n",
+        304 => "HTTP/1.1 304 Not Modified\r\n",
+        307 => "HTTP/1.1 307 Temporary Redirect\r\n",
+        308 => "HTTP/1.1 308 Permanent Redirect\r\n",
+        400 => "HTTP/1.1 400 Bad Request\r\n",
+        403 => "HTTP/1.1 403 Forbidden\r\n",
+        404 => "HTTP/1.1 404 Not Found\r\n",
+        _ => "",
+    };
+    if status_line.is_empty() {
+        write!(out, "HTTP/1.1 {} Unknown\r\n", status)?;
+    } else {
+        out.extend_from_slice(status_line.as_bytes());
+    }
+    if close {
+        out.extend_from_slice(b"Connection: close\r\n");
+    }
     Ok(())
 }
 

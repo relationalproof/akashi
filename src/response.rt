@@ -20,7 +20,7 @@ fn token(name: &str) -> bool {
     })
 }
 
-fn check(name: &str, value: &str) -> Result<(), &'static str> {
+pub(crate) fn check(name: &str, value: &str) -> Result<(), &'static str> {
     if !token(name) { return Err("invalid response header name"); }
     for reserved in ["content-length", "transfer-encoding", "connection", "trailer", "upgrade"] {
         if name.len() == reserved.len() && name.eq_ignore_ascii_case(reserved) { return Err("server-managed response header"); }
