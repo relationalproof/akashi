@@ -13,7 +13,9 @@ from placement import cpu_list, topology
 from posts import environment, executables, workload
 from run import ROOT
 from tail import switches
-from timeline_build import BUILDS
+from timeline_build import BUILDS, SEND
+
+WRITE_ORDER = ("stream", "repeat", "direct")
 
 
 def capture(binary, rate, args, trace):
@@ -42,14 +44,14 @@ def capture(binary, rate, args, trace):
     return json.loads(raw), records, list(switches(events))
 
 
-def schedule(rounds, rates):
-    names = dict(zip(paced.TRIO, BUILDS))
+def schedule(rounds, rates, writes=False):
+    names = dict(zip(paced.TRIO, WRITE_ORDER if writes else BUILDS))
     for i, rate, label in paced.schedule(rounds, rates, True, intermediate=True):
         yield i, rate, names[label]
 
 
 def record(args):
-    commands = {name: [str((args.bin / name).resolve())] for name in BUILDS}
+    commands = {name: [str((args.bin / name).resolve())] for name in (SEND if args.writes else BUILDS)}
     commands["Rust"] = [RUST]
     hashes = executables(commands)
     if len(set(hashes.values())) != len(commands):
@@ -61,9 +63,11 @@ def record(args):
     data = dict(**environment(), options=vars(args), cores=cores, sha256=hashes, trials=[])
     args.out.mkdir(parents=True)
     with tempfile.TemporaryDirectory() as tmp:
-        for i, rate, name in schedule(args.rounds, args.rates):
+        for i, rate, name in schedule(args.rounds, args.rates, args.writes):
             load = os.getloadavg()[0]
-            sample, worker, events = capture(commands[name][0], rate, args, Path(tmp) / "perf.data")
+            # The repeat is an independent process running the exact same file.
+            binary = commands["stream" if name == "repeat" else name][0]
+            sample, worker, events = capture(binary, rate, args, Path(tmp) / "perf.data")
             traces = sample.pop("timeline")
             row = dict(round=i, app=name, rate=rate, load1=load, **sample)
             audit(row, vars(args))
@@ -88,6 +92,7 @@ if __name__ == "__main__":
     parser.add_argument("--measure-ms", type=int, default=1000)
     parser.add_argument("--rates", type=int, nargs=2, default=[10000, 30000])
     parser.add_argument("--rounds", type=int, default=6)
+    parser.add_argument("--writes", action="store_true", help="run stream, same-file repeat and direct sendto")
     parser.add_argument("--bin", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True, help="new scratch directory for raw timelines")
     record(parser.parse_args())
