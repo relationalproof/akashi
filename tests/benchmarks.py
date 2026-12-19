@@ -15,6 +15,8 @@ BENCH = Path(__file__).resolve().parents[1] / "bench"
 sys.path.insert(0, str(BENCH))
 import balance
 import balance_report
+import transport
+import transport_report
 import depth
 import paced
 import paced_workers
@@ -35,6 +37,33 @@ from paired import compare, rotation, rows as paired_rows
 from posts import SERVERS, schedule
 from posts_report import leaders, render, summary_table, validate
 from tail import analyze, switches
+
+
+class Transport(unittest.TestCase):
+    folder = BENCH / "transport"
+
+    def load(self, name):
+        return json.loads((self.folder / f"{name}.json").read_text())
+
+    def test_socket_setup_and_buffers(self):
+        capture = self.load("buffers")
+        self.assertIn("90.1%", transport_report.render(capture))
+        self.assertEqual(capture["options"]["clients"], 1024)
+        for name, ioctl, resizes in (("base", 32, 32), ("accept", 0, 32), ("shared", 0, 1)):
+            bursts = capture["bursts"][name]
+            self.assertEqual(bursts[0]["calls"].get("ioctl", 0), ioctl)
+            for i, n in ((2, resizes), (6, 0)):
+                self.assertEqual(sum(count for kind, size, count in bursts[i]["heap"]
+                                     if kind == "resize" and size >= 1024), n)
+        capture["bursts"]["base"][0]["calls"]["accept4"] -= 1
+        with self.assertRaisesRegex(ValueError, "accept batch"):
+            transport_report.render(capture)
+        capture = self.load("buffers")
+        capture["trials"][0]["responses"] -= 1
+        with self.assertRaisesRegex(ValueError, "memory trial"):
+            transport_report.render(capture)
+        with self.assertRaises(ValueError):
+            list(transport.schedule(5))
 
 
 class Balance(unittest.TestCase):
