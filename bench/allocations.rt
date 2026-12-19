@@ -1,0 +1,27 @@
+// GDB observes the existing heap in this single-threaded driver. Each pair
+// of markers encloses one operation, with output and checks outside it.
+#[inline(never)]
+fn heap_marker(value: usize) {
+    std::hint::black_box(value);
+}
+
+fn measure(service: &Service, input: &[u8], step: usize, expected: &[u8]) -> (usize, usize, usize) {
+    assert_eq!(step, input.len());
+    // Calibrate both size arguments before each case.
+    heap_marker(1);
+    let mut probe = Vec::<u8>::with_capacity(std::hint::black_box(37));
+    probe.reserve_exact(std::hint::black_box(101));
+    drop(std::hint::black_box(probe));
+    heap_marker(0);
+
+    let mut out = Vec::new();
+    for i in 0..4 {
+        out.clear();
+        if i > 0 { heap_marker(1); }
+        let result = Decoder::new().consume(service, std::hint::black_box(input), &mut out).unwrap();
+        if i > 0 { heap_marker(0); }
+        assert_eq!(result, (input.len(), false));
+        assert_eq!(&out[..], expected);
+    }
+    (37, 101, 3) // Calibration sizes and number of measured requests.
+}

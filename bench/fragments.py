@@ -28,7 +28,7 @@ def git(*args):
     return subprocess.check_output(["git", *args], text=True).strip()
 
 
-def build(folder, baseline, driver):
+def build(folder, baseline, driver, *, meter=Path("bench/measure.rt")):
     # Keep the decoder private by compiling the driver in a disposable crate.
     folder.mkdir()
     trees = ["src", "specs", "proofs"]
@@ -49,7 +49,7 @@ def build(folder, baseline, driver):
     (folder / "src/lib.rt").rename(main)
     with main.open("a") as src:
         src.write(ADAPTER if baseline == BASE else "\nuse http::Decoder;\n")
-        src.write(Path("bench/measure.rt").read_text())
+        src.write(meter.read_text())
         src.write(driver.read_text())
     subprocess.run([BAZEL, "build", f"//{folder}:akashi"], check=True)
     return Path("bazel-bin") / folder / "akashi"

@@ -65,3 +65,7 @@ profile: build
 .PHONY: tail
 tail: build
 	python3 -B bench/tail.py $(ARGS)
+
+.PHONY: allocations
+allocations:
+	python3 -B bench/allocations.py $(ARGS)

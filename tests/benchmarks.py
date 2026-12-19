@@ -7,9 +7,32 @@ import unittest
 
 BENCH = Path(__file__).resolve().parents[1] / "bench"
 sys.path.insert(0, str(BENCH))
+from allocations import parse as parse_heap
 from paired import compare, rows as paired_rows
 from posts_report import validate
 from tail import analyze, switches
+
+
+class Allocations(unittest.TestCase):
+    def setUp(self):
+        calibration = "METER marker 1\nMETER alloc 37\nMETER resize 101\nMETER free 101\nMETER marker 0\n"
+        sample = "METER marker 1\nMETER alloc 8\nMETER resize 16\nMETER free 16\nMETER marker 0\n"
+        self.trace = "".join(calibration + sample * 3 + f"84 {size} {84+size} 37 101 3\n"
+                             for size in (17, 460, 1036))
+
+    def test_byte_totals(self):
+        rows = parse_heap(self.trace)
+        self.assertEqual([r["requested_bytes"] for r in rows], [24] * 3)
+        self.assertEqual(rows[0]["resizes"], [16])
+
+    def test_bad_calibration_or_sample(self):
+        for broken in (self.trace.replace("resize 101", "resize 102"),
+                       self.trace.replace("marker 0", "marker 1", 1),
+                       self.trace.replace("alloc 8", "alloc 12", 1),
+                       self.trace.replace("METER free 16\n", ""),
+                       self.trace.rsplit("84 ", 1)[0]):
+            with self.assertRaises(ValueError):
+                parse_heap(broken)
 
 
 class Switches(unittest.TestCase):
