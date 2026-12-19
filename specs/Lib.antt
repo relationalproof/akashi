@@ -1,0 +1,31 @@
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, drop, eqb, false, length, ltb, true, ℕ, ◌&&◌, ◌∷◌, ◌+◌
+from Rattle.core.specs.Sequences.Search use starts_with
+from RattleOwnership.References use RefValue
+from Rattle.akashi.types use router-Kind, Exact, Param, Wildcard
+
+abbrev pub no_slash : List ℕ → Bool
+no_slash [] = true
+no_slash (b ∷ rest) = cond (eqb b 47) false (no_slash rest)
+
+abbrev pub accepts : router-Kind → List ℕ → Bool
+accepts Exact [] = true
+accepts Exact (_ ∷ _) = false
+accepts Param [] = false
+accepts Param (b ∷ rest) = eqb b 47 && ltb 0 (length rest) && no_slash rest
+accepts Wildcard [] = true
+accepts Wildcard (b ∷ _) = eqb b 47
+
+abbrev pub matches : List ℕ → List ℕ → router-Kind → Bool
+matches path prefix kind = starts_with eqb path prefix && accepts kind (drop (length prefix) path)
+
+abbrev pub Route : Type 0
+Route = RefValue (List ℕ) × router-Kind × ℕ
+
+abbrev pub capture : List ℕ → ℕ → List ℕ
+capture path n = drop (cond (ltb n (length path)) (n + 1) n) path
+
+abbrev pub first : List ℕ → List Route → Option (ℕ × List ℕ)
+first path [] = None
+first path (r ∷ rs) =
+    cond (matches path r.0.now r.1) (Some (r.2, capture path (length r.0.now))) (first path rs)

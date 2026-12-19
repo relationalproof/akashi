@@ -1,0 +1,75 @@
+#![dialect(Rattle)]
+
+#[derive(Copy, Clone)]
+pub enum Kind {
+    Exact,
+    Param,
+    Wildcard,
+}
+
+// Literal prefix (without the /:id or /* suffix), match kind, handler ID.
+pub type Route = (&'static [u8], Kind, usize);
+
+#[total]
+fn segment(bytes: &[u8]) -> bool
+    ensures { result ≡ specs.no_slash bytes.now }
+{
+    for &byte in bytes {
+        if byte == b'/' {
+            return false;
+        }
+    }
+    true
+}
+
+#[total]
+fn accepts(kind: Kind, tail: &[u8]) -> bool
+    ensures { result ≡ specs.accepts kind tail.now }
+{
+    match tail.split_first() {
+        None => match kind {
+            Kind::Param => false,
+            _ => true,
+        },
+        Some((first, rest)) => {
+            if *first != b'/' {
+                return false;
+            }
+            match kind {
+                Kind::Exact => false,
+                Kind::Param => !rest.is_empty() && segment(rest),
+                Kind::Wildcard => true,
+            }
+        }
+    }
+}
+
+#[total]
+fn matches(path: &[u8], prefix: &[u8], kind: Kind) -> bool
+    ensures { result ≡ specs.matches path.now prefix.now kind }
+    ensures fits { result ≡ true → length prefix.now ≤ length path.now }
+{
+    if !path.starts_with(prefix) {
+        return false;
+    }
+    accepts(kind, path.split_at(prefix.len()).1)
+}
+
+// The capture borrows the request. Exact and bare wildcard hits give an empty slice.
+#[total]
+pub fn lookup<'a>(routes: &[Route], path: &'a [u8]) -> Option<(usize, &'a [u8])>
+    ensures priority {
+        (elim result [ None ↦ None | Some hit ↦ Some (hit.0, hit.1.now) ])
+            ≡ specs.first path.now routes.now
+    }
+{
+    for route in routes {
+        let (prefix, kind, id) = *route;
+        if matches(path, prefix, kind) {
+            let n = prefix.len();
+            let start = if n < path.len() { n + 1 } else { n };
+            return Some((id, path.split_at(start).1));
+        }
+    }
+    None
+}

@@ -1,0 +1,14 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_test")
+
+rattle_binary(
+    name = "akashi",
+    o3 = True,
+    const_eval = True,
+    deps = ["@rattle//library/std"],
+)
+
+rattle_test(
+    name = "akashi_test",
+    size = "small",
+    crate = ":akashi",
+)

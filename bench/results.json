@@ -1,0 +1,513 @@
+{
+  "machine": "x86_64",
+  "kernel": "7.2.15-1-omarchy",
+  "cpu_model": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+  "node": "v26.13.1",
+  "go": "go version go1.27.3 linux/amd64",
+  "versions": {
+    "@hono/node-server": "2.1.13",
+    "hono": "5.0.3"
+  },
+  "options": {
+    "check": false,
+    "cpu": "5",
+    "clients_cpu": "8-13",
+    "rounds": 5,
+    "repeats": 1000000,
+    "warm_ms": 1000,
+    "measure_ms": 2000,
+    "out": "bench/results.json"
+  },
+  "trials": [
+    {
+      "round": 1,
+      "table": "overlap",
+      "app": "Akashi",
+      "clients": 1,
+      "router_ns": 4.2912515,
+      "count": 133155,
+      "p50_us": 13.726,
+      "p99_us": 29.155,
+      "rps": 66577.5
+    },
+    {
+      "round": 1,
+      "table": "overlap",
+      "app": "Akashi",
+      "clients": 16,
+      "router_ns": 4.2912515,
+      "count": 290023,
+      "p50_us": 98.034,
+      "p99_us": 342.833,
+      "rps": 145011.5
+    },
+    {
+      "round": 1,
+      "table": "overlap",
+      "app": "Hono",
+      "clients": 1,
+      "router_ns": 520.7300285,
+      "count": 102682,
+      "p50_us": 16.982,
+      "p99_us": 40.857,
+      "rps": 51341
+    },
+    {
+      "round": 1,
+      "table": "overlap",
+      "app": "Hono",
+      "clients": 16,
+      "router_ns": 520.7300285,
+      "count": 188560,
+      "p50_us": 163.287,
+      "p99_us": 395.823,
+      "rps": 94280
+    },
+    {
+      "round": 1,
+      "table": "disjoint",
+      "app": "Akashi",
+      "clients": 1,
+      "router_ns": 3.89590225,
+      "count": 150319,
+      "p50_us": 12.353,
+      "p99_us": 27.361,
+      "rps": 75159.5
+    },
+    {
+      "round": 1,
+      "table": "disjoint",
+      "app": "Akashi",
+      "clients": 16,
+      "router_ns": 3.89590225,
+      "count": 325639,
+      "p50_us": 92.894,
+      "p99_us": 278.773,
+      "rps": 162819.5
+    },
+    {
+      "round": 1,
+      "table": "disjoint",
+      "app": "Hono",
+      "clients": 1,
+      "router_ns": 29.2679085,
+      "count": 129079,
+      "p50_us": 14.667,
+      "p99_us": 26.58,
+      "rps": 64539.5
+    },
+    {
+      "round": 1,
+      "table": "disjoint",
+      "app": "Hono",
+      "clients": 16,
+      "router_ns": 29.2679085,
+      "count": 258902,
+      "p50_us": 120.526,
+      "p99_us": 197.42,
+      "rps": 129451
+    },
+    {
+      "round": 2,
+      "table": "overlap",
+      "app": "Hono",
+      "clients": 1,
+      "router_ns": 329.98881575,
+      "count": 124503,
+      "p50_us": 15.229,
+      "p99_us": 28.564,
+      "rps": 62251.5
+    },
+    {
+      "round": 2,
+      "table": "overlap",
+      "app": "Hono",
+      "clients": 16,
+      "router_ns": 329.98881575,
+      "count": 185739,
+      "p50_us": 180.95,
+      "p99_us": 414.267,
+      "rps": 92869.5
+    },
+    {
+      "round": 2,
+      "table": "overlap",
+      "app": "Akashi",
+      "clients": 1,
+      "router_ns": 8.110407,
+      "count": 146045,
+      "p50_us": 12.324,
+      "p99_us": 29.625,
+      "rps": 73022.5
+    },
+    {
+      "round": 2,
+      "table": "overlap",
+      "app": "Akashi",
+      "clients": 16,
+      "router_ns": 8.110407,
+      "count": 309806,
+      "p50_us": 95.198,
+      "p99_us": 298.05,
+      "rps": 154903
+    },
+    {
+      "round": 2,
+      "table": "disjoint",
+      "app": "Hono",
+      "clients": 1,
+      "router_ns": 30.36035075,
+      "count": 122807,
+      "p50_us": 15.098,
+      "p99_us": 28.804,
+      "rps": 61403.5
+    },
+    {
+      "round": 2,
+      "table": "disjoint",
+      "app": "Hono",
+      "clients": 16,
+      "router_ns": 30.36035075,
+      "count": 205753,
+      "p50_us": 135.013,
+      "p99_us": 417.162,
+      "rps": 102876.5
+    },
+    {
+      "round": 2,
+      "table": "disjoint",
+      "app": "Akashi",
+      "clients": 1,
+      "router_ns": 4.2780215,
+      "count": 138462,
+      "p50_us": 12.784,
+      "p99_us": 25.679,
+      "rps": 69231
+    },
+    {
+      "round": 2,
+      "table": "disjoint",
+      "app": "Akashi",
+      "clients": 16,
+      "router_ns": 4.2780215,
+      "count": 305062,
+      "p50_us": 96.021,
+      "p99_us": 311.685,
+      "rps": 152531
+    },
+    {
+      "round": 3,
+      "table": "overlap",
+      "app": "Akashi",
+      "clients": 1,
+      "router_ns": 7.699734,
+      "count": 161602,
+      "p50_us": 12.063,
+      "p99_us": 19.357,
+      "rps": 80801
+    },
+    {
+      "round": 3,
+      "table": "overlap",
+      "app": "Akashi",
+      "clients": 16,
+      "router_ns": 7.699734,
+      "count": 320149,
+      "p50_us": 93.616,
+      "p99_us": 281.749,
+      "rps": 160074.5
+    },
+    {
+      "round": 3,
+      "table": "overlap",
+      "app": "Hono",
+      "clients": 1,
+      "router_ns": 350.10429025,
+      "count": 98362,
+      "p50_us": 17.213,
+      "p99_us": 44.804,
+      "rps": 49181
+    },
+    {
+      "round": 3,
+      "table": "overlap",
+      "app": "Hono",
+      "clients": 16,
+      "router_ns": 350.10429025,
+      "count": 198744,
+      "p50_us": 136.576,
+      "p99_us": 415.901,
+      "rps": 99372
+    },
+    {
+      "round": 3,
+      "table": "disjoint",
+      "app": "Akashi",
+      "clients": 1,
+      "router_ns": 3.8492395,
+      "count": 163015,
+      "p50_us": 11.982,
+      "p99_us": 18.996,
+      "rps": 81507.5
+    },
+    {
+      "round": 3,
+      "table": "disjoint",
+      "app": "Akashi",
+      "clients": 16,
+      "router_ns": 3.8492395,
+      "count": 328725,
+      "p50_us": 92.424,
+      "p99_us": 271.971,
+      "rps": 164362.5
+    },
+    {
+      "round": 3,
+      "table": "disjoint",
+      "app": "Hono",
+      "clients": 1,
+      "router_ns": 28.925764,
+      "count": 118320,
+      "p50_us": 15.499,
+      "p99_us": 28.493,
+      "rps": 59160
+    },
+    {
+      "round": 3,
+      "table": "disjoint",
+      "app": "Hono",
+      "clients": 16,
+      "router_ns": 28.925764,
+      "count": 199438,
+      "p50_us": 142.698,
+      "p99_us": 427.632,
+      "rps": 99719
+    },
+    {
+      "round": 4,
+      "table": "overlap",
+      "app": "Hono",
+      "clients": 1,
+      "router_ns": 358.886607,
+      "count": 122776,
+      "p50_us": 15.549,
+      "p99_us": 26.299,
+      "rps": 61388
+    },
+    {
+      "round": 4,
+      "table": "overlap",
+      "app": "Hono",
+      "clients": 16,
+      "router_ns": 358.886607,
+      "count": 225160,
+      "p50_us": 127.119,
+      "p99_us": 320.471,
+      "rps": 112580
+    },
+    {
+      "round": 4,
+      "table": "overlap",
+      "app": "Akashi",
+      "clients": 1,
+      "router_ns": 6.61440775,
+      "count": 132627,
+      "p50_us": 14.567,
+      "p99_us": 25.929,
+      "rps": 66313.5
+    },
+    {
+      "round": 4,
+      "table": "overlap",
+      "app": "Akashi",
+      "clients": 16,
+      "router_ns": 6.61440775,
+      "count": 312059,
+      "p50_us": 95.399,
+      "p99_us": 292.379,
+      "rps": 156029.5
+    },
+    {
+      "round": 4,
+      "table": "disjoint",
+      "app": "Hono",
+      "clients": 1,
+      "router_ns": 30.1768185,
+      "count": 125803,
+      "p50_us": 15.048,
+      "p99_us": 26.009,
+      "rps": 62901.5
+    },
+    {
+      "round": 4,
+      "table": "disjoint",
+      "app": "Hono",
+      "clients": 16,
+      "router_ns": 30.1768185,
+      "count": 169449,
+      "p50_us": 167.935,
+      "p99_us": 1097.269,
+      "rps": 84724.5
+    },
+    {
+      "round": 4,
+      "table": "disjoint",
+      "app": "Akashi",
+      "clients": 1,
+      "router_ns": 7.7589925,
+      "count": 104305,
+      "p50_us": 16.14,
+      "p99_us": 47.459,
+      "rps": 52152.5
+    },
+    {
+      "round": 4,
+      "table": "disjoint",
+      "app": "Akashi",
+      "clients": 16,
+      "router_ns": 7.7589925,
+      "count": 299985,
+      "p50_us": 96.061,
+      "p99_us": 325.38,
+      "rps": 149992.5
+    },
+    {
+      "round": 5,
+      "table": "overlap",
+      "app": "Akashi",
+      "clients": 1,
+      "router_ns": 4.37344575,
+      "count": 127521,
+      "p50_us": 13.616,
+      "p99_us": 36.548,
+      "rps": 63760.5
+    },
+    {
+      "round": 5,
+      "table": "overlap",
+      "app": "Akashi",
+      "clients": 16,
+      "router_ns": 4.37344575,
+      "count": 286686,
+      "p50_us": 93.576,
+      "p99_us": 347.803,
+      "rps": 143343
+    },
+    {
+      "round": 5,
+      "table": "overlap",
+      "app": "Hono",
+      "clients": 1,
+      "router_ns": 396.70786925,
+      "count": 112312,
+      "p50_us": 16.261,
+      "p99_us": 37.911,
+      "rps": 56156
+    },
+    {
+      "round": 5,
+      "table": "overlap",
+      "app": "Hono",
+      "clients": 16,
+      "router_ns": 396.70786925,
+      "count": 158569,
+      "p50_us": 150.372,
+      "p99_us": 1614.449,
+      "rps": 79284.5
+    },
+    {
+      "round": 5,
+      "table": "disjoint",
+      "app": "Akashi",
+      "clients": 1,
+      "router_ns": 6.22303075,
+      "count": 123844,
+      "p50_us": 14.437,
+      "p99_us": 40.036,
+      "rps": 61922
+    },
+    {
+      "round": 5,
+      "table": "disjoint",
+      "app": "Akashi",
+      "clients": 16,
+      "router_ns": 6.22303075,
+      "count": 310224,
+      "p50_us": 95.79,
+      "p99_us": 296.426,
+      "rps": 155112
+    },
+    {
+      "round": 5,
+      "table": "disjoint",
+      "app": "Hono",
+      "clients": 1,
+      "router_ns": 30.75499825,
+      "count": 97544,
+      "p50_us": 17.253,
+      "p99_us": 50.865,
+      "rps": 48772
+    },
+    {
+      "round": 5,
+      "table": "disjoint",
+      "app": "Hono",
+      "clients": 16,
+      "router_ns": 30.75499825,
+      "count": 162679,
+      "p50_us": 171.081,
+      "p99_us": 1165.667,
+      "rps": 81339.5
+    }
+  ],
+  "medians": {
+    "overlap Akashi c1": {
+      "router_ns": 6.61440775,
+      "rps": 66577.5,
+      "p50_us": 13.616,
+      "p99_us": 29.155
+    },
+    "overlap Akashi c16": {
+      "router_ns": 6.61440775,
+      "rps": 154903,
+      "p50_us": 95.198,
+      "p99_us": 298.05
+    },
+    "overlap Hono c1": {
+      "router_ns": 358.886607,
+      "rps": 56156,
+      "p50_us": 16.261,
+      "p99_us": 37.911
+    },
+    "overlap Hono c16": {
+      "router_ns": 358.886607,
+      "rps": 94280,
+      "p50_us": 150.372,
+      "p99_us": 414.267
+    },
+    "disjoint Akashi c1": {
+      "router_ns": 4.2780215,
+      "rps": 69231,
+      "p50_us": 12.784,
+      "p99_us": 27.361
+    },
+    "disjoint Akashi c16": {
+      "router_ns": 4.2780215,
+      "rps": 155112,
+      "p50_us": 95.79,
+      "p99_us": 296.426
+    },
+    "disjoint Hono c1": {
+      "router_ns": 30.1768185,
+      "rps": 61403.5,
+      "p50_us": 15.098,
+      "p99_us": 28.493
+    },
+    "disjoint Hono c16": {
+      "router_ns": 30.1768185,
+      "rps": 99719,
+      "p50_us": 142.698,
+      "p99_us": 427.632
+    }
+  }
+}

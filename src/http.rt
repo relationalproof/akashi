@@ -1,0 +1,106 @@
+// Local HTTP/1.1 harness for bodyless GETs. One thread per connection.
+use std::io::{self, Read, Write};
+use std::net::{TcpListener, TcpStream};
+use std::time::Duration;
+
+fn request(bytes: &[u8]) -> Option<(&[u8], bool)> {
+    let mut lines = std::str::from_utf8(bytes).ok()?.split("\r\n");
+    let line = lines.next()?;
+    let target = line.strip_prefix("GET ")?.strip_suffix(" HTTP/1.1")?;
+    if !target.starts_with('/') || !target.bytes().all(|b| b.is_ascii_graphic()) {
+        return None;
+    }
+    let mut host = false;
+    let mut close = false;
+    for line in lines {
+        if line.is_empty() {
+            break;
+        }
+        let (name, value) = line.split_once(':')?;
+        if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+            || value.contains('\r') || value.contains('\n')
+        {
+            return None;
+        }
+        if name.eq_ignore_ascii_case("Host") {
+            if host || value.trim().is_empty() {
+                return None;
+            }
+            host = true;
+        } else if name.eq_ignore_ascii_case("Connection") {
+            for token in value.split(',') {
+                close |= token.trim().eq_ignore_ascii_case("close");
+            }
+        } else if name.eq_ignore_ascii_case("Transfer-Encoding")
+            || name.eq_ignore_ascii_case("Content-Length")
+        {
+            return None;
+        }
+    }
+    if !host {
+        return None;
+    }
+    let path = target.split_once('?').map_or(target, |pair| pair.0);
+    Some((path.as_bytes(), close))
+}
+
+fn connection(mut stream: TcpStream, routes: &[crate::Route]) -> io::Result<()> {
+    stream.set_nodelay(true)?;
+    stream.set_read_timeout(Some(Duration::from_secs(10)))?;
+    let mut buf = [0u8; 8192];
+    let mut used = 0;
+    let mut out = Vec::with_capacity(256);
+    loop {
+        let mut scan = 0;
+        let end = loop {
+            while scan + 4 <= used {
+                if &buf[scan..scan + 4] == b"\r\n\r\n" {
+                    break;
+                }
+                scan += 1;
+            }
+            if scan + 4 <= used {
+                break scan + 4;
+            }
+            if used == buf.len() {
+                return stream.write_all(b"HTTP/1.1 431 Request Header Fields Too Large\r\nConnection: close\r\nContent-Length: 0\r\n\r\n");
+            }
+            let n = stream.read(&mut buf[used..])?;
+            if n == 0 {
+                return Ok(());
+            }
+            used += n;
+        };
+        let Some((path, close)) = request(&buf[..end]) else {
+            return stream.write_all(b"HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length: 0\r\n\r\n");
+        };
+        let (status, body) = crate::dispatch(routes, path);
+        out.clear();
+        if status == 200 {
+            out.extend_from_slice(b"HTTP/1.1 200 OK\r\n");
+        } else {
+            out.extend_from_slice(b"HTTP/1.1 404 Not Found\r\n");
+        }
+        if close {
+            out.extend_from_slice(b"Connection: close\r\n");
+        }
+        write!(&mut out, "Content-Type: text/plain; charset=UTF-8\r\nContent-Length: {}\r\n\r\n", body.len())?;
+        out.extend_from_slice(body);
+        stream.write_all(&out)?;
+        if close {
+            return Ok(());
+        }
+        buf.copy_within(end..used, 0);
+        used -= end;
+    }
+}
+
+pub fn serve(routes: &'static [crate::Route]) -> io::Result<()> {
+    let listener = TcpListener::bind("127.0.0.1:0")?;
+    println!("{}", listener.local_addr()?.port());
+    io::stdout().flush()?;
+    loop {
+        let (stream, _) = listener.accept()?;
+        drop(std::thread::spawn(move || { let _ = connection(stream, routes); }));
+    }
+}

@@ -1,0 +1,99 @@
+// Closed loop, one outstanding request per persistent TCP connection.
+package main
+
+import (
+	"bufio"
+	"encoding/json"
+	"fmt"
+	"io"
+	"log"
+	"net"
+	"net/http"
+	"os"
+	"slices"
+	"sync"
+	"time"
+)
+
+type sample struct {
+	Path, Body string
+	Status     int
+	wire       []byte
+}
+type config struct {
+	Port, Clients, WarmMS, MeasureMS int
+	Cases                            []sample
+}
+
+func check(err error) {
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+
+func main() {
+	var cfg config
+	check(json.NewDecoder(os.Stdin).Decode(&cfg))
+	addr := fmt.Sprintf("127.0.0.1:%d", cfg.Port)
+	for i, c := range cfg.Cases {
+		cfg.Cases[i].wire = []byte("GET " + c.Path + " HTTP/1.1\r\nHost: " + addr + "\r\n\r\n")
+	}
+	ready := sync.WaitGroup{}
+	ready.Add(cfg.Clients)
+	gate := make(chan struct{})
+	done := make(chan []int64, cfg.Clients)
+	var start, end time.Time
+	for i := 0; i < cfg.Clients; i++ {
+		go func(index int) {
+			conn, err := net.DialTimeout("tcp", addr, 3*time.Second)
+			check(err)
+			defer conn.Close()
+			reader := bufio.NewReader(conn)
+			samples := make([]int64, 0, 200000/cfg.Clients*cfg.MeasureMS/1000)
+			ready.Done()
+			<-gate
+			check(conn.SetDeadline(end.Add(3 * time.Second)))
+			for {
+				c := cfg.Cases[index%len(cfg.Cases)]
+				index++
+				before := time.Now()
+				_, err := conn.Write(c.wire)
+				check(err)
+				response, err := http.ReadResponse(reader, nil)
+				check(err)
+				body, err := io.ReadAll(response.Body)
+				check(err)
+				check(response.Body.Close())
+				after := time.Now()
+				if response.StatusCode != c.Status || string(body) != c.Body || response.Close {
+					log.Fatalf("%s: got %d %q close=%v", c.Path, response.StatusCode, body, response.Close)
+				}
+				if !after.Before(end) {
+					break
+				}
+				if !before.Before(start) {
+					samples = append(samples, after.Sub(before).Nanoseconds())
+				}
+			}
+			done <- samples
+		}(i)
+	}
+	ready.Wait()
+	start = time.Now().Add(time.Duration(cfg.WarmMS) * time.Millisecond)
+	duration := time.Duration(cfg.MeasureMS) * time.Millisecond
+	end = start.Add(duration)
+	close(gate)
+	var samples []int64
+	for range cfg.Clients {
+		samples = append(samples, (<-done)...)
+	}
+	slices.Sort(samples)
+	n := len(samples)
+	if n == 0 {
+		log.Fatal("no measurements")
+	}
+	check(json.NewEncoder(os.Stdout).Encode(map[string]any{
+		"count": n, "rps": float64(n) / duration.Seconds(),
+		"p50_us": float64(samples[n/2]) / 1000, "p99_us": float64(samples[99*n/100]) / 1000,
+	}))
+}

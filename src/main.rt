@@ -1,0 +1,91 @@
+#![dialect(Rust)]
+
+mod http;
+mod router;
+
+use router::{Kind, Route, lookup};
+use std::io;
+use std::time::Instant;
+
+static ROUTES: [Route; 5] = [
+    (b"/", Kind::Exact, 1),
+    (b"/health", Kind::Exact, 2),
+    (b"/users/me", Kind::Exact, 3),
+    (b"/users", Kind::Param, 4),
+    (b"/users", Kind::Wildcard, 5),
+];
+
+static DISJOINT: [Route; 5] = [
+    (b"/", Kind::Exact, 1),
+    (b"/health", Kind::Exact, 2),
+    (b"/me", Kind::Exact, 3),
+    (b"/users", Kind::Param, 4),
+    (b"/files", Kind::Wildcard, 5),
+];
+
+fn dispatch<'a>(routes: &[Route], path: &'a [u8]) -> (u16, &'a [u8]) {
+    match lookup(routes, path) {
+        Some((1, _)) => (200, b"Hello, Akashi!"),
+        Some((2, _)) => (200, b"ok"),
+        Some((3, _)) => (200, b"me"),
+        Some((4, id)) => (200, id),
+        Some((5, _)) => (200, b"fallback"),
+        _ => (404, b"not found"),
+    }
+}
+
+fn batch(routes: &[Route], paths: &[&[u8]], repeats: usize) -> usize {
+    let mut sum = 0;
+    for _ in 0..repeats {
+        for &path in paths {
+            if let Some((id, _)) = lookup(routes, path) {
+                sum += id;
+            }
+        }
+    }
+    sum
+}
+
+fn main() -> io::Result<()> {
+    let mut args = std::env::args().skip(1);
+    let routes: &'static [Route] = match args.next() {
+        None => &ROUTES,
+        Some(table) if table == "overlap" => &ROUTES,
+        Some(table) if table == "disjoint" => &DISJOINT,
+        _ => panic!("expected overlap or disjoint"),
+    };
+    if let Some(mode) = args.next() {
+        assert!(mode == "router");
+        let repeats = args.next().unwrap().parse::<usize>().unwrap();
+        let inputs: Vec<String> = args.collect();
+        let paths: Vec<&[u8]> = inputs.iter().map(|s| s.as_bytes()).collect();
+        let routes = std::hint::black_box(routes);
+        std::hint::black_box(batch(routes, &paths, 20000));
+        let start = Instant::now();
+        let sum = batch(routes, &paths, repeats);
+        println!("{} {}", start.elapsed().as_nanos(), sum);
+        return Ok(());
+    }
+    http::serve(routes)
+}
+
+#[test]
+fn registration_order() {
+    let routes: [Route; 2] = [
+        (b"/v1", Kind::Wildcard, 6),
+        (b"/v1/me", Kind::Exact, 7),
+    ];
+    assert_eq!(lookup(&routes, b"/v1/me"), Some((6, &b"me"[..])));
+    assert_eq!(lookup(&routes, b"/v1/a/b"), Some((6, &b"a/b"[..])));
+    assert_eq!(lookup(&routes, b"/v10"), None);
+    assert_eq!(lookup(&[], b"/"), None);
+}
+
+#[test]
+fn parameter_boundaries() {
+    assert_eq!(lookup(&ROUTES, b"/users/me"), Some((3, &b""[..])));
+    assert_eq!(lookup(&ROUTES, b"/users/42"), Some((4, &b"42"[..])));
+    assert_eq!(lookup(&ROUTES, b"/users/"), Some((5, &b""[..])));
+    assert_eq!(lookup(&DISJOINT, b"/users/"), None);
+    assert_eq!(lookup(&DISJOINT, b"/users/42/"), None);
+}

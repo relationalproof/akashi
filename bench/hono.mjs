@@ -1,0 +1,38 @@
+import { Hono } from 'hono'
+import { serve } from '@hono/node-server'
+
+const [table, mode, count, ...paths] = process.argv.slice(2)
+const overlap = table === 'overlap'
+const app = new Hono()
+function get(id, pattern, handle) {
+  handle.id = id
+  app.get(pattern, handle)
+}
+
+get(1, '/', c => c.text('Hello, Akashi!'))
+get(2, '/health', c => c.text('ok'))
+get(3, overlap ? '/users/me' : '/me', c => c.text('me'))
+get(4, '/users/:id', c => c.text(c.req.param('id')))
+get(5, overlap ? '/users/*' : '/files/*', c => c.text('fallback'))
+app.notFound(c => c.text('not found', 404))
+
+// Measure the default router directly, without allocating a Request or calling a handler.
+function batch(paths, repeats) {
+  let sum = 0
+  for (let i = 0; i < repeats; i++) {
+    for (const path of paths) {
+      const matches = app.router.match('GET', path)[0]
+      if (matches.length) sum += matches[0][0][0].id
+    }
+  }
+  return sum
+}
+
+if (mode === 'router') {
+  batch(paths, 20000)
+  const start = process.hrtime.bigint()
+  const sum = batch(paths, Number(count))
+  console.log(String(process.hrtime.bigint() - start), sum)
+} else {
+  serve({ fetch: app.fetch, hostname: '127.0.0.1', port: 0 }, info => console.log(info.port))
+}

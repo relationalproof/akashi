@@ -1,0 +1,16 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from RattleGenerated.Prelude use ◌≡◌
+from Rattle.akashi.crate.given use router-lookup-given, router-segment-given
+from Rattle.akashi.specs use first, no_slash
+
+abbrev pub router-segment {𝓁} : router-segment-given {𝓁, _}
+router-segment = record {
+    loop-byte = λ now. no_slash now.byte-iterator ≡ no_slash now.bytes.now;
+}
+
+abbrev pub router-lookup {𝓁} : router-lookup-given {𝓁, _}
+router-lookup = record {
+    loop-route = λ now. first now.path.now now.route-iterator ≡ first now.path.now now.routes.now;
+}
