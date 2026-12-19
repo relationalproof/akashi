@@ -229,7 +229,9 @@ make mutations  # Verify that 29 deliberate defects fail proof checking
 make verify     # All checks plus exhaustive key lookups at four table sizes
 ```
 
-For `make check`, install Python 3, a Rust 2024 toolchain, Node.js, and npm. The first run installs the pinned Hono and Bun packages and builds the [Rust comparison servers](bench/rust/Cargo.toml) with the checked-in Cargo lockfile. Set `CARGO` to select a Cargo executable.
+For `make check`, install Python 3, Go 1.22 or later, a Rust 2024 toolchain, Node.js, and npm. The first run installs the pinned Hono and Bun packages and builds the [Rust comparison servers](bench/rust/Cargo.toml) and [load client](bench/client/Cargo.toml) with their checked-in Cargo lockfiles. Set `CARGO` to select a Cargo executable.
+
+The [client tests](tests/load_clients.py) check the exact POST requests emitted by Go and Rust and verify that both clients reject a wrong status, an incorrect body and an unexpected connection close.
 
 The [integration tests](tests/runtime.py) cover the standalone example, OpenAPI export, CORS preflights, cross-worker request IDs, access logs, 200 seeded JSON round trips, redirects, repeated cookies, body limits, request fragmentation, pipelining under backpressure, 257 persistent connections with interleaved complete and partial POST bodies, idle cleanup, descriptor reuse, and worker distribution. The [mutation suite](tests/mutations.py) runs on temporary copies and checks that each change fails the expected proof.
 
@@ -239,7 +241,7 @@ The [integration tests](tests/runtime.py) cover the standalone example, OpenAPI 
 
 We measured GET requests against [Akashi 8637dc7](https://github.com/relationalproof/akashi/commit/8637dc712691393c5af10b812b6a3bb983c599cc) on a shared host with one worker per Akashi process. The trials cover two route layouts and one or 16 concurrent connections. These GET workloads use the root group. They do not measure nested groups, multi-parameter handlers, JSON decoding, or worker scaling. Other workloads were active during the trials, so differences from earlier runs cannot be attributed to individual code changes.
 
-To benchmark your checkout, install Go 1.22 or later and `taskset` in addition to the test dependencies.
+To benchmark your checkout, install `taskset` in addition to the test dependencies.
 
 ```sh
 make scale
@@ -309,9 +311,25 @@ python3 -B bench/posts_report.py /tmp/concurrency.json
 python3 -B bench/posts_report.py /tmp/concurrency.json --summary
 ```
 
+### Two load clients at 256 connections
+
+The [Go and Rust comparison](bench/cross/README.md) covers 11,955,363 responses across 72 trials using the poc.10 Akashi executable. Akashi ranked second by median throughput with both clients. Ohkami led with Go and Axum led with Rust. The lowest median p99.9 also changed hands, from Axum with Go to Ohkami with Rust.
+
+| Load client | Akashi req/s | Leading req/s | Akashi p99.9 | Lowest p99.9 |
+|---|---:|---:|---:|---:|
+| Go | 90,338 | Ohkami 113,512 | 22.20 ms | Axum 18.57 ms |
+| Rust | 104,868 | Axum 108,231 | 17.12 ms | Ohkami 11.41 ms |
+
+The Rust client recorded a lower p99.9 for Akashi in five of six rounds. All six frameworks had lower median p99.9 with Rust. Each trial ran separately on a shared host, and the clients can change the offered load. See the [raw trials](bench/cross/servers.json) for the spread and the [two-build comparison](bench/cross/README.md#can-we-reproduce-the-p999-increase) for the effect of storing the first header inline.
+
+```sh
+make cross ARGS="--clients 256 --out /tmp/servers.json"
+python3 -B bench/cross_report.py /tmp/servers.json
+```
+
 ### Profiling Akashi
 
-The [request timeline and allocation report](bench/phases/README.md) separates worker time from client response handling. Akashi now keeps one custom header inline, saving one 192-byte allocation per successful typed POST. Across 12 pairs per connection count, paired p99 fell 7.8% at 128 connections and 2.5% at 256. At 256 connections p99.9 rose 5.6%. The six-server results above predate this storage change.
+The [request timeline and allocation report](bench/phases/README.md) separates worker time from client response handling. Akashi now keeps one custom header inline, saving one 192-byte allocation per successful typed POST. Across 12 pairs per connection count, paired p99 fell 7.8% at 128 connections and 2.5% at 256. At 256 connections p99.9 rose 5.6%. The earlier 64–256 connection sweep predates this storage change.
 
 The [event batch experiments](bench/batches/README.md) compare 16, 64, 128 and 256 events per poll. Akashi keeps the 64-event default. In a direct follow-up, the 128-event candidate had a higher paired p99.9 at both 128 and 256 connections. The report includes scheduler traces, build instructions, and both sets of paired results.
 

@@ -12,7 +12,7 @@ import unittest
 BENCH = Path(__file__).resolve().parents[1] / "bench"
 sys.path.insert(0, str(BENCH))
 from cross import DRIVERS, schedule as cross_schedule
-from cross_report import scorecard
+from cross_report import render as render_cross, scorecard
 from batches import SIZES, install, variant
 from allocations import parse as parse_heap
 from phases import join, summarize
@@ -273,6 +273,45 @@ class CrossClient(unittest.TestCase):
                               [(a, b) for a in treatments for b in treatments if a != b])
         with self.assertRaises(ValueError):
             list(cross_schedule(6, True))
+
+    def test_cross_reports(self):
+        folder = BENCH / "cross"
+        published = (folder / "README.md").read_text()
+        earlier = json.loads((BENCH / "phases/server256.json").read_text())["sha256"]
+        hashes = {}
+        for name, rounds in [("servers", 6), ("headers", 12)]:
+            data = json.loads((folder / f"{name}.json").read_text())
+            self.assertIn(render_cross(data), published)
+            self.assertEqual(data["options"]["clients"], 256)
+            self.assertEqual(data["options"]["rounds"], rounds)
+            self.assertEqual(data["sha256"]["Akashi"], earlier["current"])
+            self.assertEqual({t["threads"] for t in data["trials"] if t["client"] == "Rust"}, {6})
+            if name == "servers":
+                hashes = data["sha256"]
+                original = json.loads((BENCH / "concurrency.json").read_text())["sha256"]
+                for app in set(SERVERS) - {"Akashi"}:
+                    self.assertEqual(hashes[app], original[app])
+            else:
+                self.assertEqual(data["sha256"]["baseline"], earlier["baseline"])
+                for client in DRIVERS:
+                    self.assertEqual(data["sha256"][client], hashes[client])
+
+    def test_corrupted_cross_trials(self):
+        raw = (BENCH / "cross" / "servers.json").read_text()
+        for key, value, reason in (("count", 10, "request count"), ("min_count", 0, "per-connection"),
+                                   ("p999_us", 0, "latency"), ("client", "Rust", "out-of-order"),
+                                   ("load1", float("nan"), "load average")):
+            data = json.loads(raw)
+            data["trials"][0][key] = value
+            with self.assertRaisesRegex(ValueError, reason):
+                render_cross(data)
+        data = json.loads(raw)
+        data["trials"][1]["threads"] = 1
+        with self.assertRaisesRegex(ValueError, "worker counts"):
+            render_cross(data)
+        data["sha256"]["Rust"] = data["sha256"]["Go"]
+        with self.assertRaisesRegex(ValueError, "identical builds"):
+            render_cross(data)
 
     def test_client_specific_leaders_and_ties(self):
         groups = {}
