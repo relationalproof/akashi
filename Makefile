@@ -146,3 +146,7 @@ connect-costs: rason-server
 .PHONY: pipeline
 pipeline: rust-bench rust-client rason-server node_modules/.package-lock.json
 	python3 -B bench/pipeline.py $(ARGS)
+
+.PHONY: read-budget
+read-budget: rust-client node_modules/.package-lock.json
+	python3 -B bench/read_budget.py $(ARGS)
