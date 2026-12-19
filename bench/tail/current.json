@@ -1,0 +1,119 @@
+{
+  "sha256": "8049b94a5bc8f2b3b3d61eac1560fa74defbff183afc71e69dd9ee4644fa1ac2",
+  "options": {
+    "cpu": "5",
+    "clients_cpu": "8-13",
+    "clients": 16,
+    "warm_ms": 500,
+    "measure_ms": 1500,
+    "threshold_us": 1000,
+    "rounds": 8,
+    "out": "bench/tail/current.json"
+  },
+  "trials": [
+    {
+      "count": 192313,
+      "rps": 128208.66666666667,
+      "p50_us": 100.568,
+      "p99_us": 886.545,
+      "preempted": 5133,
+      "slow": 1678,
+      "slow_preempted": 332,
+      "slow_majority_preempted": 154,
+      "slow_other_switch": 1545,
+      "slow_majority_other": 974,
+      "slow_majority_off_cpu": 1128
+    },
+    {
+      "count": 239140,
+      "rps": 159426.66666666666,
+      "p50_us": 93.966,
+      "p99_us": 218.701,
+      "preempted": 2635,
+      "slow": 196,
+      "slow_preempted": 41,
+      "slow_majority_preempted": 32,
+      "slow_other_switch": 165,
+      "slow_majority_other": 97,
+      "slow_majority_off_cpu": 129
+    },
+    {
+      "count": 256839,
+      "rps": 171226.0,
+      "p50_us": 83.076,
+      "p99_us": 209.624,
+      "preempted": 3062,
+      "slow": 195,
+      "slow_preempted": 49,
+      "slow_majority_preempted": 48,
+      "slow_other_switch": 144,
+      "slow_majority_other": 134,
+      "slow_majority_off_cpu": 182
+    },
+    {
+      "count": 222491,
+      "rps": 148327.33333333334,
+      "p50_us": 89.358,
+      "p99_us": 381.025,
+      "preempted": 6529,
+      "slow": 941,
+      "slow_preempted": 296,
+      "slow_majority_preempted": 128,
+      "slow_other_switch": 824,
+      "slow_majority_other": 459,
+      "slow_majority_off_cpu": 593
+    },
+    {
+      "count": 267128,
+      "rps": 178085.33333333334,
+      "p50_us": 80.611,
+      "p99_us": 202.16,
+      "preempted": 2887,
+      "slow": 186,
+      "slow_preempted": 39,
+      "slow_majority_preempted": 33,
+      "slow_other_switch": 133,
+      "slow_majority_other": 107,
+      "slow_majority_off_cpu": 140
+    },
+    {
+      "count": 253315,
+      "rps": 168876.66666666666,
+      "p50_us": 82.946,
+      "p99_us": 239.37,
+      "preempted": 5516,
+      "slow": 348,
+      "slow_preempted": 101,
+      "slow_majority_preempted": 64,
+      "slow_other_switch": 282,
+      "slow_majority_other": 259,
+      "slow_majority_off_cpu": 338
+    },
+    {
+      "count": 235269,
+      "rps": 156846.0,
+      "p50_us": 91.853,
+      "p99_us": 241.884,
+      "preempted": 4407,
+      "slow": 303,
+      "slow_preempted": 36,
+      "slow_majority_preempted": 16,
+      "slow_other_switch": 285,
+      "slow_majority_other": 243,
+      "slow_majority_off_cpu": 259
+    },
+    {
+      "count": 254576,
+      "rps": 169717.33333333334,
+      "p50_us": 82.214,
+      "p99_us": 259.728,
+      "preempted": 4696,
+      "slow": 343,
+      "slow_preempted": 85,
+      "slow_majority_preempted": 49,
+      "slow_other_switch": 294,
+      "slow_majority_other": 248,
+      "slow_majority_off_cpu": 297
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "sha256": "031ae16fb2f66385fad769d604160fcad62a3daf931568d614e480160443a566",
+  "options": {
+    "cpu": "5",
+    "clients_cpu": "8-13",
+    "clients": 16,
+    "warm_ms": 500,
+    "measure_ms": 1500,
+    "threshold_us": 1000,
+    "rounds": 8,
+    "out": "/tmp/ak9.switches.json"
+  },
+  "trials": [
+    {
+      "count": 202578,
+      "rps": 135052.0,
+      "p50_us": 100.148,
+      "p99_us": 598.383,
+      "preempted": 1630,
+      "slow": 1127,
+      "slow_preempted": 245,
+      "slow_majority_preempted": 166,
+      "slow_other_switch": 989,
+      "slow_majority_other": 725,
+      "slow_majority_off_cpu": 899
+    },
+    {
+      "count": 205317,
+      "rps": 136878.0,
+      "p50_us": 97.002,
+      "p99_us": 821.692,
+      "preempted": 960,
+      "slow": 1702,
+      "slow_preempted": 123,
+      "slow_majority_preempted": 80,
+      "slow_other_switch": 1645,
+      "slow_majority_other": 1441,
+      "slow_majority_off_cpu": 1521
+    },
+    {
+      "count": 253107,
+      "rps": 168738.0,
+      "p50_us": 80.491,
+      "p99_us": 285.085,
+      "preempted": 510,
+      "slow": 721,
+      "slow_preempted": 26,
+      "slow_majority_preempted": 25,
+      "slow_other_switch": 701,
+      "slow_majority_other": 671,
+      "slow_majority_off_cpu": 696
+    },
+    {
+      "count": 231223,
+      "rps": 154148.66666666666,
+      "p50_us": 86.122,
+      "p99_us": 380.694,
+      "preempted": 685,
+      "slow": 1458,
+      "slow_preempted": 102,
+      "slow_majority_preempted": 95,
+      "slow_other_switch": 1368,
+      "slow_majority_other": 1326,
+      "slow_majority_off_cpu": 1421
+    },
+    {
+      "count": 185987,
+      "rps": 123991.33333333333,
+      "p50_us": 97.212,
+      "p99_us": 1099.354,
+      "preempted": 3714,
+      "slow": 2154,
+      "slow_preempted": 299,
+      "slow_majority_preempted": 118,
+      "slow_other_switch": 2055,
+      "slow_majority_other": 1609,
+      "slow_majority_off_cpu": 1748
+    },
+    {
+      "count": 216989,
+      "rps": 144659.33333333334,
+      "p50_us": 86.552,
+      "p99_us": 953.099,
+      "preempted": 623,
+      "slow": 2105,
+      "slow_preempted": 61,
+      "slow_majority_preempted": 42,
+      "slow_other_switch": 2073,
+      "slow_majority_other": 2028,
+      "slow_majority_off_cpu": 2070
+    },
+    {
+      "count": 212447,
+      "rps": 141631.33333333334,
+      "p50_us": 81.633,
+      "p99_us": 1229.407,
+      "preempted": 847,
+      "slow": 2786,
+      "slow_preempted": 85,
+      "slow_majority_preempted": 48,
+      "slow_other_switch": 2737,
+      "slow_majority_other": 2516,
+      "slow_majority_off_cpu": 2564
+    },
+    {
+      "count": 224585,
+      "rps": 149723.33333333334,
+      "p50_us": 84.108,
+      "p99_us": 551.004,
+      "preempted": 462,
+      "slow": 1638,
+      "slow_preempted": 96,
+      "slow_majority_preempted": 72,
+      "slow_other_switch": 1597,
+      "slow_majority_other": 1494,
+      "slow_majority_off_cpu": 1567
+    }
+  ]
+}

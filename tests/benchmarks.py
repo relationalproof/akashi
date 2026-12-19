@@ -7,6 +7,7 @@ import unittest
 
 BENCH = Path(__file__).resolve().parents[1] / "bench"
 sys.path.insert(0, str(BENCH))
+from paired import compare, rows as paired_rows
 from posts_report import validate
 from tail import analyze, switches
 
@@ -28,6 +29,28 @@ worker 1 [5] 10.000004000: PERF_RECORD_SWITCH OUT"""))
         self.assertEqual(row["slow_preempted"], 1)
         self.assertEqual(row["slow_majority_other"], 1)
         self.assertEqual(row["slow_majority_off_cpu"], 2)
+
+    def test_mixed_switches(self):
+        row = analyze([(0, 2000)], [(0, 600, True), (1200, 1600, False)], 1, 1)
+        self.assertEqual(row["slow_majority_off_cpu"], 1)
+        self.assertEqual(row["slow_majority_preempted"], 0)
+        self.assertEqual(row["slow_majority_other"], 0)
+
+    def test_saved_traces(self):
+        for name in ("baseline", "current"):
+            data = json.loads((BENCH / "tail" / f"{name}.json").read_text())
+            opts = data["options"]
+            self.assertEqual(len(data["trials"]), opts["rounds"])
+            for row in data["trials"]:
+                self.assertAlmostEqual(row["rps"] * opts["measure_ms"] / 1000, row["count"])
+                self.assertTrue(0 < row["p50_us"] <= row["p99_us"])
+                self.assertTrue(0 <= row["slow_majority_off_cpu"] <= row["slow"] <= row["count"])
+                self.assertTrue(row["slow_preempted"] <= row["preempted"] <= row["count"])
+                for category in ("preempted", "other"):
+                    majority = row["slow_majority_" + category]
+                    overlap = row["slow_preempted" if category == "preempted" else "slow_other_switch"]
+                    self.assertTrue(0 <= majority <= overlap <= row["slow"])
+                    self.assertLessEqual(majority, row["slow_majority_off_cpu"])
 
     def test_clock_mismatch(self):
         with self.assertRaisesRegex(ValueError, "do not overlap"):
@@ -80,9 +103,26 @@ class Posts(unittest.TestCase):
 
 
 class JsonProfiles(unittest.TestCase):
+    def test_pairing(self):
+        # A large shift in load can reverse the comparison of separate medians.
+        old, new = [1, 100, 102, 105], [2, 10, 103, 106]
+        self.assertLess(median(new), median(old))
+        self.assertIn("+1.0% | 1/4", compare("cpu", old, new, 4))
+        self.assertIn("+1.0% | 3/4", compare("rps", old, new, 4, higher=True))
+        with self.assertRaisesRegex(ValueError, "incomplete pairs"):
+            compare("cpu", old, new[:-1], 4)
+        with self.assertRaisesRegex(ValueError, "nonpositive"):
+            compare("cpu", [0], [1], 1)
+        data = json.loads((BENCH / "tail/plain-profile.json").read_text())
+        data["trials"].reverse()
+        with self.assertRaisesRegex(ValueError, "alternating"):
+            list(paired_rows(data))
+
     def test_scheduler_accounting(self):
-        for filename in ("profile-json.json", "profile.json"):
+        for filename in ("profile-json.json", "profile.json", "tail/profile.json",
+                         "tail/poll-experiment.json", "tail/syntax-only.json", "tail/plain-profile.json"):
             data = json.loads((BENCH / filename).read_text())
+            self.assertEqual(len(list(paired_rows(data))), 4)
             opts = data["options"]
             rows = data["trials"]
             order = ["current", "baseline"]
@@ -102,8 +142,10 @@ class JsonProfiles(unittest.TestCase):
                     self.assertEqual(value, median(r[key] for r in rows if r["binary"] == label))
 
     def test_codec_accounting(self):
-        for filename in ("codec-wall.json", "codec.json"):
+        for filename in ("codec-wall.json", "codec.json", "tail/codec.json", "tail/plain-codec.json"):
             data = json.loads((BENCH / filename).read_text())
+            if filename != "codec-wall.json":
+                self.assertEqual(len(list(paired_rows(data))), 3)
             self.assertEqual([r["body_bytes"] for r in data["results"]], [17, 460, 1036])
             for result in data["results"]:
                 self.assertEqual(result["step"], result["head_bytes"] + result["body_bytes"])
@@ -112,7 +154,7 @@ class JsonProfiles(unittest.TestCase):
                     self.assertEqual(len(trials), data["rounds"])
                     self.assertEqual(result["median_ns"][label],
                                      median(t["elapsed_ns"] / t["requests"] for t in trials))
-                    if filename == "codec.json":
+                    if filename != "codec-wall.json":
                         self.assertGreaterEqual(min(t["cpu_ns"] for t in trials), 50_000_000)
                         self.assertEqual(result["median_cpu_ns"][label],
                                          median(t["cpu_ns"] / t["requests"] for t in trials))
