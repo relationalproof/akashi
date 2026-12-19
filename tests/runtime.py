@@ -122,6 +122,41 @@ class Runtime(unittest.TestCase):
         self.assertEqual(response.status, 200)
         self.assertEqual(json.loads(response.read()), {"id": "a", "q": "", "tags": "0", "request_id": ""})
 
+    def test_json_posts_and_response_headers(self):
+        conn = http.client.HTTPConnection(*self.addr, timeout=4)
+        self.addCleanup(conn.close)
+        conn.request("GET", "/v1/start")
+        redirect = conn.getresponse()
+        self.assertEqual(redirect.status, 302)
+        self.assertEqual(redirect.getheader("Location"), "/v1/items/42")
+        self.assertEqual(redirect.headers.get_all("Set-Cookie"), [
+            "theme=light; Path=/; HttpOnly; SameSite=Lax",
+            "language=en; Path=/; HttpOnly; SameSite=Lax",
+        ])
+        self.assertEqual(redirect.read(), b"")
+        path = "/v1/users/42/posts/7?source=test"
+        headers = {"Content-Type": "application/json"}
+        for body in [b'{"title": 7}', b'{"title":"\xff"}', b'{"title":"abc"} extra',
+                     b'{"title":"bad",}', b'[]', b"[" * 65 + b"]" * 65]:
+            conn.request("POST", path, body, headers)
+            response = conn.getresponse()
+            self.assertEqual(response.status, 400)
+            self.assertIsNone(response.getheader("X-Route"))
+            self.assertIn("error", json.loads(response.read()))
+        for title in ["hello", "台灣 😀", "line\n2", "x" * 12000]:
+            data = json.dumps({"title": title, "options": [False, None, {"x": 1}]}).encode()
+            conn.request("POST", path, data, headers)
+            response = conn.getresponse()
+            self.assertEqual(response.status, 201)
+            self.assertEqual(response.getheader("X-Route"), "user-post")
+            self.assertIsNone(response.getheader("Set-Cookie"))
+            self.assertEqual(json.loads(response.read()), {"user": "42", "post": "7", "title": title})
+        conn.request("POST", "/v1/users//posts/7", b"{}", headers)
+        response = conn.getresponse()
+        self.assertEqual(response.status, 404)
+        response.read()
+        self.assertIsNotNone(conn.sock)
+
     def test_mixed_pipeline(self):
         with self.connect() as sock, sock.makefile("rb") as source:
             sock.sendall(b"PUT /api/a HTTP/1.1\r\nHost: x\r\nContent-Length: 7\r\n\r\na\r\n\r\n")

@@ -62,6 +62,29 @@ fn main() -> io::Result<()> {
                 }
                 next.run(c)
             });
+            api.get("/start", |c| {
+                let mut response = c.redirect("/v1/items/42").unwrap();
+                response.set_cookie("theme", "light").unwrap();
+                response.set_cookie("language", "en").unwrap();
+                response
+            });
+            api.post("/users/:id/posts/:post_id", |c| {
+                if let Ok(document) = c.body_json() {
+                    if let Some(title) = document.get("title").and_then(|v| v.as_str()) {
+                        let mut response = c.json(&[
+                            ("user", c.param("id").unwrap()),
+                            ("post", c.param("post_id").unwrap()),
+                            ("title", title),
+                        ]);
+                        response.status = 201;
+                        response.set_header("X-Route", "user-post").unwrap();
+                        return response;
+                    }
+                }
+                let mut error = c.json(&[("error", "expected a JSON object with a string title")]);
+                error.status = 400;
+                error
+            });
             api.get("/items/:id", |c| {
                 let q = c.query("q").unwrap_or_default();
                 let tags = c.queries("tag").len().to_string();
