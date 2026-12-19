@@ -32,17 +32,17 @@ def instrument(source):
 
 struct Client {
     port: u16,""")
-    patch("fd: u32, service: &Service, scratch: &mut Scratch)", "fd: u32, service: &Service, scratch: &mut Scratch, poll: u64, log: &mut Vec<[u64; 6]>)")
-    patch("if !writing {\n            if self.input.is_empty()", """assert!(!writing);
+    patch("fd: u32, service: &Service)", "fd: u32, service: &Service, poll: u64, log: &mut Vec<[u64; 6]>)")
+    patch("if !writing {\n            // Grow", """assert!(!writing);
         let begin = stamp();
         let mut read = 0;
         if !writing {
-            if self.input.is_empty()""")
+            // Grow""")
     patch("if n == 0 { return Ok(Activity::Close); }", """read = stamp();
             if n == 0 { return Ok(Activity::Close); }""")
-    patch("if used == self.filled", """assert_eq!(used, n);
+    patch("self.input.copy_within", """assert_eq!(used, n);
             assert!(!self.output.is_empty());
-            if used == self.filled""")
+            self.input.copy_within""")
     patch("while self.sent < self.output.len() {", """let decoded = stamp();
         while self.sent < self.output.len() {""")
     patch("self.output.clear();", """log.push([self.port as u64, poll, begin, read, decoded, stamp()]);
@@ -54,7 +54,7 @@ struct Client {
     patch("slots[key] = Some(Client {", """live += 1;
                     slots[key] = Some(Client {
                         port: stream.peer_addr()?.port(),""")
-    patch("client.ready(ep, fd, service, &mut scratch)", "client.ready(ep, fd, service, &mut scratch, poll, &mut log)")
+    patch("client.ready(ep, fd, service)", "client.ready(ep, fd, service, poll, &mut log)")
     patch("Ok(Activity::Close) | Err(_) => *slot = None,", """Ok(Activity::Close) => { *slot = None; live -= 1; }
                     Err(e) => return Err(e),""")
     patch("        // Timestamp successful", """        if live == 0 && !log.is_empty() {
