@@ -393,6 +393,10 @@ With 256 connections, the [Rason example ranked first by median throughput](benc
 
 The public server now checks 32 bytes at a time when escaping JSON output and decoding escaped strings. Against poc.12, [paired instruction counts](bench/rason/simd.json) fell 3.5–3.6% in the standard workload at 256 connections. Throughput fell 6.4% with the Go client and rose 1.8% with Rust.
 
+### Tail latency with mixed HTTP pipelines
+
+In [192 single-worker trials](bench/fairness/README.md), deferring recently large socket reads helped when 24 single-request sockets shared the worker with eight pipelined sockets. Single-request p99.9 beat both stock controls in 11 of 16 rounds. At 128 sockets the effect varied between runs. Limiting reads to 2 KiB reduced total throughput by 36.8% to 42.2% in mixed traffic. Akashi keeps the 8 KiB limit and epoll order.
+
 ### Rason tail latency at 256 connections
 
 In [two loopback experiments](bench/latency/README.md#cpu-placement-on-loopback), placing the load client and server on separate cores in the same L3 group improved throughput in all 64 pairs. The p99.9 fell in 29 of 32 pairs with Rust and 16 of 32 with Go. These results depend on the load client and CPU placement on this shared host.

@@ -154,3 +154,7 @@ read-budget: rust-client node_modules/.package-lock.json
 .PHONY: read-cycles
 read-cycles: rust-client node_modules/.package-lock.json
 	python3 -B bench/read_cycles.py $(ARGS)
+
+.PHONY: fairness
+fairness: rust-client node_modules/.package-lock.json
+	python3 -B bench/fairness.py $(ARGS)

@@ -65,6 +65,20 @@ class Fairness(unittest.TestCase):
     def load(self, name):
         return json.loads((self.folder / f"{name}.json").read_text())
 
+    def test_replay_and_rendered_results(self):
+        report = (self.folder / "README.md").read_text()
+        tables = fairness_report.tables(self.folder)
+        self.assertEqual(set(tables), {"io", "timing", "replay"})
+        for table in tables.values():
+            self.assertIn(table, report)
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            first = (self.folder / "timing.json").read_bytes()
+            for filename in ("timing.json", "replay.json"):
+                (folder / filename).write_bytes(first)
+            with self.assertRaisesRegex(ValueError, "reversed groups"):
+                fairness_report.tables(folder)
+
     def test_controls_and_balanced_position(self):
         data = self.load("timing")
         prev = json.loads((BENCH / "backfill/private8.json").read_text())
