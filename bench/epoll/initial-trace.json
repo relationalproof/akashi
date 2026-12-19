@@ -1,0 +1,67 @@
+{
+  "sha256": "1e66199e25148c394c67b81d93d0accb892bde7350ca88a8efc746d1c1c8aaa6",
+  "options": {
+    "cpu": "5",
+    "clients_cpu": "8-13",
+    "clients": 16,
+    "warm_ms": 500,
+    "measure_ms": 1500,
+    "threshold_us": 135,
+    "rounds": 4,
+    "out": "/tmp/aka10/before-trace.json"
+  },
+  "trials": [
+    {
+      "count": 295878,
+      "rps": 197252.0,
+      "p50_us": 76.844,
+      "p99_us": 155.292,
+      "preempted": 505,
+      "slow": 13372,
+      "slow_preempted": 100,
+      "slow_majority_preempted": 48,
+      "slow_other_switch": 975,
+      "slow_majority_other": 232,
+      "slow_majority_off_cpu": 283
+    },
+    {
+      "count": 305886,
+      "rps": 203924.0,
+      "p50_us": 75.612,
+      "p99_us": 150.022,
+      "preempted": 338,
+      "slow": 12523,
+      "slow_preempted": 26,
+      "slow_majority_preempted": 0,
+      "slow_other_switch": 69,
+      "slow_majority_other": 10,
+      "slow_majority_off_cpu": 10
+    },
+    {
+      "count": 307283,
+      "rps": 204855.33333333334,
+      "p50_us": 74.9,
+      "p99_us": 149.651,
+      "preempted": 280,
+      "slow": 13088,
+      "slow_preempted": 37,
+      "slow_majority_preempted": 0,
+      "slow_other_switch": 154,
+      "slow_majority_other": 30,
+      "slow_majority_off_cpu": 30
+    },
+    {
+      "count": 236149,
+      "rps": 157432.66666666666,
+      "p50_us": 92.865,
+      "p99_us": 248.527,
+      "preempted": 805,
+      "slow": 20872,
+      "slow_preempted": 434,
+      "slow_majority_preempted": 104,
+      "slow_other_switch": 5946,
+      "slow_majority_other": 1350,
+      "slow_majority_off_cpu": 1471
+    }
+  ]
+}

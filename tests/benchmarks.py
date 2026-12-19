@@ -77,8 +77,8 @@ worker 1 [5] 10.000004000: PERF_RECORD_SWITCH OUT"""))
         self.assertEqual(row["slow_majority_other"], 0)
 
     def test_saved_traces(self):
-        for name in ("baseline", "current"):
-            data = json.loads((BENCH / "tail" / f"{name}.json").read_text())
+        for name in ("tail/baseline", "tail/current", "epoll/initial-trace", "epoll/loaded-trace"):
+            data = json.loads((BENCH / f"{name}.json").read_text())
             opts = data["options"]
             self.assertEqual(len(data["trials"]), opts["rounds"])
             for row in data["trials"]:
@@ -199,27 +199,35 @@ class JsonProfiles(unittest.TestCase):
                 rows.extend(paired_rows(data))
             self.assertIn("\n".join(rows), report)
 
+    def test_variant_pairing(self):
+        data = json.loads((BENCH / "epoll/rotation.json").read_text())
+        self.assertEqual(len(list(paired_rows(data))), 12)
+        data["trials"][2], data["trials"][3] = data["trials"][3], data["trials"][2]
+        with self.assertRaisesRegex(ValueError, "alternating"):
+            list(paired_rows(data))
+
     def test_scheduler_accounting(self):
         for filename in ("profile-json.json", "profile.json", "tail/profile.json",
                          "tail/poll-experiment.json", "tail/syntax-only.json", "tail/plain-profile.json",
-                         "tail/reserved-profile.json"):
+                         "tail/reserved-profile.json", "epoll/ohkami-before.json", "epoll/clock.json",
+                         "epoll/edge.json", "epoll/rotation.json"):
             data = json.loads((BENCH / filename).read_text())
-            self.assertEqual(len(list(paired_rows(data))), 4)
+            variants = [v.split("=", 1)[0] for v in data["options"].get("variant", [])]
+            self.assertEqual(len(list(paired_rows(data))), 4 * (1 + len(variants)))
             opts = data["options"]
             rows = data["trials"]
-            order = ["current", "baseline"]
-            for i in range(opts["rounds"]):
-                pair = rows[i * 2:i * 2 + 2]
-                self.assertEqual([(r["round"], r["binary"]) for r in pair],
-                                 [(i + 1, name) for name in order])
-                order.reverse()
-            self.assertEqual(len(rows), 2 * opts["rounds"])
+            labels = ["current", "baseline"] + variants
+            self.assertEqual(set(data["sha256"]), set(labels))
+            self.assertEqual(len(rows), len(labels) * opts["rounds"])
+            for position in range(len(labels)):
+                self.assertCountEqual([r["binary"] for r in rows[position::len(labels)]],
+                                      labels * (opts["rounds"] // len(labels)))
             for r in rows:
                 self.assertGreater(r["count"], 0)
                 self.assertAlmostEqual(r["rps"] * opts["measure_ms"] / 1000, r["count"])
                 self.assertAlmostEqual(r["cpu_ns"] / r["count"] / 1000, r["cpu_us_per_request"])
                 self.assertAlmostEqual(r["waiting_ns"] / 1e6, r["waiting_ms"])
-            for label in order:
+            for label in labels:
                 for key, value in data["medians"][label].items():
                     self.assertEqual(value, median(r[key] for r in rows if r["binary"] == label))
 
