@@ -15,7 +15,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 BUN = "node_modules/@oven/bun-linux-x64/bin/bun"
 APPS = {"Akashi": ["bazel-bin/cli/akashi_cli"], "Hono-Node": ["node", "bench/hono.mjs"],
-        "Hono-Bun": [BUN, "bench/hono.mjs"], "Axum": ["bench/axum/target/release/akashi-axum"]}
+        "Hono-Bun": [BUN, "bench/hono.mjs"], "Axum": ["bench/rust/target/release/akashi-axum"]}
 TABLES = ("overlap", "disjoint")
 
 

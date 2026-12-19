@@ -23,7 +23,7 @@ mutations:
 node_modules/.package-lock.json: package-lock.json package.json
 	npm ci --ignore-scripts --no-audit --no-fund
 
-check: axum build hello test node_modules/.package-lock.json
+check: rust-bench build hello test node_modules/.package-lock.json
 	python3 bench/run.py --check
 	python3 -B bench/posts.py --check
 	python3 tests/runtime.py
@@ -35,9 +35,11 @@ bench: axum build node_modules/.package-lock.json
 scale: build
 	python3 bench/scale.py $(ARGS)
 
-.PHONY: axum
-axum:
-	$(CARGO) build --release --locked --manifest-path bench/axum/Cargo.toml
+.PHONY: axum rust-bench
+axum: rust-bench
+
+rust-bench:
+	$(CARGO) build --release --locked --manifest-path bench/rust/Cargo.toml
 
 .PHONY: verify
 verify: check mutations
