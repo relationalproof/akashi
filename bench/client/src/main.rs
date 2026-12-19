@@ -1,5 +1,6 @@
 // Independent client for the fixed, length-delimited JSON POST workload.
 mod paced;
+mod pipeline;
 
 use serde::Deserialize;
 use serde_json::json;
@@ -28,6 +29,8 @@ struct Config {
     phases: bool,
     #[serde(default)]
     rate: Option<u64>,
+    #[serde(default)]
+    pipeline: Option<usize>,
     #[serde(default)]
     pacer_cpu: Option<usize>,
     #[serde(default)]
@@ -81,49 +84,59 @@ async fn response<'a>(
             first_read();
         }
         used += n;
-        let mut fields = [httparse::EMPTY_HEADER; 32];
-        let mut msg = httparse::Response::new(&mut fields);
-        let httparse::Status::Complete(head) = msg.parse(&buf[..used]).map_err(invalid_http)?
-        else {
-            continue;
-        };
-        if msg.version != Some(1) {
-            return Err(invalid("expected HTTP/1.1"));
-        }
-        let mut length = None;
-        for h in msg.headers.iter() {
-            if h.name.eq_ignore_ascii_case("Content-Length") {
-                if length.is_some() || !h.value.iter().all(u8::is_ascii_digit) {
-                    return Err(invalid("ambiguous content length"));
-                }
-                length = std::str::from_utf8(h.value)
-                    .ok()
-                    .and_then(|s| s.parse::<usize>().ok());
-                if length.is_none() {
-                    return Err(invalid("invalid content length"));
-                }
+        if let Some((status, head, end)) = frame(&buf[..used])? {
+            if used > end || end > buf.len() {
+                return Err(invalid("bad frame length"));
             }
-            if h.name.eq_ignore_ascii_case("Transfer-Encoding")
-                || (h.name.eq_ignore_ascii_case("Connection")
-                    && h.value
-                        .split(|b| *b == b',')
-                        .any(|v| v.trim_ascii().eq_ignore_ascii_case(b"close")))
-            {
-                return Err(invalid("expected persistent, length-delimited response"));
-            }
+            break (status, head, end);
         }
-        let end = length
-            .and_then(|len| head.checked_add(len))
-            .filter(|&end| used <= end && end <= buf.len())
-            .ok_or_else(|| invalid("bad frame length"))?;
-        break (
-            msg.code.ok_or_else(|| invalid("missing status"))?,
-            head,
-            end,
-        );
     };
     reader.read_exact(&mut buf[used..end]).await?;
     Ok((status, &buf[head..end]))
+}
+
+// Parse exactly one header block. The caller may already have read part
+// of a later response. Offsets are relative to this frame.
+fn frame(bytes: &[u8]) -> io::Result<Option<(u16, usize, usize)>> {
+    let mut fields = [httparse::EMPTY_HEADER; 32];
+    let mut msg = httparse::Response::new(&mut fields);
+    let httparse::Status::Complete(head) = msg.parse(bytes).map_err(invalid_http)? else {
+        return Ok(None);
+    };
+    if msg.version != Some(1) {
+        return Err(invalid("expected HTTP/1.1"));
+    }
+    let mut length = None;
+    for h in msg.headers.iter() {
+        if h.name.eq_ignore_ascii_case("Content-Length") {
+            if length.is_some() || !h.value.iter().all(u8::is_ascii_digit) {
+                return Err(invalid("ambiguous content length"));
+            }
+            length = std::str::from_utf8(h.value)
+                .ok()
+                .and_then(|s| s.parse::<usize>().ok());
+            if length.is_none() {
+                return Err(invalid("invalid content length"));
+            }
+        }
+        if h.name.eq_ignore_ascii_case("Transfer-Encoding")
+            || (h.name.eq_ignore_ascii_case("Connection")
+                && h.value
+                    .split(|b| *b == b',')
+                    .any(|v| v.trim_ascii().eq_ignore_ascii_case(b"close")))
+        {
+            return Err(invalid("expected persistent, length-delimited response"));
+        }
+    }
+    let end = length
+        .and_then(|len| head.checked_add(len))
+        .filter(|&end| end <= 8192)
+        .ok_or_else(|| invalid("bad frame length"))?;
+    Ok(Some((
+        msg.code.ok_or_else(|| invalid("missing status"))?,
+        head,
+        end,
+    )))
 }
 
 fn invalid_http(err: httparse::Error) -> Error {
@@ -185,7 +198,9 @@ async fn main() -> io::Result<()> {
     {
         return Err(invalid("unsupported benchmark configuration"));
     }
-    if let Some(rate) = cfg.rate {
+    if let Some(depth) = cfg.pipeline {
+        pipeline::run(cfg, depth).await
+    } else if let Some(rate) = cfg.rate {
         paced::run(cfg, rate).await
     } else if cfg.phases {
         run::<true>(cfg).await
