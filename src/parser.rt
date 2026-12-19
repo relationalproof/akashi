@@ -162,3 +162,110 @@ pub fn decimal(bytes: &[u8]) -> Option<usize>
     }
     Some(value)
 }
+
+#[total]
+fn is_close(token: &[u8]) -> bool
+    ensures { result ≡ http.is_close token.now }
+{
+    trim(token) == &b"close"[..]
+}
+
+#[total]
+fn closes(value: &[u8]) -> bool
+    ensures { result ≡ http.closes value.now [] }
+{
+    let mut token = Vec::new();
+    for &byte in value {
+        if byte == b',' {
+            if is_close(&token) { return true; }
+            token = Vec::new();
+        } else {
+            token.push(lower(byte));
+        }
+    }
+    is_close(&token)
+}
+
+// Host seen, connection must close, declared content length.
+type State = (bool, bool, Option<usize>);
+
+#[total]
+fn apply(key: &[u8], value: &[u8], state: State) -> Option<State>
+    ensures { result ≡ http.apply key.now value.now state }
+{
+    let (host, close, size) = state;
+    if key == &b"host"[..] {
+        if host || value.is_empty() { return None; }
+        return Some((true, close, size));
+    }
+    if key == &b"connection"[..] {
+        return Some((host, close || closes(value), size));
+    }
+    if key == &b"transfer-encoding"[..] { return None; }
+    if key == &b"content-length"[..] {
+        if size.is_some() { return None; }
+        return match decimal(value) {
+            Some(n) => Some((host, close, Some(n))),
+            None => None,
+        };
+    }
+    Some(state)
+}
+
+#[total]
+fn field(line: &[u8], state: State) -> Option<State>
+    ensures { result ≡ http.field line.now state }
+{
+    let (name, raw) = cut(line, b':');
+    if name.is_empty() || name.len() == line.len() { return None; }
+    let key = lowercase(name);
+    if !valid(&key, true) || !valid(raw, false) { return None; }
+    apply(&key, trim(raw), state)
+}
+
+#[total]
+fn headers(bytes: &[u8]) -> Option<(bool, Option<usize>)>
+    ensures { result ≡ http.headers bytes.now [] false (false, false, None) }
+{
+    let mut state: State = (false, false, None);
+    let mut line = Vec::new();
+    let mut cr = false;
+    for &byte in bytes {
+        if cr {
+            if byte != 10 { return None; }
+            if line.is_empty() {
+                return if state.0 { Some((state.1, state.2)) } else { None };
+            }
+            state = match field(&line, state) {
+                None => return None,
+                Some(next) => next,
+            };
+            line = Vec::new();
+            cr = false;
+        } else if byte == 13 {
+            cr = true;
+        } else {
+            line.push(byte);
+        }
+    }
+    None
+}
+
+// Parse the bytes through the first empty line. No body is decoded here.
+#[total]
+pub fn head(bytes: &[u8]) -> Option<(Method, &[u8], bool, Option<usize>)>
+    ensures {
+        (elim result [ None ↦ None | Some h ↦ Some (h.0, h.1.now, h.2, h.3) ]) ≡ http.head bytes.now
+    }
+{
+    let (line, tail) = cut(bytes, 13);
+    let (method, path) = match request_line(line) {
+        None => return None,
+        Some(r) => r,
+    };
+    if !tail.starts_with(b"\n") { return None; }
+    match headers(tail.split_at(1).1) {
+        None => None,
+        Some((close, size)) => Some((method, path, close, size)),
+    }
+}

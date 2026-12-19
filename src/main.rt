@@ -196,3 +196,22 @@ fn request_tokens() {
         assert_eq!(decimal(bad.as_bytes()), None);
     }
 }
+
+#[test]
+fn parsed_headers() {
+    use parser::{head, Method};
+    let bytes = b"PUT /items/1?q HTTP/1.1\r\nhOsT: x\r\nCoNNection: next, Close \t\r\nContent-Length:  123 \t\r\n\r\n";
+    let (method, path, close, size) = head(bytes).unwrap();
+    assert!(matches!(method, Method::Put));
+    assert_eq!(path, b"/items/1");
+    assert!(close);
+    assert_eq!(size, Some(123));
+    for invalid in [
+        "Host: \t", "Host: x\r\nHOST: y", "Host: x\r\nTransfer-Encoding: chunked",
+        "Host: x\r\nContent-Length: 0\r\nContent-Length: 0", "Host: x\r\nLength",
+        "Host: x\r\nContent-Length: +1", "Host: x\r\nBad: \0", "Host: x\rX: v",
+    ] {
+        let bytes = format!("GET / HTTP/1.1\r\n{invalid}\r\n\r\n");
+        assert!(head(bytes.as_bytes()).is_none());
+    }
+}

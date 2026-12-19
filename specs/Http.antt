@@ -1,3 +1,4 @@
+from RattleGenerated.Prelude use ◌++◌
 from Rattle.akashi.types use parser-Method, Get, Post, Put, Delete
 from Rattle.core.specs.Traits.Cmp use list_eq
 from Rattle.core.specs.Sequences.Search use starts_with
@@ -85,3 +86,56 @@ digits (b ∷ bs) v =
 
 abbrev pub decimal : List ℕ → Option ℕ
 decimal bs = cond (eqb (length bs) 0) None (digits bs 0)
+
+abbrev pub is_close : List ℕ → Bool
+is_close token = same (trim token) [ 99, 108, 111, 115, 101 ]
+
+abbrev pub closes : List ℕ → List ℕ → Bool
+closes [] token = is_close token
+closes (b ∷ bs) token =
+    cond (eqb b 44) (is_close token || closes bs []) (closes bs (token ++ [ lower b ]))
+
+abbrev pub State : Type 0
+State = Bool × Bool × Option ℕ
+
+abbrev pub apply : List ℕ → List ℕ → State → Option State
+apply key value s =
+    cond (same key [ 104, 111, 115, 116 ])
+        (cond (s.0 || eqb (length value) 0) None (Some (true, s.1, s.2)))
+    (cond (same key [ 99, 111, 110, 110, 101, 99, 116, 105, 111, 110 ])
+        (Some (s.0, s.1 || closes value [], s.2))
+    (cond (same key [ 116, 114, 97, 110, 115, 102, 101, 114, 45, 101, 110, 99, 111, 100, 105, 110, 103 ]) None
+    (cond (same key [ 99, 111, 110, 116, 101, 110, 116, 45, 108, 101, 110, 103, 116, 104 ])
+        (elim s.2 [ Some _ ↦ None | None ↦
+            elim (decimal value) [ None ↦ None | Some n ↦ Some (s.0, s.1, Some n) ] ])
+        (Some s))))
+
+abbrev pub field : List ℕ → State → Option State
+field line s =
+    let name = before line 58 in
+    let key = lowercase name in
+    let raw = after line 58 in
+    cond (eqb (length name) 0 || eqb (length name) (length line) || not (valid key true) || not (valid raw false))
+        None (apply key (trim raw) s)
+
+-- Consume fields up to the first empty CRLF line. Bare LF fails the
+-- field syntax checks. An incomplete field list has no successful parse.
+abbrev pub headers : List ℕ → List ℕ → Bool → State → Option (Bool × Option ℕ)
+headers [] _ _ _ = None
+headers (b ∷ bs) line cr s =
+    cond cr
+        (cond (eqb b 10)
+            (cond (eqb (length line) 0) (cond s.0 (Some (s.1, s.2)) None)
+                (elim (field line s) [ None ↦ None | Some next ↦ headers bs [] false next ]))
+            None)
+        (cond (eqb b 13) (headers bs line true s) (headers bs (line ++ [ b ]) false s))
+
+abbrev pub head : List ℕ → Option (parser-Method × List ℕ × Bool × Option ℕ)
+head bytes =
+    let tail = after bytes 13 in
+    elim (request_line (before bytes 13)) [
+    | None ↦ None
+    | Some r ↦ cond (starts_with eqb tail [ 10 ])
+        (elim (headers (drop 1 tail) [] false (false, false, None)) [
+            None ↦ None | Some h ↦ Some (r.0, r.1, h.0, h.1) ]) None
+    ]

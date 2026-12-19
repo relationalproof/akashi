@@ -1,6 +1,12 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
+from Rattle.akashi.crate.given use parser-headers-given
+from Rattle.akashi.specs.Http use headers
+from RattleGenerated.Prelude use false, None
+from Rattle.akashi.crate.given use parser-closes-given
+from Rattle.akashi.specs.Http use closes
+from RattleGenerated.Prelude use []
 from Rattle.akashi.crate.given use parser-trim-given, parser-lowercase-given, parser-valid-given, parser-decimal-given
 from Rattle.akashi.specs.Http use bounds, lowercase, valid, digits
 from RattleGenerated.Prelude use ◌≤◌
@@ -84,4 +90,15 @@ abbrev pub parser-decimal {𝓁} : parser-decimal-given {𝓁, _}
 parser-decimal = record {
     loop-byte = λ now. (now.value ≤ 65537) × (digits now.byte-iterator now.value ≡ digits now.bytes.now 0)
         × (1 ≤ length now.bytes.now);
+}
+
+abbrev pub parser-closes {𝓁} : parser-closes-given {𝓁, _}
+parser-closes = record {
+    loop-byte = λ now. closes now.byte-iterator now.token ≡ closes now.value.now [];
+}
+
+abbrev pub parser-headers {𝓁} : parser-headers-given {𝓁, _}
+parser-headers = record {
+    loop-byte = λ now. headers now.byte-iterator now.line now.cr now.state
+        ≡ headers now.bytes.now [] false (false, false, None);
 }
