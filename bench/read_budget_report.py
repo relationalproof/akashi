@@ -18,15 +18,14 @@ from read_budget_build import builds
 STAGES = ("idle", "complete", "partial", "resumed", "pipeline")
 
 
-def validate(data, io):
-    names = builds(data.get("adaptive", False))
+def validate_timing(data, names, depths):
     check_hashes(data, (*names, "Rust"))
     validate_groups(data["groups"], data["cores"])
-    if data["clients"] != 32 or data["warm_ms"] != 400 or io["sha256"] != data["sha256"]:
+    if data["clients"] != 32 or data["warm_ms"] != 400:
         raise ValueError("unexpected configuration or executable")
     trials = data["trials"]
     order = [(r["round"], r["core"], r["depth"], r["app"], r["duration"]) for r in trials]
-    if order != list(schedule(data["groups"], names)):
+    if order != list(schedule(data["groups"], names, depths)):
         raise ValueError("incomplete or reordered trials")
     for r in trials:
         validate_trial(r, data["clients"], r["duration"] * 1000)
@@ -36,6 +35,12 @@ def validate(data, io):
                 or not data["clients"] * r["depth"] <= drain <= data["clients"] * max(4, r["depth"])):
             raise ValueError("invalid per-second counts or drain")
 
+
+def validate(data, io):
+    names = builds(data.get("adaptive", False))
+    validate_timing(data, names, DEPTHS)
+    if io["sha256"] != data["sha256"]:
+        raise ValueError("unexpected executable")
     if (io["requests"] != COUNT or set(io["servers"]) != set(names)
             or io["cpu"] != data["groups"][0][0] or io["clients"] != 1024 or io["depth"] != 32):
         raise ValueError("incomplete resource comparison")
