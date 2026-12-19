@@ -11,6 +11,8 @@ import unittest
 
 BENCH = Path(__file__).resolve().parents[1] / "bench"
 sys.path.insert(0, str(BENCH))
+from costs import PEERS, counters, schedule as cost_schedule
+from cost_report import render as render_cost
 from cross import DRIVERS, schedule as cross_schedule
 from cross_report import render as render_cross, scorecard
 from batches import SIZES, install, variant
@@ -249,6 +251,74 @@ worker 1 [5] 10.000004000: PERF_RECORD_SWITCH OUT"""))
                         "1.000000001: PERF_RECORD_SWITCH OUT\n0.000000002: PERF_RECORD_SWITCH IN"):
             with self.assertRaises(ValueError):
                 list(switches(records))
+
+
+class ServerCosts(unittest.TestCase):
+    def test_perf_output(self):
+        raw = "# measured\n123,,instructions:u,2000,100.00,,\n456,,cycles:u,2001,100.00,,\n"
+        self.assertEqual(counters(raw), {"instructions": 123, "cycles": 456})
+        for bad in (raw.replace("123", "<not counted>"), raw.replace("100.00", "97.25"),
+                    raw.replace("cycles:u", "cache-misses:u"), raw + raw):
+            with self.assertRaises(ValueError):
+                counters(bad)
+
+    def test_pair_positions(self):
+        order = list(cost_schedule(12, False))
+        self.assertEqual(len(order), 96)
+        for i in range(0, len(order), 2):
+            number, peer, client, app = order[i]
+            self.assertEqual(order[i + 1][:3], (number, peer, client))
+            self.assertEqual((app, order[i+1][-1]), ("Akashi", peer) if number % 2 else (peer, "Akashi"))
+        for position in range(4):
+            self.assertCountEqual([r[1:3] for r in order[position*2::8]],
+                                  [(p, c) for p in PEERS for c in DRIVERS] * 3)
+        with self.assertRaises(ValueError):
+            list(cost_schedule(2, False))
+
+    def test_checked_in_costs(self):
+        folder = BENCH / "costs"
+        report = (folder / "README.md").read_text()
+        original = json.loads((BENCH / "cross/servers.json").read_text())["sha256"]
+        for name in ("peers", "trim", "repeat", "burst1", "burst256"):
+            comparing = name in ("trim", "repeat")
+            data = json.loads((folder / f"{name}.json").read_text())
+            self.assertIn(render_cost(data), report)
+            if name.startswith("burst"):
+                self.assertEqual(data["clients"], int(name[5:]))
+                self.assertEqual(data["repeats"], 2)
+                heap = json.loads((BENCH / "phases/heap.json").read_text())["results"]["current"]
+                for old, row in zip(heap * 2, data["trials"]["Akashi"], strict=True):
+                    observed = [(op, size) for op, size, n in row["heap"] for _ in range(n)]
+                    expected = [("alloc", size) for size in old["allocations"]]
+                    expected += [("resize", size) for size in old["resizes"]]
+                    self.assertCountEqual(observed, expected * data["clients"])
+            else:
+                self.assertEqual(data["options"]["rounds"], 12)
+                self.assertEqual(data["options"]["clients"], 256)
+                self.assertEqual(bool(data["options"]["baseline"]), comparing)
+                if name == "repeat":
+                    first = json.loads((folder / "trim.json").read_text())
+                    self.assertEqual(first["sha256"], data["sha256"])
+                    for key in ("cpu", "clients_cpu", "warm_ms", "measure_ms"):
+                        self.assertEqual(first["options"][key], data["options"][key])
+            for key, digest in data["sha256"].items():
+                if comparing and key == "Akashi":
+                    self.assertNotEqual(digest, original["Akashi"])
+                else:
+                    self.assertEqual(digest, original["Akashi" if key == "baseline" else key])
+
+    def test_reject_missing_events(self):
+        data = json.loads((BENCH / "costs/burst256.json").read_text())
+        data["trials"]["Akashi"][0]["calls"].pop("read")
+        with self.assertRaisesRegex(ValueError, "incomplete burst"):
+            render_cost(data)
+        data = json.loads((BENCH / "costs/peers.json").read_text())
+        data["trials"][0]["instructions"] = 0
+        with self.assertRaisesRegex(ValueError, "instructions"):
+            render_cost(data)
+        data["trials"].reverse()
+        with self.assertRaisesRegex(ValueError, "rotation"):
+            render_cost(data)
 
 
 class CrossClient(unittest.TestCase):

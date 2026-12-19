@@ -329,6 +329,12 @@ python3 -B bench/cross_report.py /tmp/servers.json
 
 ### Profiling Akashi
 
+Akashi now trims optional whitespace during HTTP framing only when Host, Connection or Content-Length needs it. Every header still passes syntax validation. In [two comparisons with poc.11](bench/costs/README.md#deferring-whitespace-trimming), the new parser retired fewer user instructions in all 48 pairs. Median paired reductions were 2.7–2.8%. The p99.9 changes reversed direction between runs.
+
+The [paired server cost report](bench/costs/README.md) compares poc.11 directly with Axum and Ohkami at 256 connections. Akashi used less server CPU in all 48 pairs and achieved higher throughput in 42. Against Ohkami, Akashi's paired p99.9 was 16.6% higher with the Go client and 10.5% higher with Rust. The shared host was under heavy load. The [original six-server comparison](bench/cross/README.md) used longer trials and a different schedule.
+
+In a separate [GDB experiment](bench/costs/burst256.json), each server read and wrote once per request on warmed sockets. Akashi averaged 4.5 allocation calls per request, Ohkami 10.5 and Axum 29.5, excluding resizes.
+
 The [request timeline and allocation report](bench/phases/README.md) separates worker time from client response handling. Akashi now keeps one custom header inline, saving one 192-byte allocation per successful typed POST. Across 12 pairs per connection count, paired p99 fell 7.8% at 128 connections and 2.5% at 256. At 256 connections p99.9 rose 5.6%. The earlier 64–256 connection sweep predates this storage change.
 
 The [event batch experiments](bench/batches/README.md) compare 16, 64, 128 and 256 events per poll. Akashi keeps the 64-event default. In a direct follow-up, the 128-event candidate had a higher paired p99.9 at both 128 and 256 connections. The report includes scheduler traces, build instructions, and both sets of paired results.
