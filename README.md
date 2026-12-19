@@ -157,8 +157,9 @@ Implement [`JsonEndpoint`](src/validation.rt) to define the fields, decode an ob
 The validator rejects duplicate declared fields and allows extra fields. Decode errors also return 400. To choose the response yourself, call `c.validated::<CreatePost>()` in a regular handler.
 
 - `akashi::valid_json(bytes)` checks UTF-8 and runs the [syntax recognizer](src/grammar.rt). The recognizer allocates a temporary token buffer. Decoding into a `Json` value takes a second pass.
-
-- [`c.body_json()`](src/body.rt) parses the body on demand, regardless of the media type. It returns `Result<Json, &'static str>` and accepts up to 64 nested containers. The parser checks string escapes, UTF-8, and number syntax. `Json::Number` retains the exact number text. Object entries retain their original order, including duplicates. `document.get("title")` returns the first match.
+- [`c.body_json()`](src/body.rt) parses the body on demand, regardless of the media type. It returns `Result<Json<'a>, &'static str>` tied to the request body and accepts up to 64 nested containers. The parser checks string escapes, UTF-8, and number syntax. `Json::Number` retains the exact number text. Object entries retain their original order, including duplicates. `document.get("title")` returns the first match.
+- Plain keys, strings, and number literals borrow their bytes from the input. Escaped strings allocate decoded text. Arrays and objects still allocate their containers. Call `document.into_owned()` to retain a `Json<'static>` after the request ends. A typed handler can also copy a single field, as the demo does for its title.
+- **Migration from poc.3** — The payloads of `Json::String`, `Json::Number`, and object keys now use `Cow<'a, str>`. Use `Json::String(text.into())` to construct a string value. Use `text.as_ref()` to access the text after pattern matching. The `get` and `as_str` helpers are unchanged.
 - Create a [response](src/response.rt) with `c.text(...)`, `c.json(...)`, or `Response::new(status, body)`. Existing callers that construct `Response` with a struct literal must switch to a constructor because the header list is private.
 - `response.set_header(name, value)` replaces all matching values. `response.append_header(name, value)` adds another field. Both return a result and reject invalid names, control characters other than horizontal tabs, non-ASCII values, and server-managed framing headers. Set `Content-Type` to override the default. The server omits the body for 204 and 304 responses.
 - `c.redirect("/v1/items/42")` returns a result containing a 302 response. `response.set_cookie("theme", "light")` appends a host-only cookie with `Path=/`, `HttpOnly`, and `SameSite=Lax`. Try `curl -i http://127.0.0.1:12345/v1/start` to see two separate `Set-Cookie` fields.
@@ -185,11 +186,12 @@ A wildcard can match zero or more segments. The exporter records these routes in
 | [Multi-segment matching](specs/Lib.antt) | After the literal prefix, the matcher checks each literal and nonempty parameter segment against the byte-level specification. |
 | [HTTP parser](src/parser.rt) | The head boundary, path and query split, header fields, ASCII case comparisons, and decimal lengths follow the [AnTT byte-level specification](specs/Http.antt). After an incomplete scan, resuming from the returned delimiter state preserves the boundary for any suffix. |
 | [JSON syntax](src/grammar.rt) | Tokenization, number syntax, string escapes, surrogate pairing, and container structure agree with the [AnTT grammar](specs/Json.antt) with a 64-container nesting limit. |
+| [Unicode escape decoding](src/grammar.rt) | Hexadecimal digit values, four-digit UTF-16 code units, and conversion of single units or surrogate pairs to scalar values agree with the [AnTT specification](specs/Json.antt). The scalar result is bounded by U+10FFFF. |
 | Body framing | A ready frame ends at the header offset plus the declared body length, within the available bytes. Incomplete and oversized frames are distinct. |
 
 The [partition proof](proofs/Lib.antt) shows that every matching prefix agrees with the request at each constrained bit. Short prefixes stay in both branches. The router falls back to a linear scan for small leaves, excessive duplication, indistinguishable prefixes, or exhausted depth. The default depth limit is 64.
 
-Rattle checks the total functions and their [loop invariants](proofs/Invariants.antt) under its toolchain and resource assumptions. The specifications describe a subset of HTTP/1.1. Pattern registration, ID assignment, named capture access, query decoding, UTF-8 validation, JSON value construction, field validation, OpenAPI generation, middleware, response encoding, socket I/O, and scheduling rely on tests for functional correctness.
+Rattle checks the total functions and their [loop invariants](proofs/Invariants.antt) under its toolchain and resource assumptions. The specifications describe a subset of HTTP/1.1. Pattern registration, ID assignment, named capture access, query decoding, UTF-8 validation, scanning literal string runs, building the complete JSON tree, field validation, OpenAPI generation, middleware, response encoding, socket I/O, and scheduling rely on tests for functional correctness.
 
 ## Scope
 
@@ -210,7 +212,7 @@ The HTTP layer supports HTTP/1.1 keep-alive and pipelining with these limits.
 ```sh
 make test       # Rattle unit tests
 make check      # Unit tests, socket regressions, and HTTP comparisons
-make mutations  # Verify that 22 deliberate defects fail proof checking
+make mutations  # Verify that 24 deliberate defects fail proof checking
 make verify     # All checks plus exhaustive key lookups at four table sizes
 ```
 
