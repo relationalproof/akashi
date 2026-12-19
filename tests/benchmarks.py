@@ -14,6 +14,7 @@ from unittest.mock import patch
 
 BENCH = Path(__file__).resolve().parents[1] / "bench"
 sys.path.insert(0, str(BENCH))
+import adaptive_io
 import balance
 import balance_report
 import connect
@@ -48,6 +49,42 @@ from paired import compare, rotation, rows as paired_rows
 from posts import SERVERS, schedule
 from posts_report import leaders, render, summary_table, validate
 from tail import analyze, switches
+
+
+class AdaptiveReads(unittest.TestCase):
+    folder = BENCH / "adaptive"
+
+    def load(self, name):
+        return json.loads((self.folder / f"{name}.json").read_text())
+
+    def test_requested_and_received_bytes(self):
+        prefix = 'read(8<TCP:[127.0.0.1:55000->127.0.0.1:42000]>, '
+        lines = [prefix + '""..., 8192) = 8192', prefix + '""..., 16384) = 4432',
+                 prefix + '0x7fff, 16384) = -1 EAGAIN', prefix + '"", 16384) = 0']
+        self.assertEqual(adaptive_io.read_sizes(lines, 55000, 42000), [[8192, 8192], [16384, 4432]])
+        self.assertEqual(adaptive_io.read_sizes(lines, 55000, 42001), [])
+        with self.assertRaises(ValueError):
+            adaptive_io.read_sizes([prefix + "incomplete"], 55000, 42000)
+
+    def test_socket_cooldown_and_independence(self):
+        def capture(reads):
+            return dict(reads=reads, calls=dict(read=len(reads)), read_bytes=sum(n for _, n in reads))
+
+        a = [[8192, 8192], [16384, 4432], [16384, 12624], [16384, 100],
+             [16384, 100], [8192, 8192], [16384, 4432]]
+        b = [[8192, 100], [8192, 8192], [16384, 4432]]
+        peers = {"A": capture(a), "B": capture(b)}
+        adaptive_io.validate(peers)
+        for call in (b[0], a[2], a[4], a[5]):
+            with self.subTest(call=call):
+                old = call[0]
+                call[0] = 24576 - old
+                with self.assertRaisesRegex(ValueError, "read budget"):
+                    adaptive_io.validate(peers)
+                call[0] = old
+        a.pop()
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            adaptive_io.validate(peers)
 
 
 class ReadBudget(unittest.TestCase):

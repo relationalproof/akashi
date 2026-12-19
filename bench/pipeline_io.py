@@ -64,7 +64,7 @@ def exercise(port, depth):
     return remote, sent, received
 
 
-def trace(command, depths, strace):
+def trace_server(command, strace, exercise_server):
     with tempfile.TemporaryDirectory() as folder:
         prefix = Path(folder) / "socket"
         cmd = [strace, "--kill-on-exit", "-qq", "-ff", "-s", "0", "-yy", "-o", prefix,
@@ -74,14 +74,19 @@ def trace(command, depths, strace):
                 if not select.select([proc.stdout], [], [], 15)[0]:
                     raise TimeoutError("traced server did not start")
                 port = int(proc.stdout.readline())
-                peers = {d: exercise(port, d) for d in depths}
+                peers = exercise_server(port)
             finally:
                 if proc.poll() is None:
                     os.killpg(proc.pid, signal.SIGTERM)
                     proc.wait(timeout=5)
         lines = [line for path in Path(folder).glob("socket.*") for line in path.read_text().splitlines()
                  if "<TCP:" in line]
-        return {str(d): decode(lines, port, *peer) for d, peer in peers.items()}
+        return port, peers, lines
+
+
+def trace(command, depths, strace):
+    port, peers, lines = trace_server(command, strace, lambda p: {d: exercise(p, d) for d in depths})
+    return {str(d): decode(lines, port, *peer) for d, peer in peers.items()}
 
 
 def main():

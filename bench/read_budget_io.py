@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import subprocess
 
+from adaptive_io import observe
 from paired import rotation
 from pipeline import DEPTHS, hashes
 from pipeline_io import COUNT, trace
@@ -35,6 +36,8 @@ def main():
     for name, command in servers.items():
         data["servers"][name] = trace(command, DEPTHS, args.strace)
         print(name, data["servers"][name]["32"], flush=True)
+    if "adaptive" in names:
+        data["transitions"] = observe(servers["adaptive"], args.strace)
     for number, order in enumerate(rotation(names), 1):
         for app in order:
             row = snapshot(servers[app][0], args, pipeline_depth=data["depth"])

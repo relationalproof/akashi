@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from statistics import median
 
+import adaptive_io
 from cost_report import check_hashes
 from paired import rotation
 from pipeline import DEPTHS
@@ -38,6 +39,8 @@ def validate(data, io):
     if (io["requests"] != COUNT or set(io["servers"]) != set(names)
             or io["cpu"] != data["groups"][0][0] or io["clients"] != 1024 or io["depth"] != 32):
         raise ValueError("incomplete resource comparison")
+    if "adaptive" in names:
+        adaptive_io.validate(io["transitions"])
     sizes = set()
     for traces in io["servers"].values():
         if set(traces) != set(map(str, DEPTHS)):
