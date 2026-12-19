@@ -45,6 +45,7 @@ import paced
 import saturation
 import sustained
 import sustained_pressure
+import sustained_report
 import window_cross
 import window_cross_report
 import window_recheck
@@ -792,6 +793,18 @@ class Balance(unittest.TestCase):
 
 
 class Sustained(unittest.TestCase):
+    def test_pacer_misses_count_pairs_once(self):
+        def row(late, p99=20000):
+            return dict(release_p99_us=late, p99_us=p99, past_end=0, count=1000, backlog=[{}, {}])
+
+        pairs = [dict(ms=ms, rows=rows) for ms, rows in [
+            (30000, [row(11000), row(13000)]), (30000, [row(1), row(11000)]),
+            (30000, [row(10000), row(1)]), (30000, [row(5, 9000), row(4, 10000)]),
+            (5000, [row(13000), row(13000)])]]
+        result = next(sustained_report.confirmations({("Akashi", 1): pairs}))
+        self.assertIn("Of 4 pairs, 3 missed", result)
+        self.assertIn("In 2 of those pairs", result)
+
     def test_serial_pressure_order(self):
         groups = [["14", "8-13"], ["6", "0-5"]]
         order = list(sustained_pressure.schedule(groups))

@@ -6,7 +6,7 @@ from pathlib import Path
 from paced_report import tail_shares
 from pipeline import eligible
 from saturation_report import full_rate, progress
-from sustained import GRID, passes, replay
+from sustained import CONFIRM, GRID, P99_US, passes, replay
 from windows_report import cpu
 
 
@@ -48,8 +48,14 @@ def common(groups):
 
 
 def confirmations(groups):
-    yield "| Server | Depth | Step | Offered/s | CPU | p99 ms | p99.9 ms | Release p99 ms | Pending | Second half | Full/s | Pass |"
-    yield "|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---|"
+    long = [p for pairs in groups.values() for p in pairs if p["ms"] == CONFIRM]
+    missed = [p for p in long if not passed(p)]
+    late = sum(any(r["release_p99_us"] > P99_US for r in p["rows"]) for p in missed)
+    yield (f'Of {len(long)} pairs, {len(missed)} missed at least one target. '
+           f'In {late} of those pairs, release p99 alone exceeded {P99_US/1000:g} ms on at least one CPU.')
+    yield ""
+    yield "| Server | Depth | Step | Offered/s | CPU | p99 ms | p99.9 ms | Release p99 ms | From send p99 ms | Pending | Second half | Full/s | Pass |"
+    yield "|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"
     for (app, depth), pairs in groups.items():
         for p in pairs:
             if p["phase"] == "screen":
@@ -57,7 +63,8 @@ def confirmations(groups):
             for r in p["rows"]:
                 yield (f'| {app} | {depth} | {p["phase"]} | {r["rate"]:,} | {r["core"]} | '
                        f'{r["p99_us"]/1000:,.2f} | {r["p999_us"]/1000:,.2f} | '
-                       f'{r["release_p99_us"]/1000:,.2f} | {r["past_end"]/r["count"]:.3%} | '
+                       f'{r["release_p99_us"]/1000:,.2f} | {r["wire_p99_us"]/1000:,.2f} | '
+                       f'{r["past_end"]/r["count"]:.3%} | '
                        f'{progress(r):.2%} | {full_rate(r):,.0f} | {"Yes" if passes(r) else "No"} |')
 
 
