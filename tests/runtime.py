@@ -57,6 +57,47 @@ class Runtime(unittest.TestCase):
                 self.assertTrue(source.read().endswith(b"\r\n\r\n17"))
         self.assertEqual(len(list((proc / "fd").iterdir())), baseline)
 
+    def test_reject_and_recover(self):
+        requests = [
+            b"POST / HTTP/1.1\r\nHost: x",
+            b"GET / HTTP/1.0\r\nHost: x",
+            b"GET /a b HTTP/1.1\r\nHost: x",
+            b"GET relative HTTP/1.1\r\nHost: x",
+            b"GET / HTTP/1.1\r\nHost:  ",
+            b"GET / HTTP/1.1\r\nHost: x\r\nBad Header: x",
+            b"GET / HTTP/1.1\r\nHost: x\r\nBad",
+            b"GET / HTTP/1.1\r\nHost: x\r\nBad: a\nb",
+            b"GET /\xff HTTP/1.1\r\nHost: x",
+        ]
+        for request in requests:
+            with self.subTest(request=request), self.connect() as sock:
+                sock.sendall(request + b"\r\n\r\n")
+                with sock.makefile("rb") as source:
+                    response = source.read()
+                self.assertTrue(response.startswith(b"HTTP/1.1 400 "))
+                self.assertIn(b"Connection: close", response)
+        self.health()
+
+    def test_all_split_points(self):
+        request = b"GET /users/abc?x=1 HTTP/1.1\r\nhOsT: x\r\nConnection: keep-alive, CLOSE\r\n\r\n"
+        for i in range(1, len(request)):
+            with self.subTest(split=i), self.connect() as sock:
+                sock.sendall(request[:i])
+                # Interleave a complete exchange before supplying the suffix.
+                self.health()
+                sock.sendall(request[i:])
+                with sock.makefile("rb") as source:
+                    self.assertTrue(source.read().endswith(b"\r\n\r\nabc"))
+
+    def test_idle_cleanup(self):
+        with self.connect() as sock:
+            sock.settimeout(14)
+            start = time.monotonic()
+            sock.sendall(b"GET /incomplete")
+            self.assertEqual(sock.recv(1), b"")
+            self.assertGreaterEqual(time.monotonic() - start, 9.5)
+        self.health()
+
     def test_backpressure(self):
         # One client pipelines more than the kernel send buffer without reading.
         # A different client must still get a complete response.
