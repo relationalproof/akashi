@@ -1,3 +1,6 @@
+from Rattle.akashi.types use parser-Method, Get, Post, Put, Delete
+from Rattle.core.specs.Traits.Cmp use list_eq
+from Rattle.core.specs.Sequences.Search use starts_with
 from RattleGenerated.Prelude use
     Bool, List, None, Option, Some, [], cond, drop, eqb, false, length, ltb, true, ℕ, ◌&&◌, ◌∷◌, ◌+◌,
     not, take, leb, ◌||◌, ◌-◌, ◌*◌, ◌≡◌
@@ -22,3 +25,63 @@ before bs sep = take (span bs sep 0) bs
 
 abbrev pub after : List ℕ → ℕ → List ℕ
 after bs sep = drop (span bs sep 0 + 1) bs
+
+abbrev pub same : List ℕ → List ℕ → Bool
+same = list_eq eqb
+
+abbrev pub method : List ℕ → Option parser-Method
+method bs =
+    cond (same bs [ 71, 69, 84 ]) (Some Get)
+    (cond (same bs [ 80, 79, 83, 84 ]) (Some Post)
+    (cond (same bs [ 80, 85, 84 ]) (Some Put)
+    (cond (same bs [ 68, 69, 76, 69, 84, 69 ]) (Some Delete) None)))
+
+abbrev pub graphic : List ℕ → Bool
+graphic [] = true
+graphic (b ∷ rest) = leb 33 b && leb b 126 && not (eqb b 35) && graphic rest
+
+abbrev pub request_line : List ℕ → Option (parser-Method × List ℕ)
+request_line line =
+    let target = before (after line 32) 32 in
+    let version = after (after line 32) 32 in
+    cond (same version [ 72, 84, 84, 80, 47, 49, 46, 49 ] && starts_with eqb target [ 47 ] && graphic target)
+        (elim (method (before line 32)) [ None ↦ None | Some m ↦ Some (m, before target 63) ])
+        None
+
+abbrev pub space : ℕ → Bool
+space b = eqb b 32 || eqb b 9
+
+abbrev pub bounds : List ℕ → ℕ → ℕ → ℕ → ℕ × ℕ
+bounds [] _ lo hi = (lo, hi)
+bounds (b ∷ bs) n lo hi =
+    cond (space b)
+        (cond (eqb lo n) (bounds bs (n + 1) (lo + 1) (lo + 1)) (bounds bs (n + 1) lo hi))
+        (bounds bs (n + 1) lo (n + 1))
+
+abbrev pub trim : List ℕ → List ℕ
+trim bs = let ends = bounds bs 0 0 0 in drop ends.0 (take ends.1 bs)
+
+abbrev pub lower : ℕ → ℕ
+lower b = cond (leb 65 b && leb b 90) (b + 32) b
+
+abbrev pub lowercase : List ℕ → List ℕ
+lowercase [] = []
+lowercase (b ∷ rest) = lower b ∷ lowercase rest
+
+abbrev pub digit : ℕ → Bool
+digit b = leb 48 b && leb b 57
+
+abbrev pub valid : List ℕ → Bool → Bool
+valid [] _ = true
+valid (b ∷ bs) name =
+    cond name ((leb 97 b && leb b 122) || digit b || eqb b 45)
+        ((leb 32 b || eqb b 9) && leb b 126) && valid bs name
+
+abbrev pub digits : List ℕ → ℕ → Option ℕ
+digits [] v = Some v
+digits (b ∷ bs) v =
+    let next = v * 10 + (b - 48) in
+    cond (digit b) (digits bs (cond (leb next 65536) next 65537)) None
+
+abbrev pub decimal : List ℕ → Option ℕ
+decimal bs = cond (eqb (length bs) 0) None (digits bs 0)

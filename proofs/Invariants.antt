@@ -1,6 +1,11 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
+from Rattle.akashi.crate.given use parser-trim-given, parser-lowercase-given, parser-valid-given, parser-decimal-given
+from Rattle.akashi.specs.Http use bounds, lowercase, valid, digits
+from RattleGenerated.Prelude use ◌≤◌
+from Rattle.akashi.crate.given use parser-graphic-given
+from Rattle.akashi.specs.Http use graphic
 from Rattle.akashi.crate.given use parser-boundary-given, parser-span-given
 from Rattle.akashi.specs.Http use boundary, span
 from RattleGenerated.Prelude use length
@@ -51,4 +56,32 @@ abbrev pub parser-span {𝓁} : parser-span-given {𝓁, _}
 parser-span = record {
     loop-byte = λ now. (now.n + length now.byte-iterator ≡ length now.bytes.now)
         × (span now.byte-iterator now.sep now.n ≡ span now.bytes.now now.sep 0);
+}
+
+abbrev pub parser-graphic {𝓁} : parser-graphic-given {𝓁, _}
+parser-graphic = record {
+    loop-byte = λ now. graphic now.byte-iterator ≡ graphic now.bytes.now;
+}
+
+abbrev pub parser-trim {𝓁} : parser-trim-given {𝓁, _}
+parser-trim = record {
+    loop-byte = λ now. (now.lo ≤ now.hi) × (now.hi ≤ now.n)
+        × (now.n + length now.byte-iterator ≡ length now.bytes.now)
+        × (bounds now.byte-iterator now.n now.lo now.hi ≡ bounds now.bytes.now 0 0 0);
+}
+
+abbrev pub parser-lowercase {𝓁} : parser-lowercase-given {𝓁, _}
+parser-lowercase = record {
+    loop-byte = λ now. now.out ++ lowercase now.byte-iterator ≡ lowercase now.bytes.now;
+}
+
+abbrev pub parser-valid {𝓁} : parser-valid-given {𝓁, _}
+parser-valid = record {
+    loop-byte = λ now. valid now.byte-iterator now.name ≡ valid now.bytes.now now.name;
+}
+
+abbrev pub parser-decimal {𝓁} : parser-decimal-given {𝓁, _}
+parser-decimal = record {
+    loop-byte = λ now. (now.value ≤ 65537) × (digits now.byte-iterator now.value ≡ digits now.bytes.now 0)
+        × (1 ≤ length now.bytes.now);
 }

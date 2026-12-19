@@ -53,3 +53,112 @@ fn cut(bytes: &[u8], sep: u8) -> (&[u8], &[u8])
     let start = if n < bytes.len() { n + 1 } else { n };
     (bytes.split_at(n).0, bytes.split_at(start).1)
 }
+
+#[derive(Copy, Clone)]
+pub enum Method { Get, Post, Put, Delete }
+
+#[total]
+fn method(word: &[u8]) -> Option<Method>
+    ensures { result ≡ http.method word.now }
+{
+    if word == &b"GET"[..] { return Some(Method::Get); }
+    if word == &b"POST"[..] { return Some(Method::Post); }
+    if word == &b"PUT"[..] { return Some(Method::Put); }
+    if word == &b"DELETE"[..] { return Some(Method::Delete); }
+    None
+}
+
+#[total]
+fn graphic(bytes: &[u8]) -> bool
+    ensures { result ≡ http.graphic bytes.now }
+{
+    for &byte in bytes {
+        if byte < 33 || byte > 126 || byte == b'#' { return false; }
+    }
+    true
+}
+
+#[total]
+pub fn request_line(line: &[u8]) -> Option<(Method, &[u8])>
+    ensures {
+        (elim result [ None ↦ None | Some r ↦ Some (r.0, r.1.now) ]) ≡ http.request_line line.now
+    }
+{
+    let (word, tail) = cut(line, b' ');
+    let (target, version) = cut(tail, b' ');
+    if version != &b"HTTP/1.1"[..] || !target.starts_with(b"/") || !graphic(target) {
+        return None;
+    }
+    match method(word) {
+        None => None,
+        Some(m) => Some((m, cut(target, b'?').0)),
+    }
+}
+
+#[total]
+fn trim(bytes: &[u8]) -> &[u8]
+    ensures { result.now ≡ http.trim bytes.now }
+{
+    let mut lo = 0;
+    let mut hi = 0;
+    let mut n = 0;
+    for &byte in bytes {
+        if byte == 32 || byte == 9 {
+            if lo == n { lo += 1; hi = lo; }
+        } else {
+            hi = n + 1;
+        }
+        n += 1;
+    }
+    bytes.split_at(hi).0.split_at(lo).1
+}
+
+#[total]
+fn lower(byte: u8) -> u8
+    ensures { result ≡ http.lower byte }
+{
+    if byte >= 65 && byte <= 90 { byte + 32 } else { byte }
+}
+
+#[total]
+fn lowercase(bytes: &[u8]) -> Vec<u8>
+    ensures { result ≡ http.lowercase bytes.now }
+{
+    let mut out = Vec::new();
+    for &byte in bytes {
+        out.push(lower(byte));
+    }
+    out
+}
+
+#[total]
+fn valid(bytes: &[u8], name: bool) -> bool
+    ensures { result ≡ http.valid bytes.now name }
+{
+    for &byte in bytes {
+        if name {
+            if !(byte >= 97 && byte <= 122) && !(byte >= 48 && byte <= 57) && byte != 45 {
+                return false;
+            }
+        } else if (byte < 32 && byte != 9) || byte > 126 {
+            return false;
+        }
+    }
+    true
+}
+
+// 65537 is an oversize sentinel. Keep scanning to reject trailing junk.
+#[total]
+pub fn decimal(bytes: &[u8]) -> Option<usize>
+    ensures { result ≡ http.decimal bytes.now }
+    ensures bound { (v : ℕ) → result ≡ Some v → v ≤ 65537 }
+{
+    if bytes.is_empty() { return None; }
+    let mut value = 0;
+    for &byte in bytes {
+        if byte < 48 || byte > 57 { return None; }
+        let next = value * 10 + (byte as usize - 48);
+        value = if next > 65536 { 65537 } else { next };
+    }
+    Some(value)
+}
