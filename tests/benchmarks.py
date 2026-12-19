@@ -37,6 +37,72 @@ class Phases(unittest.TestCase):
         with self.assertRaises(ValueError):
             list(join(client, worker[:-48], 2))
 
+    def test_saved_phases(self):
+        hashes = set()
+        report = (BENCH / "phases" / "README.md").read_text()
+        for n in (128, 256):
+            for variant in ("initial", "phase"):
+                data = json.loads((BENCH / "phases" / f"{variant}{n}.json").read_text())
+                hashes.add(data["sha256"])
+                self.assertEqual(data["options"]["clients"], n)
+                self.assertEqual(len(data["trials"]), data["options"]["rounds"])
+                self.assertEqual(len(data["trials"]), 6)
+                last = ("after_write",) if variant == "initial" else ("until_first", "receive")
+                stages = ("before_poll", "in_batch", "read", "dispatch", "write", *last)
+                for trial in data["trials"]:
+                    self.assertGreater(trial["p50_us"], 0)
+                    self.assertLessEqual(trial["p50_us"], trial["p99_us"])
+                    full, tail = trial["all"], trial["tail"]
+                    count = full["count"]
+                    self.assertGreaterEqual(tail["count"], count - 99 * count // 100)
+                    self.assertLessEqual(tail["count"], count)
+                    self.assertGreaterEqual(tail["total_ns"], round(trial["p99_us"] * 1000) * tail["count"])
+                    for part in (full, tail):
+                        self.assertLessEqual(0, part["clipped"])
+                        self.assertLessEqual(part["clipped"], part["count"])
+                        self.assertEqual(tuple(part["stages_ns"]), stages)
+                        self.assertEqual(part["total_ns"], sum(part["stages_ns"].values()))
+                    for key in stages:
+                        self.assertLessEqual(0, tail["stages_ns"][key])
+                        self.assertLessEqual(tail["stages_ns"][key], full["stages_ns"][key])
+                if variant == "phase":
+                    for group in ("all", "tail"):
+                        parts = [t[group] for t in data["trials"]]
+                        total = sum(r["total_ns"] for r in parts)
+                        shares = [sum(r["stages_ns"][k] for r in parts) / total for k in stages]
+                        count = sum(r["count"] for r in parts)
+                        row = [group.title(), f"{count:,}", *(f"{share:.2%}" for share in shares)]
+                        self.assertIn(" | ".join(row), report)
+        self.assertEqual(len(hashes), 1)
+
+    def test_paired_reports(self):
+        folder = BENCH / "phases"
+        report = (folder / "README.md").read_text()
+        baseline = json.loads((BENCH / "concurrency.json").read_text())["sha256"]["Akashi"]
+        servers = set()
+        for n in (128, 256):
+            for variant in ("reader", "server"):
+                data = json.loads((folder / f"{variant}{n}.json").read_text())
+                self.assertEqual(data["options"]["clients"], n)
+                self.assertEqual(data["options"]["compare_reader"], variant == "reader")
+                self.assertEqual(data["sha256"]["baseline"], baseline)
+                self.assertIn("\n".join(paired_rows(data)), report)
+                if variant == "server":
+                    servers.add(data["sha256"]["current"])
+                    continue
+                for trial in data["trials"]:
+                    for field in ("client_bytes", "client_allocs"):
+                        self.assertEqual(trial[field] / trial["count"], trial[field + "_per_request"])
+                data["trials"][0]["reuse_body"] = False
+                with self.assertRaisesRegex(ValueError, "unexpected reader"):
+                    list(paired_rows(data))
+                data["sha256"]["current"] = "other"
+                with self.assertRaisesRegex(ValueError, "mismatched server"):
+                    list(paired_rows(data))
+        self.assertEqual(len(servers), 1)
+        self.assertNotIn(baseline, servers)
+        self.assertIn("\n".join(paired_rows(json.loads((folder / "typed.json").read_text()))), report)
+
 
 class Allocations(unittest.TestCase):
     def setUp(self):
@@ -49,6 +115,26 @@ class Allocations(unittest.TestCase):
         rows = parse_heap(self.trace)
         self.assertEqual([r["requested_bytes"] for r in rows], [24] * 4)
         self.assertEqual(rows[0]["resizes"], [16])
+
+    def test_typed_response_storage(self):
+        folder = BENCH / "phases"
+        heap = json.loads((folder / "heap.json").read_text())
+        cpu = json.loads((folder / "typed.json").read_text())
+        self.assertEqual(heap["codegen"], "baseline")
+        self.assertTrue(heap["typed"])
+        self.assertEqual(cpu["workload"], "typed")
+        self.assertFalse(heap["modified"] or cpu["modified"])
+        self.assertEqual(heap["baseline"], cpu["baseline"])
+        self.assertEqual(heap["current"], cpu["current"])
+        rows = heap["results"]
+        for label in ("baseline", "current"):
+            self.assertEqual([r["body_bytes"] for r in rows[label]], [23, 49, 1037, 15])
+            for row in rows[label]:
+                self.assertEqual(row["requested_bytes"], sum(row["allocations"] + row["resizes"]))
+        for old, new in zip(rows["baseline"][:3], rows["current"][:3]):
+            self.assertEqual(old["allocations"], new["allocations"] + [192])
+            self.assertEqual(old["resizes"], new["resizes"])
+        self.assertEqual(rows["baseline"][-1], rows["current"][-1])
 
     def test_saved_heap_samples(self):
         before, after = [json.loads((BENCH / "tail" / name).read_text())
@@ -455,10 +541,14 @@ class JsonProfiles(unittest.TestCase):
                          "epoll/edge.json", "epoll/rotation.json", "epoll/ohkami-edge.json",
                          "epoll/ohkami-clock.json", "epoll/repeat.json", "json-stack/profile.json",
                          "strings/profile.json", "batches/rotation.json", "batches/rotation128.json",
-                         "batches/repeat128.json", "batches/repeat256.json"):
+                         "batches/repeat128.json", "batches/repeat256.json",
+                         "phases/reader128.json", "phases/reader256.json",
+                         "phases/server128.json", "phases/server256.json"):
             data = json.loads((BENCH / filename).read_text())
             variants = [v.split("=", 1)[0] for v in data["options"].get("variant", [])]
             metrics = 5 if "p999_us" in data["medians"]["baseline"] else 4
+            if data["options"].get("compare_reader"):
+                metrics += 2
             self.assertEqual(len(list(paired_rows(data))), metrics * (1 + len(variants)))
             opts = data["options"]
             rows = data["trials"]
@@ -481,9 +571,9 @@ class JsonProfiles(unittest.TestCase):
         for filename in ("codec-wall.json", "codec.json", "tail/codec.json", "tail/plain-codec.json",
                          "tail/reserved-codec.json", "json-stack/codec.json",
                          "json-stack/field-precheck.json", "json-stack/field-codec.json",
-                         "strings/full.json", "strings/field.json"):
+                         "strings/full.json", "strings/field.json", "phases/typed.json"):
             data = json.loads((BENCH / filename).read_text())
-            sizes = [17, 460, 1036]
+            sizes = [23, 49, 1037, 15] if filename == "phases/typed.json" else [17, 460, 1036]
             if filename in ("json-stack/field-codec.json", "strings/full.json", "strings/field.json"):
                 sizes.append(87)
             if filename != "codec-wall.json":

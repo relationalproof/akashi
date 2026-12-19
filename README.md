@@ -311,6 +311,8 @@ python3 -B bench/posts_report.py /tmp/concurrency.json --summary
 
 ### Profiling Akashi
 
+The [request timeline and allocation report](bench/phases/README.md) separates worker time from client response handling. Akashi now keeps one custom header inline, saving one 192-byte allocation per successful typed POST. Across 12 pairs per connection count, paired p99 fell 7.8% at 128 connections and 2.5% at 256. At 256 connections p99.9 rose 5.6%. The six-server results above predate this storage change.
+
 The [event batch experiments](bench/batches/README.md) compare 16, 64, 128 and 256 events per poll. Akashi keeps the 64-event default. In a direct follow-up, the 128-event candidate had a higher paired p99.9 at both 128 and 256 connections. The report includes scheduler traces, build instructions, and both sets of paired results.
 
 The [string scan report](bench/strings/README.md) compares the new verified loop with poc.7. For the 1 KiB ASCII title, paired in-process CPU time fell 27.2% with full decoding and 24.9% with `json_field`. The typed HTTP workload used less server CPU in ten of twelve pairs, with mixed throughput and latency results.
