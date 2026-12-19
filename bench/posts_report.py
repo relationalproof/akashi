@@ -93,15 +93,17 @@ def render(data):
           f'CPUs {opts["clients_cpu"]}. Each trial used {opts["warm_ms"]} ms of warmup and '
           f'{opts["measure_ms"]} ms of measurement. Server order rotated across {opts["rounds"]} rounds.\n')
     wins = leaders(trials)
-    print("The table shows medians across rounds and the observed throughput range. "
+    print("The table shows medians and the observed ranges of throughput and p99 across rounds. "
           "Each connection had one outstanding request. The last two columns count rounds where "
           "the server had the highest throughput or lowest p99 at that connection count. "
           "Ties count for every leader. Servers ran sequentially, so load can vary within a round.\n")
-    print("| Connections | Server | Requests/s | Requests/s range | p50 (µs) | p99 (µs) | Top throughput | Lowest p99 |")
-    print("|---:|---|---:|---:|---:|---:|---:|---:|")
+    print("| Connections | Server | Requests/s | Requests/s range | p50 (µs) | p99 (µs) | p99 range (µs) | Top throughput | Lowest p99 |")
+    print("|---:|---|---:|---:|---:|---:|---:|---:|---:|")
     for n, app, m, rates in groups:
+        tails = [t["p99_us"] for t in trials if t["app"] == app and t["clients"] == n]
         print(f'| {n} | {app} | {m["rps"]:,.1f} | {min(rates):,.1f}–{max(rates):,.1f} '
-              f'| {m["p50_us"]:.1f} | {m["p99_us"]:.1f} | {wins[n, app, "rps"]} | {wins[n, app, "p99_us"]} |')
+              f'| {m["p50_us"]:.1f} | {m["p99_us"]:,.1f} | {min(tails):,.1f}–{max(tails):,.1f} '
+              f'| {wins[n, app, "rps"]} | {wins[n, app, "p99_us"]} |')
     print(f'\nOther processes shared the host. One-minute load averages at trial start ranged '
           f'from {min(loads):.1f} to {max(loads):.1f}.\n')
     print("[Workload and limitations](../README.md#validated-json-post-requests) · [Raw trials](posts.json)")

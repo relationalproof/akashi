@@ -146,6 +146,18 @@ class Posts(unittest.TestCase):
     def test_complete_report(self):
         self.assertEqual(len(validate(self.data)), 2 * len(self.data["servers"]))
 
+    def test_post_build_and_latency_ranges(self):
+        profile = json.loads((BENCH / "strings/profile.json").read_text())
+        self.assertEqual(self.data["sha256"]["Akashi"], profile["sha256"]["current"])
+        report = (BENCH / "posts.md").read_text().splitlines()
+        for clients in (1, 16):
+            for app in self.data["servers"]:
+                tails = [r["p99_us"] for r in self.data["trials"]
+                         if r["app"] == app and r["clients"] == clients]
+                rows = [r for r in report if r.startswith(f"| {clients} | {app} |")]
+                self.assertEqual(len(rows), 1)
+                self.assertEqual(rows[0].split("|")[7].strip(), f"{min(tails):,.1f}–{max(tails):,.1f}")
+
     def test_published_tables(self):
         self.assertIn(summary_table(self.data), (BENCH.parent / "README.md").read_text())
         output = StringIO()

@@ -257,26 +257,26 @@ The [six-server report](bench/posts.md) compares Akashi with Hono on Node.js and
 
 Each server handles `POST /v1/users/42/posts/7` without CORS, logging, or request IDs. Three requests out of four return 201. They use a short title, an escaped Unicode title, and a 1 KiB ASCII title. The fourth request sends a boolean title and returns 400.
 
-- [Akashi 005af48](https://github.com/relationalproof/akashi/commit/005af48) uses `post_json::<CreatePost>`. The [decoder](bench/tail/README.md) builds values during the syntax scan.
+- [Akashi f2e679a](https://github.com/relationalproof/akashi/commit/f2e679a) uses `post_json::<CreatePost>`. The [decoder](bench/strings/README.md) builds the full tree during the syntax scan and validates the title before dispatch.
 - [Hono](bench/hono.mjs) uses `c.req.json()` and explicit field checks.
 - [Axum](bench/rust/src/bin/akashi-axum.rs), [Ohkami](bench/rust/src/bin/akashi-ohkami.rs), and [Actix Web](bench/rust/src/bin/akashi-actix.rs) each use their own `Json<Value>` extractor and share [validation and response types](bench/rust/src/lib.rs).
 
 The client checks every response status and body byte for byte. Before timing, it also checks the content type, the success header, malformed input, missing fields, non-object JSON, and a second pair of path parameters. The sample excludes duplicate keys and inputs exceeding Akashi's nesting limit.
 
-The table shows medians across six rounds. See the report for throughput ranges and single-connection latency.
+The table shows medians across six rounds. See the report for throughput and p99 ranges, single-connection latency, and per-round wins.
 
 | Server | Requests/s at 1 connection | Requests/s at 16 connections | p99 at 16 connections (µs) |
 |---|---:|---:|---:|
-| Akashi | 60,867.8 | 167,164.5 | 213.0 |
-| Ohkami | 55,762.0 | 164,897.5 | 157.3 |
-| Axum | 46,052.5 | 141,195.2 | 177.8 |
-| Actix Web | 48,538.5 | 123,784.0 | 184.4 |
-| Hono-Bun | 33,866.2 | 102,431.5 | 492.3 |
-| Hono-Node | 34,060.8 | 76,004.8 | 484.5 |
+| Akashi | 36,373.5 | 66,231.8 | 2,613.4 |
+| Axum | 30,890.5 | 61,573.8 | 2,671.6 |
+| Actix Web | 27,677.8 | 59,821.8 | 2,643.9 |
+| Ohkami | 28,820.2 | 58,784.2 | 2,728.9 |
+| Hono-Bun | 23,604.8 | 43,301.0 | 2,816.4 |
+| Hono-Node | 16,537.8 | 30,068.5 | 3,296.9 |
 
-Akashi had the highest median throughput at both connection counts. With one connection, it led five of six rounds and had the lowest median p99 (28.8 µs). With 16 connections, Akashi and Ohkami each led three rounds. Their throughput ranges overlapped, and the median difference was 1.4%. Ohkami had the lowest median p99 at 157.3 µs, compared with 213.0 µs for Akashi.
+Akashi had the highest median throughput and the lowest median p99 at both connection counts. At each connection count it led four of six rounds on each metric. With 16 connections its throughput ranged from 36,724.5 to 127,198.0 requests/s. Its median was 7.6% above Axum's. The median p99 gap to Actix Web was only 30.5 µs. The ranges overlap substantially, so this run cannot establish a stable ranking.
 
-The [raw trials](bench/posts.json) include host load, versions, and the measured revision. Each server runs once in each position over six rounds. Shared-host load varies, so check the throughput ranges in the report. These measurements include client and HTTP overhead. They cannot isolate the cost of syntax checking.
+The [raw trials](bench/posts.json) include host load, versions, the measured revision, and SHA-256 hashes of the executables. The Akashi binary matches the one in the [three-build profile](bench/strings/profile.json). Each server runs once in each position over six rounds. Shared-host load varies, so check the throughput ranges in the report. These measurements include client and HTTP overhead. Host load differed from the [earlier comparison](https://github.com/relationalproof/akashi/blob/v0.1.0-poc.7/bench/posts.md), so changes between runs cannot isolate the effect of the parser.
 
 Use Go and `taskset` as described above. The [report generator](bench/posts_report.py) checks the rotation order, counts, percentile ordering, and medians before rendering the table.
 
@@ -292,7 +292,7 @@ The [string scan report](bench/strings/README.md) compares the new verified loop
 
 The [JSON allocation report](bench/json-stack/README.md) compares the fixed stack with poc.6 and measures `json_field` separately. A nested echo request went from six heap allocations to one with single-field lookup. Median paired CPU time fell 28.9% for that input and rose 27.2% for a 1 KiB title with no siblings. The shared-host HTTP run with the fixed stack showed 2.1% lower throughput and 7.4% higher p99. The six-server comparison above still uses the full typed decoder.
 
-The [epoll experiments](bench/epoll/README.md) compare four builds across two 12-round rotations. Akashi now shares a clock reading across each batch of active connections. Against Ohkami, the new build recorded lower p99 in five of ten pairs. The six-server table above predates this runtime change.
+The [epoll experiments](bench/epoll/README.md) compare four builds across two 12-round rotations. Akashi now shares a clock reading across each batch of active connections. Against Ohkami, the new build recorded lower p99 in five of ten pairs. The latest six-server run includes this runtime change.
 
 The [streaming JSON report](bench/tail/README.md) compares `005af48` with poc.4. For in-process echo requests, median paired CPU time fell 20.6% for an escaped Unicode title and 23.5% for a 1 KiB ASCII title. HTTP throughput and p99 showed mixed results. Use `make tail` to trace slow requests and `make allocations` to check [heap requests](bench/tail/README.md#heap-allocations-per-echo-request).
 
