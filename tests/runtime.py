@@ -102,8 +102,8 @@ class Runtime(unittest.TestCase):
     def setUp(self):
         self.log = tempfile.TemporaryFile()
         self.addCleanup(self.log.close)
-        self.server = subprocess.Popen(["bazel-bin/cli/akashi_cli", "demo"],
-                                       stdout=subprocess.PIPE, stderr=self.log)
+        binary = os.environ.get("AKASHI_TEST_BINARY", "bazel-bin/cli/akashi_cli")
+        self.server = subprocess.Popen([binary, "demo"], stdout=subprocess.PIPE, stderr=self.log)
         self.addCleanup(self.server.__exit__, None, None, None)
         self.addCleanup(self.server.terminate)
         self.addr = ("127.0.0.1", int(self.server.stdout.readline()))
@@ -445,6 +445,42 @@ class Runtime(unittest.TestCase):
             for i, conn in enumerate(peers):
                 self.assertEqual(conn.getresponse().read(), f"{turn}-{i}".encode())
             peers.reverse()
+
+    def test_json_progress_across_batches(self):
+        # The extra peer crosses the boundary even at 256 events per wait.
+        peers = []
+        for i in range(257):
+            conn = http.client.HTTPConnection(*self.addr, timeout=5)
+            self.addCleanup(conn.close)
+            conn.request("GET", "/health")
+            self.assertEqual(conn.getresponse().read(), b"ok")
+            peers.append(conn)
+
+        with self.paused_worker():
+            for i, conn in enumerate(peers):
+                body = json.dumps({"title": f"item-{i}"}).encode()
+                conn.putrequest("POST", f"/v1/users/{i}/posts/7")
+                conn.putheader("Content-Type", "application/json")
+                conn.putheader("Content-Length", str(len(body)))
+                conn.endheaders(body[:-1] if i % 2 else body)
+
+        # Complete requests must get responses while all odd peers stall.
+        for parity in (0, 1):
+            if parity:
+                for conn in peers[1::2]:
+                    conn.send(b"}")
+            for i in range(parity, len(peers), 2):
+                response = peers[i].getresponse()
+                self.assertFalse(response.will_close)
+                self.assertEqual(response.status, 201)
+                self.assertEqual(json.load(response), {"user": str(i), "post": "7", "title": f"item-{i}"})
+
+        # Reuse every decoder after the fragmented bodies have drained.
+        with self.paused_worker():
+            for conn in reversed(peers):
+                conn.request("GET", "/health")
+        for conn in peers:
+            self.assertEqual(conn.getresponse().read(), b"ok")
 
     def test_idle_cleanup(self):
         with self.connect() as idle, self.connect() as active:
