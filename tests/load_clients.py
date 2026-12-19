@@ -54,6 +54,57 @@ class LoadClients(unittest.TestCase):
                         if proc.poll() is None:
                             proc.kill()
 
+    def test_two_depths_share_a_window_and_drain_independently(self):
+        cases = workload()
+        with socket.create_server(("127.0.0.1", 0)) as listener:
+            listener.settimeout(5)
+            port = listener.getsockname()[1]
+            cfg = dict(Port=port, Clients=2, Cases=cases, Pipeline=32, PipelineSingles=1,
+                       WarmMS=0, MeasureMS=5, Meter=False, ReuseBody=False)
+            with subprocess.Popen([RUST], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as proc:
+                try:
+                    proc.stdin.write(json.dumps(cfg).encode())
+                    proc.stdin.close()
+                    with listener.accept()[0] as single, listener.accept()[0] as burst:
+                        single.settimeout(5)
+                        burst.settimeout(5)
+                        with single.makefile("rb") as a, burst.makefile("rb") as b:
+                            def reply(case):
+                                body = case["Body"].encode()
+                                return (f'HTTP/1.1 {case["Status"]} Result\r\nContent-Length: {len(body)}\r\n\r\n'
+                                        .encode() + body)
+
+                            self.check_request(a, cases[0], port)
+                            batch = (cases[1:] + cases[:1]) * 8
+                            for case in batch:
+                                self.check_request(b, case, port)
+                            time.sleep(.02)
+                            # The single must finish its case cycle while the burst waits.
+                            single.sendall(reply(cases[0]))
+                            for case in cases[1:]:
+                                self.check_request(a, case, port)
+                                single.sendall(reply(case))
+                            burst.sendall(b"".join(map(reply, batch)))
+                    self.assertEqual(proc.wait(timeout=5), 0)
+                    data = json.load(proc.stdout)
+                    self.assertEqual((data["count"], data["outside_seconds"]), (36, 36))
+                    for key, count in (("single", 4), ("burst", 1)):
+                        self.assertEqual(data[key]["socket_batches"], [count])
+                        self.assertGreaterEqual(data[key]["p999_ns"], 20_000_000)
+                finally:
+                    if proc.poll() is None:
+                        proc.kill()
+
+    def test_rejects_incompatible_depth_groups(self):
+        cfg = dict(Port=0, Clients=2, Cases=workload(), Pipeline=32, PipelineSingles=1,
+                   WarmMS=0, MeasureMS=5, Meter=False, ReuseBody=False)
+        for invalid in (dict(Pipeline=1), dict(PipelineCycle=True), dict(PipelineSingles=0),
+                        dict(PipelineSingles=3), dict(Cases=workload()[:2])):
+            result = subprocess.run([RUST], input=json.dumps({**cfg, **invalid}), text=True,
+                                    capture_output=True, timeout=5)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("unsupported benchmark configuration", result.stderr)
+
     def test_pipeline_drains_whole_depth_cycle(self):
         cases = workload()
         with socket.create_server(("127.0.0.1", 0)) as listener:
