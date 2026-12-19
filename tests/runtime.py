@@ -457,6 +457,22 @@ class Runtime(unittest.TestCase):
             sock.sendall(request)
             self.assertEqual(source.read(len(expected)), expected)
 
+    def test_pipelined_header_limit_after_short_request(self):
+        first = b"GET /health HTTP/1.1\r\nHost: x\r\n\r\n"
+        prefix = b"GET /health HTTP/1.1\r\nHost: x\r\nConnection: close\r\nX: "
+        good = self.health()
+        keep = good.replace(b"Connection: close\r\n", b"")
+        for size in (8192, 8193):
+            with self.subTest(size=size), self.connect() as sock, sock.makefile("rb") as source:
+                with self.paused_worker():
+                    sock.sendall(first + prefix.ljust(size - 4, b"x") + b"\r\n\r\n")
+                self.assertEqual(source.read(len(keep)), keep)
+                if size == 8192:
+                    self.assertEqual(source.read(), good)
+                else:
+                    self.assertEqual(source.readline().split()[1], b"431")
+                    self.assertEqual(http.client.parse_headers(source)["Connection"], "close")
+
     def test_full_capacity_followed_by_next_request(self):
         # Fill both limits and queue the next request before the worker reads.
         head = b"PUT /api/a HTTP/1.1\r\nHost: x\r\nContent-Length: 65536\r\nX: "
