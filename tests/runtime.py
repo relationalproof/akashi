@@ -3,6 +3,7 @@ import concurrent.futures
 from pathlib import Path
 import http.client
 import json
+import random
 import socket
 import subprocess
 import time
@@ -156,6 +157,30 @@ class Runtime(unittest.TestCase):
         self.assertEqual(response.status, 404)
         response.read()
         self.assertIsNotNone(conn.sock)
+
+    def test_json_round_trips(self):
+        # Exercise both UTF-8 and ASCII-escaped input against Python's JSON codec.
+        rng = random.Random(5081)
+        alphabet = ' ab:+/&=#Aʃ近😀𝄞"\\' + ''.join(map(chr, range(32)))
+
+        def string():
+            return ''.join(rng.choice(alphabet) for _ in range(rng.randrange(180)))
+
+        def metadata(depth):
+            if depth == 0:
+                return rng.choice([False, True, None, rng.randint(-10**25, 10**25), rng.random(), string()])
+            return [metadata(depth - 1), {string(): metadata(depth - 1)}]
+
+        conn = http.client.HTTPConnection(*self.addr, timeout=5)
+        self.addCleanup(conn.close)
+        for i in range(200):
+            title = string()
+            document = dict(title=title, meta=metadata(i % 5))
+            data = json.dumps(document, ensure_ascii=bool(i % 2)).encode()
+            conn.request("POST", f"/v1/users/{i}/posts/{i+1}", data, {"Content-Type": "application/json"})
+            response = conn.getresponse()
+            self.assertEqual(response.status, 201)
+            self.assertEqual(json.loads(response.read()), {"title": title, "user": str(i), "post": str(i+1)})
 
     def test_mixed_pipeline(self):
         with self.connect() as sock, sock.makefile("rb") as source:
