@@ -1,7 +1,8 @@
 // Consume complete HTTP/1.1 requests, leaving an incomplete suffix for the next read.
 use std::io::{self, Write};
 
-use crate::parser::{boundary, frame, head, Frame, Method};
+use crate::app::{Response, Service};
+use crate::parser::{frame, head, scan, Frame, Method};
 
 pub const LIMIT: usize = 8192;
 pub const CAPACITY: usize = LIMIT + 65536;
@@ -11,54 +12,175 @@ fn reject(out: &mut Vec<u8>, reason: &str, len: usize) -> io::Result<(usize, boo
     Ok((len, true))
 }
 
-pub fn consume(service: &crate::app::Service, bytes: &[u8], out: &mut Vec<u8>) -> io::Result<(usize, bool)> {
-    let mut used = 0;
-    while used < bytes.len() {
-        let rest = &bytes[used..];
-        let Some(end) = boundary(&rest[..rest.len().min(LIMIT)]) else {
-            if rest.len() >= LIMIT {
-                return reject(out, "431 Request Header Fields Too Large", bytes.len());
+const BAD_REQUEST: &str = "400 Bad Request";
+
+fn parse(bytes: &[u8]) -> Result<(Method, &str, bool, usize), &'static str> {
+    let Some((method, path, close, declared)) = head(bytes) else {
+        return Err(BAD_REQUEST);
+    };
+    if matches!(method, Method::Post | Method::Put) && declared.is_none() {
+        return Err("411 Length Required");
+    }
+    let size = declared.unwrap_or(0);
+    if matches!(method, Method::Get) && size != 0 {
+        return Err(BAD_REQUEST);
+    }
+    let path = std::str::from_utf8(path).map_err(|_| BAD_REQUEST)?;
+    Ok((method, path, close, size))
+}
+
+// Every offset is relative to the start of the retained, incomplete request.
+// Only a request with a fragmented body needs an owned copy of its path.
+pub enum Decoder {
+    Head { scanned: usize, state: u8 },
+    Body { method: Method, path: String, close: bool, end: usize, size: usize },
+}
+
+impl Decoder {
+    pub fn new() -> Self {
+        Self::Head { scanned: 0, state: 0 }
+    }
+
+    fn dispatch(&mut self, service: &Service, bytes: &[u8])
+        -> Result<Option<(Response, usize, bool)>, &'static str>
+    {
+        let (method, path, close, end, size) = match &*self {
+            Self::Head { scanned, state } => {
+                let limit = bytes.len().min(LIMIT);
+                let (found, next) = scan(&bytes[*scanned..limit], *state);
+                let Some(n) = found else {
+                    if limit == LIMIT {
+                        return Err("431 Request Header Fields Too Large");
+                    }
+                    *self = Self::Head { scanned: limit, state: next };
+                    return Ok(None);
+                };
+                let end = *scanned + n;
+                let (method, path, close, size) = parse(&bytes[..end])?;
+                (method, path, close, end, size)
             }
-            break;
+            Self::Body { method, path, close, end, size } => {
+                (*method, path.as_str(), *close, *end, *size)
+            }
         };
-        let Some((method, path, close, declared)) = head(&rest[..end]) else {
-            return reject(out, "400 Bad Request", bytes.len());
-        };
-        if matches!(method, Method::Post | Method::Put) && declared.is_none() {
-            return reject(out, "411 Length Required", bytes.len());
-        }
-        let size = declared.unwrap_or(0);
-        if matches!(method, Method::Get) && size != 0 {
-            return reject(out, "400 Bad Request", bytes.len());
-        }
-        let next = match frame(rest.len(), end, size) {
-            Frame::TooLarge => return reject(out, "413 Content Too Large", bytes.len()),
-            Frame::Pending => break,
+        let next = match frame(bytes.len(), end, size) {
+            Frame::TooLarge => return Err("413 Content Too Large"),
+            Frame::Pending => {
+                if matches!(&*self, Self::Head { .. }) {
+                    *self = Self::Body { method, path: path.to_string(), close, end, size };
+                }
+                return Ok(None);
+            }
             Frame::Ready(next) => next,
         };
-        let Ok(path) = std::str::from_utf8(path) else {
-            return reject(out, "400 Bad Request", bytes.len());
-        };
-        let response = service.request(method, path, &rest[end..next]);
-        used += next;
-        let body = response.body.as_bytes();
-        let reason = match response.status {
-            200 => "OK",
-            201 => "Created",
-            403 => "Forbidden",
-            404 => "Not Found",
-            _ => "Unknown",
-        };
-        write!(out, "HTTP/1.1 {} {}\r\n", response.status, reason)?;
-        if close {
-            out.extend_from_slice(b"Connection: close\r\n");
+        let response = service.request(method, path, &bytes[end..next]);
+        *self = Self::new();
+        Ok(Some((response, next, close)))
+    }
+
+    // The next call must retain bytes[used..] and append any new input.
+    pub fn consume(&mut self, service: &Service, bytes: &[u8], out: &mut Vec<u8>) -> io::Result<(usize, bool)> {
+        let mut used = 0;
+        while used < bytes.len() {
+            let (response, next, close) = match self.dispatch(service, &bytes[used..]) {
+                Ok(None) => break,
+                Err(reason) => return reject(out, reason, bytes.len()),
+                Ok(Some(done)) => done,
+            };
+            used += next;
+            write_response(out, response, close)?;
+            if close {
+                return Ok((bytes.len(), true));
+            }
         }
-        let mime = if response.is_json { "application/json" } else { "text/plain; charset=UTF-8" };
-        write!(out, "Content-Type: {mime}\r\nContent-Length: {}\r\n\r\n", body.len())?;
-        out.extend_from_slice(body);
-        if close {
-            return Ok((bytes.len(), true));
+        Ok((used, false))
+    }
+}
+
+fn write_response(out: &mut Vec<u8>, response: Response, close: bool) -> io::Result<()> {
+    let body = response.body.as_bytes();
+    let reason = match response.status {
+        200 => "OK",
+        201 => "Created",
+        403 => "Forbidden",
+        404 => "Not Found",
+        _ => "Unknown",
+    };
+    write!(out, "HTTP/1.1 {} {}\r\n", response.status, reason)?;
+    if close {
+        out.extend_from_slice(b"Connection: close\r\n");
+    }
+    let mime = if response.is_json { "application/json" } else { "text/plain; charset=UTF-8" };
+    write!(out, "Content-Type: {mime}\r\nContent-Length: {}\r\n\r\n", body.len())?;
+    out.extend_from_slice(body);
+    Ok(())
+}
+
+#[test]
+fn every_pipeline_chunk_size() {
+    let mut app = crate::App::new();
+    app.post("/p/:id", |c| {
+        assert_eq!(c.body, b"\r\n\r\n\xff");
+        c.text(c.param("id").unwrap())
+    });
+    app.get("/ok", |c| c.text("done"));
+    let service = app.compile();
+    let input = b"POST /p/first?q HTTP/1.1\r\nHost: x\r\nContent-Length: 5\r\n\r\n\r\n\r\n\xff\
+                  POST /p/second HTTP/1.1\r\nHost: x\r\nContent-Length: 5\r\n\r\n\r\n\r\n\xff\
+                  GET /ok HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n";
+    let mut expected = Vec::new();
+    let mut decoder = Decoder::new();
+    assert_eq!(decoder.consume(&service, input, &mut expected).unwrap(), (input.len(), true));
+    let text = std::str::from_utf8(&expected).unwrap();
+    assert!(text.contains("firstHTTP/1.1"));
+    assert!(text.contains("secondHTTP/1.1"));
+    assert!(text.ends_with("done"));
+
+    for step in 1..input.len() {
+        let mut decoder = Decoder::new();
+        let mut out = Vec::new();
+        let mut offset = 0;
+        let mut start = 0;
+        while offset < input.len() {
+            offset = (offset + step).min(input.len());
+            let (used, close) = decoder.consume(&service, &input[start..offset], &mut out).unwrap();
+            start += used;
+            assert_eq!(close, offset == input.len());
+        }
+        assert_eq!(start, input.len());
+        assert_eq!(out, expected);
+    }
+}
+
+#[test]
+fn partial_head_and_body_at_capacity() {
+    let mut app = crate::App::new();
+    app.put("/max", |c| {
+        assert_eq!(c.body.len(), 65536);
+        c.text("complete")
+    });
+    let service = app.compile();
+    let mut input = b"PUT /max HTTP/1.1\r\nHost: x\r\nContent-Length: 65536\r\nX: ".to_vec();
+    input.resize(LIMIT - 4, b'x');
+    input.extend_from_slice(b"\r\n\r\n");
+    input.resize(CAPACITY, 0);
+    let mut decoder = Decoder::new();
+    let mut out = Vec::new();
+    for end in [1, LIMIT - 3, LIMIT - 1, LIMIT, LIMIT + 1, CAPACITY - 1] {
+        assert_eq!(decoder.consume(&service, &input[..end], &mut out).unwrap(), (0, false));
+        assert!(out.is_empty());
+        match &decoder {
+            Decoder::Head { scanned, .. } => {
+                assert!(end < LIMIT);
+                assert_eq!(*scanned, end);
+            }
+            Decoder::Body { size, .. } => {
+                assert!(end >= LIMIT);
+                assert_eq!(*size, 65536);
+            }
         }
     }
-    Ok((used, false))
+    assert_eq!(decoder.consume(&service, &input, &mut out).unwrap(), (CAPACITY, false));
+    assert!(out.ends_with(b"complete"));
+    assert!(matches!(decoder, Decoder::Head { scanned: 0, state: 0 }));
 }

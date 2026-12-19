@@ -27,6 +27,7 @@ fn watch(ep: u32, fd: u32, add: bool, write: bool) -> io::Result<()> {
 
 struct Client {
     stream: TcpStream,
+    decoder: http::Decoder,
     input: Vec<u8>,
     filled: usize,
     output: Vec<u8>,
@@ -48,7 +49,7 @@ impl Client {
             if n == 0 { return Ok(false); }
             self.active = Instant::now();
             self.filled += n;
-            let (used, close) = http::consume(service, &self.input[..self.filled], &mut self.output)?;
+            let (used, close) = self.decoder.consume(service, &self.input[..self.filled], &mut self.output)?;
             self.input.copy_within(used..self.filled, 0);
             self.filled -= used;
             self.closing = close;
@@ -164,7 +165,7 @@ fn run(service: &Service, pair: (TcpListener, OwnedFd), stop: &AtomicBool) -> io
                         continue;
                     }
                     slots[key] = Some(Client {
-                        stream, input: vec![0; http::LIMIT], filled: 0, output: Vec::with_capacity(256),
+                        stream, decoder: http::Decoder::new(), input: vec![0; http::LIMIT], filled: 0, output: Vec::with_capacity(256),
                         sent: 0, closing: false, active: Instant::now(),
                     });
                 }
