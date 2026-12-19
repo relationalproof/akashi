@@ -11,6 +11,7 @@ BENCH = Path(__file__).resolve().parents[1] / "bench"
 sys.path.insert(0, str(BENCH))
 from allocations import parse as parse_heap
 from paired import compare, rotation, rows as paired_rows
+from posts import SERVERS, schedule
 from posts_report import leaders, render, summary_table, validate
 from tail import analyze, switches
 
@@ -142,6 +143,21 @@ worker 1 [5] 10.000004000: PERF_RECORD_SWITCH OUT"""))
 class Posts(unittest.TestCase):
     def setUp(self):
         self.data = json.loads((BENCH / "posts.json").read_text())
+
+    def test_high_rotation(self):
+        trials = list(schedule(SERVERS, 6, True))
+        self.assertEqual(len(trials), 108)
+        for i in range(3):
+            self.assertCountEqual([t[1] for t in trials[i*6::18]], [64, 128, 256] * 2)
+        for clients in (64, 128, 256):
+            order = [app for _, n, app in trials if n == clients]
+            for i in range(6):
+                self.assertCountEqual(order[i::6], SERVERS)
+                self.assertCountEqual(order[i*6:i*6+6], SERVERS)
+            pairs = [(a, b) for i, (a, b) in enumerate(zip(order, order[1:])) if i % 6 != 5]
+            self.assertCountEqual(pairs, [(a, b) for a in SERVERS for b in SERVERS if a != b])
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            list(schedule(SERVERS, 5, True))
 
     def test_complete_report(self):
         self.assertEqual(len(validate(self.data)), 2 * len(self.data["servers"]))

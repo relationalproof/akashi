@@ -2,6 +2,7 @@
 import argparse
 from hashlib import sha256
 import http.client
+from itertools import permutations
 import json
 import os
 from pathlib import Path
@@ -9,12 +10,34 @@ import platform
 import shutil
 import subprocess
 
+from paired import rotation
 from run import APPS, BUN, ROOT, load_client, measure, median, server
 
 COMMANDS = {**APPS, "Ohkami": ["bench/rust/target/release/akashi-ohkami"],
             "Actix Web": ["bench/rust/target/release/akashi-actix"]}
 SERVERS = tuple(COMMANDS)
 CLIENTS = (1, 16)
+HIGH_CLIENTS = (64, 128, 256)
+
+
+def schedule(servers, rounds, high):
+    if high:
+        # Each concurrency runs first, second and last twice. For each
+        # concurrency, every server follows each other server exactly once.
+        levels = list(permutations(HIGH_CLIENTS))
+        orders = rotation(list(servers))
+        if rounds % len(levels) or rounds % len(orders):
+            raise ValueError("incomplete high-concurrency rotation")
+        for i in range(rounds):
+            for n in levels[i % len(levels)]:
+                for app in orders[i % len(orders)]:
+                    yield i + 1, n, app
+    else:
+        for i in range(rounds):
+            shift = i % len(servers)
+            for n in CLIENTS:
+                for app in servers[shift:] + servers[:shift]:
+                    yield i + 1, n, app
 
 
 def workload():
@@ -74,13 +97,16 @@ def main():
     os.chdir(ROOT)
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--high", action="store_true", help="run 64, 128 and 256 connections in balanced order")
     parser.add_argument("--cpu", default="5")
     parser.add_argument("--clients-cpu", default="8-13")
     parser.add_argument("--rounds", type=int, default=len(SERVERS))
     parser.add_argument("--warm-ms", type=int, default=1000)
     parser.add_argument("--measure-ms", type=int, default=2000)
-    parser.add_argument("--out", type=Path, default=Path("bench/posts.json"))
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    if args.out is None:
+        args.out = Path("bench/concurrency.json" if args.high else "bench/posts.json")
     if args.rounds <= 0 or args.rounds % len(SERVERS):
         parser.error(f"rounds must be a positive multiple of {len(SERVERS)} to balance the order")
     if args.warm_ms < 0 or args.measure_ms <= 0:
@@ -104,20 +130,19 @@ def main():
     hashes = executables()
     trials = []
     with load_client() as client:
-        for i in range(args.rounds):
-            shift = i % len(SERVERS)
-            for clients in CLIENTS:
-                for app in SERVERS[shift:] + SERVERS[:shift]:
-                    cmd = ["taskset", "-c", args.cpu, *COMMANDS[app], "json"]
-                    load = os.getloadavg()[0]
-                    with server(cmd) as port:
-                        check(port, app, cases)
-                        sample = measure(client, args, port, cases, clients)
-                    trials.append(dict(round=i + 1, app=app, clients=clients, load1=load, **sample))
-                    print(trials[-1], flush=True)
-    medians = {n: {app: median([{k: t[k] for k in ("rps", "p50_us", "p99_us")}
+        for number, clients, app in schedule(SERVERS, args.rounds, args.high):
+            cmd = ["taskset", "-c", args.cpu, *COMMANDS[app], "json"]
+            load = os.getloadavg()[0]
+            with server(cmd) as port:
+                check(port, app, cases)
+                sample = measure(client, args, port, cases, clients)
+            trials.append(dict(round=number, app=app, clients=clients, load1=load, **sample))
+            print(trials[-1], flush=True)
+    counts = HIGH_CLIENTS if args.high else CLIENTS
+    metrics = ("rps", "p50_us", "p99_us", "p999_us") if args.high else ("rps", "p50_us", "p99_us")
+    medians = {n: {app: median([{k: t[k] for k in metrics}
                                 for t in trials if t["app"] == app and t["clients"] == n])
-                   for app in SERVERS} for n in CLIENTS}
+                   for app in SERVERS} for n in counts}
     if hashes != executables():
         raise ValueError("a server executable changed during the trials")
     report = dict(revision=revision, sha256=hashes,
