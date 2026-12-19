@@ -1,0 +1,346 @@
+{
+  "strace": "strace -- version 7.3",
+  "sha256": {
+    "private8": "7027eaaf87450584f17b01ad0bd5cb4b4f963b6944e63a311a6d2fb9729b991c",
+    "private16": "48f66362665ab5967518929f448746180b2f97c050ed29bdf292c753a8d7b4c7",
+    "borrowed8": "3c3acc08ad801688023e2e252b816d8820524eaa902894a0632b068a35c42136",
+    "borrowed16": "177c0b73523a65286bf10c2b57b0a3b3aee58a27d4d3c08fdbb98e39d01dea3c",
+    "Rust": "8508f146fbf05243e7516626948f507b42c95d309be51e5f9aea1ea780170839"
+  },
+  "requests": 128,
+  "servers": {
+    "private8": {
+      "1": {
+        "calls": {
+          "read": 128,
+          "sendto": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "4": {
+        "calls": {
+          "read": 32,
+          "sendto": 32
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "16": {
+        "calls": {
+          "read": 8,
+          "sendto": 8
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "32": {
+        "calls": {
+          "read": 8,
+          "sendto": 8
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      }
+    },
+    "private16": {
+      "1": {
+        "calls": {
+          "read": 128,
+          "sendto": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "4": {
+        "calls": {
+          "read": 32,
+          "sendto": 32
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "16": {
+        "calls": {
+          "read": 8,
+          "sendto": 8
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "32": {
+        "calls": {
+          "read": 4,
+          "sendto": 4
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      }
+    },
+    "borrowed8": {
+      "1": {
+        "calls": {
+          "read": 128,
+          "sendto": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "4": {
+        "calls": {
+          "read": 32,
+          "sendto": 32
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "16": {
+        "calls": {
+          "read": 8,
+          "sendto": 8
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "32": {
+        "calls": {
+          "read": 8,
+          "sendto": 8
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      }
+    },
+    "borrowed16": {
+      "1": {
+        "calls": {
+          "read": 128,
+          "sendto": 128
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "4": {
+        "calls": {
+          "read": 32,
+          "sendto": 32
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "16": {
+        "calls": {
+          "read": 8,
+          "sendto": 8
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      },
+      "32": {
+        "calls": {
+          "read": 4,
+          "sendto": 4
+        },
+        "retries": 0,
+        "read_bytes": 50496,
+        "written_bytes": 50432
+      }
+    }
+  },
+  "cpu": "14",
+  "clients": 1024,
+  "depth": 32,
+  "snapshots": [
+    {
+      "round": 1,
+      "app": "private8",
+      "idle": 10692,
+      "complete": 10692,
+      "partial": 10692,
+      "resumed": 10692,
+      "cpu_ns": 14407932,
+      "responses": 34816,
+      "pipeline": 24548
+    },
+    {
+      "round": 1,
+      "app": "private16",
+      "idle": 1372,
+      "complete": 6528,
+      "partial": 6528,
+      "resumed": 6528,
+      "cpu_ns": 12976664,
+      "responses": 34816,
+      "pipeline": 35272
+    },
+    {
+      "round": 1,
+      "app": "borrowed16",
+      "idle": 1048,
+      "complete": 1052,
+      "partial": 2336,
+      "resumed": 2340,
+      "cpu_ns": 10811180,
+      "responses": 34816,
+      "pipeline": 2372
+    },
+    {
+      "round": 1,
+      "app": "borrowed8",
+      "idle": 1028,
+      "complete": 1036,
+      "partial": 2320,
+      "resumed": 2324,
+      "cpu_ns": 10159863,
+      "responses": 34816,
+      "pipeline": 2348
+    },
+    {
+      "round": 2,
+      "app": "private16",
+      "idle": 1372,
+      "complete": 6528,
+      "partial": 6528,
+      "resumed": 6528,
+      "cpu_ns": 13069632,
+      "responses": 34816,
+      "pipeline": 35272
+    },
+    {
+      "round": 2,
+      "app": "borrowed8",
+      "idle": 1032,
+      "complete": 1040,
+      "partial": 2324,
+      "resumed": 2328,
+      "cpu_ns": 9242569,
+      "responses": 34816,
+      "pipeline": 2352
+    },
+    {
+      "round": 2,
+      "app": "private8",
+      "idle": 10688,
+      "complete": 10692,
+      "partial": 10692,
+      "resumed": 10692,
+      "cpu_ns": 9891617,
+      "responses": 34816,
+      "pipeline": 24548
+    },
+    {
+      "round": 2,
+      "app": "borrowed16",
+      "idle": 1048,
+      "complete": 1056,
+      "partial": 2340,
+      "resumed": 2344,
+      "cpu_ns": 11750549,
+      "responses": 34816,
+      "pipeline": 2376
+    },
+    {
+      "round": 3,
+      "app": "borrowed8",
+      "idle": 1032,
+      "complete": 1040,
+      "partial": 2324,
+      "resumed": 2328,
+      "cpu_ns": 9115246,
+      "responses": 34816,
+      "pipeline": 2352
+    },
+    {
+      "round": 3,
+      "app": "borrowed16",
+      "idle": 1044,
+      "complete": 1052,
+      "partial": 2336,
+      "resumed": 2340,
+      "cpu_ns": 10506695,
+      "responses": 34816,
+      "pipeline": 2372
+    },
+    {
+      "round": 3,
+      "app": "private16",
+      "idle": 1372,
+      "complete": 6528,
+      "partial": 6528,
+      "resumed": 6528,
+      "cpu_ns": 9473615,
+      "responses": 34816,
+      "pipeline": 35272
+    },
+    {
+      "round": 3,
+      "app": "private8",
+      "idle": 10692,
+      "complete": 10692,
+      "partial": 10692,
+      "resumed": 10692,
+      "cpu_ns": 11744836,
+      "responses": 34816,
+      "pipeline": 24548
+    },
+    {
+      "round": 4,
+      "app": "borrowed16",
+      "idle": 1044,
+      "complete": 1052,
+      "partial": 2336,
+      "resumed": 2340,
+      "cpu_ns": 10391938,
+      "responses": 34816,
+      "pipeline": 2372
+    },
+    {
+      "round": 4,
+      "app": "private8",
+      "idle": 10692,
+      "complete": 10692,
+      "partial": 10692,
+      "resumed": 10692,
+      "cpu_ns": 16586700,
+      "responses": 34816,
+      "pipeline": 24548
+    },
+    {
+      "round": 4,
+      "app": "borrowed8",
+      "idle": 1032,
+      "complete": 1040,
+      "partial": 2324,
+      "resumed": 2328,
+      "cpu_ns": 12726328,
+      "responses": 34816,
+      "pipeline": 2352
+    },
+    {
+      "round": 4,
+      "app": "private16",
+      "idle": 1372,
+      "complete": 6528,
+      "partial": 6528,
+      "resumed": 6528,
+      "cpu_ns": 10459652,
+      "responses": 34816,
+      "pipeline": 35272
+    }
+  ]
+}
