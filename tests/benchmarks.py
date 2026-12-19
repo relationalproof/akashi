@@ -68,6 +68,34 @@ class Latency(unittest.TestCase):
         for index in range(6):
             self.assertEqual(len({row[1:] for row in trials[index::6]}), 6)
 
+    def test_corrupt_latency_data(self):
+        phases = self.load("phases")
+        phases["trials"][0]["tail999"]["stages_ns"]["read"] += 1
+        with self.assertRaisesRegex(ValueError, "phase totals"):
+            render_latency(phases)
+        sample = self.load("placement")
+        sample["trials"][0]["pool"] = sample["trials"][1]["pool"]
+        with self.assertRaisesRegex(ValueError, "trial order"):
+            render_latency(sample)
+        sample = self.load("workers")
+        sample["trials"][0]["tasks"] = 8
+        with self.assertRaisesRegex(ValueError, "server measurements"):
+            render_latency(sample)
+
+    def test_phase_placement_and_worker_tables(self):
+        report = (self.folder / "README.md").read_text()
+        phase = self.load("phases")
+        original = json.loads((BENCH / "single/parity.json").read_text())
+        self.assertEqual(self.load("placement")["sha256"]["server"], original["sha256"]["Akashi"])
+        self.assertEqual(self.load("repeat")["sha256"], self.load("workers")["sha256"])
+        for name in ("phases", "placement", "repeat", "workers"):
+            data = self.load(name)
+            self.assertEqual(data["options"]["clients"], 256)
+            if name != "phases":
+                for client in DRIVERS:
+                    self.assertEqual(data["sha256"][client], phase["clients_sha256"][client])
+            self.assertIn(render_latency(data), report)
+
 
 class Phases(unittest.TestCase):
     def test_p999_cutoff_includes_ties(self):

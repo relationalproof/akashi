@@ -213,6 +213,8 @@ make rason-check
 bazel-bin/examples/rason/rason_server
 ```
 
+The example defaults to one worker and accepts 1–64. Run `bazel-bin/examples/rason/rason_server --workers 4` for four workers. See the [worker measurements](bench/latency/README.md#worker-scaling) for the throughput and latency trade-off.
+
 The first adapter build fetches [Rason 93c85bd](https://github.com/relationalproof/rason/tree/93c85bdb6801a0bb4bedeec4702e3f96acafa4e6) and applies a [patch](adapters/rason/direct.patch) for depth limits and token inspection to the Bazel dependency. The default CLI and core tests do not require Rason. Akashi's native JSON grammar proof does not cover the adapter. See the [compatibility tests and HTTP results](bench/single/README.md).
 
 ### Export OpenAPI
@@ -373,6 +375,12 @@ The [single-pass adapter](bench/single/README.md) validates unknown fields and p
 With 256 connections, the [Rason example ranked first by median throughput](bench/single/README.md#six-server-comparison) with both clients in a six-server comparison. It led five of six rounds with each client. Axum had the lowest median p99.9 with Go and Ohkami had the lowest with Rust. The shared host had substantial load variation.
 
 The public server now checks 32 bytes at a time when escaping JSON output and decoding escaped strings. Against poc.12, [paired instruction counts](bench/rason/simd.json) fell 3.5–3.6% in the standard workload at 256 connections. Throughput fell 6.4% with the Go client and rose 1.8% with Rust.
+
+### Rason tail latency at 256 connections
+
+In [two loopback experiments](bench/latency/README.md#cpu-placement-on-loopback), placing the load client and server on separate cores in the same L3 group improved throughput in all 64 pairs. The p99.9 fell in 29 of 32 pairs with Rust and 16 of 32 with Go. These results depend on the load client and CPU placement on this shared host.
+
+With [four workers instead of one](bench/latency/README.md#worker-scaling), median paired throughput rose 113.1% with Go and 104.0% with Rust. Median paired p99.9 rose 48.3% and 16.9%, respectively. These runs held concurrency constant, so faster responses increased the request rate.
 
 ### Profiling Akashi
 
