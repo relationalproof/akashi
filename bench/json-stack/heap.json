@@ -1,0 +1,74 @@
+{
+  "baseline": "b4f6326a526f583bbd837ab3d704311781d735b9",
+  "current": "1c21e2df6851debaf6b83837d0dc4005a63165d5",
+  "modified": false,
+  "results": {
+    "baseline": [
+      {
+        "body_bytes": 17,
+        "allocations": [
+          8,
+          224,
+          18
+        ],
+        "resizes": [],
+        "requested_bytes": 250
+      },
+      {
+        "body_bytes": 460,
+        "allocations": [
+          8,
+          448,
+          224,
+          397
+        ],
+        "resizes": [
+          794
+        ],
+        "requested_bytes": 1871
+      },
+      {
+        "body_bytes": 1036,
+        "allocations": [
+          8,
+          224,
+          1037
+        ],
+        "resizes": [],
+        "requested_bytes": 1269
+      }
+    ],
+    "current": [
+      {
+        "body_bytes": 17,
+        "allocations": [
+          224,
+          18
+        ],
+        "resizes": [],
+        "requested_bytes": 242
+      },
+      {
+        "body_bytes": 460,
+        "allocations": [
+          448,
+          224,
+          397
+        ],
+        "resizes": [
+          794
+        ],
+        "requested_bytes": 1863
+      },
+      {
+        "body_bytes": 1036,
+        "allocations": [
+          224,
+          1037
+        ],
+        "resizes": [],
+        "requested_bytes": 1261
+      }
+    ]
+  }
+}
