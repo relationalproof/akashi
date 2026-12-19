@@ -156,8 +156,8 @@ Implement [`JsonEndpoint`](src/validation.rt) to define the fields, decode an ob
 
 The validator rejects duplicate declared fields and allows extra fields. Decode errors also return 400. To choose the response yourself, call `c.validated::<CreatePost>()` in a regular handler.
 
-- `akashi::valid_json(bytes)` checks UTF-8 and runs the [syntax recognizer](src/grammar.rt). The recognizer allocates a temporary token buffer. Decoding into a `Json` value takes a second pass.
-- [`c.body_json()`](src/body.rt) parses the body on demand, regardless of the media type. It returns `Result<Json<'a>, &'static str>` tied to the request body and accepts up to 64 nested containers. The parser checks string escapes, UTF-8, and number syntax. `Json::Number` retains the exact number text. Object entries retain their original order, including duplicates. `document.get("title")` returns the first match.
+- `akashi::valid_json(bytes)` checks UTF-8 and runs the [syntax recognizer](src/grammar.rt). The recognizer keeps a stack of expected closing delimiters and consumes each token as it arrives.
+- [`c.body_json()`](src/body.rt) parses the body on demand, regardless of the media type. It returns `Result<Json<'a>, &'static str>` tied to the request body and accepts up to 64 nested containers. The decoder builds values during the syntax scan and discards partial results on error. UTF-8 checks, escape decoding, and number validation can revisit individual tokens. `Json::Number` retains the exact number text. Object entries retain their original order, including duplicates. `document.get("title")` returns the first match.
 - Plain keys, strings, and number literals borrow their bytes from the input. Escaped strings allocate decoded text. Arrays and objects still allocate their containers. Call `document.into_owned()` to retain a `Json<'static>` after the request ends. A typed handler can also copy a single field, as the demo does for its title.
 - **Migration from poc.3** — The payloads of `Json::String`, `Json::Number`, and object keys now use `Cow<'a, str>`. Use `Json::String(text.into())` to construct a string value. Use `text.as_ref()` to access the text after pattern matching. The `get` and `as_str` helpers are unchanged.
 - Create a [response](src/response.rt) with `c.text(...)`, `c.json(...)`, or `Response::new(status, body)`. Existing callers that construct `Response` with a struct literal must switch to a constructor because the header list is private.
@@ -191,7 +191,7 @@ A wildcard can match zero or more segments. The exporter records these routes in
 
 The [partition proof](proofs/Lib.antt) shows that every matching prefix agrees with the request at each constrained bit. Short prefixes stay in both branches. The router falls back to a linear scan for small leaves, excessive duplication, indistinguishable prefixes, or exhausted depth. The default depth limit is 64.
 
-Rattle checks the total functions and their [loop invariants](proofs/Invariants.antt) under its toolchain and resource assumptions. The specifications describe a subset of HTTP/1.1. Pattern registration, ID assignment, named capture access, query decoding, UTF-8 validation, scanning literal string runs, building the complete JSON tree, field validation, OpenAPI generation, middleware, response encoding, socket I/O, and scheduling rely on tests for functional correctness.
+Rattle checks the total functions and their [loop invariants](proofs/Invariants.antt) under its toolchain and resource assumptions. The specifications describe a subset of HTTP/1.1. The JSON proof covers the Boolean syntax result. Tests compare the decoded tree against a separate recursive parser that shares the escape decoder. Pattern registration, ID assignment, named capture access, query decoding, UTF-8 validation, token spans, building the complete JSON tree, field validation, OpenAPI generation, middleware, response encoding, socket I/O, and scheduling rely on tests for functional correctness.
 
 ## Scope
 
@@ -244,7 +244,7 @@ The [six-server report](bench/posts.md) compares Akashi with Hono on Node.js and
 
 Each server handles `POST /v1/users/42/posts/7` without CORS, logging, or request IDs. Three requests out of four return 201. They use a short title, an escaped Unicode title, and a 1 KiB ASCII title. The fourth request sends a boolean title and returns 400.
 
-- [Akashi](cli/src/main.rt) uses `post_json::<CreatePost>` with a syntax check followed by value construction.
+- [Akashi 1079e32](https://github.com/relationalproof/akashi/commit/1079e32) used `post_json::<CreatePost>` with a syntax check followed by value construction. The [newer decoder](bench/tail/README.md) builds values during the syntax scan.
 - [Hono](bench/hono.mjs) uses `c.req.json()` and explicit field checks.
 - [Axum](bench/rust/src/bin/akashi-axum.rs), [Ohkami](bench/rust/src/bin/akashi-ohkami.rs), and [Actix Web](bench/rust/src/bin/akashi-actix.rs) each use their own `Json<Value>` extractor and share [validation and response types](bench/rust/src/lib.rs).
 
@@ -274,7 +274,9 @@ python3 bench/posts_report.py /tmp/posts.json
 
 ### Profiling Akashi
 
-Run `make profile` to sample CPU time, Linux runnable wait, and client latency for the JSON POST workload. Run `make fragments ARGS="--codec --rounds 10 --out /tmp/codec.json"` to compare in-process JSON echo requests against the previous implementation without sockets. The [profiling guide](bench/profile.md) explains how to compare two builds and reproduce the measurements.
+The [streaming JSON report](bench/tail/README.md) compares the new decoder with poc.4. A 1 KiB ASCII title used 18.5% less CPU time per in-process echo request by median paired change. Short requests and end-to-end throughput showed mixed results. The report includes the per-round data and a guide to tracing slow requests with `make tail`.
+
+Run `make profile` to sample CPU time, Linux runnable wait, and client latency for the JSON POST workload. Run `make fragments ARGS="--codec --rounds 10 --out /tmp/codec.json"` to compare in-process JSON echo requests against revision `5983836` without sockets. The [profiling guide](bench/profile.md) explains how to compare two builds and reproduce the measurements.
 
 In the ten-round HTTP comparison with [5983836](https://github.com/relationalproof/akashi/commit/5983836), median CPU time fell from 5.46 to 4.92 µs per request. Throughput changed by less than 1%. Only four paired rounds had lower p99 latency.
 
