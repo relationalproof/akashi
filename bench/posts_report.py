@@ -11,8 +11,11 @@ def validate(data):
     apps = data["servers"]
     rounds = options["rounds"]
     clients = (1, 16)
-    if set(apps) != {"Akashi", "Hono-Node", "Hono-Bun", "Axum", "Ohkami"}:
-        raise ValueError("expected all five benchmark servers")
+    expected_apps = {"Akashi", "Hono-Node", "Hono-Bun", "Axum", "Ohkami"}
+    if "actix-web" in data["versions"]:
+        expected_apps.add("Actix Web")
+    if set(apps) != expected_apps:
+        raise ValueError("missing or unexpected benchmark servers")
     if len(set(apps)) != len(apps) or rounds < 1 or rounds % len(apps):
         raise ValueError("unbalanced server list or round count")
     expected = []
@@ -46,11 +49,13 @@ def render(data):
     count = sum(r["count"] for r in trials)
     loads = [r["load1"] for r in trials]
     rev = data["revision"]
+    actix = (f'Actix Web {versions["actix-web"]} used one HTTP worker. '
+             if "actix-web" in versions else "")
     print("# Validated JSON POST benchmark\n")
     print(f'[Akashi {rev[:7]}](https://github.com/relationalproof/akashi/commit/{rev}) ran with one worker. '
           f'Hono {versions["hono"]} used @hono/node-server {versions["@hono/node-server"]} on '
           f'Node.js {data["node"]} and the native server on Bun {data["bun"]}. '
-          f'Axum {versions["axum"]} and Ohkami {versions["ohkami"]} ran in release mode with '
+          f'{actix}Axum {versions["axum"]} and Ohkami {versions["ohkami"]} ran in release mode with '
           f'single-threaded Tokio {versions["tokio"]} and serde_json {versions["serde_json"]}.\n')
     print(f'The client verified the status and body of {count:,} measured requests over '
           f'{len(trials)} trials. Each server ran on CPU {opts["cpu"]} and the client ran on '

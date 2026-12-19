@@ -14,7 +14,12 @@ class Posts(unittest.TestCase):
         self.data = json.loads((BENCH / "posts.json").read_text())
 
     def test_complete_report(self):
-        self.assertEqual(len(validate(self.data)), 10)
+        self.assertEqual(len(validate(self.data)), 2 * len(self.data["servers"]))
+
+    def test_missing_server(self):
+        self.data["servers"].pop()
+        with self.assertRaisesRegex(ValueError, "missing or unexpected"):
+            validate(self.data)
 
     def test_incomplete_round(self):
         self.data["trials"].pop()

@@ -1,4 +1,4 @@
-// Both Rust servers validate the same JSON value and serialize fields in wire order.
+// The Rust servers validate the same JSON value and serialize fields in wire order.
 use serde::Serialize;
 use serde_json::Value;
 

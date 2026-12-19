@@ -1,4 +1,4 @@
-"""Exercise the same JSON requests, statuses and response bodies on Akashi, Hono, Axum, and Ohkami."""
+"""Exercise the same JSON requests, statuses and response bodies on Akashi, Hono, Axum, Ohkami, and Actix Web."""
 import argparse
 import http.client
 import json
@@ -9,7 +9,8 @@ import subprocess
 
 from run import APPS, BUN, ROOT, load_client, measure, median, server
 
-COMMANDS = {**APPS, "Ohkami": ["bench/rust/target/release/akashi-ohkami"]}
+COMMANDS = {**APPS, "Ohkami": ["bench/rust/target/release/akashi-ohkami"],
+            "Actix Web": ["bench/rust/target/release/akashi-actix"]}
 SERVERS = tuple(COMMANDS)
 CLIENTS = (1, 16)
 
