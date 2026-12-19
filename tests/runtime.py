@@ -457,6 +457,22 @@ class Runtime(unittest.TestCase):
             sock.sendall(request)
             self.assertEqual(source.read(len(expected)), expected)
 
+    def test_full_capacity_followed_by_next_request(self):
+        # Fill both limits and queue the next request before the worker reads.
+        head = b"PUT /api/a HTTP/1.1\r\nHost: x\r\nContent-Length: 65536\r\nX: "
+        head = head.ljust(8192 - 4, b"x") + b"\r\n\r\n"
+        body = bytes(range(32, 96)) * 1024
+        last = b"GET /health HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n"
+        expected = self.health()
+        with self.connect() as sock, sock.makefile("rb") as source:
+            with self.paused_worker():
+                sock.sendall(head + body + last)
+            self.assertEqual(source.readline(), b"HTTP/1.1 200 OK\r\n")
+            headers = http.client.parse_headers(source)
+            self.assertEqual(int(headers["Content-Length"]), len(body))
+            self.assertEqual(source.read(len(body)), body)
+            self.assertEqual(source.read(), expected)
+
     def test_interleaved_pipeline_suffixes(self):
         # Completing one request also leaves a new partial request. Read its
         # predecessor's response before advancing either connection again.
