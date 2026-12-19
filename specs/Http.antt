@@ -41,12 +41,12 @@ abbrev pub graphic : List ℕ → Bool
 graphic [] = true
 graphic (b ∷ rest) = leb 33 b && leb b 126 && not (eqb b 35) && graphic rest
 
-abbrev pub request_line : List ℕ → Option (parser-Method × List ℕ)
+abbrev pub request_line : List ℕ → Option (parser-Method × List ℕ × List ℕ × ℕ)
 request_line line =
     let target = before (after line 32) 32 in
     let version = after (after line 32) 32 in
     cond (same version [ 72, 84, 84, 80, 47, 49, 46, 49 ] && starts_with eqb target [ 47 ] && graphic target)
-        (elim (method (before line 32)) [ None ↦ None | Some m ↦ Some (m, before target 63) ])
+        (elim (method (before line 32)) [ None ↦ None | Some m ↦ Some (m, before target 63, after target 63, length (before line 32)) ])
         None
 
 abbrev pub space : ℕ → Bool
@@ -135,12 +135,12 @@ headers (b ∷ bs) bytes start end cr s =
             None)
         (cond (eqb b 13) (headers bs bytes start end true s) (headers bs bytes start (end + 1) false s))
 
-abbrev pub head : List ℕ → Option (parser-Method × List ℕ × Bool × Option ℕ)
+abbrev pub head : List ℕ → Option ((parser-Method × List ℕ × List ℕ × ℕ) × List ℕ × Bool × Option ℕ)
 head bytes =
     let tail = after bytes 13 in
     elim (request_line (before bytes 13)) [
     | None ↦ None
     | Some r ↦ cond (starts_with eqb tail [ 10 ])
         (elim (headers (drop 1 tail) (drop 1 tail) 0 0 false (false, false, None)) [
-            None ↦ None | Some h ↦ Some (r.0, r.1, h.0, h.1) ]) None
+            None ↦ None | Some h ↦ Some (r, drop 1 tail, h.0, h.1) ]) None
     ]

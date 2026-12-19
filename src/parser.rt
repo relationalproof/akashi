@@ -91,9 +91,9 @@ fn graphic(bytes: &[u8]) -> bool
 }
 
 #[total]
-pub fn request_line(line: &[u8]) -> Option<(Method, &[u8])>
+pub fn request_line(line: &[u8]) -> Option<(Method, &[u8], &[u8], usize)>
     ensures {
-        (elim result [ None ↦ None | Some r ↦ Some (r.0, r.1.now) ]) ≡ http.request_line line.now
+        (elim result [ None ↦ None | Some r ↦ Some (r.0, r.1.now, r.2.now, r.3) ]) ≡ http.request_line line.now
     }
 {
     let (word, tail) = cut(line, b' ');
@@ -103,7 +103,10 @@ pub fn request_line(line: &[u8]) -> Option<(Method, &[u8])>
     }
     match method(word) {
         None => None,
-        Some(m) => Some((m, cut(target, b'?').0)),
+        Some(m) => {
+            let (path, query) = cut(target, b'?');
+            Some((m, path, query, word.len()))
+        }
     }
 }
 
@@ -271,20 +274,22 @@ fn headers(bytes: &[u8]) -> Option<(bool, Option<usize>)>
 
 // Parse the bytes through the first empty line. No body is decoded here.
 #[total]
-pub fn head(bytes: &[u8]) -> Option<(Method, &[u8], bool, Option<usize>)>
+pub fn head(bytes: &[u8]) -> Option<((Method, &[u8], &[u8], usize), &[u8], bool, Option<usize>)>
     ensures {
-        (elim result [ None ↦ None | Some h ↦ Some (h.0, h.1.now, h.2, h.3) ]) ≡ http.head bytes.now
+        (elim result [ None ↦ None | Some h ↦ Some ((h.0.0, h.0.1.now, h.0.2.now, h.0.3), h.1.now, h.2, h.3) ])
+            ≡ http.head bytes.now
     }
 {
     let (line, tail) = cut(bytes, 13);
-    let (method, path) = match request_line(line) {
+    let request = match request_line(line) {
         None => return None,
         Some(r) => r,
     };
     if !tail.starts_with(b"\n") { return None; }
-    match headers(tail.split_at(1).1) {
+    let fields = tail.split_at(1).1;
+    match headers(fields) {
         None => None,
-        Some((close, size)) => Some((method, path, close, size)),
+        Some((close, size)) => Some((request, fields, close, size)),
     }
 }
 

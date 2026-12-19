@@ -145,10 +145,12 @@ fn scan_across_chunks() {
 #[test]
 fn request_tokens() {
     use parser::{decimal, request_line, Method};
-    assert!(matches!(request_line(b"GET / HTTP/1.1"), Some((Method::Get, _))));
-    let (kind, path) = request_line(b"POST /p?q=/ignored HTTP/1.1").unwrap();
+    assert!(matches!(request_line(b"GET / HTTP/1.1"), Some((Method::Get, _, _, _))));
+    let (kind, path, query, word_len) = request_line(b"POST /p?q=/ignored HTTP/1.1").unwrap();
     assert!(matches!(kind, Method::Post));
     assert_eq!(path, b"/p");
+    assert_eq!(query, b"q=/ignored");
+    assert_eq!(word_len, 4);
     for line in ["PUT /#bad HTTP/1.1", "GET  / HTTP/1.1", "GET / HTTP/1.0", "PATCH / HTTP/1.1"] {
         assert!(request_line(line.as_bytes()).is_none());
     }
@@ -163,7 +165,9 @@ fn request_tokens() {
 fn parsed_headers() {
     use parser::{head, Method};
     let bytes = b"PUT /items/1?q HTTP/1.1\r\nhOsT: x\r\nCoNNection: next, Close \t\r\nContent-Length:  123 \t\r\n\r\n";
-    let (method, path, close, size) = head(bytes).unwrap();
+    let ((method, path, query, _), fields, close, size) = head(bytes).unwrap();
+    assert_eq!(query, b"q");
+    assert!(fields.starts_with(b"hOsT: x"));
     assert!(matches!(method, Method::Put));
     assert_eq!(path, b"/items/1");
     assert!(close);

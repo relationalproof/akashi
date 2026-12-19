@@ -14,8 +14,20 @@ fn reject(out: &mut Vec<u8>, reason: &str, len: usize) -> io::Result<(usize, boo
 
 const BAD_REQUEST: &str = "400 Bad Request";
 
-fn parse(bytes: &[u8]) -> Result<(Method, &str, bool, usize), &'static str> {
-    let Some((method, path, close, declared)) = head(bytes) else {
+// Ranges stay relative to the incomplete request when the input buffer moves.
+#[derive(Copy, Clone)]
+pub struct Metadata {
+    method: Method,
+    path_start: usize,
+    path_end: usize,
+    query_end: usize,
+    fields_start: usize,
+    close: bool,
+    size: usize,
+}
+
+fn parse(bytes: &[u8]) -> Result<Metadata, &'static str> {
+    let Some(((method, path, query, word_len), fields, close, declared)) = head(bytes) else {
         return Err(BAD_REQUEST);
     };
     if matches!(method, Method::Post | Method::Put) && declared.is_none() {
@@ -25,15 +37,16 @@ fn parse(bytes: &[u8]) -> Result<(Method, &str, bool, usize), &'static str> {
     if matches!(method, Method::Get) && size != 0 {
         return Err(BAD_REQUEST);
     }
-    let path = std::str::from_utf8(path).map_err(|_| BAD_REQUEST)?;
-    Ok((method, path, close, size))
+    let path_start = word_len + 1;
+    let path_end = path_start + path.len();
+    let query_end = if query.is_empty() { path_end } else { path_end + 1 + query.len() };
+    Ok(Metadata { method, path_start, path_end, query_end,
+        fields_start: bytes.len() - fields.len(), close, size })
 }
 
-// Every offset is relative to the start of the retained, incomplete request.
-// Only a request with a fragmented body needs an owned copy of its path.
 pub enum Decoder {
     Head { scanned: usize, state: u8 },
-    Body { method: Method, path: String, close: bool, end: usize, size: usize },
+    Body { meta: Metadata, end: usize },
 }
 
 impl Decoder {
@@ -44,7 +57,7 @@ impl Decoder {
     fn dispatch(&mut self, service: &Service, bytes: &[u8])
         -> Result<Option<(Response, usize, bool)>, &'static str>
     {
-        let (method, path, close, end, size) = match &*self {
+        let (meta, end) = match &*self {
             Self::Head { scanned, state } => {
                 let limit = bytes.len().min(LIMIT);
                 let (found, next) = scan(&bytes[*scanned..limit], *state);
@@ -56,26 +69,24 @@ impl Decoder {
                     return Ok(None);
                 };
                 let end = *scanned + n;
-                let (method, path, close, size) = parse(&bytes[..end])?;
-                (method, path, close, end, size)
+                (parse(&bytes[..end])?, end)
             }
-            Self::Body { method, path, close, end, size } => {
-                (*method, path.as_str(), *close, *end, *size)
-            }
+            Self::Body { meta, end } => (*meta, *end),
         };
-        let next = match frame(bytes.len(), end, size) {
+        let next = match frame(bytes.len(), end, meta.size) {
             Frame::TooLarge => return Err("413 Content Too Large"),
             Frame::Pending => {
-                if matches!(&*self, Self::Head { .. }) {
-                    *self = Self::Body { method, path: path.to_string(), close, end, size };
-                }
+                *self = Self::Body { meta, end };
                 return Ok(None);
             }
             Frame::Ready(next) => next,
         };
-        let response = service.request(method, path, &bytes[end..next]);
+        let path = std::str::from_utf8(&bytes[meta.path_start..meta.path_end]).map_err(|_| BAD_REQUEST)?;
+        let query = std::str::from_utf8(&bytes[meta.path_end..meta.query_end]).map_err(|_| BAD_REQUEST)?;
+        let response = service.request_parts(meta.method, path, query.strip_prefix('?').unwrap_or(""),
+            &bytes[meta.fields_start..end], &bytes[end..next]);
         *self = Self::new();
-        Ok(Some((response, next, close)))
+        Ok(Some((response, next, meta.close)))
     }
 
     // The next call must retain bytes[used..] and append any new input.
@@ -121,6 +132,7 @@ fn every_pipeline_chunk_size() {
     let mut app = crate::App::new();
     app.post("/p/:id", |c| {
         assert_eq!(c.body, b"\r\n\r\n\xff");
+        assert_eq!(c.raw_query, if c.path == "/p/first" { "q" } else { "" });
         c.text(c.param("id").unwrap())
     });
     app.get("/ok", |c| c.text("done"));
@@ -174,9 +186,9 @@ fn partial_head_and_body_at_capacity() {
                 assert!(end < LIMIT);
                 assert_eq!(*scanned, end);
             }
-            Decoder::Body { size, .. } => {
+            Decoder::Body { meta, .. } => {
                 assert!(end >= LIMIT);
-                assert_eq!(*size, 65536);
+                assert_eq!(meta.size, 65536);
             }
         }
     }

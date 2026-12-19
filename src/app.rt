@@ -38,6 +38,8 @@ pub struct Context<'a> {
     pub path: &'a str,
     pub method: Method,
     pub body: &'a [u8],
+    pub raw_query: &'a str,
+    fields: &'a [u8],
     name: &'static str,
     value: &'a str,
 }
@@ -150,6 +152,12 @@ impl Service {
     }
 
     pub fn request(&self, method: Method, path: &str, body: &[u8]) -> Response {
+        let (path, query) = path.split_once('?').unwrap_or((path, ""));
+        self.request_parts(method, path, query, &[], body)
+    }
+
+    pub(crate) fn request_parts(&self, method: Method, path: &str, raw_query: &str,
+        fields: &[u8], body: &[u8]) -> Response {
         let (handler, name, value): (Handler, &str, &str) = match router::search(self.tree(method), path.as_bytes()) {
             Some((id, capture)) => {
                 let (name, handler) = self.handlers[id - 1];
@@ -157,7 +165,7 @@ impl Service {
             }
             None => (not_found, "", ""),
         };
-        Next { chain: &self.middleware, handler }.run(&Context { path, name, value, method, body })
+        Next { chain: &self.middleware, handler }.run(&Context { path, name, value, method, body, raw_query, fields })
     }
 }
 
