@@ -5,6 +5,7 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
     routing::{get, post},
+    serve::ListenerExt,
 };
 use serde_json::Value;
 
@@ -28,7 +29,12 @@ async fn main() {
     };
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     println!("{}", listener.local_addr().unwrap().port());
-    axum::serve(listener, app).await.unwrap();
+    if std::env::args().nth(2).as_deref() == Some("--nodelay") {
+        let listener = listener.tap_io(|s| s.set_nodelay(true).unwrap());
+        axum::serve(listener, app).await.unwrap();
+    } else {
+        axum::serve(listener, app).await.unwrap();
+    }
 }
 
 fn routes(overlap: bool) -> Router {
