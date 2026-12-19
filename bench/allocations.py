@@ -10,7 +10,7 @@ import typed
 from fragments import ECHO_SIZES, ROOT, build, git
 
 
-def parse(text, sizes=ECHO_SIZES):
+def parse(text, sizes=ECHO_SIZES, *, allow_empty=False):
     cases = []
     samples = []
     active = None
@@ -43,7 +43,7 @@ def parse(text, sizes=ECHO_SIZES):
                 raise ValueError("inconsistent heap events")
             allocated = [size for op, size in sample if op == "alloc"]
             resized = [size for op, size in sample if op == "resize"]
-            if not allocated or len(allocated) != sum(op == "free" for op, _ in sample):
+            if (not allocated and (not allow_empty or sample)) or len(allocated) != sum(op == "free" for op, _ in sample):
                 raise ValueError(("unbalanced heap events", sample))
             cases.append(dict(body_bytes=body, allocations=allocated, resizes=resized,
                               requested_bytes=sum(allocated) + sum(resized)))
