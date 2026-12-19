@@ -231,7 +231,7 @@ make verify     # All checks plus exhaustive key lookups at four table sizes
 
 For `make check`, install Python 3, a Rust 2024 toolchain, Node.js, and npm. The first run installs the pinned Hono and Bun packages and builds the [Rust comparison servers](bench/rust/Cargo.toml) with the checked-in Cargo lockfile. Set `CARGO` to select a Cargo executable.
 
-The [integration tests](tests/runtime.py) cover the standalone example, OpenAPI export, CORS preflights, cross-worker request IDs, access logs, 200 seeded JSON round trips, redirects, repeated cookies, body limits, request fragmentation, pipelining under backpressure, idle cleanup, descriptor reuse, and worker distribution. The [mutation suite](tests/mutations.py) runs on temporary copies and checks that each change fails the expected proof.
+The [integration tests](tests/runtime.py) cover the standalone example, OpenAPI export, CORS preflights, cross-worker request IDs, access logs, 200 seeded JSON round trips, redirects, repeated cookies, body limits, request fragmentation, pipelining under backpressure, 257 persistent connections with interleaved complete and partial POST bodies, idle cleanup, descriptor reuse, and worker distribution. The [mutation suite](tests/mutations.py) runs on temporary copies and checks that each change fails the expected proof.
 
 ## Benchmarks
 
@@ -284,6 +284,29 @@ Use Go and `taskset` as described above. The [report generator](bench/posts_repo
 make posts ARGS="--out /tmp/posts.json"
 python3 bench/posts_report.py /tmp/posts.json
 python3 bench/posts_report.py /tmp/posts.json --summary
+```
+
+### JSON POST at 64, 128 and 256 connections
+
+The [high-concurrency comparison](bench/concurrency.md) uses the same six server executables and request mix as the 1- and 16-connection comparison. It rotates the order of both the servers and the connection counts. Each column below shows the median across six trials. Latency percentiles are measured by the client.
+
+| Server | Req/s at 64 | Req/s at 128 | Req/s at 256 | p99 at 256 (µs) | p99.9 at 256 (µs) |
+|---|---:|---:|---:|---:|---:|
+| Akashi | 147,062.0 | 93,515.0 | 131,543.2 | 4,416.3 | 10,650.9 |
+| Ohkami | 137,840.0 | 84,241.2 | 118,679.2 | 6,930.0 | 11,341.3 |
+| Actix Web | 107,316.2 | 80,679.8 | 90,602.8 | 5,113.1 | 9,280.8 |
+| Hono-Bun | 66,977.8 | 55,399.2 | 73,368.2 | 7,476.6 | 10,911.0 |
+| Axum | 127,299.2 | 84,124.8 | 69,681.2 | 9,452.3 | 17,654.9 |
+| Hono-Node | 64,037.5 | 29,465.2 | 38,864.5 | 12,242.8 | 23,619.4 |
+
+Akashi had the highest median throughput at all three connection counts. At 256 connections it led four rounds on throughput and two on p99. Actix Web had the lowest median p99.9 at 256 connections. Axum had the lowest median p99 at both 64 and 128 connections. At 128 connections, Akashi's median p99 reached 8.86 ms, compared with Axum's 4.64 ms.
+
+The [108 trials](bench/concurrency.json) cover 19,897,690 checked responses. The one-minute host load ranged from 21.2 to 66.8. The throughput dip at 128 connections appeared on several servers. These sequential runs on a shared host cannot establish its cause or a stable ranking. Compare throughput within a connection count. The low-concurrency run took place under different conditions.
+
+```sh
+make posts ARGS="--high --out /tmp/concurrency.json"
+python3 -B bench/posts_report.py /tmp/concurrency.json
+python3 -B bench/posts_report.py /tmp/concurrency.json --summary
 ```
 
 ### Profiling Akashi

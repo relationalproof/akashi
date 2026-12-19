@@ -186,6 +186,21 @@ class Posts(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "median"):
             validate(data)
 
+    def test_high_report(self):
+        data = json.loads((BENCH / "concurrency.json").read_text())
+        self.assertEqual(data["sha256"], self.data["sha256"])
+        self.assertTrue(data["options"]["high"])
+        self.assertEqual(len(data["trials"]), 108)
+        self.assertEqual(len(validate(data)), 18)
+        self.assertIn(summary_table(data), (BENCH.parent / "README.md").read_text())
+        output = StringIO()
+        with redirect_stdout(output):
+            render(data)
+        self.assertEqual(output.getvalue(), (BENCH / "concurrency.md").read_text())
+        data["trials"][6], data["trials"][12] = data["trials"][12], data["trials"][6]
+        with self.assertRaisesRegex(ValueError, "out-of-order"):
+            validate(data)
+
     def test_complete_report(self):
         self.assertEqual(len(validate(self.data)), 2 * len(self.data["servers"]))
 
