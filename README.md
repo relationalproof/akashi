@@ -406,6 +406,8 @@ In the [pipeline comparison](bench/pipeline/README.md), Akashi had the highest t
 
 In a [second sweep with Hyper flush aggregation](bench/pipeline/README.md#axum-with-hyper-flush-aggregation), Akashi and Axum both emitted one write per 16 requests in the socket trace. At that depth, median throughput was 821,987 requests/s for Akashi and 342,371 for Axum with aggregation enabled. Host load differed between the two sweeps.
 
+In a [socket read experiment](bench/read-budget/README.md), Akashi with a 16 KiB buffer per worker reached one million validated responses per second in 18 of 20 full seconds. Each run used one server CPU, 32 loopback connections, and 32 JSON POSTs per batch. The slowest second completed 960,256 responses. The default runtime still uses an 8 KiB read buffer per connection.
+
 ### Socket setup and buffer reuse
 
 Akashi now accepts nonblocking, close-on-exec sockets in one syscall. The change saves one `ioctl` per accepted connection. In [49,152 short connections](bench/transport/README.md#short-connections) the paired server CPU time per connection fell 3.1%. Persistent requests reuse the connection and see no further setup savings.

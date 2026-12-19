@@ -25,6 +25,9 @@ import write_report
 import pipeline
 import pipeline_io
 import pipeline_report
+import read_budget
+import read_budget_build
+import read_budget_report
 import depth
 import paced
 import paced_workers
@@ -45,6 +48,77 @@ from paired import compare, rotation, rows as paired_rows
 from posts import SERVERS, schedule
 from posts_report import leaders, render, summary_table, validate
 from tail import analyze, switches
+
+
+class ReadBudget(unittest.TestCase):
+    folder = BENCH / "read-budget"
+
+    def load(self, name):
+        return json.loads((self.folder / f"{name}.json").read_text())
+
+    def test_widen_changes_only_socket_budget(self):
+        source = (BENCH.parent / "src/runtime.rt").read_text()
+        wide = read_budget_build.widen(source)
+        self.assertEqual(wide.count("READ_BUDGET"), 4)
+        self.assertEqual(wide.count("http::CAPACITY"), source.count("http::CAPACITY"))
+        with self.assertRaises(ValueError):
+            read_budget_build.widen(source + "\nlet max = http::LIMIT;")
+
+    def test_each_build_takes_each_position(self):
+        groups = [("14", "8-13"), ("6", "0-5")]
+        rows = list(read_budget.schedule(groups))
+        self.assertEqual(len(rows), 136)
+        for core, _ in groups:
+            for depth in pipeline.DEPTHS:
+                builds = [app for _, cpu, d, app, duration in rows if (cpu, d, duration) == (core, depth, 1)]
+                for i in range(4):
+                    self.assertCountEqual(builds[i::4], read_budget.BUILDS)
+        sustained = [app for _, _, d, app, duration in rows if d == 32 and duration == 10]
+        self.assertEqual(sustained, [*read_budget.BUILDS, *reversed(read_budget.BUILDS)])
+
+    def test_saved_report_and_wire_equivalence(self):
+        data = self.load("timing")
+        report = read_budget_report.render(data, self.load("io"))
+        self.assertIn(report, (self.folder / "README.md").read_text())
+        reference = json.loads((BENCH / "depth/parity.json").read_text())
+        for name in ("private16", "borrowed16"):
+            parity = self.load(name)
+            self.assertEqual(parity["sha256"]["Akashi"], data["sha256"][name])
+            self.assertEqual(parity["inputs_sha256"], reference["inputs_sha256"])
+            self.assertEqual(parity["matches"], reference["matches"])
+
+    def test_one_slow_second_prevents_a_perfect_score(self):
+        counts = [1_000_000] * 8 + [999_968, 1_000_032]
+        self.assertEqual(sum(counts), 10_000_000)
+        self.assertEqual(read_budget_report.hit_count(counts), 9)
+
+    def test_window_and_rotation_audit(self):
+        data, io = self.load("timing"), self.load("io")
+        row = data["trials"][-1]
+        row["seconds"][0] += 32
+        with self.assertRaisesRegex(ValueError, "per-second"):
+            read_budget_report.validate(data, io)
+        row["seconds"][1] -= 32
+        row["seconds"][0] -= 1
+        row["seconds"][1] += 1
+        with self.assertRaisesRegex(ValueError, "per-second"):
+            read_budget_report.validate(data, io)
+        data["trials"].reverse()
+        with self.assertRaisesRegex(ValueError, "reordered"):
+            read_budget_report.validate(data, io)
+
+    def test_resource_audit(self):
+        data, io = self.load("timing"), self.load("io")
+        io["sha256"]["borrowed16"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "executable"):
+            read_budget_report.validate(data, io)
+        io["sha256"] = data["sha256"]
+        io["snapshots"][0]["responses"] -= 1
+        with self.assertRaisesRegex(ValueError, "RSS"):
+            read_budget_report.validate(data, io)
+        io["servers"]["private8"]["32"]["read_bytes"] -= 1
+        with self.assertRaisesRegex(ValueError, "wire sizes"):
+            read_budget_report.validate(data, io)
 
 
 class Pipeline(unittest.TestCase):
