@@ -43,6 +43,8 @@ import direct_output
 import direct_report
 import paced
 import saturation
+import windows
+import windows_report
 import saturation_report
 import paced_workers
 import repoll
@@ -781,6 +783,48 @@ class Balance(unittest.TestCase):
                               [(r, a) for r in (1, 2) for a in balance.BUILDS] * 3)
         with self.assertRaises(ValueError):
             list(balance.schedule(6, [1, 2]))
+
+
+class Windows(unittest.TestCase):
+    def test_balanced_window_rotation(self):
+        groups = [("14", "8-13"), ("6", "0-5")]
+        order = list(windows.schedule(groups))
+        self.assertEqual(len(order), 200)
+        self.assertEqual(len(set(windows.CELLS.values())), 9)
+        self.assertEqual(windows.CELLS["repeat"], (256, 1))
+        for core, _ in groups:
+            rounds = [[name for n, c, name in order if n == i and c == core] for i in range(1, 11)]
+            for cells in [*rounds, *zip(*rounds)]:
+                self.assertCountEqual(cells, windows.CELLS.keys())
+            pairs = [(a, b) for cells in rounds for a, b in zip(cells, cells[1:])]
+            self.assertEqual(len(set(pairs)), 90)
+
+    def test_checkpoint_requires_matching_whole_rounds(self):
+        opts = dict(groups=[["14", "8-13"], ["6", "0-5"]], cores={}, kernel="linux",
+                    rate=200000, warm_ms=300, measure_ms=1000, sha256={"Rust": "id"})
+        rows = [dict(round=n, core=c, app=a) for n, c, a in list(windows.schedule(opts["groups"]))[:20]]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "checkpoint"
+            path.write_text(json.dumps(dict(opts, trials=rows)))
+            restored = opts.copy()
+            windows.resume(path, restored)
+            self.assertEqual(restored["trials"], rows)
+            self.assertEqual(restored["resumed_after"], [20])
+            for change in (dict(rate=100000), dict(sha256={}), dict(groups=opts["groups"][::-1])):
+                with self.assertRaises(ValueError):
+                    windows.resume(path, {**opts, **change})
+            for broken in (rows[:-1], rows[::-1]):
+                path.write_text(json.dumps(dict(opts, trials=broken)))
+                with self.assertRaisesRegex(ValueError, "rotation"):
+                    windows.resume(path, opts)
+
+    def test_strict_paired_wins(self):
+        rows = [dict(p999_us=value) for value in (1, 3, 4)]
+        control = [dict(p999_us=value) for value in (2, 3, 8)]
+        repeat = [dict(p999_us=value) for value in (4, 4, 2)]
+        self.assertEqual(windows_report.comparison(rows, control, repeat), "-50.0% | -25.0% | 1/3")
+        with self.assertRaises(ValueError):
+            windows_report.comparison(rows, control, repeat[:-1])
 
 
 class Saturation(unittest.TestCase):
