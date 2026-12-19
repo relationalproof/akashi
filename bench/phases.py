@@ -51,11 +51,9 @@ struct Client {
     let mut live = 0usize;
     let mut swept = Instant::now();""")
     patch("if count == -4", "let poll = stamp();\n        if count == -4")
-    patch("let stream = match listener.accept()", "let (stream, peer) = match listener.accept()")
-    patch("Ok((stream, _)) => stream,", "Ok(pair) => pair,")
     patch("slots[key] = Some(Client {", """live += 1;
                     slots[key] = Some(Client {
-                        port: peer.port(),""")
+                        port: stream.peer_addr()?.port(),""")
     patch("client.ready(ep, fd, service)", "client.ready(ep, fd, service, poll, &mut log)")
     patch("Ok(Activity::Close) | Err(_) => *slot = None,", """Ok(Activity::Close) => { *slot = None; live -= 1; }
                     Err(e) => return Err(e),""")

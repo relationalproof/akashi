@@ -120,6 +120,21 @@ class Runtime(unittest.TestCase):
         self.assertTrue(response.endswith(b"\r\n\r\nok"))
         return response
 
+    def test_accepted_socket_flags(self):
+        root = Path(f"/proc/{self.server.pid}")
+        conn = http.client.HTTPConnection(*self.addr, timeout=5)
+        try:
+            conn.request("GET", "/health")
+            self.assertEqual(conn.getresponse().read(), b"ok")
+            sockets = [p.name for p in (root / "fd").iterdir() if os.readlink(p).startswith("socket:")]
+            self.assertEqual(len(sockets), 2)
+            expected = os.O_NONBLOCK | os.O_CLOEXEC
+            for fd in sockets:
+                fields = dict(line.split(":", 1) for line in (root / "fdinfo" / fd).read_text().splitlines())
+                self.assertEqual(int(fields["flags"], 8) & expected, expected)
+        finally:
+            conn.close()
+
     def test_duplicate_preflight_fields(self):
         conn = http.client.HTTPConnection(*self.addr, timeout=3)
         self.addCleanup(conn.close)

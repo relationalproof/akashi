@@ -8,6 +8,7 @@ use std::os::linux;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
+const NONBLOCK_CLOEXEC: u32 = 0x80800; // Linux SOCK_NONBLOCK | SOCK_CLOEXEC
 const SLOTS: usize = 4096;
 const EVENT: usize = 12; // packed Linux x86-64 epoll_event
 const BATCH: usize = 64;
@@ -92,10 +93,16 @@ fn syscall(rc: isize) -> io::Result<i32> {
     Ok(rc as i32)
 }
 
+fn accept(listener: &TcpListener) -> io::Result<TcpStream> {
+    let fd = syscall(linux::accept4_no_address(listener.as_raw_fd() as u32, 0, 0, NONBLOCK_CLOEXEC))?;
+    // SAFETY: accept4 returned a new descriptor. Only this stream owns it.
+    Ok(unsafe { TcpStream::from_raw_fd(fd) })
+}
+
 // Linux assigns each new connection to one listener. All later I/O and
 // timeouts on that connection are handled by the accepting worker.
 fn worker(port: u16) -> io::Result<(TcpListener, OwnedFd)> {
-    let fd = syscall(linux::socket(2, 1 | 0x80800, 0))?; // IPv4 TCP, nonblocking, close-on-exec
+    let fd = syscall(linux::socket(2, 1 | NONBLOCK_CLOEXEC, 0))?; // IPv4 TCP, nonblocking, close-on-exec
     // SAFETY: the new descriptor is adopted exactly once, including on setup errors.
     let listener = unsafe { TcpListener::from_raw_fd(fd) };
     let fd = fd as u32;
@@ -165,16 +172,15 @@ fn run(service: &Service, pair: (TcpListener, OwnedFd), stop: &AtomicBool) -> io
             let fd = u32::from_le_bytes([events[p], events[p + 1], events[p + 2], events[p + 3]]);
             if fd == server {
                 for _ in 0..BATCH {
-                    let stream = match listener.accept() {
-                        Ok((stream, _)) => stream,
+                    let stream = match accept(&listener) {
+                        Ok(stream) => stream,
                         Err(e) if e.kind() == io::ErrorKind::WouldBlock => break,
                         Err(e) if e.kind() == io::ErrorKind::Interrupted
                             || e.kind() == io::ErrorKind::ConnectionAborted => continue,
                         Err(e) => return Err(e),
                     };
                     let key = stream.as_raw_fd() as usize;
-                    if key >= SLOTS || stream.set_nonblocking(true).is_err()
-                        || stream.set_nodelay(true).is_err() || watch(ep, key as u32, true, false).is_err() {
+                    if key >= SLOTS || stream.set_nodelay(true).is_err() || watch(ep, key as u32, true, false).is_err() {
                         continue;
                     }
                     slots[key] = Some(Client {

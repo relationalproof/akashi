@@ -6,7 +6,7 @@
 +use std::sync::Mutex;
  use std::sync::atomic::{AtomicBool, Ordering};
  use std::time::{Duration, Instant};
-@@ -93,7 +94,31 @@
+@@ -100,7 +101,31 @@
  }
 
 -// Linux assigns each new connection to one listener. All later I/O and
@@ -39,16 +39,16 @@
 +}
 +
 +fn worker(port: u16) -> io::Result<Worker> {
-     let fd = syscall(linux::socket(2, 1 | 0x80800, 0))?; // IPv4 TCP, nonblocking, close-on-exec
+     let fd = syscall(linux::socket(2, 1 | NONBLOCK_CLOEXEC, 0))?; // IPv4 TCP, nonblocking, close-on-exec
      // SAFETY: the new descriptor is adopted exactly once, including on setup errors.
-@@ -109,5 +134,5 @@
+@@ -116,5 +141,5 @@
      let poller = unsafe { OwnedFd::from_raw_fd(ep) };
      watch(ep as u32, fd, true, false)?;
 -    Ok((listener, poller))
 +    Ok(Worker { listener, poller, inbox: Mutex::new(Vec::new()) })
  }
 
-@@ -121,9 +146,13 @@
+@@ -128,9 +153,13 @@
      }
      let first = worker(0)?;
 -    let port = first.0.local_addr()?.port();
@@ -65,7 +65,7 @@
 +    let counts = &active;
      let stop = AtomicBool::new(false);
      let stop = &stop;
-@@ -132,12 +161,12 @@
+@@ -139,12 +168,12 @@
      std::thread::scope(|scope| {
          let mut handles = Vec::new();
 -        for pair in others {
@@ -81,7 +81,7 @@
 +        let result = run(service, workers, counts, 0, stop);
          stop.store(true, Ordering::Relaxed);
          for handle in handles {
-@@ -148,6 +177,8 @@
+@@ -155,6 +184,8 @@
  }
 
 -fn run(service: &Service, pair: (TcpListener, OwnedFd), stop: &AtomicBool) -> io::Result<()> {
@@ -92,11 +92,18 @@
 +    let poller = &worker.poller;
      let ep = poller.as_raw_fd() as u32;
      let server = listener.as_raw_fd() as u32;
-@@ -175,14 +206,31 @@
+@@ -173,5 +204,5 @@
+             if fd == server {
+                 for _ in 0..BATCH {
+-                    let stream = match accept(&listener) {
++                    let stream = match accept(listener) {
+                         Ok(stream) => stream,
+                         Err(e) if e.kind() == io::ErrorKind::WouldBlock => break,
+@@ -181,14 +212,31 @@
+                     };
                      let key = stream.as_raw_fd() as usize;
-                     if key >= SLOTS || stream.set_nonblocking(true).is_err()
--                        || stream.set_nodelay(true).is_err() || watch(ep, key as u32, true, false).is_err() {
-+                        || stream.set_nodelay(true).is_err() {
+-                    if key >= SLOTS || stream.set_nodelay(true).is_err() || watch(ep, key as u32, true, false).is_err() {
++                    if key >= SLOTS || stream.set_nodelay(true).is_err() {
                          continue;
                      }
 -                    slots[key] = Some(Client {
@@ -127,14 +134,14 @@
 +            if slots[fd as usize].is_none() { adopt(worker, &mut slots); }
              let slot = &mut slots[fd as usize];
              if let Some(client) = slot {
-@@ -193,5 +241,5 @@
+@@ -199,5 +247,5 @@
                      }
                      Ok(Activity::Blocked) => {}
 -                    Ok(Activity::Close) | Err(_) => *slot = None,
 +                    Ok(Activity::Close) | Err(_) => { *slot = None; counts.lock().unwrap()[home] -= 1; }
                  }
              }
-@@ -204,7 +252,9 @@
+@@ -210,7 +258,9 @@
          }
          if now.duration_since(swept) >= Duration::from_secs(1) {
 +            // Include handed-off connections which never sent a first byte.
