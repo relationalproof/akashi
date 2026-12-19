@@ -320,6 +320,18 @@ class Runtime(unittest.TestCase):
             if result is not None:
                 self.assertEqual(payload, result)
 
+    def test_optional_whitespace_in_framing_fields(self):
+        with self.connect() as sock:
+            sock.sendall(b"PUT /api/echo HTTP/1.1\r\nHost:\t local \t\r\nX-Foo:\t \t\r\n"
+                         b"Content-Length: \t3\t \r\nConnection:\tkeep-alive, close \t\r\n\r\nabc")
+            with sock.makefile("rb") as source:
+                self.assertEqual(source.readline().split()[1], b"200")
+                self.assertEqual(http.client.parse_headers(source)["Connection"], "close")
+                self.assertEqual(source.read(), b"abc")
+        with self.connect() as sock:
+            sock.sendall(b"GET / HTTP/1.1\r\nHost: \t \r\n\r\n")
+            self.assertEqual(sock.makefile("rb").readline().split()[1], b"400")
+
     def test_bad_framing_closes_connection(self):
         for method, headers, status in [
             ("POST", "", 411), ("PUT", "", 411),
@@ -330,6 +342,8 @@ class Runtime(unittest.TestCase):
             ("PUT", "Transfer-Encoding: chunked\r\nContent-Length: 0", 400),
             ("POST", "Expect: 100-continue\r\nContent-Length: 1", 400),
             ("GET", "Content-Length: 1", 400),
+            ("GET", "X-Unused: \tvisible\x01 \t", 400),
+            ("GET", "Content-Type: text/plain\x7f", 400),
             ("GET", "X: " + "a" * 8192, 431),
         ]:
             with self.subTest(method=method, status=status), self.connect() as sock:

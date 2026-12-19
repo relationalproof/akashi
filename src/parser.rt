@@ -209,21 +209,24 @@ fn closes(value: &[u8]) -> bool
 type State = (bool, bool, Option<usize>);
 
 #[total]
-fn apply(key: &[u8], value: &[u8], state: State) -> Option<State>
-    ensures { result ≡ http.apply key.now value.now state }
+fn apply(key: &[u8], raw: &[u8], state: State) -> Option<State>
+    ensures { result ≡ http.apply key.now (http.trim raw.now) state }
 {
     let (host, close, size) = state;
+    // field() validates every raw value. Only the three framing fields
+    // below need a trimmed slice to update parser state.
     if same_name(key, b"host") {
+        let value = trim(raw);
         if host || value.is_empty() { return None; }
         return Some((true, close, size));
     }
     if same_name(key, b"connection") {
-        return Some((host, close || closes(value), size));
+        return Some((host, close || closes(trim(raw)), size));
     }
     if same_name(key, b"transfer-encoding") || same_name(key, b"expect") { return None; }
     if same_name(key, b"content-length") {
         if size.is_some() { return None; }
-        return match decimal(value) {
+        return match decimal(trim(raw)) {
             Some(n) => Some((host, close, Some(n))),
             None => None,
         };
@@ -238,7 +241,7 @@ fn field(line: &[u8], state: State) -> Option<State>
     let (name, raw) = cut(line, b':');
     if name.is_empty() || name.len() == line.len() { return None; }
     if !valid(name, true) || !valid(raw, false) { return None; }
-    apply(name, trim(raw), state)
+    apply(name, raw, state)
 }
 
 #[total]

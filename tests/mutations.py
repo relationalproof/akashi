@@ -41,6 +41,8 @@ PARSER = [
     ("same_name", "lower(byte) != lower(*first)", "byte != lower(*first)"),
     ("headers", "end += 2;", "end += 1;"),
     ("apply", "host || value.is_empty()", "value.is_empty()"),
+    ("apply", "decimal(trim(raw))", "decimal(raw)"),
+    ("field", "!valid(name, true) || !valid(raw, false)", "!valid(name, true)"),
     ("decimal", "value * 10", "value * 9"),
     ("frame", "size > available - offset", "size >= available - offset"),
 ]
