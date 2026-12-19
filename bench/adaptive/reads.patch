@@ -1,0 +1,62 @@
+--- a/src/runtime.rt
++++ b/src/runtime.rt
+@@ -26,10 +26,12 @@
+     Ok(())
+ }
+
++const WIDE: usize = 2 * http::LIMIT;
++
+ // A worker lends these buffers to one readiness event at a time.
+ // Only incomplete requests and blocked replies need private storage.
+ struct Scratch {
+-    input: [u8; http::LIMIT],
++    input: [u8; WIDE],
+     output: Vec<u8>,
+ }
+
+@@ -39,6 +41,7 @@
+     input: Vec<u8>,
+     output: Vec<u8>,
+     sent: usize,
++    wide_reads: u8,
+     closing: bool,
+     active: Instant,
+ }
+@@ -54,7 +57,8 @@
+         let mut activity = Activity::Blocked;
+         let writing = self.sent < self.output.len();
+         if !writing {
+-            let end = http::LIMIT.min(http::CAPACITY - self.input.len());
++            let budget = if self.wide_reads == 0 { http::LIMIT } else { WIDE };
++            let end = budget.min(http::CAPACITY - self.input.len());
+             let n = match self.stream.read(&mut scratch.input[..end]) {
+                 Err(e) if e.kind() == io::ErrorKind::WouldBlock
+                     || e.kind() == io::ErrorKind::Interrupted => return Ok(Activity::Blocked),
+@@ -62,6 +66,9 @@
+             };
+             if n == 0 { return Ok(Activity::Close); }
+             activity = Activity::Progress;
++            // Allow one short tail between large bursts on this socket.
++            // Two consecutive short reads restore the small budget.
++            self.wide_reads = if n >= http::LIMIT { 2 } else { self.wide_reads.saturating_sub(1) };
+             let fresh = self.input.is_empty();
+             let bytes = if fresh {
+                 &scratch.input[..n]
+@@ -181,7 +188,7 @@
+     let mut slots: Vec<Option<Client>> = (0..SLOTS).map(|_| None).collect();
+     let mut events = [0u8; BATCH * EVENT];
+     let mut touched = [0usize; BATCH];
+-    let mut scratch = Scratch { input: [0; http::LIMIT], output: Vec::with_capacity(256) };
++    let mut scratch = Scratch { input: [0; WIDE], output: Vec::with_capacity(256) };
+     let mut swept = Instant::now();
+     while !stop.load(Ordering::Relaxed) {
+         let count = linux::epoll_wait(ep, &mut events, BATCH as u32, 1000);
+@@ -206,7 +213,7 @@
+                     }
+                     slots[key] = Some(Client {
+                         stream, decoder: http::Decoder::new(), input: Vec::new(), output: Vec::new(),
+-                        sent: 0, closing: false, active: Instant::now(),
++                        sent: 0, wide_reads: 0, closing: false, active: Instant::now(),
+                     });
+                 }
+                 continue;
