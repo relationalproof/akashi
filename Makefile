@@ -28,6 +28,7 @@ check: rust-bench rust-client build hello test node_modules/.package-lock.json
 	$(GO) test bench/load.go bench/load_test.go
 	python3 bench/run.py --check
 	python3 -B bench/posts.py --check
+	python3 -B tests/load_clients.py
 	python3 -B tests/benchmarks.py
 	python3 tests/runtime.py
 
