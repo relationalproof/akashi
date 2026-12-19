@@ -1,4 +1,4 @@
-"""Check both apps, then measure router-only and loopback HTTP on separate CPUs."""
+"""Check the apps, then measure router-only and loopback HTTP on separate CPUs."""
 import argparse
 import contextlib
 import http.client
@@ -13,7 +13,9 @@ import subprocess as sp
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-APPS = {"Akashi": ["bazel-bin/akashi"], "Hono": ["node", "bench/hono.mjs"]}
+BUN = "node_modules/@oven/bun-linux-x64/bin/bun"
+APPS = {"Akashi": ["bazel-bin/akashi"], "Hono-Node": ["node", "bench/hono.mjs"],
+        "Hono-Bun": [BUN, "bench/hono.mjs"], "Axum": ["bench/axum/target/release/akashi-axum"]}
 TABLES = ("overlap", "disjoint")
 
 
@@ -92,7 +94,7 @@ def router(command, cases, repeats):
 
 
 def median(rows):
-    return {k: statistics.median(row[k] for row in rows) for k in rows[0]}
+    return {k: statistics.median(row[k] for row in rows) for k in rows[0] if rows[0][k] is not None}
 
 
 def main():
@@ -105,14 +107,15 @@ def main():
     parser.add_argument("--repeats", type=int, default=1000000)
     parser.add_argument("--warm-ms", type=int, default=1000)
     parser.add_argument("--measure-ms", type=int, default=2000)
-    parser.add_argument("--out", type=Path, default=Path("bench/results.json"))
+    parser.add_argument("--out", type=Path, default=Path("bench/comparison.json"))
     args = parser.parse_args()
     for table in TABLES:
         for app, cmd in APPS.items():
             with server([*cmd, table]) as port:
                 check_http(port, table, app)
-            for case in workload(table):
-                router([*cmd, table], [case], 1)
+            if app != "Axum":
+                for case in workload(table):
+                    router([*cmd, table], [case], 1)
             print(f"{table} {app} checks passed", flush=True)
     if args.check:
         return
@@ -122,6 +125,8 @@ def main():
                 cpu_model=next(x.split(":")[1].strip() for x in Path("/proc/cpuinfo").read_text().splitlines()
                                if x.startswith("model name")),
                 node=sp.check_output(["node", "-v"], text=True).strip(),
+                bun=sp.check_output([BUN, "--version"], text=True).strip(),
+                cargo=sp.check_output([os.environ.get("CARGO", "cargo"), "--version"], text=True).strip(),
                 go=sp.check_output([go, "version"], text=True).strip(),
                 versions=json.loads(Path("package.json").read_text())["dependencies"],
                 options=vars(args), trials=[], medians={})
@@ -131,9 +136,11 @@ def main():
         for i in range(args.rounds):
             for table in TABLES:
                 cases = workload(table)
-                for app in list(APPS)[::1 if i % 2 == 0 else -1]:
+                order = list(APPS)
+                shift = i % len(order)
+                for app in order[shift:] + order[:shift]:
                     cmd = ["taskset", "-c", args.cpu, *APPS[app], table]
-                    ns = router(cmd, cases, args.repeats)
+                    ns = None if app == "Axum" else router(cmd, cases, args.repeats)
                     with server(cmd) as port:
                         for clients in (1, 16):
                             cfg = dict(Port=port, Clients=clients, Cases=cases,

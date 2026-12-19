@@ -1,6 +1,7 @@
 BAZEL ?= $(or $(wildcard ../rattle/rattle/build/bazel),bazel)
 GO ?= $(or $(wildcard $(HOME)/.local/share/mise/installs/go/latest/bin/go),go)
-export BAZEL GO
+CARGO ?= $(or $(wildcard $(HOME)/.cargo/bin/cargo),cargo)
+export BAZEL GO CARGO
 
 .PHONY: build run test mutations check bench
 
@@ -19,13 +20,17 @@ mutations:
 node_modules/.package-lock.json: package-lock.json package.json
 	npm ci --ignore-scripts --no-audit --no-fund
 
-check: build test node_modules/.package-lock.json
+check: axum build test node_modules/.package-lock.json
 	python3 bench/run.py --check
 	python3 tests/runtime.py
 
-bench: build node_modules/.package-lock.json
+bench: axum build node_modules/.package-lock.json
 	python3 bench/run.py $(ARGS)
 
 .PHONY: scale
 scale: build
 	python3 bench/scale.py $(ARGS)
+
+.PHONY: axum
+axum:
+	$(CARGO) build --release --locked --manifest-path bench/axum/Cargo.toml
