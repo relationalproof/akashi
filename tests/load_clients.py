@@ -1,10 +1,12 @@
 """Exercise both benchmark clients against the same controlled loopback peer."""
+from contextlib import ExitStack
 import json
 import os
 from pathlib import Path
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 import unittest
 
@@ -100,6 +102,44 @@ class LoadClients(unittest.TestCase):
                 finally:
                     if proc.poll() is None:
                         proc.kill()
+
+    def test_socket_map_and_rotation(self):
+        cases = workload()
+        with ExitStack() as stack:
+            listener = stack.enter_context(socket.create_server(("127.0.0.1", 0)))
+            listener.settimeout(5)
+            port = listener.getsockname()[1]
+            control = stack.enter_context(socket.socket(socket.AF_UNIX))
+            path = stack.enter_context(tempfile.TemporaryDirectory()) + "/ports"
+            control.bind(path)
+            control.listen(1)
+            control.settimeout(5)
+            config = dict(Port=port, Clients=4, Cases=cases, WarmMS=0, MeasureMS=16, Rate=1000,
+                          RotateCases=True, SocketMap=path, Meter=False, ReuseBody=False)
+            proc = stack.enter_context(subprocess.Popen([RUST], stdin=subprocess.PIPE, stdout=subprocess.PIPE))
+            stack.callback(proc.kill)
+            proc.stdin.write(json.dumps(config).encode())
+            proc.stdin.close()
+            conns = [stack.enter_context(listener.accept()[0]) for _ in range(4)]
+            for c in conns:
+                c.settimeout(5)
+            readers = [stack.enter_context(c.makefile("rb")) for c in conns]
+            with control.accept()[0] as sock:
+                sock.settimeout(5)
+                with sock.makefile("rb") as source:
+                    self.assertEqual(json.load(source), [c.getpeername()[1] for c in conns])
+                sock.sendall(b"[3,3,3,3]")
+            for cycle in range(4):
+                for i, c in enumerate(conns):
+                    case = cases[(cycle + i) % 4]
+                    self.check_request(readers[i], case, port)
+                    body = case["Body"].encode()
+                    head = f'HTTP/1.1 {case["Status"]} Result\r\nContent-Length: {len(body)}\r\n\r\n'
+                    c.sendall(head.encode() + body)
+            self.assertEqual(proc.wait(timeout=5), 0)
+            data = json.load(proc.stdout)
+            self.assertEqual(data["count"], 16)
+            self.assertEqual(data["tail_by_worker"][3], data["tail999"]["count"])
 
     def test_distinct_pacer_and_worker_masks(self):
         cpus = sorted(os.sched_getaffinity(0))
