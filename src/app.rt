@@ -4,14 +4,33 @@ use crate::router::{self, Kind, Route, Tree};
 
 pub type Handler = fn(&Context) -> Response;
 
+pub type Middleware = fn(&Context, Next) -> Response;
+
+// Each middleware owns the remaining chain. Calling run consumes it.
+pub struct Next<'a> {
+    chain: &'a [Middleware],
+    handler: Handler,
+}
+
+impl Next<'_> {
+    pub fn run(self, c: &Context) -> Response {
+        match self.chain.split_first() {
+            Some((layer, rest)) => layer(c, Next { chain: rest, handler: self.handler }),
+            None => (self.handler)(c),
+        }
+    }
+}
+
 pub struct App {
     routes: Vec<Route<'static>>,
     handlers: Vec<(&'static str, Handler)>,
+    middleware: Vec<Middleware>,
 }
 
 pub struct Service {
     pub tree: Tree<'static>,
     handlers: Vec<(&'static str, Handler)>,
+    middleware: Vec<Middleware>,
 }
 
 pub struct Context<'a> {
@@ -58,7 +77,11 @@ fn parse(pattern: &'static str) -> Option<(&'static str, Kind, &'static str)> {
 
 impl App {
     pub fn new() -> Self {
-        Self { routes: Vec::new(), handlers: Vec::new() }
+        Self { routes: Vec::new(), handlers: Vec::new(), middleware: Vec::new() }
+    }
+
+    pub fn use_middleware(&mut self, layer: Middleware) {
+        self.middleware.push(layer);
     }
 
     pub fn get(&mut self, pattern: &'static str, handler: Handler) {
@@ -68,19 +91,25 @@ impl App {
     }
 
     pub fn compile(self) -> Service {
-        Service { tree: router::build(self.routes, 64), handlers: self.handlers }
+        Service { tree: router::build(self.routes, 64), handlers: self.handlers, middleware: self.middleware }
     }
 }
 
 impl Service {
     pub fn dispatch(&self, path: &str) -> Response {
-        let Some((id, capture)) = router::search(&self.tree, path.as_bytes()) else {
-            return Response { status: 404, body: "not found".to_string() };
+        let (handler, name, value): (Handler, &str, &str) = match router::search(&self.tree, path.as_bytes()) {
+            Some((id, capture)) => {
+                let (name, handler) = self.handlers[id - 1];
+                (handler, name, std::str::from_utf8(capture).unwrap())
+            }
+            None => (not_found, "", ""),
         };
-        let (name, handler) = self.handlers[id - 1];
-        let value = std::str::from_utf8(capture).unwrap();
-        handler(&Context { path, name, value })
+        Next { chain: &self.middleware, handler }.run(&Context { path, name, value })
     }
+}
+
+fn not_found(_: &Context) -> Response {
+    Response { status: 404, body: "not found".to_string() }
 }
 
 #[test]
@@ -98,4 +127,30 @@ fn patterns() {
     assert_eq!(service.dispatch("/p").body, "");
     assert_eq!(service.dispatch("/").body, "/");
     assert_eq!(service.dispatch("/missing").status, 404);
+}
+
+#[test]
+fn middleware_order_and_short_circuit() {
+    let mut app = App::new();
+    app.use_middleware(|c, next| {
+        let mut r = next.run(c);
+        r.body.push_str(" outer");
+        r
+    });
+    app.use_middleware(|c, next| {
+        if c.path == "/blocked" {
+            return Response { status: 403, body: "denied".to_string() };
+        }
+        let mut r = next.run(c);
+        r.body.push_str(" inner");
+        r
+    });
+    app.get("/ok", |c| c.text("handler"));
+    app.get("/blocked", |_| panic!("unreachable handler"));
+    let service = app.compile();
+    assert_eq!(service.dispatch("/ok").body, "handler inner outer");
+    assert_eq!(service.dispatch("/missing").body, "not found inner outer");
+    let denied = service.dispatch("/blocked");
+    assert_eq!(denied.status, 403);
+    assert_eq!(denied.body, "denied outer");
 }

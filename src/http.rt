@@ -62,11 +62,13 @@ pub fn consume(service: &crate::app::Service, bytes: &[u8], out: &mut Vec<u8>) -
         };
         let response = service.dispatch(path);
         let body = response.body.as_bytes();
-        if response.status == 200 {
-            out.extend_from_slice(b"HTTP/1.1 200 OK\r\n");
-        } else {
-            out.extend_from_slice(b"HTTP/1.1 404 Not Found\r\n");
-        }
+        let reason = match response.status {
+            200 => "OK",
+            403 => "Forbidden",
+            404 => "Not Found",
+            _ => "Unknown",
+        };
+        write!(out, "HTTP/1.1 {} {}\r\n", response.status, reason)?;
         if close {
             out.extend_from_slice(b"Connection: close\r\n");
         }
