@@ -410,6 +410,8 @@ The borrowed build used less server CPU per request in 50 of 72 fixed-rate pairs
 
 In a [follow-up trace of 1.44 million requests](bench/timeline/README.md), only 8 of the 1,440 requests in the scheduled p99.9 tail also fell in the worker's slowest 0.1%. Preemption accounted for 88.86% of elapsed time in the worker tail. After subtracting observed off-CPU intervals from each request and selecting the tail again, writes accounted for 83.45% of the adjusted tail time. The probes run in disposable builds.
 
+Akashi keeps `TcpStream.write`. In a [direct sendto experiment](bench/writes/README.md), the direct call had a lower switch-adjusted p99.9 than both runs of the standard build in 6 of 24 rounds. Without the probes, paired end-to-end p99.9 rose 11.6% with the Go client and 7.5% with Rust. The shared host showed substantial variation even between identical builds.
+
 ### Profiling Akashi
 
 Akashi now trims optional whitespace during HTTP framing only when Host, Connection or Content-Length needs it. Every header still passes syntax validation. In [two comparisons with poc.11](bench/costs/README.md#deferring-whitespace-trimming), the new parser retired fewer user instructions in all 48 pairs. Median paired reductions were 2.7–2.8%. The p99.9 changes reversed direction between runs.

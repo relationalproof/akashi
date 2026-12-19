@@ -57,7 +57,7 @@ The worker was off CPU for 82.8% of the combined time from send to service start
 | borrowed | 90.09% | 0.17% | 4.34% | 11.62% | 84.04% |
 | All | 88.86% | 0.90% | 4.88% | 11.67% | 83.45% |
 
-The next place to measure is the write path. Its 83.45% share applies only to the adjusted worker tail. The [socket traces](../transport/README.md) already show one send per request in their burst workload. A useful follow-up would distinguish time in the send syscall from work immediately around it, including the cost of the clocks themselves.
+The write path's 83.45% share applies only to the adjusted worker tail. The [socket traces](../transport/README.md) show one send per request in their burst workload. The [follow-up study](../writes/README.md) separates the call from the surrounding write loop and measures the spacing of adjacent clock reads.
 
 ## Capture and verification
 

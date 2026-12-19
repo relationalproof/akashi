@@ -529,6 +529,19 @@ class Timeline(unittest.TestCase):
         folder = BENCH / "writes"
         captures = [json.loads((folder / f"cpu{cpu}.json").read_text()) for cpu in (14, 6)]
         report = write_report.render(captures)
+        published = (folder / "README.md").read_text()
+        self.assertIn(report, published)
+        costs = json.loads((folder / "costs.json").read_text())
+        parity = json.loads((folder / "parity.json").read_text())
+        previous = json.loads((BENCH / "borrowed/parity.json").read_text())
+        default = json.loads((BENCH / "borrowed/buffers.json").read_text())
+        self.assertIn(render_cost(costs).strip(), published)
+        self.assertEqual(costs["sha256"]["baseline"], default["sha256"]["accept"])
+        self.assertEqual(costs["sha256"]["Akashi"], parity["sha256"]["Akashi"])
+        self.assertEqual(costs["sha256"]["Rust"], captures[0]["sha256"]["Rust"])
+        self.assertEqual(parity["sha256"]["baseline"], previous["sha256"]["baseline"])
+        for key in ("matches", "inputs_sha256"):
+            self.assertEqual(parity[key], previous[key])
         self.assertIn("1,440,000 measured writes", report)
         for data in captures:
             self.assertEqual(set(data["sha256"]), {"stream", "direct", "Rust"})
