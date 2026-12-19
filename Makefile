@@ -150,3 +150,7 @@ pipeline: rust-bench rust-client rason-server node_modules/.package-lock.json
 .PHONY: read-budget
 read-budget: rust-client node_modules/.package-lock.json
 	python3 -B bench/read_budget.py $(ARGS)
+
+.PHONY: read-cycles
+read-cycles: rust-client node_modules/.package-lock.json
+	python3 -B bench/read_cycles.py $(ARGS)
