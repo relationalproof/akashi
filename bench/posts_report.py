@@ -10,6 +10,19 @@ from statistics import median
 from posts import CLIENTS, HIGH_CLIENTS, schedule
 
 
+def validate_trial(r, measure_ms, clients=None):
+    if not 0 < r["p50_us"] <= r["p99_us"] or not isfinite(r["p99_us"]):
+        raise ValueError(("latency", r))
+    if type(r["count"]) is not int or r["count"] <= 0 or not isclose(r["rps"] * measure_ms / 1000, r["count"]):
+        raise ValueError(("request count", r))
+    if clients is not None:
+        if not r["p99_us"] <= r["p999_us"] or not isfinite(r["p999_us"]):
+            raise ValueError(("p99.9 latency", r))
+        n, low, top = clients, r["min_count"], r["max_count"]
+        if not (type(low) is type(top) is int and 0 < low <= top and (n - 1) * low + top <= r["count"] <= low + (n - 1) * top):
+            raise ValueError(("per-connection counts", r))
+
+
 def validate(data):
     options = data["options"]
     apps = data["servers"]
@@ -33,16 +46,7 @@ def validate(data):
     if actual != expected:
         raise ValueError("missing, duplicated, or out-of-order trials")
     for r in data["trials"]:
-        if not 0 < r["p50_us"] <= r["p99_us"] or not isfinite(r["p99_us"]):
-            raise ValueError(("latency", r))
-        if r["count"] <= 0 or not isclose(r["rps"] * options["measure_ms"] / 1000, r["count"]):
-            raise ValueError(("request count", r))
-        if high:
-            if not r["p99_us"] <= r["p999_us"] or not isfinite(r["p999_us"]):
-                raise ValueError(("p99.9 latency", r))
-            n, low, top = r["clients"], r["min_count"], r["max_count"]
-            if not (0 < low <= top and (n - 1) * low + top <= r["count"] <= low + (n - 1) * top):
-                raise ValueError(("per-connection counts", r))
+        validate_trial(r, options["measure_ms"], r["clients"] if high else None)
     if set(data["medians"]) != {str(n) for n in clients}:
         raise ValueError("unexpected connection counts")
     groups = []

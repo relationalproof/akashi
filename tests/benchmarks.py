@@ -11,6 +11,8 @@ import unittest
 
 BENCH = Path(__file__).resolve().parents[1] / "bench"
 sys.path.insert(0, str(BENCH))
+from cross import DRIVERS, schedule as cross_schedule
+from cross_report import scorecard
 from batches import SIZES, install, variant
 from allocations import parse as parse_heap
 from phases import join, summarize
@@ -247,6 +249,45 @@ worker 1 [5] 10.000004000: PERF_RECORD_SWITCH OUT"""))
                         "1.000000001: PERF_RECORD_SWITCH OUT\n0.000000002: PERF_RECORD_SWITCH IN"):
             with self.assertRaises(ValueError):
                 list(switches(records))
+
+
+class CrossClient(unittest.TestCase):
+    def test_balanced_clients(self):
+        order = list(cross_schedule(6, False))
+        self.assertEqual(len(order), 72)
+        for i in range(0, len(order), 2):
+            number, app, client = order[i]
+            self.assertEqual(order[i + 1][:2], (number, app))
+            self.assertEqual((client, order[i + 1][2]), DRIVERS if number % 2 else DRIVERS[::-1])
+        for position in range(6):
+            self.assertCountEqual([app for _, app, _ in order[position*2::12]], SERVERS)
+        with self.assertRaises(ValueError):
+            list(cross_schedule(5, False))
+
+    def test_four_way_rotation(self):
+        treatments = [(app, client) for app in ("baseline", "Akashi") for client in DRIVERS]
+        order = [row[1:] for row in cross_schedule(4, True)]
+        for i in range(4):
+            self.assertCountEqual(order[i::4], treatments)
+        self.assertCountEqual([(a, b) for i, (a, b) in enumerate(zip(order, order[1:])) if i % 4 != 3],
+                              [(a, b) for a in treatments for b in treatments if a != b])
+        with self.assertRaises(ValueError):
+            list(cross_schedule(6, True))
+
+    def test_client_specific_leaders_and_ties(self):
+        groups = {}
+        for driver in DRIVERS:
+            for app in ("A", "B"):
+                high = (app == "A") == (driver == "Rust")
+                groups[driver, app] = [
+                    dict(rps=200 if high else 100, p50_us=10, p99_us=20, p999_us=40 if high else 30),
+                    dict(rps=100, p50_us=10, p99_us=20, p999_us=40),
+                ]
+        results = list(scorecard(groups))
+        self.assertEqual([(driver, app) for driver, app, _, _ in results],
+                         [("Go", "B"), ("Go", "A"), ("Rust", "A"), ("Rust", "B")])
+        self.assertEqual(results[0][2]["rps"], 150)
+        self.assertEqual(results[0][3], {"rps": 2, "p99_us": 2, "p999_us": 1})
 
 
 class Posts(unittest.TestCase):
