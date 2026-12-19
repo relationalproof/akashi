@@ -72,6 +72,34 @@ Use the port printed by this process. The demo keeps no persistent state.
 - Global middleware runs in registration order, including on 404 responses. Calling `next.run(c)` consumes the continuation. Return a response directly to skip subsequent middleware and the handler.
 - The [JSON helper](src/json.rt) encodes objects with string keys and values. It escapes quotes, backslashes, and control characters.
 
+### Built-in middleware
+
+The [demo](cli/src/main.rt) uses all three [middleware functions](src/middleware.rt). Register CORS on the root app so it can handle preflight requests before routing to a group.
+
+```rust
+use akashi::middleware;
+
+app.use_middleware(|c, next| middleware::cors("https://example.org", c, next));
+app.group("/v1", |api| {
+    api.use_middleware(middleware::request_id);
+    api.use_middleware(middleware::logger);
+    api.get("/health", |c| c.text("ok"));
+});
+```
+
+- `request_id` assigns a sequence number shared by all workers of a compiled service. It starts at 1 and sets both `c.request_id` and the response header `X-Request-ID`. The incoming header remains available separately through `c.header("x-request-id")`.
+- `logger` writes the ID, method, path without the query, status, and elapsed microseconds to standard error. It reports 0 if no request ID was assigned.
+- `cors` allows one exact origin without credentials. A preflight succeeds with 204 when the requested GET, POST, PUT, or DELETE route exists and the requested headers are limited to `Content-Type` and `X-Request-ID`. Other preflights receive 403. Ordinary requests still reach the handler regardless of origin. Use a separate authorization check for protected operations. Register explicit OPTIONS handlers with `app.options(...)`.
+
+Try a preflight against the demo.
+
+```sh
+curl -i -X OPTIONS http://127.0.0.1:12345/v1/users/42/posts/7 \
+  -H 'Origin: https://example.org' \
+  -H 'Access-Control-Request-Method: POST' \
+  -H 'Access-Control-Request-Headers: Content-Type'
+```
+
 ### Request data
 
 Try the demo's grouped route with the port printed by the CLI.
@@ -116,12 +144,37 @@ curl -i -H 'Content-Type: application/json' -d '{"title":"First post"}' \
   http://127.0.0.1:12345/v1/users/42/posts/7
 ```
 
-The response body is `{"user":"42","post":"7","title":"First post"}`. The demo returns 400 if it cannot read a string title.
+The response body is `{"user":"42","post":"7","title":"First post"}`. The demo registers this route with `api.post_json::<CreatePost>("/users/:id/posts/:post_id")`. Sending `{"title":false}` returns 400 with `{"error":"expected a string","field":"title"}`.
+
+Implement [`JsonEndpoint`](src/validation.rt) to define the fields, decode an object into your type, and handle the validated value. Each `Field` has a name, a required flag, and one of these constraints.
+
+| Field kind | Accepted values |
+|---|---|
+| `Text(min, max)` | A string with an inclusive length range in Unicode scalar values |
+| `Integer(min, max)` | An integer in the inclusive i64 range, written without a decimal point or exponent |
+| `Boolean` | `true` or `false` |
+
+The validator rejects duplicate declared fields and allows extra fields. Decode errors also return 400. To choose the response yourself, call `c.validated::<CreatePost>()` in a regular handler.
+
+- `akashi::valid_json(bytes)` checks UTF-8 and runs the [syntax recognizer](src/grammar.rt). The recognizer allocates a temporary token buffer. Decoding into a `Json` value takes a second pass.
 
 - [`c.body_json()`](src/body.rt) parses the body on demand, regardless of the media type. It returns `Result<Json, &'static str>` and accepts up to 64 nested containers. The parser checks string escapes, UTF-8, and number syntax. `Json::Number` retains the exact number text. Object entries retain their original order, including duplicates. `document.get("title")` returns the first match.
 - Create a [response](src/response.rt) with `c.text(...)`, `c.json(...)`, or `Response::new(status, body)`. Existing callers that construct `Response` with a struct literal must switch to a constructor because the header list is private.
 - `response.set_header(name, value)` replaces all matching values. `response.append_header(name, value)` adds another field. Both return a result and reject invalid names, control characters other than horizontal tabs, non-ASCII values, and server-managed framing headers. Set `Content-Type` to override the default. The server omits the body for 204 and 304 responses.
 - `c.redirect("/v1/items/42")` returns a result containing a 302 response. `response.set_cookie("theme", "light")` appends a host-only cookie with `Path=/`, `HttpOnly`, and `SameSite=Lax`. Try `curl -i http://127.0.0.1:12345/v1/start` to see two separate `Set-Cookie` fields.
+
+### Export OpenAPI
+
+Call [`app.openapi("My API", "1.0.0")`](src/openapi.rt) before `app.compile()` to obtain a `Result<String, &'static str>`. Export the demo without starting a server.
+
+```sh
+make build
+bazel-bin/cli/akashi_cli openapi > /tmp/akashi-openapi.json
+```
+
+The [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.0.html#paths-object) document includes group prefixes, required path parameters, methods, and JSON request schemas for `post_json`. Handler responses have a generic description. Typed endpoints also document a 400 response. Custom decoding rules, duplicate keys, and middleware behavior are outside the generated schema.
+
+A wildcard can match zero or more segments. The exporter records these routes in `x-akashi-wildcards`. Equivalent path templates must use the same parameter names across methods. Conflicting names and literal braces in ordinary paths return an error. For duplicate registrations of one method and template, the first one wins.
 
 ## What the proofs cover
 
@@ -131,11 +184,12 @@ The response body is `{"user":"42","post":"7","title":"First post"}`. The demo r
 | [Group selection](proofs/Lib.antt) | Each compiled group contributes its first hit if the prefix matches at a path boundary. The selected handler has the lowest registration ID among those hits. |
 | [Multi-segment matching](specs/Lib.antt) | After the literal prefix, the matcher checks each literal and nonempty parameter segment against the byte-level specification. |
 | [HTTP parser](src/parser.rt) | The head boundary, path and query split, header fields, ASCII case comparisons, and decimal lengths follow the [AnTT byte-level specification](specs/Http.antt). After an incomplete scan, resuming from the returned delimiter state preserves the boundary for any suffix. |
+| [JSON syntax](src/grammar.rt) | Tokenization, number syntax, string escapes, surrogate pairing, and container structure agree with the [AnTT grammar](specs/Json.antt) with a 64-container nesting limit. |
 | Body framing | A ready frame ends at the header offset plus the declared body length, within the available bytes. Incomplete and oversized frames are distinct. |
 
 The [partition proof](proofs/Lib.antt) shows that every matching prefix agrees with the request at each constrained bit. Short prefixes stay in both branches. The router falls back to a linear scan for small leaves, excessive duplication, indistinguishable prefixes, or exhausted depth. The default depth limit is 64.
 
-Rattle checks the total functions and their [loop invariants](proofs/Invariants.antt) under its toolchain and resource assumptions. The specifications describe a subset of HTTP/1.1. Pattern registration, ID assignment, named capture access, query and JSON decoding, middleware, response encoding, socket I/O, and scheduling rely on tests for functional correctness.
+Rattle checks the total functions and their [loop invariants](proofs/Invariants.antt) under its toolchain and resource assumptions. The specifications describe a subset of HTTP/1.1. Pattern registration, ID assignment, named capture access, query decoding, UTF-8 validation, JSON value construction, field validation, OpenAPI generation, middleware, response encoding, socket I/O, and scheduling rely on tests for functional correctness.
 
 ## Scope
 
@@ -148,7 +202,7 @@ Each connection keeps its own [decoder](src/http.rt). It scans only newly arrive
 The HTTP layer supports HTTP/1.1 keep-alive and pipelining with these limits.
 
 - Requests must include exactly one nonempty `Host` header. The request line and headers together can occupy up to 8 KiB (431 above that limit).
-- POST and PUT require `Content-Length`, even for an empty body (411 if missing). DELETE allows an optional body with a declared length. GET accepts only an empty body.
+- POST and PUT require `Content-Length`, even for an empty body (411 if missing). DELETE and OPTIONS allow an optional body with a declared length. GET accepts only an empty body.
 - Bodies can contain up to 64 KiB (413 above that limit). The server rejects duplicate lengths, `Transfer-Encoding`, and `Expect` with 400 and closes the connection.
 
 ## Tests
@@ -156,13 +210,13 @@ The HTTP layer supports HTTP/1.1 keep-alive and pipelining with these limits.
 ```sh
 make test       # Rattle unit tests
 make check      # Unit tests, socket regressions, and HTTP comparisons
-make mutations  # Verify that seventeen deliberate defects fail proof checking
+make mutations  # Verify that 22 deliberate defects fail proof checking
 make verify     # All checks plus exhaustive key lookups at four table sizes
 ```
 
 For `make check`, install Python 3, a Rust 2024 toolchain, Node.js, and npm. The first run installs the pinned Hono and Bun packages and builds Axum. Set `CARGO` to select a Cargo executable.
 
-The [socket tests](tests/runtime.py) cover the standalone example, 200 seeded JSON round trips, redirects, repeated cookies, body limits, request fragmentation, pipelining under backpressure, idle cleanup, descriptor reuse, and worker distribution. The [mutation suite](tests/mutations.py) runs on temporary copies and checks that each change fails the expected proof.
+The [integration tests](tests/runtime.py) cover the standalone example, OpenAPI export, CORS preflights, cross-worker request IDs, access logs, 200 seeded JSON round trips, redirects, repeated cookies, body limits, request fragmentation, pipelining under backpressure, idle cleanup, descriptor reuse, and worker distribution. The [mutation suite](tests/mutations.py) runs on temporary copies and checks that each change fails the expected proof.
 
 ## Benchmarks
 
