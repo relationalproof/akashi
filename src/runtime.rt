@@ -1,6 +1,6 @@
 // One level-triggered epoll loop. While a reply is blocked the client
 // is registered only for writes, bounding its queue to one input batch.
-use crate::{http, router::Tree};
+use crate::{http, app::Service};
 use std::io::{self, Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
@@ -35,14 +35,14 @@ struct Client {
 }
 
 impl Client {
-    fn ready(&mut self, ep: u32, fd: u32, tree: &Tree) -> io::Result<bool> {
+    fn ready(&mut self, ep: u32, fd: u32, service: &Service) -> io::Result<bool> {
         let writing = self.sent < self.output.len();
         if !writing {
             let n = self.stream.read(&mut self.input[self.filled..])?;
             if n == 0 { return Ok(false); }
             self.active = Instant::now();
             self.filled += n;
-            let (used, close) = http::consume(tree, &self.input[..self.filled], &mut self.output)?;
+            let (used, close) = http::consume(service, &self.input[..self.filled], &mut self.output)?;
             self.input.copy_within(used..self.filled, 0);
             self.filled -= used;
             self.closing = close;
@@ -69,7 +69,7 @@ impl Client {
     }
 }
 
-pub fn serve(tree: &Tree) -> io::Result<()> {
+pub fn serve(service: &Service) -> io::Result<()> {
     let listener = TcpListener::bind("127.0.0.1:0")?;
     listener.set_nonblocking(true)?;
     let raw = linux::epoll_create1(0x80000);
@@ -114,7 +114,7 @@ pub fn serve(tree: &Tree) -> io::Result<()> {
             }
             let slot = &mut slots[fd as usize];
             if let Some(client) = slot {
-                let keep = match client.ready(ep, fd, tree) {
+                let keep = match client.ready(ep, fd, service) {
                     Ok(keep) => keep,
                     Err(e) => e.kind() == io::ErrorKind::WouldBlock || e.kind() == io::ErrorKind::Interrupted,
                 };

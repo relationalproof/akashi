@@ -1,0 +1,101 @@
+// Registration consumes static patterns. The compiled application borrows
+// request data only until its handler has produced a response.
+use crate::router::{self, Kind, Route, Tree};
+
+pub type Handler = fn(&Context) -> Response;
+
+pub struct App {
+    routes: Vec<Route<'static>>,
+    handlers: Vec<(&'static str, Handler)>,
+}
+
+pub struct Service {
+    pub tree: Tree<'static>,
+    handlers: Vec<(&'static str, Handler)>,
+}
+
+pub struct Context<'a> {
+    pub path: &'a str,
+    name: &'static str,
+    value: &'a str,
+}
+
+pub struct Response {
+    pub status: u16,
+    pub body: String,
+}
+
+impl Context<'_> {
+    pub fn param(&self, key: &str) -> Option<&str> {
+        if !self.name.is_empty() && self.name == key { Some(self.value) } else { None }
+    }
+
+    pub fn text(&self, text: &str) -> Response {
+        Response { status: 200, body: text.to_string() }
+    }
+}
+
+fn parse(pattern: &'static str) -> Option<(&'static str, Kind, &'static str)> {
+    if !pattern.starts_with('/') || pattern.contains('?') || pattern.contains('#') {
+        return None;
+    }
+    let (prefix, tail) = pattern.rsplit_once('/')?;
+    if prefix.contains(':') || prefix.contains('*') {
+        return None;
+    }
+    if tail == "*" {
+        return Some((prefix, Kind::Wildcard, "*"));
+    }
+    if let Some(key) = tail.strip_prefix(':') {
+        if key.is_empty() || !key.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
+            return None;
+        }
+        return Some((prefix, Kind::Param, key));
+    }
+    if tail.contains(':') || tail.contains('*') { return None; }
+    Some((pattern, Kind::Exact, ""))
+}
+
+impl App {
+    pub fn new() -> Self {
+        Self { routes: Vec::new(), handlers: Vec::new() }
+    }
+
+    pub fn get(&mut self, pattern: &'static str, handler: Handler) {
+        let (prefix, kind, name) = parse(pattern).expect("unsupported GET pattern");
+        self.handlers.push((name, handler));
+        self.routes.push((prefix.as_bytes(), kind, self.handlers.len()));
+    }
+
+    pub fn compile(self) -> Service {
+        Service { tree: router::build(self.routes, 64), handlers: self.handlers }
+    }
+}
+
+impl Service {
+    pub fn dispatch(&self, path: &str) -> Response {
+        let Some((id, capture)) = router::search(&self.tree, path.as_bytes()) else {
+            return Response { status: 404, body: "not found".to_string() };
+        };
+        let (name, handler) = self.handlers[id - 1];
+        let value = std::str::from_utf8(capture).unwrap();
+        handler(&Context { path, name, value })
+    }
+}
+
+#[test]
+fn patterns() {
+    for invalid in ["no-slash", "/:missing/path", "/p/*/x", "/:", "/bad:*", "/x?q"] {
+        assert!(parse(invalid).is_none());
+    }
+    let mut app = App::new();
+    app.get("/p/:key", |c| c.text(c.param("key").unwrap()));
+    app.get("/p/*", |c| c.text(c.param("*").unwrap()));
+    app.get("/", |c| c.text(c.path));
+    let service = app.compile();
+    assert_eq!(service.dispatch("/p/rat").body, "rat");
+    assert_eq!(service.dispatch("/p/rat/tle").body, "rat/tle");
+    assert_eq!(service.dispatch("/p").body, "");
+    assert_eq!(service.dispatch("/").body, "/");
+    assert_eq!(service.dispatch("/missing").status, 404);
+}

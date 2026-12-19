@@ -1,5 +1,6 @@
 #![dialect(Rust)]
 
+mod app;
 mod http;
 mod runtime;
 mod router;
@@ -9,6 +10,7 @@ use router::{Kind, Route, lookup};
 use std::io;
 use std::time::Instant;
 
+#[cfg(test)]
 static ROUTES: [Route<'static>; 5] = [
     (b"/", Kind::Exact, 1),
     (b"/health", Kind::Exact, 2),
@@ -17,6 +19,7 @@ static ROUTES: [Route<'static>; 5] = [
     (b"/users", Kind::Wildcard, 5),
 ];
 
+#[cfg(test)]
 static DISJOINT: [Route<'static>; 5] = [
     (b"/", Kind::Exact, 1),
     (b"/health", Kind::Exact, 2),
@@ -25,15 +28,14 @@ static DISJOINT: [Route<'static>; 5] = [
     (b"/files", Kind::Wildcard, 5),
 ];
 
-fn dispatch<'a>(tree: &router::Tree, path: &'a [u8]) -> (u16, &'a [u8]) {
-    match router::search(tree, path) {
-        Some((1, _)) => (200, b"Hello, Akashi!"),
-        Some((2, _)) => (200, b"ok"),
-        Some((3, _)) => (200, b"me"),
-        Some((4, id)) => (200, id),
-        Some((5, _)) => (200, b"fallback"),
-        _ => (404, b"not found"),
-    }
+fn application(overlap: bool) -> app::App {
+    let mut app = app::App::new();
+    app.get("/", |c| c.text("Hello, Akashi!"));
+    app.get("/health", |c| c.text("ok"));
+    app.get(if overlap { "/users/me" } else { "/me" }, |c| c.text("me"));
+    app.get("/users/:id", |c| c.text(c.param("id").unwrap()));
+    app.get(if overlap { "/users/*" } else { "/files/*" }, |c| c.text("fallback"));
+    app
 }
 
 fn batch(routes: &[Route], paths: &[&[u8]], repeats: usize) -> usize {
@@ -50,30 +52,30 @@ fn batch(routes: &[Route], paths: &[&[u8]], repeats: usize) -> usize {
 
 fn main() -> io::Result<()> {
     let mut args = std::env::args().skip(1);
-    let routes: &'static [Route] = match args.next() {
-        None => &ROUTES,
+    let overlap = match args.next() {
+        None => true,
         Some(mode) if mode == "scale" => {
             scale::measure(args.next().unwrap().parse().unwrap());
             return Ok(());
         }
-        Some(table) if table == "overlap" => &ROUTES,
-        Some(table) if table == "disjoint" => &DISJOINT,
+        Some(table) if table == "overlap" => true,
+        Some(table) if table == "disjoint" => false,
         _ => panic!("expected overlap or disjoint"),
     };
-    let tree = router::build(routes.to_vec(), 64);
+    let service = application(overlap).compile();
     if let Some(mode) = args.next() {
         assert!(mode == "router");
         let repeats = args.next().unwrap().parse::<usize>().unwrap();
         let inputs: Vec<String> = args.collect();
         let paths: Vec<&[u8]> = inputs.iter().map(|s| s.as_bytes()).collect();
-        let tree = std::hint::black_box(&tree);
+        let tree = std::hint::black_box(&service.tree);
         std::hint::black_box(scale::batch(tree, &paths, 20000));
         let start = Instant::now();
         let sum = scale::batch(tree, &paths, repeats);
         println!("{} {}", start.elapsed().as_nanos(), sum);
         return Ok(());
     }
-    runtime::serve(&tree)
+    runtime::serve(&service)
 }
 
 #[test]
