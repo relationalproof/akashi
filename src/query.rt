@@ -1,7 +1,7 @@
 // Split delimiters before decoding so escaped '&' and '=' remain data.
 use crate::app::Context;
 
-fn hex(byte: u8) -> Option<u8> {
+pub(crate) fn hex(byte: u8) -> Option<u8> {
     if byte >= b'0' && byte <= b'9' { return Some(byte - b'0'); }
     if byte >= b'a' && byte <= b'f' { return Some(byte - b'a' + 10); }
     if byte >= b'A' && byte <= b'F' { return Some(byte - b'A' + 10); }
