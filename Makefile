@@ -23,7 +23,8 @@ mutations:
 node_modules/.package-lock.json: package-lock.json package.json
 	npm ci --ignore-scripts --no-audit --no-fund
 
-check: rust-bench build hello test node_modules/.package-lock.json
+check: rust-bench rust-client build hello test node_modules/.package-lock.json
+	$(CARGO) test --release --locked --manifest-path bench/client/Cargo.toml
 	$(GO) test bench/load.go bench/load_test.go
 	python3 bench/run.py --check
 	python3 -B bench/posts.py --check
@@ -78,3 +79,7 @@ batches: build
 .PHONY: phases
 phases:
 	python3 -B bench/phases.py $(ARGS)
+
+.PHONY: rust-client
+rust-client:
+	$(CARGO) build --release --locked --manifest-path bench/client/Cargo.toml

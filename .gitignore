@@ -2,3 +2,4 @@ bazel-*
 node_modules/
 /bench/axum/target/
 /bench/rust/target/
+/bench/client/target/
