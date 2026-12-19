@@ -6,7 +6,7 @@ from pathlib import Path
 from statistics import median
 
 from cost_report import check_hashes
-from read_budget import RESPONSE_BUILDS, RESPONSE_DEPTHS, SUSTAINED
+from read_budget import RESPONSE_BUILDS, RESPONSE_DEPTHS, SUSTAINED, sequential
 from read_budget_report import rps, validate_timing
 from response_cost import STAGES, VARIANTS, schedule
 
@@ -41,8 +41,12 @@ def stages(data):
     return "\n".join(lines)
 
 
-def http(data):
-    validate_timing(data, RESPONSE_BUILDS, RESPONSE_DEPTHS)
+def http(data, *, followup=False):
+    depths = (1,) if followup else RESPONSE_DEPTHS
+    policies = ("stock",) if followup else ("stock", "wide")
+    names = RESPONSE_BUILDS[:2] if followup else RESPONSE_BUILDS
+    plan = sequential(data["groups"]) if followup else None
+    validate_timing(data, names, depths, plan=plan)
     short = defaultdict(list)
     long = []
     rows = data["trials"]
@@ -54,12 +58,12 @@ def http(data):
             short[row["core"], row["depth"], row["app"]].append(row)
     lines = [f'{sum(r["count"] for r in rows):,} checked responses in {len(rows)} trials. '
              f'Host load ranged from {min(loads):.1f} to {max(loads):.1f}.', "",
-             "### One-second comparisons", "",
+             "### Sequential replay" if followup else "### One-second comparisons", "",
              "| CPU | Depth | Policy | Old req/s | New req/s | Paired change | Faster | CPU ns/request | Batch p99 µs |",
              "|---:|---:|---|---:|---:|---:|---:|---:|---:|"]
     for core, _ in data["groups"]:
-        for depth in RESPONSE_DEPTHS:
-            for policy in ("stock", "wide"):
+        for depth in depths:
+            for policy in policies:
                 pair = [short[core, depth, f"{policy}-{label}"] for label in ("old", "new")]
                 old, new = [list(map(rps, group)) for group in pair]
                 wins = sum(b > a for a, b in zip(old, new, strict=True))
@@ -67,6 +71,8 @@ def http(data):
                 p99 = " → ".join(f'{median(r["batch_p99_ns"] for r in group)/1000:,.1f}' for group in pair)
                 lines.append(f"| {core} | {depth} | {policy} | {median(old):,.0f} | {median(new):,.0f} | "
                              f"{difference(old, new)} | {wins}/{len(new)} | {cpu} | {p99} |")
+    if followup:
+        return "\n".join(lines)
     lines.extend(["", "### Ten consecutive seconds at depth 32", "",
                   "| CPU | Build | Minimum/s | Median/s | Maximum/s | Seconds ≥ 2M | CPU ns/request | Batch p99 µs |",
                   "|---:|---|---:|---:|---:|---:|---:|---:|"])
@@ -86,3 +92,5 @@ if __name__ == "__main__":
     print(stages(json.loads((args.folder / "cpu.json").read_text())))
     print()
     print(http(json.loads((args.folder / "timing.json").read_text())))
+    print()
+    print(http(json.loads((args.folder / "sequential.json").read_text()), followup=True))

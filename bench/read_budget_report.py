@@ -18,14 +18,15 @@ from read_budget_build import builds
 STAGES = ("idle", "complete", "partial", "resumed", "pipeline")
 
 
-def validate_timing(data, names, depths):
+def validate_timing(data, names, depths, *, plan=None):
     check_hashes(data, (*names, "Rust"))
     validate_groups(data["groups"], data["cores"])
     if data["clients"] != 32 or data["warm_ms"] != 400:
         raise ValueError("unexpected configuration or executable")
     trials = data["trials"]
     order = [(r["round"], r["core"], r["depth"], r["app"], r["duration"]) for r in trials]
-    if order != list(schedule(data["groups"], names, depths)):
+    expected = schedule(data["groups"], names, depths) if plan is None else plan
+    if order != list(expected):
         raise ValueError("incomplete or reordered trials")
     for r in trials:
         validate_trial(r, data["clients"], r["duration"] * 1000)
