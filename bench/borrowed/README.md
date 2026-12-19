@@ -23,6 +23,8 @@ At 30,000 requests per second the median paired scheduled p99.9 rose in all four
 
 ## What changed
 
+The [worker timeline study](../timeline/README.md) follows the same requests from scheduled arrival through epoll, processing and response delivery.
+
 The [default worker](../../src/runtime.rt) reserves input and output space on every connection. The [first experiment](../transport/shared.patch) moves a pair of vectors from the worker to a connection and back for a complete request. A stalled request retains the entire input allocation.
 
 The [new experiment](../transport/borrowed.patch) reads into a worker's 8 KiB array. The decoder borrows the bytes read during this event. If a request spans reads, the connection copies its incomplete suffix into a private vector, then appends subsequent reads there. The decoder continues to use offsets. The connection drops the vector when no suffix remains. This costs an extra copy for fragmented input. The limit on logical input stays at 72 KiB. Vector capacity can exceed the current length.

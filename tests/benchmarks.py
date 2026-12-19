@@ -502,6 +502,27 @@ class Timeline(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "chronology"):
             self.result()
 
+    def test_captured_timelines(self):
+        root = BENCH / "timeline"
+        captures = [json.loads((root / f"cpu{cpu}.json").read_text()) for cpu in (14, 6)]
+        report = timeline_report.render(captures)
+        self.assertIn(report, (root / "README.md").read_text())
+        self.assertIn("8/1440", report)
+        for capture in captures:
+            opts = capture["options"]
+            self.assertEqual((opts["clients"], opts["warm_ms"], opts["measure_ms"]), (256, 300, 1000))
+            self.assertEqual((opts["rounds"], opts["rates"]), (6, [10000, 30000]))
+            for row in capture["trials"]:
+                self.assertEqual(row["active_tail"], row["count"] // 1000)
+        row = captures[0]["trials"][0]
+        for edit in (dict(clock_ns=[0, 0, 1001]), dict(both=row["worker_tail"]+1),
+                     dict(before_service_off_ns=[row["tail999"]["total_ns"]+1, 0]),
+                     dict(preempt_ns=row["worker_ns"], other_off_ns=row["worker_ns"]),
+                     dict(active_p999_ns=row["worker_p999_ns"]+1),
+                     dict(scheduled_ns={**row["scheduled_ns"], "read": 0})):
+            with self.assertRaises(ValueError):
+                timeline_report.check({**row, **edit}, captures[0]["options"])
+
 
 class Phases(unittest.TestCase):
     def test_p999_cutoff_includes_ties(self):

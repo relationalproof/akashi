@@ -408,6 +408,8 @@ The [RattleWire evaluation](bench/transport/README.md) inspired two experiments 
 
 The borrowed build used less server CPU per request in 50 of 72 fixed-rate pairs. At 30,000 requests per second, scheduled p99.9 rose in all four CPU configurations. The [timing breakdown](bench/borrowed/README.md#scheduled-arrivals) includes client scheduling delays. Akashi keeps per-connection buffers by default.
 
+In a [follow-up trace of 1.44 million requests](bench/timeline/README.md), only 8 of the 1,440 requests in the scheduled p99.9 tail also fell in the worker's slowest 0.1%. Preemption accounted for 88.86% of elapsed time in the worker tail. After subtracting observed off-CPU intervals from each request and selecting the tail again, writes accounted for 83.45% of the adjusted tail time. The probes run in disposable builds.
+
 ### Profiling Akashi
 
 Akashi now trims optional whitespace during HTTP framing only when Host, Connection or Content-Length needs it. Every header still passes syntax validation. In [two comparisons with poc.11](bench/costs/README.md#deferring-whitespace-trimming), the new parser retired fewer user instructions in all 48 pairs. Median paired reductions were 2.7–2.8%. The p99.9 changes reversed direction between runs.
