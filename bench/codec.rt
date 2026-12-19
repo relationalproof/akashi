@@ -1,0 +1,19 @@
+// The response shape exercises the JSON reader, field lookup and output escaping.
+fn main() {
+    let mut app = App::new();
+    app.post("/echo", |c| {
+        let doc = c.body_json().unwrap();
+        c.json(&[("title", doc.get("title").unwrap().as_str().unwrap())])
+    });
+    let service = app.compile();
+    for title in ["short".to_string(), "台灣\\\"\\n😀".repeat(32), "x".repeat(1024)] {
+        let body = format!("{{\"title\":\"{}\"}}", title);
+        let size = body.len();
+        let head = format!("POST /echo HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\nContent-Length: {size}\r\n\r\n");
+        let mut input = head.as_bytes().to_vec();
+        input.extend_from_slice(body.as_bytes());
+        let expected = format!("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {size}\r\n\r\n{body}");
+        let (ns, count) = measure(&service, &input, input.len(), expected.as_bytes());
+        println!("{} {size} {} {ns} {count}", head.len(), input.len());
+    }
+}

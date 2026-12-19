@@ -28,7 +28,7 @@ def git(*args):
     return subprocess.check_output(["git", *args], text=True).strip()
 
 
-def build(folder, baseline):
+def build(folder, baseline, driver):
     # Keep the decoder private by compiling the driver in a disposable crate.
     folder.mkdir()
     trees = ["src", "specs", "proofs"]
@@ -49,7 +49,8 @@ def build(folder, baseline):
     (folder / "src/lib.rt").rename(main)
     with main.open("a") as src:
         src.write(ADAPTER if baseline == BASE else "\nuse http::Decoder;\n")
-        src.write(Path("bench/fragments.rt").read_text())
+        src.write(Path("bench/measure.rt").read_text())
+        src.write(driver.read_text())
     subprocess.run([BAZEL, "build", f"//{folder}:akashi"], check=True)
     return Path("bazel-bin") / folder / "akashi"
 
@@ -57,11 +58,18 @@ def build(folder, baseline):
 def main():
     os.chdir(ROOT)
     parser = argparse.ArgumentParser()
-    parser.add_argument("--baseline", default=BASE, help="local Git revision with a compatible decoder")
+    parser.add_argument("--codec", action="store_true", help="measure JSON echo with complete requests")
+    parser.add_argument("--baseline", help="local Git revision with a compatible decoder")
     parser.add_argument("--cpu", default="5")
     parser.add_argument("--rounds", type=int, default=6)
-    parser.add_argument("--out", type=Path, default=Path("bench/fragments.json"))
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    workload = "codec" if args.codec else "fragments"
+    driver = Path(f"bench/{workload}.rt")
+    if args.baseline is None:
+        args.baseline = "59838364a217672e89fbbc8e367f9041626def8a" if args.codec else BASE
+    if args.out is None:
+        args.out = Path(f"bench/{workload}.json")
     if args.rounds < 2 or args.rounds % 2:
         parser.error("use an even number of rounds to balance the order")
     baseline = git("rev-parse", "--verify", "--end-of-options", args.baseline + "^{commit}")
@@ -69,7 +77,7 @@ def main():
     results = {}
     with tempfile.TemporaryDirectory(prefix="fragment_", dir=".") as temp:
         folder = Path(temp).relative_to(ROOT)
-        commands = [(label, build(folder / label, baseline)), ("current", build(folder / "current", None))]
+        commands = [(label, build(folder / label, baseline, driver)), ("current", build(folder / "current", None, driver))]
         for i in range(args.rounds):
             for key, exe in commands:
                 output = subprocess.check_output(["taskset", "-c", args.cpu, exe], text=True, timeout=30)
@@ -90,7 +98,7 @@ def main():
         print(head, body, step, medians)
         rows.append(dict(head_bytes=head, body_bytes=body, step=step, median_ns=medians, trials=trials))
     dirty = bool(git("status", "--porcelain", "--", "src", "proofs", "specs"))
-    report = dict(current=git("rev-parse", "HEAD"), modified=dirty,
+    report = dict(workload=workload, current=git("rev-parse", "HEAD"), modified=dirty,
                   cpu=args.cpu, rounds=args.rounds, results=rows)
     report[label] = baseline
     args.out.write_text(json.dumps(report, indent=2) + "\n")

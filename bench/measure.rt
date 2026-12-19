@@ -1,0 +1,29 @@
+// Run inside the benchmark copy of the crate to access the private HTTP decoder.
+use std::hint::black_box;
+use std::time::Instant;
+
+fn measure(service: &Service, input: &[u8], step: usize, expected: &[u8]) -> (u128, usize) {
+    let mut out = Vec::new();
+    let mut repeats = 1;
+    loop {
+        let start = Instant::now();
+        for _ in 0..repeats {
+            let mut decoder = Decoder::new();
+            out.clear();
+            let mut offset = 0;
+            while offset < input.len() {
+                offset = (offset + step).min(input.len());
+                let chunk = black_box(&input[..offset]);
+                let (used, close) = decoder.consume(service, chunk, &mut out).unwrap();
+                assert_eq!(used, if offset == input.len() { offset } else { 0 });
+                assert!(!close);
+            }
+            assert_eq!(&out[..], expected);
+        }
+        let elapsed = start.elapsed().as_nanos();
+        if elapsed >= 50000000 {
+            return (elapsed, repeats);
+        }
+        repeats *= 2;
+    }
+}
