@@ -3,6 +3,7 @@
 mod scale;
 
 use akashi::{App, Context, Field, FieldKind, Json, JsonEndpoint, Method, Response, serve, serve_workers};
+use akashi::middleware;
 use akashi::router::{Route, lookup};
 use std::io;
 use std::time::Instant;
@@ -70,6 +71,7 @@ fn main() -> io::Result<()> {
     };
     let mut app = application(overlap);
     if demo {
+        app.use_middleware(|c, next| middleware::cors("https://example.org", c, next));
         app.use_middleware(|c, next| {
             if c.path == "/api/blocked" {
                 let mut denied = c.json(&[("error", "denied")]);
@@ -79,6 +81,8 @@ fn main() -> io::Result<()> {
             next.run(c)
         });
         app.group("/v1", |api| {
+            api.use_middleware(middleware::request_id);
+            api.use_middleware(middleware::logger);
             api.use_middleware(|c, next| {
                 if c.header("x-demo-block") == Some("yes") {
                     let mut denied = c.text("blocked");

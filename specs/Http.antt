@@ -1,5 +1,5 @@
 from RattleGenerated.Prelude use ◌++◌
-from Rattle.akashi.types use parser-Method, Get, Post, Put, Delete
+from Rattle.akashi.types use parser-Method, Get, Post, Put, Delete, Options
 from Rattle.core.specs.Traits.Cmp use list_eq
 from Rattle.core.specs.Sequences.Search use starts_with
 from RattleGenerated.Prelude use
@@ -32,10 +32,11 @@ same = list_eq eqb
 
 abbrev pub method : List ℕ → Option parser-Method
 method bs =
-    cond (same bs [ 71, 69, 84 ]) (Some Get)
+    cond (same bs [ 79, 80, 84, 73, 79, 78, 83 ]) (Some Options)
+    (cond (same bs [ 71, 69, 84 ]) (Some Get)
     (cond (same bs [ 80, 79, 83, 84 ]) (Some Post)
     (cond (same bs [ 80, 85, 84 ]) (Some Put)
-    (cond (same bs [ 68, 69, 76, 69, 84, 69 ]) (Some Delete) None)))
+    (cond (same bs [ 68, 69, 76, 69, 84, 69 ]) (Some Delete) None))))
 
 abbrev pub graphic : List ℕ → Bool
 graphic [] = true

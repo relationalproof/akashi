@@ -67,12 +67,13 @@ pub fn cut(bytes: &[u8], sep: u8) -> (&[u8], &[u8])
 }
 
 #[derive(Copy, Clone)]
-pub enum Method { Get, Post, Put, Delete }
+pub enum Method { Get, Post, Put, Delete, Options }
 
 #[total]
 fn method(word: &[u8]) -> Option<Method>
     ensures { result ≡ http.method word.now }
 {
+    if word == &b"OPTIONS"[..] { return Some(Method::Options); }
     if word == &b"GET"[..] { return Some(Method::Get); }
     if word == &b"POST"[..] { return Some(Method::Post); }
     if word == &b"PUT"[..] { return Some(Method::Put); }

@@ -27,6 +27,7 @@ GRAMMAR = [
 ]
 
 PARSER = [
+    ("method", "return Some(Method::Options);", "return Some(Method::Post);"),
     ("scan", "state == 4", "state == 3"),
     ("scan", "(None, state)", "(None, 0)"),
     ("request_line", "cut(target, b'?')", "cut(target, b'&')"),

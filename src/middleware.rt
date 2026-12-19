@@ -1,0 +1,91 @@
+// Opt-in middleware. The service owns the counter shared by all its workers.
+use crate::{Context, Method, Next, Response};
+use std::sync::atomic::Ordering;
+use std::time::Instant;
+
+impl Method {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Method::Get => "GET",
+            Method::Post => "POST",
+            Method::Put => "PUT",
+            Method::Delete => "DELETE",
+            Method::Options => "OPTIONS",
+        }
+    }
+}
+
+pub fn request_id(c: &Context, next: Next) -> Response {
+    let mut context = *c;
+    let id = c.service.sequence.fetch_add(1, Ordering::Relaxed);
+    context.request_id = Some(id);
+    let mut response = next.run(&context);
+    response.set_header("X-Request-ID", &id.to_string()).unwrap();
+    response
+}
+
+pub fn logger(c: &Context, next: Next) -> Response {
+    let start = Instant::now();
+    let response = next.run(c);
+    eprintln!("id={} method={} path={:?} status={} elapsed_us={}",
+        c.request_id.unwrap_or(0), c.method.as_str(), c.path, response.status, start.elapsed().as_micros());
+    response
+}
+
+fn allowed(c: &Context, requested: &str) -> bool {
+    let method = match requested {
+        "GET" => Method::Get,
+        "POST" => Method::Post,
+        "PUT" => Method::Put,
+        "DELETE" => Method::Delete,
+        _ => return false,
+    };
+    c.service.has_route(method, c.path)
+}
+
+fn allowed_headers(c: &Context) -> bool {
+    for value in c.headers("access-control-request-headers") {
+        let mut rest = value;
+        loop {
+            let (name, tail) = rest.split_once(',').unwrap_or((rest, ""));
+            let name = name.trim();
+            if !name.eq_ignore_ascii_case("content-type") && !name.eq_ignore_ascii_case("x-request-id") {
+                return false;
+            }
+            if !rest.contains(',') { break; }
+            rest = tail;
+        }
+    }
+    true
+}
+
+// Register globally so an OPTIONS request can check the requested method's
+// route without running its handler. No credentialed or wildcard access.
+pub fn cors(origin: &str, c: &Context, next: Next) -> Response {
+    let supplied = c.header("origin");
+    let accepted = supplied == Some(origin) && !origin.is_empty() && origin != "*"
+        && c.headers("origin").len() == 1;
+    let requested = c.header("access-control-request-method");
+    let preflight = matches!(c.method, Method::Options) && supplied.is_some() && requested.is_some();
+    let mut response = if preflight {
+        let method = requested.unwrap();
+        if !accepted || c.headers("access-control-request-method").len() != 1 || !allowed(c, method) || !allowed_headers(c) {
+            let mut denied = Response::new(403, "preflight denied".to_string());
+            denied.set_header("Vary", "Origin, Access-Control-Request-Method, Access-Control-Request-Headers").unwrap();
+            return denied;
+        }
+        let mut r = Response::new(204, String::new());
+        r.set_header("Access-Control-Allow-Methods", method).unwrap();
+        r.set_header("Access-Control-Allow-Headers", "Content-Type, X-Request-ID").unwrap();
+        r.set_header("Vary", "Access-Control-Request-Method, Access-Control-Request-Headers").unwrap();
+        r
+    } else {
+        next.run(c)
+    };
+    response.append_header("Vary", "Origin").unwrap();
+    if accepted {
+        response.set_header("Access-Control-Allow-Origin", origin).unwrap();
+        response.set_header("Access-Control-Expose-Headers", "X-Request-ID").unwrap();
+    }
+    response
+}

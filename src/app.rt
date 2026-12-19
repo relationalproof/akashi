@@ -1,6 +1,7 @@
 // Registration consumes static patterns. The compiled application borrows
 // request data only until its handler has produced a response.
 use crate::parser::Method;
+use std::sync::atomic::AtomicUsize;
 use crate::{Field, JsonEndpoint, validation};
 use crate::router::{self, Kind, Route, Tree};
 
@@ -26,7 +27,7 @@ impl Next<'_> {
 struct Group {
     prefix: String,
     parent: Option<usize>,
-    routes: [Vec<Route<'static>>; 4],
+    routes: [Vec<Route<'static>>; 5],
     middleware: Vec<Middleware>,
 }
 
@@ -34,7 +35,7 @@ impl Group {
     fn new(prefix: String, parent: Option<usize>) -> Self {
         Self {
             prefix, parent,
-            routes: [Vec::new(), Vec::new(), Vec::new(), Vec::new()],
+            routes: [Vec::new(), Vec::new(), Vec::new(), Vec::new(), Vec::new()],
             middleware: Vec::new(),
         }
     }
@@ -54,12 +55,16 @@ pub struct App {
 }
 
 pub struct Service {
-    tables: [Vec<router::Mount>; 4],
+    pub(crate) sequence: AtomicUsize,
+    tables: [Vec<router::Mount>; 5],
     handlers: Vec<(&'static str, Handler, usize)>,
     middleware: Vec<Vec<Middleware>>,
 }
 
+#[derive(Copy, Clone)]
 pub struct Context<'a> {
+    pub(crate) service: &'a Service,
+    pub request_id: Option<usize>,
     pub path: &'a str,
     pub method: Method,
     pub body: &'a [u8],
@@ -186,6 +191,7 @@ fn slot(method: Method) -> usize {
         Method::Post => 1,
         Method::Put => 2,
         Method::Delete => 3,
+        Method::Options => 4,
     }
 }
 
@@ -246,8 +252,12 @@ impl App {
         self.register(Method::Delete, pattern, handler);
     }
 
+    pub fn options(&mut self, pattern: &'static str, handler: Handler) {
+        self.register(Method::Options, pattern, handler);
+    }
+
     pub fn compile(self) -> Service {
-        let mut tables: [Vec<router::Mount>; 4] = [Vec::new(), Vec::new(), Vec::new(), Vec::new()];
+        let mut tables: [Vec<router::Mount>; 5] = [Vec::new(), Vec::new(), Vec::new(), Vec::new(), Vec::new()];
         let mut middleware: Vec<Vec<Middleware>> = Vec::new();
         for group in self.groups {
             let mut chain = match group.parent {
@@ -260,7 +270,7 @@ impl App {
                 tables[i].push((group.prefix.as_bytes().to_vec(), router::build(routes, 64)));
             }
         }
-        Service { tables, handlers: self.handlers, middleware }
+        Service { sequence: AtomicUsize::new(1), tables, handlers: self.handlers, middleware }
     }
 }
 
@@ -268,6 +278,10 @@ impl Service {
     // The root table is exposed for the router-only benchmark.
     pub fn tree(&self, method: Method) -> &Tree<'static> {
         &self.tables[slot(method)][0].1
+    }
+
+    pub(crate) fn has_route(&self, method: Method, path: &str) -> bool {
+        router::grouped(&self.tables[slot(method)], path.as_bytes()).is_some()
     }
 
     pub fn dispatch(&self, path: &str) -> Response {
@@ -290,7 +304,7 @@ impl Service {
             None => (not_found, "", "", 0),
         };
         Next { chain: &self.middleware[owner], handler }.run(&Context {
-            path, name, value, method, body, raw_query, fields,
+            service: self, request_id: None, path, name, value, method, body, raw_query, fields,
         })
     }
 }

@@ -5,6 +5,7 @@ mod body;
 mod grammar;
 mod json;
 mod http;
+pub mod middleware;
 mod parser;
 mod query;
 mod response;

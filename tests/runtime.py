@@ -6,6 +6,7 @@ import json
 import random
 import socket
 import subprocess
+import tempfile
 import time
 import unittest
 
@@ -39,7 +40,7 @@ class Workers(unittest.TestCase):
 
     def test_distribution(self):
         with subprocess.Popen(["bazel-bin/cli/akashi_cli", "demo", "--workers", "4"],
-                              stdout=subprocess.PIPE) as server:
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as server:
             clients = []
             try:
                 addr = ("127.0.0.1", int(server.stdout.readline()))
@@ -58,9 +59,13 @@ class Workers(unittest.TestCase):
                 self.assertEqual(len(occupied), 4)
                 self.assertGreater(min(occupied), 0)
                 self.assertEqual(sum(occupied), len(clients))
+                ids = set()
                 for c in clients:
-                    c.request("GET", "/health")
-                    self.assertEqual(c.getresponse().read(), b"ok")
+                    c.request("GET", "/v1/items/42")
+                    response = c.getresponse()
+                    ids.add(int(response.getheader("X-Request-ID")))
+                    self.assertEqual(json.load(response)["id"], "42")
+                self.assertEqual(ids, set(range(1, len(clients) + 1)))
             finally:
                 for c in clients:
                     c.close()
@@ -69,7 +74,10 @@ class Workers(unittest.TestCase):
 
 class Runtime(unittest.TestCase):
     def setUp(self):
-        self.server = subprocess.Popen(["bazel-bin/cli/akashi_cli", "demo"], stdout=subprocess.PIPE)
+        self.log = tempfile.TemporaryFile()
+        self.addCleanup(self.log.close)
+        self.server = subprocess.Popen(["bazel-bin/cli/akashi_cli", "demo"],
+                                       stdout=subprocess.PIPE, stderr=self.log)
         self.addCleanup(self.server.__exit__, None, None, None)
         self.addCleanup(self.server.terminate)
         self.addr = ("127.0.0.1", int(self.server.stdout.readline()))
@@ -85,6 +93,48 @@ class Runtime(unittest.TestCase):
         self.assertTrue(response.startswith(b"HTTP/1.1 200 OK"))
         self.assertTrue(response.endswith(b"\r\n\r\nok"))
         return response
+
+    def test_builtin_middleware(self):
+        conn = http.client.HTTPConnection(*self.addr, timeout=3)
+        self.addCleanup(conn.close)
+        origin = "https://example.org"
+        path = "/v1/users/42/posts/7"
+        headers = {"Origin": origin, "Access-Control-Request-Method": "POST",
+                   "Access-Control-Request-Headers": "content-type, X-request-id"}
+        conn.request("OPTIONS", path, headers=headers)
+        response = conn.getresponse()
+        self.assertEqual(response.status, 204)
+        self.assertEqual(response.read(), b"")
+        self.assertEqual(response.getheader("Access-Control-Allow-Origin"), origin)
+        self.assertEqual(response.getheader("Access-Control-Allow-Methods"), "POST")
+        self.assertIn("Origin", response.getheader("Vary"))
+        for target, override in [
+            ("/missing", {}), (path, {"Origin": "https://example.org.invalid"}),
+            (path, {"Access-Control-Request-Method": "GET"}),
+            (path, {"Access-Control-Request-Headers": "Content-Type, Authorization"}),
+        ]:
+            conn.request("OPTIONS", target, headers=headers | override)
+            response = conn.getresponse()
+            self.assertEqual(response.status, 403)
+            self.assertIsNone(response.getheader("Access-Control-Allow-Origin"))
+            self.assertIn("Origin", response.getheader("Vary"))
+            response.read()
+        conn.request("GET", "/v1/items/42?secret=private", headers={"Origin": origin, "X-Request-ID": "external"})
+        response = conn.getresponse()
+        self.assertEqual(response.getheader("Access-Control-Allow-Origin"), origin)
+        self.assertEqual(response.getheader("X-Request-ID"), "1")
+        self.assertEqual(json.load(response)["request_id"], "external")
+        conn.request("POST", path, b'{"title":false}', {"Origin": "https://other.example"})
+        response = conn.getresponse()
+        self.assertIsNone(response.getheader("Access-Control-Allow-Origin"))
+        self.assertEqual(response.getheader("X-Request-ID"), "2")
+        self.assertEqual(response.status, 400)
+        self.assertEqual(json.load(response)["field"], "title")
+        self.log.seek(0)
+        log = self.log.read()
+        self.assertIn(b'id=1 method=GET path="/v1/items/42" status=200 elapsed_us=', log)
+        self.assertIn(b'id=2 method=POST', log)
+        self.assertNotIn(b"private", log)
 
     def test_json_and_middleware(self):
         conn = http.client.HTTPConnection(*self.addr, timeout=3)
