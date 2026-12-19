@@ -154,7 +154,7 @@ Implement [`JsonEndpoint`](src/validation.rt) to define the fields, decode an ob
 | `Integer(min, max)` | An integer in the inclusive i64 range, written without a decimal point or exponent |
 | `Boolean` | `true` or `false` |
 
-The validator rejects duplicate declared fields and allows extra fields. Decode errors also return 400. To choose the response yourself, call `c.validated::<CreatePost>()` in a regular handler.
+For text length checks, the validator first uses the bounds implied by the UTF-8 byte length. It counts Unicode scalar values when those bounds leave the result uncertain. The validator rejects duplicate declared fields and allows extra fields. Decode errors also return 400. To choose the response yourself, call `c.validated::<CreatePost>()` in a regular handler.
 
 If a handler only needs a title, it can read that field and choose separate responses for malformed JSON and a missing or mistyped title.
 
@@ -287,6 +287,8 @@ python3 bench/posts_report.py /tmp/posts.json --summary
 ```
 
 ### Profiling Akashi
+
+The [string scan report](bench/strings/README.md) compares the new verified loop with poc.7. For the 1 KiB ASCII title, paired in-process CPU time fell 27.2% with full decoding and 24.9% with `json_field`. The typed HTTP workload used less server CPU in ten of twelve pairs, with mixed throughput and latency results.
 
 The [JSON allocation report](bench/json-stack/README.md) compares the fixed stack with poc.6 and measures `json_field` separately. A nested echo request went from six heap allocations to one with single-field lookup. Median paired CPU time fell 28.9% for that input and rose 27.2% for a 1 KiB title with no siblings. The shared-host HTTP run with the fixed stack showed 2.1% lower throughput and 7.4% higher p99. The six-server comparison above still uses the full typed decoder.
 

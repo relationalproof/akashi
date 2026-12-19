@@ -1,0 +1,488 @@
+{
+  "workload": "codec",
+  "field": true,
+  "baseline_field": true,
+  "current": "e44efafb602bbca3a06d40051fa37fc33e85da5c",
+  "modified": false,
+  "cpu": "5",
+  "rounds": 10,
+  "results": [
+    {
+      "head_bytes": 84,
+      "body_bytes": 17,
+      "step": 101,
+      "median_ns": {
+        "baseline": 394.32629585266113,
+        "current": 239.27835273742676
+      },
+      "median_cpu_ns": {
+        "baseline": 392.02390480041504,
+        "current": 238.48751640319824
+      },
+      "trials": {
+        "baseline": [
+          {
+            "elapsed_ns": 56666580,
+            "cpu_ns": 56251335,
+            "requests": 131072
+          },
+          {
+            "elapsed_ns": 59261349,
+            "cpu_ns": 58548423,
+            "requests": 131072
+          },
+          {
+            "elapsed_ns": 57476759,
+            "cpu_ns": 56939818,
+            "requests": 131072
+          },
+          {
+            "elapsed_ns": 66083961,
+            "cpu_ns": 65913430,
+            "requests": 262144
+          },
+          {
+            "elapsed_ns": 61925899,
+            "cpu_ns": 61781916,
+            "requests": 262144
+          },
+          {
+            "elapsed_ns": 101198147,
+            "cpu_ns": 100364149,
+            "requests": 262144
+          },
+          {
+            "elapsed_ns": 64572355,
+            "cpu_ns": 64373359,
+            "requests": 262144
+          },
+          {
+            "elapsed_ns": 63097668,
+            "cpu_ns": 62916674,
+            "requests": 131072
+          },
+          {
+            "elapsed_ns": 73084609,
+            "cpu_ns": 72823022,
+            "requests": 262144
+          },
+          {
+            "elapsed_ns": 52771199,
+            "cpu_ns": 52584640,
+            "requests": 131072
+          }
+        ],
+        "current": [
+          {
+            "elapsed_ns": 51518909,
+            "cpu_ns": 51223260,
+            "requests": 131072
+          },
+          {
+            "elapsed_ns": 52491504,
+            "cpu_ns": 51922127,
+            "requests": 131072
+          },
+          {
+            "elapsed_ns": 54964225,
+            "cpu_ns": 54733773,
+            "requests": 131072
+          },
+          {
+            "elapsed_ns": 54205501,
+            "cpu_ns": 54129403,
+            "requests": 262144
+          },
+          {
+            "elapsed_ns": 55842924,
+            "cpu_ns": 55697795,
+            "requests": 262144
+          },
+          {
+            "elapsed_ns": 61032583,
+            "cpu_ns": 60868892,
+            "requests": 262144
+          },
+          {
+            "elapsed_ns": 61041309,
+            "cpu_ns": 60860950,
+            "requests": 262144
+          },
+          {
+            "elapsed_ns": 69021574,
+            "cpu_ns": 68803398,
+            "requests": 262144
+          },
+          {
+            "elapsed_ns": 54874106,
+            "cpu_ns": 54744904,
+            "requests": 262144
+          },
+          {
+            "elapsed_ns": 64409460,
+            "cpu_ns": 64167251,
+            "requests": 262144
+          }
+        ]
+      }
+    },
+    {
+      "head_bytes": 85,
+      "body_bytes": 460,
+      "step": 545,
+      "median_ns": {
+        "baseline": 2106.0433654785156,
+        "current": 1626.7584838867188
+      },
+      "median_cpu_ns": {
+        "baseline": 2096.236053466797,
+        "current": 1619.3171691894531
+      },
+      "trials": {
+        "baseline": [
+          {
+            "elapsed_ns": 79552326,
+            "cpu_ns": 78799892,
+            "requests": 32768
+          },
+          {
+            "elapsed_ns": 76560873,
+            "cpu_ns": 76098853,
+            "requests": 32768
+          },
+          {
+            "elapsed_ns": 81045117,
+            "cpu_ns": 80641699,
+            "requests": 32768
+          },
+          {
+            "elapsed_ns": 52035438,
+            "cpu_ns": 51848625,
+            "requests": 32768
+          },
+          {
+            "elapsed_ns": 76713278,
+            "cpu_ns": 76510662,
+            "requests": 65536
+          },
+          {
+            "elapsed_ns": 73868029,
+            "cpu_ns": 73508401,
+            "requests": 32768
+          },
+          {
+            "elapsed_ns": 77038339,
+            "cpu_ns": 76666908,
+            "requests": 32768
+          },
+          {
+            "elapsed_ns": 83777866,
+            "cpu_ns": 83520334,
+            "requests": 65536
+          },
+          {
+            "elapsed_ns": 78192154,
+            "cpu_ns": 77975390,
+            "requests": 65536
+          },
+          {
+            "elapsed_ns": 64153629,
+            "cpu_ns": 63870525,
+            "requests": 32768
+          }
+        ],
+        "current": [
+          {
+            "elapsed_ns": 71238635,
+            "cpu_ns": 70422456,
+            "requests": 32768
+          },
+          {
+            "elapsed_ns": 75156387,
+            "cpu_ns": 74556970,
+            "requests": 32768
+          },
+          {
+            "elapsed_ns": 71984734,
+            "cpu_ns": 71681043,
+            "requests": 32768
+          },
+          {
+            "elapsed_ns": 79078417,
+            "cpu_ns": 78927660,
+            "requests": 65536
+          },
+          {
+            "elapsed_ns": 58505471,
+            "cpu_ns": 58293479,
+            "requests": 32768
+          },
+          {
+            "elapsed_ns": 111045806,
+            "cpu_ns": 110539262,
+            "requests": 65536
+          },
+          {
+            "elapsed_ns": 101745784,
+            "cpu_ns": 101417437,
+            "requests": 65536
+          },
+          {
+            "elapsed_ns": 51088341,
+            "cpu_ns": 50853939,
+            "requests": 32768
+          },
+          {
+            "elapsed_ns": 77109973,
+            "cpu_ns": 76888916,
+            "requests": 65536
+          },
+          {
+            "elapsed_ns": 84821795,
+            "cpu_ns": 84553469,
+            "requests": 65536
+          }
+        ]
+      }
+    },
+    {
+      "head_bytes": 86,
+      "body_bytes": 1036,
+      "step": 1122,
+      "median_ns": {
+        "baseline": 1791.014633178711,
+        "current": 1144.7266082763672
+      },
+      "median_cpu_ns": {
+        "baseline": 1773.1028900146484,
+        "current": 1136.5554275512695
+      },
+      "trials": {
+        "baseline": [
+          {
+            "elapsed_ns": 60682284,
+            "cpu_ns": 60372919,
+            "requests": 32768
+          },
+          {
+            "elapsed_ns": 61625004,
+            "cpu_ns": 61228801,
+            "requests": 32768
+          },
+          {
+            "elapsed_ns": 60228132,
+            "cpu_ns": 59789897,
+            "requests": 32768
+          },
+          {
+            "elapsed_ns": 69632060,
+            "cpu_ns": 69433556,
+            "requests": 65536
+          },
+          {
+            "elapsed_ns": 69140979,
+            "cpu_ns": 68950680,
+            "requests": 65536
+          },
+          {
+            "elapsed_ns": 57209538,
+            "cpu_ns": 56412174,
+            "requests": 32768
+          },
+          {
+            "elapsed_ns": 61200487,
+            "cpu_ns": 60944733,
+            "requests": 32768
+          },
+          {
+            "elapsed_ns": 73941837,
+            "cpu_ns": 73709956,
+            "requests": 65536
+          },
+          {
+            "elapsed_ns": 66233222,
+            "cpu_ns": 66067055,
+            "requests": 65536
+          },
+          {
+            "elapsed_ns": 60166397,
+            "cpu_ns": 59933998,
+            "requests": 32768
+          }
+        ],
+        "current": [
+          {
+            "elapsed_ns": 81090413,
+            "cpu_ns": 80246175,
+            "requests": 65536
+          },
+          {
+            "elapsed_ns": 99015520,
+            "cpu_ns": 98298292,
+            "requests": 65536
+          },
+          {
+            "elapsed_ns": 85917311,
+            "cpu_ns": 85630066,
+            "requests": 65536
+          },
+          {
+            "elapsed_ns": 51678849,
+            "cpu_ns": 51556415,
+            "requests": 65536
+          },
+          {
+            "elapsed_ns": 68951193,
+            "cpu_ns": 68724418,
+            "requests": 65536
+          },
+          {
+            "elapsed_ns": 64018176,
+            "cpu_ns": 63775532,
+            "requests": 65536
+          },
+          {
+            "elapsed_ns": 52392689,
+            "cpu_ns": 52253305,
+            "requests": 65536
+          },
+          {
+            "elapsed_ns": 96748396,
+            "cpu_ns": 96288652,
+            "requests": 65536
+          },
+          {
+            "elapsed_ns": 51701823,
+            "cpu_ns": 51557488,
+            "requests": 65536
+          },
+          {
+            "elapsed_ns": 91259887,
+            "cpu_ns": 90933875,
+            "requests": 65536
+          }
+        ]
+      }
+    },
+    {
+      "head_bytes": 84,
+      "body_bytes": 87,
+      "step": 171,
+      "median_ns": {
+        "baseline": 475.2663040161133,
+        "current": 448.0298652648926
+      },
+      "median_cpu_ns": {
+        "baseline": 473.6272735595703,
+        "current": 446.7378959655762
+      },
+      "trials": {
+        "baseline": [
+          {
+            "elapsed_ns": 97659766,
+            "cpu_ns": 95762893,
+            "requests": 131072
+          },
+          {
+            "elapsed_ns": 95743330,
+            "cpu_ns": 95088856,
+            "requests": 131072
+          },
+          {
+            "elapsed_ns": 97256359,
+            "cpu_ns": 96887758,
+            "requests": 131072
+          },
+          {
+            "elapsed_ns": 51360682,
+            "cpu_ns": 51211762,
+            "requests": 131072
+          },
+          {
+            "elapsed_ns": 52688925,
+            "cpu_ns": 52506021,
+            "requests": 131072
+          },
+          {
+            "elapsed_ns": 63698896,
+            "cpu_ns": 63447431,
+            "requests": 131072
+          },
+          {
+            "elapsed_ns": 60889314,
+            "cpu_ns": 60711117,
+            "requests": 131072
+          },
+          {
+            "elapsed_ns": 52496404,
+            "cpu_ns": 52360722,
+            "requests": 131072
+          },
+          {
+            "elapsed_ns": 50187381,
+            "cpu_ns": 50048143,
+            "requests": 131072
+          },
+          {
+            "elapsed_ns": 80326099,
+            "cpu_ns": 79970937,
+            "requests": 131072
+          }
+        ],
+        "current": [
+          {
+            "elapsed_ns": 88261690,
+            "cpu_ns": 87550017,
+            "requests": 131072
+          },
+          {
+            "elapsed_ns": 85876705,
+            "cpu_ns": 85195964,
+            "requests": 131072
+          },
+          {
+            "elapsed_ns": 56590246,
+            "cpu_ns": 56456532,
+            "requests": 131072
+          },
+          {
+            "elapsed_ns": 90450438,
+            "cpu_ns": 90179205,
+            "requests": 262144
+          },
+          {
+            "elapsed_ns": 103942877,
+            "cpu_ns": 103656456,
+            "requests": 262144
+          },
+          {
+            "elapsed_ns": 63411447,
+            "cpu_ns": 63171380,
+            "requests": 131072
+          },
+          {
+            "elapsed_ns": 99354988,
+            "cpu_ns": 99051020,
+            "requests": 262144
+          },
+          {
+            "elapsed_ns": 60858095,
+            "cpu_ns": 60653127,
+            "requests": 131072
+          },
+          {
+            "elapsed_ns": 110382862,
+            "cpu_ns": 110019192,
+            "requests": 262144
+          },
+          {
+            "elapsed_ns": 78896265,
+            "cpu_ns": 78594485,
+            "requests": 131072
+          }
+        ]
+      }
+    }
+  ],
+  "baseline": "ca43a35704268c4e81f0dd05444a41f35e5ab69a"
+}

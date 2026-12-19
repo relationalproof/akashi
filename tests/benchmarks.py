@@ -255,6 +255,28 @@ class JsonProfiles(unittest.TestCase):
                 rows.extend(paired_rows(json.loads((folder / f"{name}.json").read_text())))
             self.assertIn("\n".join(rows), report)
 
+    def test_string_comparisons(self):
+        folder = BENCH / "strings"
+        report = (folder / "README.md").read_text()
+        profile = json.loads((folder / "profile.json").read_text())
+        self.assertEqual(profile["options"]["rounds"], 12)
+        self.assertEqual(set(profile["sha256"]), {"current", "baseline", "bounds"})
+        self.assertEqual(len(set(profile["sha256"].values())), 3)
+        self.assertIn("\n".join(paired_rows(profile)), report)
+        baseline, current = set(), set()
+        for name in ("full", "field"):
+            data = json.loads((folder / f"{name}.json").read_text())
+            self.assertFalse(data["modified"])
+            self.assertEqual(data["field"], name == "field")
+            self.assertEqual(data["baseline_field"], data["field"])
+            self.assertEqual(data["rounds"], 10)
+            self.assertIn("\n".join(paired_rows(data)), report)
+            baseline.add(data["baseline"])
+            current.add(data["current"])
+        self.assertEqual(len(baseline), 1)
+        self.assertEqual(len(current), 1)
+        self.assertNotEqual(baseline, current)
+
     def test_variant_pairing(self):
         data = json.loads((BENCH / "epoll/rotation.json").read_text())
         self.assertEqual(len(list(paired_rows(data))), 12)
@@ -286,7 +308,8 @@ class JsonProfiles(unittest.TestCase):
                          "tail/poll-experiment.json", "tail/syntax-only.json", "tail/plain-profile.json",
                          "tail/reserved-profile.json", "epoll/ohkami-before.json", "epoll/clock.json",
                          "epoll/edge.json", "epoll/rotation.json", "epoll/ohkami-edge.json",
-                         "epoll/ohkami-clock.json", "epoll/repeat.json", "json-stack/profile.json"):
+                         "epoll/ohkami-clock.json", "epoll/repeat.json", "json-stack/profile.json",
+                         "strings/profile.json"):
             data = json.loads((BENCH / filename).read_text())
             variants = [v.split("=", 1)[0] for v in data["options"].get("variant", [])]
             self.assertEqual(len(list(paired_rows(data))), 4 * (1 + len(variants)))
@@ -310,10 +333,11 @@ class JsonProfiles(unittest.TestCase):
     def test_codec_accounting(self):
         for filename in ("codec-wall.json", "codec.json", "tail/codec.json", "tail/plain-codec.json",
                          "tail/reserved-codec.json", "json-stack/codec.json",
-                         "json-stack/field-precheck.json", "json-stack/field-codec.json"):
+                         "json-stack/field-precheck.json", "json-stack/field-codec.json",
+                         "strings/full.json", "strings/field.json"):
             data = json.loads((BENCH / filename).read_text())
             sizes = [17, 460, 1036]
-            if filename == "json-stack/field-codec.json":
+            if filename in ("json-stack/field-codec.json", "strings/full.json", "strings/field.json"):
                 sizes.append(87)
             if filename != "codec-wall.json":
                 self.assertEqual(len(list(paired_rows(data))), len(sizes))
