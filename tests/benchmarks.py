@@ -5,11 +5,12 @@ import json
 from pathlib import Path
 from statistics import median
 import sys
+import tempfile
 import unittest
 
 BENCH = Path(__file__).resolve().parents[1] / "bench"
 sys.path.insert(0, str(BENCH))
-from batches import SIZES, variant
+from batches import SIZES, install, variant
 from allocations import parse as parse_heap
 from paired import compare, rotation, rows as paired_rows
 from posts import SERVERS, schedule
@@ -279,6 +280,20 @@ class Posts(unittest.TestCase):
 
 
 class JsonProfiles(unittest.TestCase):
+    def test_refresh_read_only_candidate(self):
+        with tempfile.TemporaryDirectory() as temp:
+            original = Path(temp) / "cli"
+            candidate = Path(temp) / "events16"
+            original.write_bytes(b"new")
+            original.chmod(0o555)
+            candidate.write_bytes(b"old")
+            candidate.chmod(0o555)
+            with candidate.open("rb") as previous:
+                install(original, candidate)
+                self.assertEqual(previous.read(), b"old")
+            self.assertEqual(candidate.read_bytes(), b"new")
+            self.assertEqual(candidate.stat().st_mode, original.stat().st_mode)
+
     def test_event_batches_keep_accept_limit(self):
         source = (BENCH.parent / "src/runtime.rt").read_text()
         for size in SIZES:

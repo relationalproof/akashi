@@ -34,6 +34,15 @@ def prepare(folder, size):
     runtime.write_text(variant(runtime.read_text(), size))
 
 
+def install(binary, destination):
+    # Bazel outputs are read-only. Replace the previous file only after a
+    # complete copy, including when the old executable is still in use.
+    with tempfile.TemporaryDirectory(dir=destination.parent) as temp:
+        staged = Path(temp) / destination.name
+        shutil.copy(binary, staged)
+        staged.replace(destination)
+
+
 def main():
     os.chdir(ROOT)
     parser = argparse.ArgumentParser(description=__doc__)
@@ -48,7 +57,7 @@ def main():
         subprocess.run([BAZEL, "build", *targets], check=True)
         args.out.mkdir(parents=True, exist_ok=True)
         for size, folder in builds.items():
-            shutil.copy(Path("bazel-bin") / folder / "cli/akashi_cli", args.out / f"events{size}")
+            install(Path("bazel-bin") / folder / "cli/akashi_cli", args.out / f"events{size}")
 
 
 if __name__ == "__main__":
