@@ -1,0 +1,1665 @@
+{
+  "akashi": "6840887767f55dd38f81708538e3c7d14be52855",
+  "rason": "96748fa0135b6da351e4d7d0b33d03a34d70b303",
+  "cpu": "5",
+  "rounds": 12,
+  "sha256": "c057ad16cd8be93ad49e658b36d9fc48ae69190c53a791bdf704f127eb83cdf5",
+  "trials": [
+    {
+      "round": 1,
+      "mode": "typed",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 84652617,
+          "cpu_ns": 84120554,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 60306621,
+          "cpu_ns": 59922750,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 94258667,
+          "cpu_ns": 92702751,
+          "count": 65536
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 57066299,
+          "cpu_ns": 56716604,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 75533902,
+          "cpu_ns": 75007722,
+          "count": 16384
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "mode": "direct",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 89561540,
+          "cpu_ns": 82611175,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 108367598,
+          "cpu_ns": 96754829,
+          "count": 131072
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 102210552,
+          "cpu_ns": 89447611,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 95557183,
+          "cpu_ns": 72743408,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 53998831,
+          "cpu_ns": 53437865,
+          "count": 32768
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "mode": "guarded",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 92017390,
+          "cpu_ns": 91578657,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 50480097,
+          "cpu_ns": 50282859,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 94253857,
+          "cpu_ns": 80973012,
+          "count": 65536
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 81546417,
+          "cpu_ns": 81030890,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 62312386,
+          "cpu_ns": 62084550,
+          "count": 16384
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "mode": "typed",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 95461304,
+          "cpu_ns": 94959848,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 65781306,
+          "cpu_ns": 65567152,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 53781845,
+          "cpu_ns": 53521118,
+          "count": 32768
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 70247329,
+          "cpu_ns": 69845148,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 87493038,
+          "cpu_ns": 87096396,
+          "count": 16384
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "mode": "guarded",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 84289986,
+          "cpu_ns": 83404249,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 64381690,
+          "cpu_ns": 64094939,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 86039420,
+          "cpu_ns": 85794169,
+          "count": 65536
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 87277864,
+          "cpu_ns": 86846348,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 63959107,
+          "cpu_ns": 63686215,
+          "count": 16384
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "mode": "direct",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 87893900,
+          "cpu_ns": 75778705,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 56604352,
+          "cpu_ns": 56188659,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 52603072,
+          "cpu_ns": 52343308,
+          "count": 65536
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 88192721,
+          "cpu_ns": 86901586,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 56256730,
+          "cpu_ns": 56034774,
+          "count": 32768
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "mode": "direct",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 73470088,
+          "cpu_ns": 72937133,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 59437891,
+          "cpu_ns": 59130446,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 52097233,
+          "cpu_ns": 51927891,
+          "count": 65536
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 87653148,
+          "cpu_ns": 87469532,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 61461599,
+          "cpu_ns": 61299675,
+          "count": 32768
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "mode": "typed",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 56491731,
+          "cpu_ns": 52047861,
+          "count": 65536
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 95418644,
+          "cpu_ns": 68798318,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 55780135,
+          "cpu_ns": 55617613,
+          "count": 32768
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 193121495,
+          "cpu_ns": 67432381,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 241910458,
+          "cpu_ns": 86692963,
+          "count": 16384
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "mode": "guarded",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 132930521,
+          "cpu_ns": 89747513,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 66336809,
+          "cpu_ns": 64972255,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 98873077,
+          "cpu_ns": 83164271,
+          "count": 65536
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 93716769,
+          "cpu_ns": 76322454,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 74994729,
+          "cpu_ns": 63800561,
+          "count": 16384
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "mode": "direct",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 65352192,
+          "cpu_ns": 64705025,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 100433026,
+          "cpu_ns": 99734976,
+          "count": 131072
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 81480994,
+          "cpu_ns": 80115569,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 67216290,
+          "cpu_ns": 66611310,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 54243030,
+          "cpu_ns": 54074365,
+          "count": 32768
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "mode": "guarded",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 87382199,
+          "cpu_ns": 85019321,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 52751230,
+          "cpu_ns": 52535642,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 88549301,
+          "cpu_ns": 79014746,
+          "count": 65536
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 121488304,
+          "cpu_ns": 79289633,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 73355654,
+          "cpu_ns": 59529978,
+          "count": 16384
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "mode": "typed",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 104632097,
+          "cpu_ns": 86226653,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 59535173,
+          "cpu_ns": 56702867,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 92121715,
+          "cpu_ns": 90650498,
+          "count": 65536
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 64040990,
+          "cpu_ns": 61482201,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 57826496,
+          "cpu_ns": 57101306,
+          "count": 16384
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "mode": "guarded",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 111362549,
+          "cpu_ns": 87501314,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 86787003,
+          "cpu_ns": 59936012,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 95504435,
+          "cpu_ns": 76952932,
+          "count": 65536
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 76338912,
+          "cpu_ns": 73982755,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 85036938,
+          "cpu_ns": 58716917,
+          "count": 16384
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "mode": "typed",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 74371680,
+          "cpu_ns": 73764744,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 57049798,
+          "cpu_ns": 56456216,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 50825777,
+          "cpu_ns": 50450532,
+          "count": 32768
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 60988681,
+          "cpu_ns": 60724127,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 72290685,
+          "cpu_ns": 71010440,
+          "count": 16384
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "mode": "direct",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 72865213,
+          "cpu_ns": 71204841,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 100329832,
+          "cpu_ns": 100044710,
+          "count": 131072
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 122589080,
+          "cpu_ns": 81825638,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 61220045,
+          "cpu_ns": 55718318,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 52867940,
+          "cpu_ns": 51273196,
+          "count": 32768
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "mode": "guarded",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 87964433,
+          "cpu_ns": 84525157,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 52314120,
+          "cpu_ns": 50752886,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 65495580,
+          "cpu_ns": 65011624,
+          "count": 65536
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 84224383,
+          "cpu_ns": 64394569,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 56046605,
+          "cpu_ns": 52770723,
+          "count": 16384
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "mode": "direct",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 111396764,
+          "cpu_ns": 91794196,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 198809871,
+          "cpu_ns": 98725704,
+          "count": 131072
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 114120235,
+          "cpu_ns": 83309974,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 71166254,
+          "cpu_ns": 65129300,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 108763491,
+          "cpu_ns": 103810053,
+          "count": 65536
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "mode": "typed",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 128531403,
+          "cpu_ns": 86058026,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 60418451,
+          "cpu_ns": 55751303,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 95417071,
+          "cpu_ns": 86094996,
+          "count": 65536
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 77590411,
+          "cpu_ns": 59115650,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 163218008,
+          "cpu_ns": 83024975,
+          "count": 16384
+        }
+      ]
+    },
+    {
+      "round": 7,
+      "mode": "typed",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 81661592,
+          "cpu_ns": 80111714,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 116694587,
+          "cpu_ns": 63837722,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 148870298,
+          "cpu_ns": 87399313,
+          "count": 65536
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 78148368,
+          "cpu_ns": 59127002,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 116560124,
+          "cpu_ns": 83175389,
+          "count": 16384
+        }
+      ]
+    },
+    {
+      "round": 7,
+      "mode": "direct",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 77736556,
+          "cpu_ns": 74163247,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 85202949,
+          "cpu_ns": 83905390,
+          "count": 131072
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 152977847,
+          "cpu_ns": 88641345,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 96910223,
+          "cpu_ns": 66201654,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 81843945,
+          "cpu_ns": 52766062,
+          "count": 32768
+        }
+      ]
+    },
+    {
+      "round": 7,
+      "mode": "guarded",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 79838370,
+          "cpu_ns": 73997869,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 61442714,
+          "cpu_ns": 61179829,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 83746916,
+          "cpu_ns": 83393661,
+          "count": 65536
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 149383011,
+          "cpu_ns": 79983814,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 205698311,
+          "cpu_ns": 61195196,
+          "count": 16384
+        }
+      ]
+    },
+    {
+      "round": 8,
+      "mode": "typed",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 107564610,
+          "cpu_ns": 90725435,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 72575058,
+          "cpu_ns": 63761330,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 113017074,
+          "cpu_ns": 93658017,
+          "count": 65536
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 84742345,
+          "cpu_ns": 60857202,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 101506000,
+          "cpu_ns": 81655747,
+          "count": 16384
+        }
+      ]
+    },
+    {
+      "round": 8,
+      "mode": "guarded",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 102027669,
+          "cpu_ns": 91678862,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 103074503,
+          "cpu_ns": 60569420,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 141295441,
+          "cpu_ns": 80481912,
+          "count": 65536
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 71999488,
+          "cpu_ns": 67217817,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 78423735,
+          "cpu_ns": 61167203,
+          "count": 16384
+        }
+      ]
+    },
+    {
+      "round": 8,
+      "mode": "direct",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 98289532,
+          "cpu_ns": 81698372,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 55234831,
+          "cpu_ns": 50571289,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 178564101,
+          "cpu_ns": 89344988,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 101347742,
+          "cpu_ns": 70315333,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 54506715,
+          "cpu_ns": 54128150,
+          "count": 32768
+        }
+      ]
+    },
+    {
+      "round": 9,
+      "mode": "direct",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 81261752,
+          "cpu_ns": 80534638,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 57210250,
+          "cpu_ns": 50143291,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 90043455,
+          "cpu_ns": 89691862,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 73455851,
+          "cpu_ns": 60328751,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 123552809,
+          "cpu_ns": 101661665,
+          "count": 65536
+        }
+      ]
+    },
+    {
+      "round": 9,
+      "mode": "typed",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 86815857,
+          "cpu_ns": 84512785,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 62138789,
+          "cpu_ns": 61736577,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 124633909,
+          "cpu_ns": 91130586,
+          "count": 65536
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 74787631,
+          "cpu_ns": 66190494,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 90746915,
+          "cpu_ns": 83953735,
+          "count": 16384
+        }
+      ]
+    },
+    {
+      "round": 9,
+      "mode": "guarded",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 81498106,
+          "cpu_ns": 81076648,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 58076956,
+          "cpu_ns": 57905126,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 80144315,
+          "cpu_ns": 70611613,
+          "count": 65536
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 91958499,
+          "cpu_ns": 91625668,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 66585947,
+          "cpu_ns": 65114448,
+          "count": 16384
+        }
+      ]
+    },
+    {
+      "round": 10,
+      "mode": "direct",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 130691428,
+          "cpu_ns": 83324592,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 126198705,
+          "cpu_ns": 52641846,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 103790457,
+          "cpu_ns": 87960458,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 80881979,
+          "cpu_ns": 78874351,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 65490561,
+          "cpu_ns": 53890766,
+          "count": 32768
+        }
+      ]
+    },
+    {
+      "round": 10,
+      "mode": "guarded",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 144925174,
+          "cpu_ns": 85741748,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 319861666,
+          "cpu_ns": 60158470,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 96787272,
+          "cpu_ns": 78941304,
+          "count": 65536
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 102497169,
+          "cpu_ns": 77468202,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 70974163,
+          "cpu_ns": 60765019,
+          "count": 16384
+        }
+      ]
+    },
+    {
+      "round": 10,
+      "mode": "typed",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 89492651,
+          "cpu_ns": 86193662,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 74131439,
+          "cpu_ns": 61982091,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 85536655,
+          "cpu_ns": 82725920,
+          "count": 65536
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 78442791,
+          "cpu_ns": 66093608,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 86101366,
+          "cpu_ns": 81754804,
+          "count": 16384
+        }
+      ]
+    },
+    {
+      "round": 11,
+      "mode": "guarded",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 92593371,
+          "cpu_ns": 86948574,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 60323132,
+          "cpu_ns": 58024684,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 76608147,
+          "cpu_ns": 73243608,
+          "count": 65536
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 80610620,
+          "cpu_ns": 72792418,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 67355281,
+          "cpu_ns": 62851125,
+          "count": 16384
+        }
+      ]
+    },
+    {
+      "round": 11,
+      "mode": "typed",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 94988846,
+          "cpu_ns": 89164174,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 59024705,
+          "cpu_ns": 58782306,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 97743377,
+          "cpu_ns": 92479477,
+          "count": 65536
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 63853207,
+          "cpu_ns": 54232187,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 130507052,
+          "cpu_ns": 78775280,
+          "count": 16384
+        }
+      ]
+    },
+    {
+      "round": 11,
+      "mode": "direct",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 72010107,
+          "cpu_ns": 71534788,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 55653457,
+          "cpu_ns": 54050444,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 113869754,
+          "cpu_ns": 93368516,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 78831260,
+          "cpu_ns": 73586733,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 64489372,
+          "cpu_ns": 54951656,
+          "count": 32768
+        }
+      ]
+    },
+    {
+      "round": 12,
+      "mode": "guarded",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 96863305,
+          "cpu_ns": 88344527,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 73046653,
+          "cpu_ns": 61894298,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 104563899,
+          "cpu_ns": 83810611,
+          "count": 65536
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 161058545,
+          "cpu_ns": 82600936,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 92255707,
+          "cpu_ns": 61985040,
+          "count": 16384
+        }
+      ]
+    },
+    {
+      "round": 12,
+      "mode": "direct",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 88795442,
+          "cpu_ns": 80467366,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 65064451,
+          "cpu_ns": 57274165,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 108300572,
+          "cpu_ns": 95652942,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 82489557,
+          "cpu_ns": 78222939,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 70525902,
+          "cpu_ns": 54954045,
+          "count": 32768
+        }
+      ]
+    },
+    {
+      "round": 12,
+      "mode": "typed",
+      "samples": [
+        {
+          "head": 99,
+          "body": 23,
+          "step": 122,
+          "elapsed_ns": 121597990,
+          "cpu_ns": 88170337,
+          "count": 131072
+        },
+        {
+          "head": 99,
+          "body": 49,
+          "step": 148,
+          "elapsed_ns": 80700659,
+          "cpu_ns": 64596222,
+          "count": 65536
+        },
+        {
+          "head": 101,
+          "body": 1037,
+          "step": 1138,
+          "elapsed_ns": 122419101,
+          "cpu_ns": 100442609,
+          "count": 65536
+        },
+        {
+          "head": 99,
+          "body": 15,
+          "step": 114,
+          "elapsed_ns": 84538753,
+          "cpu_ns": 61769274,
+          "count": 131072
+        },
+        {
+          "head": 100,
+          "body": 923,
+          "step": 1023,
+          "elapsed_ns": 89031214,
+          "cpu_ns": 84512350,
+          "count": 16384
+        }
+      ]
+    }
+  ]
+}
