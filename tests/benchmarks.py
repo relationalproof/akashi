@@ -15,6 +15,7 @@ sys.path.insert(0, str(BENCH))
 import depth
 import paced
 import repoll
+from paced_report import render as render_paced
 import placement
 import worker_costs
 from latency_report import render as render_latency
@@ -33,6 +34,23 @@ from tail import analyze, switches
 
 
 class Paced(unittest.TestCase):
+    def load(self, name):
+        return json.loads((BENCH / "paced" / f"{name}.json").read_text())
+
+    def test_paced_validation(self):
+        data = self.load("servers")
+        trials = data["trials"]
+        self.assertIn("1,440,000 measured responses", render_paced(data))
+        for key, value in [("count", 9999), ("warm_count", 0), ("threads", 1), ("app", "Axum"),
+                           ("past_end", 10001), ("drain_us", -1), ("release_p999_us", 1e10),
+                           ("wire_p99_us", -1), ("lag_p999_us", float("nan")), ("rps", 10000)]:
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                render_paced(dict(data, trials=[{**trials[0], key: value}, *trials[1:]]))
+        for changes in [dict(clients=20000), dict(clients_cpu="10-14"), dict(clients_cpu="8"),
+                        dict(warm_ms=-1), dict(rates=[1, 2])]:
+            with self.assertRaises(ValueError):
+                paced.validate({**data["options"], **changes}, data["cores"])
+
     def test_repoll_variant(self):
         src = (BENCH.parent / "src/runtime.rt").read_text()
         for count in (0, 65):
