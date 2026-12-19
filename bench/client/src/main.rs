@@ -1,9 +1,9 @@
 // Independent client for the fixed, length-delimited JSON POST workload.
 use serde::Deserialize;
 use serde_json::json;
-use std::io::{self, Error, ErrorKind};
+use std::io::{self, Error, ErrorKind, Write};
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 use tokio::sync::{Barrier, watch};
@@ -20,6 +20,10 @@ struct Config {
     measure_ms: u64,
     meter: bool,
     reuse_body: bool,
+    #[serde(default)]
+    trace: bool,
+    #[serde(default)]
+    phases: bool,
 }
 
 #[derive(Deserialize)]
@@ -52,6 +56,7 @@ fn invalid(reason: &'static str) -> Error {
 async fn response<'a>(
     reader: &mut (impl AsyncRead + Unpin),
     buf: &'a mut [u8],
+    mut first_read: impl FnMut(),
 ) -> io::Result<(u16, &'a [u8])> {
     let mut used = 0;
     let (status, head, end) = loop {
@@ -61,6 +66,9 @@ async fn response<'a>(
         let n = reader.read(&mut buf[used..]).await?;
         if n == 0 {
             return Err(ErrorKind::UnexpectedEof.into());
+        }
+        if used == 0 {
+            first_read();
         }
         used += n;
         let mut fields = [httparse::EMPTY_HEADER; 32];
@@ -122,6 +130,37 @@ fn summarize(mut samples: Vec<u64>, duration: Duration) -> serde_json::Value {
     })
 }
 
+fn realtime_ns() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos() as u64
+}
+
+#[derive(Default)]
+struct Trace {
+    port: u16,
+    warm: u64,
+    spans: Vec<(u64, u64, u64)>,
+}
+
+impl Trace {
+    // Match bench/load.go: socket header, request intervals, first observations.
+    fn write(&self, out: &mut impl Write) -> io::Result<()> {
+        for value in [u64::from(self.port), self.warm, self.spans.len() as u64] {
+            out.write_all(&value.to_le_bytes())?;
+        }
+        for &(start, _, end) in &self.spans {
+            out.write_all(&start.to_le_bytes())?;
+            out.write_all(&(end - start).to_le_bytes())?;
+        }
+        for &(_, first, _) in &self.spans {
+            out.write_all(&first.to_le_bytes())?;
+        }
+        Ok(())
+    }
+}
+
 #[tokio::main]
 async fn main() -> io::Result<()> {
     let cfg: Config = serde_json::from_reader(io::stdin().lock())?;
@@ -130,9 +169,19 @@ async fn main() -> io::Result<()> {
         || cfg.cases.is_empty()
         || cfg.meter
         || cfg.reuse_body
+        || cfg.phases != cfg.trace
     {
         return Err(invalid("unsupported benchmark configuration"));
     }
+    if cfg.phases {
+        run::<true>(cfg).await
+    } else {
+        run::<false>(cfg).await
+    }
+}
+
+// Keep phase timestamps and serialization out of the normal load loop.
+async fn run<const PHASES: bool>(cfg: Config) -> io::Result<()> {
     let cases = Arc::new(
         cfg.cases
             .into_iter()
@@ -152,7 +201,14 @@ async fn main() -> io::Result<()> {
         let capacity = 200000 / cfg.clients * cfg.measure_ms as usize / 1000;
         tasks.push(tokio::spawn(async move {
             let mut buf = vec![0; 8192];
-            let mut samples = Vec::with_capacity(capacity);
+            let mut samples = Vec::new();
+            let mut trace = Trace::default();
+            if PHASES {
+                trace.port = stream.local_addr()?.port();
+                trace.spans.reserve(capacity);
+            } else {
+                samples.reserve(capacity);
+            }
             let mut index = worker;
             ready.wait().await;
             clock.changed().await.unwrap();
@@ -162,8 +218,16 @@ async fn main() -> io::Result<()> {
                 let (wire, case) = &cases[index % cases.len()];
                 index += 1;
                 let before = Instant::now();
+                let sent = if PHASES { realtime_ns() } else { 0 };
                 stream.write_all(wire.as_bytes()).await?;
-                let (status, body) = response(&mut stream, &mut buf).await?;
+                let mut first = 0;
+                let (status, body) = response(&mut stream, &mut buf, || {
+                    if PHASES {
+                        first = realtime_ns();
+                    }
+                })
+                .await?;
+                let stop = if PHASES { realtime_ns() } else { 0 };
                 let after = Instant::now();
                 if status != case.status || body != case.body.as_bytes() {
                     return Err(invalid("unexpected response status or body"));
@@ -171,23 +235,47 @@ async fn main() -> io::Result<()> {
                 if after >= end {
                     break;
                 }
-                if before >= start {
+                if before < start {
+                    if PHASES {
+                        trace.warm += 1;
+                    }
+                } else if PHASES {
+                    if !(sent <= first && first <= stop && sent < stop) {
+                        return Err(invalid("invalid phase timestamps"));
+                    }
+                    trace.spans.push((sent, first, stop));
+                } else {
                     samples.push((after - before).as_nanos() as u64);
                 }
             }
-            Ok(samples)
+            Ok((samples, trace))
         }));
     }
     ready.wait().await;
     gate.send(Instant::now() + Duration::from_millis(cfg.warm_ms))
         .unwrap();
+    let mut traces = Vec::new();
     let mut samples = Vec::new();
     let (mut low, mut high) = (usize::MAX, 0);
     for task in tasks {
-        let mut batch = task.await??;
+        let (mut batch, trace) = task.await??;
+        if PHASES {
+            if trace.spans.is_empty() {
+                return Err(invalid("idle connection"));
+            }
+            traces.push(trace);
+            continue;
+        }
         low = low.min(batch.len());
         high = high.max(batch.len());
         samples.append(&mut batch);
+    }
+    if PHASES {
+        let mut out = io::BufWriter::new(io::stdout().lock());
+        for trace in traces {
+            trace.write(&mut out)?;
+        }
+        return out.flush();
     }
     if low == 0 {
         return Err(invalid("idle connection"));
@@ -211,10 +299,14 @@ mod tests {
         for i in 0..=wire.len() {
             let mut reader = wire[..i].chain(&wire[i..]);
             let mut buf = [0; 100];
+            let mut observed = 0;
             assert_eq!(
-                response(&mut reader, &mut buf).await.unwrap(),
+                response(&mut reader, &mut buf, || observed += 1)
+                    .await
+                    .unwrap(),
                 (201, &b"hello"[..])
             );
+            assert_eq!(observed, 1);
         }
     }
 
@@ -232,14 +324,35 @@ mod tests {
         ] {
             let raw = format!("HTTP/1.1 200 OK\r\n{fields}\r\n\r\nx");
             assert!(
-                response(&mut raw.as_bytes(), &mut [0; 128]).await.is_err(),
+                response(&mut raw.as_bytes(), &mut [0; 128], || {})
+                    .await
+                    .is_err(),
                 "{fields}"
             );
         }
         assert!(
-            response(&mut &b"HTTP/1.1 200 OK\r\n"[..], &mut [0; 128])
+            response(&mut &b"HTTP/1.1 200 OK\r\n"[..], &mut [0; 128], || {})
                 .await
                 .is_err()
+        );
+    }
+
+    #[test]
+    fn trace_layout_matches_go() {
+        let trace = Trace {
+            port: 12,
+            warm: 5,
+            spans: vec![(100, 103, 109), (110, 117, 124)],
+        };
+        let mut data = Vec::new();
+        trace.write(&mut data).unwrap();
+        let expected = [12u64, 5, 2, 100, 9, 110, 14, 103, 117];
+        assert_eq!(
+            data,
+            expected
+                .into_iter()
+                .flat_map(u64::to_le_bytes)
+                .collect::<Vec<_>>()
         );
     }
 

@@ -13,13 +13,13 @@ from run import load_client
 
 
 class LoadClients(unittest.TestCase):
-    def exercise(self, client, fault):
+    def exercise(self, client, fault, phases):
         cases = workload()
         with socket.create_server(("127.0.0.1", 0)) as listener:
             listener.settimeout(10)
             port = listener.getsockname()[1]
             config = dict(Port=port, Clients=1, Cases=cases, WarmMS=0, MeasureMS=5000,
-                          Meter=False, ReuseBody=False)
+                          Meter=False, ReuseBody=False, Trace=phases, Phases=phases)
             with subprocess.Popen([client], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                   stderr=subprocess.PIPE) as proc:
                 try:
@@ -60,8 +60,9 @@ class LoadClients(unittest.TestCase):
         with load_client() as go:
             for client in (go, RUST):
                 for fault in ("status", "body", "close"):
-                    with self.subTest(client=client, fault=fault):
-                        self.exercise(client, fault)
+                    for phases in (False, True):
+                        with self.subTest(client=client, fault=fault, phases=phases):
+                            self.exercise(client, fault, phases)
 
 
 if __name__ == "__main__":
