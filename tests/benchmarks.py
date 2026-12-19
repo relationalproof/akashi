@@ -10,7 +10,7 @@ import unittest
 BENCH = Path(__file__).resolve().parents[1] / "bench"
 sys.path.insert(0, str(BENCH))
 from allocations import parse as parse_heap
-from paired import compare, rows as paired_rows
+from paired import compare, rotation, rows as paired_rows
 from posts_report import leaders, render, summary_table, validate
 from tail import analyze, switches
 
@@ -162,6 +162,19 @@ class Posts(unittest.TestCase):
 
 
 class JsonProfiles(unittest.TestCase):
+    def test_variant_rotation(self):
+        for n in (1, 2, 3, 4, 6):
+            labels = list(range(n))
+            orders = rotation(labels)
+            self.assertEqual(len(orders), n)
+            for order in orders:
+                self.assertCountEqual(order, labels)
+            for position in zip(*orders):
+                self.assertCountEqual(position, labels)
+            if n % 2 == 0:
+                self.assertCountEqual([(a, b) for order in orders for a, b in zip(order, order[1:])],
+                                      [(a, b) for a in labels for b in labels if a != b])
+
     def test_pairing(self):
         # A large shift in load can reverse the comparison of separate medians.
         old, new = [1, 100, 102, 105], [2, 10, 103, 106]

@@ -5,6 +5,14 @@ from pathlib import Path
 from statistics import median
 
 
+def rotation(labels):
+    # Alternate from opposite ends. Across one cycle each binary occupies
+    # every position and, for even sizes, follows every other binary once.
+    n = len(labels)
+    offsets = [-(i // 2) if i % 2 == 0 else (i + 1) // 2 for i in range(n)]
+    return [[labels[(i + offset) % n] for offset in offsets] for i in range(n)]
+
+
 def compare(name, baseline, current, rounds, higher=False):
     if len(baseline) != rounds or len(current) != rounds or not rounds:
         raise ValueError(f"incomplete pairs for {name}")
@@ -26,15 +34,22 @@ def rows(data):
         return
     rounds = data["options"]["rounds"]
     trials = data["trials"]
-    expected = [(i + 1, label) for i in range(rounds)
-                for label in (("baseline", "current") if i % 2 else ("current", "baseline"))]
+    labels = ["current", "baseline"] + [spec.split("=", 1)[0] for spec in data["options"].get("variant", [])]
+    orders = rotation(labels)
+    if rounds % len(labels) or len(set(labels)) != len(labels):
+        raise ValueError("unbalanced or duplicate variants")
+    expected = [(i + 1, label) for i in range(rounds) for label in orders[i % len(labels)]]
     if [(t["round"], t["binary"]) for t in trials] != expected:
         raise ValueError("expected alternating paired profile trials")
-    for metric, name in (("cpu_us_per_request", "CPU µs/request"), ("rps", "Requests/s"),
-                         ("p50_us", "p50 µs"), ("p99_us", "p99 µs")):
-        baseline = [t[metric] for t in trials if t["binary"] == "baseline"]
-        current = [t[metric] for t in trials if t["binary"] == "current"]
-        yield compare(name, baseline, current, rounds, higher=metric == "rps")
+    for label in labels:
+        if label == "baseline":
+            continue
+        prefix = f"{label} " if len(labels) > 2 else ""
+        for metric, name in (("cpu_us_per_request", "CPU µs/request"), ("rps", "Requests/s"),
+                             ("p50_us", "p50 µs"), ("p99_us", "p99 µs")):
+            baseline = [t[metric] for t in trials if t["binary"] == "baseline"]
+            current = [t[metric] for t in trials if t["binary"] == label]
+            yield compare(prefix + name, baseline, current, rounds, higher=metric == "rps")
 
 
 if __name__ == "__main__":

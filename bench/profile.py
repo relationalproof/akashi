@@ -7,6 +7,7 @@ from pathlib import Path
 import statistics
 from types import SimpleNamespace
 
+from paired import rotation
 from posts import check, workload
 from run import APPS, ROOT, load_client, measure, server
 
@@ -30,6 +31,8 @@ def main():
     os.chdir(ROOT)
     parser = argparse.ArgumentParser()
     parser.add_argument("--baseline", type=Path, help="saved akashi_cli with the json workload")
+    parser.add_argument("--variant", action="append", default=[], metavar="NAME=PATH",
+                        help="additional JSON server, repeat to compare multiple builds")
     parser.add_argument("--cpu", default="5")
     parser.add_argument("--clients-cpu", default="8-13")
     parser.add_argument("--clients", type=int, default=16)
@@ -40,24 +43,31 @@ def main():
     args = parser.parse_args()
     if min(args.rounds, args.warm_ms, args.measure_ms, args.clients) <= 0:
         parser.error("all counts and durations must be positive")
-    if args.baseline and args.rounds % 2:
-        parser.error("use an even number of rounds for balanced comparisons")
     binaries = {"current": Path(APPS["Akashi"][0])}
     if args.baseline:
         binaries["baseline"] = args.baseline.resolve()
+    if args.variant and not args.baseline:
+        parser.error("use --baseline with --variant for paired results")
+    for value in args.variant:
+        label, _, path = value.partition("=")
+        if not label or label in binaries or not path:
+            parser.error("expected a unique variant name and binary path")
+        binaries[label] = Path(path).resolve()
+    if args.rounds % len(binaries):
+        parser.error("use a multiple of the binary count for balanced comparisons")
     digests = {label: sha256(exe.read_bytes()).hexdigest() for label, exe in binaries.items()}
     cases = workload()
     rows = []
-    order = list(binaries)
+    orders = rotation(list(binaries))
     with load_client() as client:
         for i in range(args.rounds):
-            for label in order:
+            for label in orders[i % len(orders)]:
+                load = os.getloadavg()[0]
                 row = trial(binaries[label], client, args, cases)
-                rows.append(dict(round=i + 1, binary=label, **row))
+                rows.append(dict(round=i + 1, binary=label, load1=load, **row))
                 print(f'{i + 1} {label} {row["rps"]:.0f} req/s, p99 {row["p99_us"]:.1f} us, '
                       f'CPU {row["cpu_us_per_request"]:.2f} us/request, runnable wait {row["waiting_ms"]:.1f} ms',
                       flush=True)
-            order.reverse()
     metrics = ("rps", "p50_us", "p99_us", "cpu_us_per_request", "waiting_ms")
     medians = {label: {k: statistics.median(r[k] for r in rows if r["binary"] == label)
                        for k in metrics} for label in binaries}
