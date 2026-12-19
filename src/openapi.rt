@@ -1,0 +1,165 @@
+// Export registration metadata before App::compile consumes it.
+use crate::{App, Field, FieldKind, json::quoted};
+use std::collections::{BTreeMap, btree_map::Entry};
+use std::fmt::Write;
+
+fn request_body(out: &mut String, fields: &[Field]) {
+    out.push_str("{\"required\":true,\"content\":{\"application/json\":{\"schema\":{\"type\":\"object\",\"properties\":{");
+    let mut required = String::new();
+    for (i, field) in fields.iter().enumerate() {
+        if i != 0 { out.push(','); }
+        quoted(out, field.name);
+        out.push(':');
+        match field.kind {
+            FieldKind::Text(lo, hi) => {
+                write!(out, "{{\"type\":\"string\",\"minLength\":{},\"maxLength\":{}}}", lo, hi).unwrap();
+            }
+            FieldKind::Integer(lo, hi) => {
+                write!(out, "{{\"type\":\"integer\",\"minimum\":{},\"maximum\":{}}}", lo, hi).unwrap();
+            }
+            FieldKind::Boolean => out.push_str("{\"type\":\"boolean\"}"),
+        }
+        if field.required {
+            if !required.is_empty() { required.push(','); }
+            quoted(&mut required, field.name);
+        }
+    }
+    out.push('}');
+    if !required.is_empty() {
+        out.push_str(",\"required\":[");
+        out.push_str(&required);
+        out.push(']');
+    }
+    out.push_str("}}}}");
+}
+
+struct Path {
+    template: String,
+    parameters: String,
+    methods: Vec<&'static str>,
+    body: String,
+}
+
+// Equivalent templates must share the same parameter names across methods.
+fn path(pattern: &str) -> Result<(String, Path), &'static str> {
+    let mut key = String::new();
+    let mut template = String::new();
+    let mut parameters = String::new();
+    let mut rest = pattern.strip_prefix('/').unwrap();
+    loop {
+        let (part, next) = rest.split_once('/').unwrap_or((rest, ""));
+        template.push('/');
+        key.push('/');
+        if let Some(name) = part.strip_prefix(':') {
+            key.push_str("{}");
+            template.push('{');
+            template.push_str(name);
+            template.push('}');
+            if !parameters.is_empty() { parameters.push(','); }
+            parameters.push_str("{\"in\":\"path\",\"name\":");
+            quoted(&mut parameters, name);
+            parameters.push_str(",\"required\":true,\"schema\":{\"type\":\"string\",\"minLength\":1}}");
+        } else {
+            if part.contains('{') || part.contains('}') { return Err("literal braces in OpenAPI path"); }
+            key.push_str(part);
+            template.push_str(part);
+        }
+        if !rest.contains('/') { break; }
+        rest = next;
+    }
+    Ok((key, Path { template, parameters, methods: Vec::new(), body: String::new() }))
+}
+
+impl App {
+    pub fn openapi(&self, title: &str, version: &str) -> Result<String, &'static str> {
+        let mut paths: BTreeMap<String, Path> = BTreeMap::new();
+        let mut wildcards = String::new();
+        for op in &self.operations {
+            let method = op.method.as_str();
+            if op.pattern.ends_with("/*") {
+                if !wildcards.is_empty() { wildcards.push(','); }
+                wildcards.push_str(&crate::json::object(&[("method", method), ("pattern", op.pattern.as_str())]));
+                continue;
+            }
+            let (key, candidate) = path(&op.pattern)?;
+            let entry = match paths.entry(key) {
+                Entry::Vacant(slot) => slot.insert(candidate),
+                Entry::Occupied(slot) => {
+                    let item = slot.into_mut();
+                    if item.template != candidate.template {
+                        return Err("conflicting path parameter names");
+                    }
+                    item
+                }
+            };
+            if entry.methods.contains(&method) { continue; }
+            if !entry.methods.is_empty() { entry.body.push(','); }
+            entry.methods.push(method);
+            quoted(&mut entry.body, &method.to_ascii_lowercase());
+            entry.body.push_str(":{");
+            if let Some(fields) = op.fields {
+                entry.body.push_str("\"requestBody\":");
+                request_body(&mut entry.body, fields);
+                entry.body.push(',');
+            }
+            entry.body.push_str("\"responses\":{\"default\":{\"description\":\"Handler response\"}");
+            if op.fields.is_some() {
+                entry.body.push_str(",\"400\":{\"description\":\"Invalid JSON request\"}");
+            }
+            entry.body.push_str("}}");
+        }
+        let mut out = String::from("{\"openapi\":\"3.1.0\",\"info\":");
+        out.push_str(&crate::json::object(&[("title", title), ("version", version)]));
+        out.push_str(",\"paths\":{");
+        for (i, item) in paths.values().enumerate() {
+            if i != 0 { out.push(','); }
+            quoted(&mut out, &item.template);
+            out.push_str(":{");
+            if !item.parameters.is_empty() {
+                out.push_str("\"parameters\":[");
+                out.push_str(&item.parameters);
+                out.push_str("],");
+            }
+            out.push_str(&item.body);
+            out.push('}');
+        }
+        out.push_str("},\"x-akashi-wildcards\":[");
+        out.push_str(&wildcards);
+        out.push_str("]}");
+        Ok(out)
+    }
+}
+
+#[test]
+fn incompatible_templates() {
+    let mut app = App::new();
+    app.get("/items/:id", |c| c.text("first"));
+    app.post("/items/:name", |c| c.text("second"));
+    assert!(app.openapi("Example", "1").is_err());
+    let mut literal = App::new();
+    literal.get("/{id}", |c| c.text("literal"));
+    assert!(literal.openapi("Example", "1").is_err());
+}
+
+#[test]
+fn escaping_and_bounds() {
+    let fields = [
+        Field { name: "n\"", kind: FieldKind::Integer(-2, 10), required: false },
+        Field { name: "flag", kind: FieldKind::Boolean, required: true },
+    ];
+    let mut body = String::new();
+    request_body(&mut body, &fields);
+    assert!(crate::valid_json(body.as_bytes()));
+    assert!(body.contains("\"n\\\"\":{\"type\":\"integer\",\"minimum\":-2,\"maximum\":10}"));
+    assert!(body.contains("\"required\":[\"flag\"]"));
+    assert!(body.contains("\"flag\":{\"type\":\"boolean\"}"));
+    let mut app = App::new();
+    app.group("/v1", |api| {
+        api.options("/items/:id/", |c| c.text("ok"));
+    });
+    app.options("/v1/items/:id/", |c| c.text("later"));
+    let doc = app.openapi("Title\n\"", "1\\2").unwrap();
+    assert!(crate::valid_json(doc.as_bytes()));
+    assert!(doc.contains("\"/v1/items/{id}/\""));
+    assert_eq!(doc.matches("\"options\"").count(), 1);
+}

@@ -58,9 +58,11 @@ fn batch(routes: &[Route], paths: &[&[u8]], repeats: usize) -> usize {
 fn main() -> io::Result<()> {
     let mut args = std::env::args().skip(1);
     let mut demo = false;
+    let mut schema = false;
     let overlap = match args.next() {
         None => true,
         Some(mode) if mode == "demo" => { demo = true; true }
+        Some(mode) if mode == "openapi" => { demo = true; schema = true; true }
         Some(mode) if mode == "scale" => {
             scale::measure(args.next().unwrap().parse().unwrap());
             return Ok(());
@@ -113,6 +115,10 @@ fn main() -> io::Result<()> {
         app.put("/api/:id", |c| c.text(std::str::from_utf8(c.body).unwrap_or("binary")));
         app.delete("/api/:id", |c| c.json(&[("deleted", c.param("id").unwrap())]));
         app.get("/api/:id", |c| c.json(&[("id", c.param("id").unwrap()), ("path", c.path)]));
+    }
+    if schema {
+        println!("{}", app.openapi("Akashi demo", "0.1.0").unwrap());
+        return Ok(());
     }
     let service = app.compile();
     if let Some(mode) = args.next() {

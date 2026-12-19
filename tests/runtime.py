@@ -11,6 +11,29 @@ import time
 import unittest
 
 
+class OpenAPI(unittest.TestCase):
+    def test_demo_contract(self):
+        raw = subprocess.check_output(["bazel-bin/cli/akashi_cli", "openapi"], timeout=5)
+        doc = json.loads(raw)
+        self.assertEqual(doc["openapi"], "3.1.0")
+        paths = doc["paths"]
+        self.assertIn("get", paths["/"])
+        self.assertEqual(set(paths["/api/{id}"]), {"parameters", "get", "post", "put", "delete"})
+        item = paths["/v1/users/{id}/posts/{post_id}"]
+        self.assertEqual([p["name"] for p in item["parameters"]], ["id", "post_id"])
+        for param in item["parameters"]:
+            self.assertEqual(param["in"], "path")
+            self.assertTrue(param["required"])
+        body = item["post"]["requestBody"]
+        self.assertTrue(body["required"])
+        schema = body["content"]["application/json"]["schema"]
+        self.assertEqual(schema["required"], ["title"])
+        self.assertEqual(schema["properties"]["title"],
+                         {"type": "string", "minLength": 0, "maxLength": 65536})
+        self.assertIn("400", item["post"]["responses"])
+        self.assertEqual(doc["x-akashi-wildcards"], [{"method": "GET", "pattern": "/users/*"}])
+
+
 class Hello(unittest.TestCase):
     def test_standalone_example(self):
         with subprocess.Popen(["bazel-bin/examples/hello/hello"], stdout=subprocess.PIPE) as server:

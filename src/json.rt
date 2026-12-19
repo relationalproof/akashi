@@ -1,5 +1,5 @@
 // The initial JSON helper supports objects with string keys and values.
-fn quoted(out: &mut String, text: &str) {
+pub(crate) fn quoted(out: &mut String, text: &str) {
     out.push('"');
     for ch in text.chars() {
         match ch {
