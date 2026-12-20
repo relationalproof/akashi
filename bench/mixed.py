@@ -44,7 +44,7 @@ def schedule(groups):
                     yield i+1, core, SHARES[pos], name
 
 
-def audit_mix(row, share):
+def audit_mix(row, share, ms=MEASURE_MS):
     singles, batches = (100-share)*DEPTH, share
     factor = gcd(singles, batches)
     singles, batches = singles // factor, batches // factor
@@ -68,8 +68,10 @@ def audit_mix(row, share):
         times = [group[k] for k in ("p50_ns", "p99_ns", "p999_ns", "max_ns")]
         if any(type(t) is not int or t <= 0 for t in times) or sorted(times) != times or times[-1] > row["elapsed_ns"]:
             raise ValueError("invalid class latency")
-    if (row["percent"] != share or row["count"] != count or row["elapsed_ns"] < MEASURE_MS*10**6
-            or row["seconds"] != [count - row["outside_seconds"]]
+    if (row["percent"] != share or row["count"] != count or row["elapsed_ns"] < ms*10**6
+            or ms < 1000 or ms % 1000 or len(row["seconds"]) != ms // 1000
+            or any(type(n) is not int or n < 0 for n in row["seconds"])
+            or sum(row["seconds"]) != count - row["outside_seconds"]
             or not CLIENTS*(DEPTH if not singles else 1) <= row["outside_seconds"] <= CLIENTS*(singles+DEPTH*batches)):
         raise ValueError("invalid mix or drain")
 
@@ -78,10 +80,10 @@ def audit(data, *, partial=False):
     audit_trials(data, schedule, BUDGETS, partial=partial)
 
 
-def audit_trials(data, order, sizes, *, partial=False):
+def audit_trials(data, order, sizes, *, partial=False, ms=MEASURE_MS):
     validate_groups(data["groups"], data["cores"])
     check_hashes(data, (*sizes, "Rust"))
-    if (data["clients"] != CLIENTS or data["warm_ms"] != WARM_MS or data["measure_ms"] != MEASURE_MS
+    if (data["clients"] != CLIENTS or data["warm_ms"] != WARM_MS or data["measure_ms"] != ms
             or data["depth"] != DEPTH or data["budgets"] != sizes):
         raise ValueError("unexpected mixed settings")
     plan = list(order(data["groups"]))
@@ -94,7 +96,7 @@ def audit_trials(data, order, sizes, *, partial=False):
             raise ValueError("invalid resume boundary")
         previous = n
     for row in rows:
-        audit_mix(row, row["percent"])
+        audit_mix(row, row["percent"], ms)
         if (any(type(row[k]) is not int or row[k] <= 0 for k in ("syscr", "cpu_ns", "slices", "port"))
                 or type(row["wait_ns"]) is not int or row["wait_ns"] < 0 or not 10000 <= row["port"] <= 65535
                 or row["rchar"] != row["count"]*1152 or not isfinite(row["load1"]) or row["load1"] < 0
@@ -102,7 +104,7 @@ def audit_trials(data, order, sizes, *, partial=False):
             raise ValueError("invalid read or scheduler counters")
 
 
-def measure(groups, step, command):
+def measure(groups, step, command, ms=MEASURE_MS, counters=snapshot):
     number, core, share, name = step
     opts = SimpleNamespace(clients=CLIENTS, clients_cpu=dict(groups)[core])
     posts = cases()
@@ -112,10 +114,10 @@ def measure(groups, step, command):
         check(port, name, posts)
         load_batches(port, DEPTH, opts, posts, WARM_MS, batch_percent=share)
         load1 = os.getloadavg()[0]
-        before = snapshot(pid)
-        result = load_batches(port, DEPTH, opts, posts, MEASURE_MS, batch_percent=share)
-        delta = {k: v - before[k] for k, v in snapshot(pid).items()}
-    audit_mix(result, share)
+        before = counters(pid)
+        result = load_batches(port, DEPTH, opts, posts, ms, batch_percent=share)
+        delta = {k: v - before[k] for k, v in counters(pid).items()}
+    audit_mix(result, share, ms)
     return dict(round=number, core=core, app=name, port=port, load1=load1, **delta, **result)
 
 
@@ -131,30 +133,30 @@ def main():
     collect(groups, apps, args.out, schedule, BUDGETS)
 
 
-def collect(groups, apps, out, order, sizes):
+def collect(groups, apps, out, order, sizes, *, ms=MEASURE_MS, counters=snapshot):
     data = dict(revision=git("rev-parse", "HEAD"), groups=groups, cores=topology(groups),
                 kernel=os.uname().release, sha256=hashes(apps), clients=CLIENTS, depth=DEPTH,
-                warm_ms=WARM_MS, measure_ms=MEASURE_MS, budgets=sizes, trials=[], resumes=[])
+                warm_ms=WARM_MS, measure_ms=ms, budgets=sizes, trials=[], resumes=[])
     if out.exists():
         saved = json.loads(out.read_text())
         if any(saved[k] != v for k, v in data.items() if k not in ("revision", "trials", "resumes")):
             raise ValueError("output has incompatible settings or builds")
         data = saved
-    audit_trials(data, order, sizes, partial=True)
+    audit_trials(data, order, sizes, partial=True, ms=ms)
     if data["trials"] and len(data["trials"]) < len(list(order(groups))):
         data["resumes"].append(len(data["trials"]))
     for step in list(order(groups))[len(data["trials"]):]:
         command = apps["stock" if step[-1] == "repeat" else step[-1]]
-        row = measure(groups, step, command)
+        row = measure(groups, step, command, ms, counters)
         data["trials"].append(row)
-        audit_trials(data, order, sizes, partial=True)
+        audit_trials(data, order, sizes, partial=True, ms=ms)
         if hashes(apps) != data["sha256"]:
             raise ValueError("benchmark builds changed")
         tmp = out.with_name(out.name + ".tmp")
         tmp.write_text(json.dumps(data, indent=2) + "\n")
         tmp.replace(out)
         print(len(data["trials"]), *step, row["count"], row["wait_ns"], flush=True)
-    audit_trials(data, order, sizes)
+    audit_trials(data, order, sizes, ms=ms)
 
 
 if __name__ == "__main__":
