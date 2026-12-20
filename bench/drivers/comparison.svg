@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 706" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#172f44">
+<title>Median checked POSTs per second by load client</title>
+<rect width="1024" height="706" rx="12" fill="#f7fafc"/>
+<text x="24" y="36" font-weight="bold" font-size="22">How the load client changes measured throughput</text>
+<text x="24" y="64">Median validated POSTs/s across rounds on one server CPU. The panels use different scales.</text>
+<rect x="26" y="85" width="14" height="14" rx="2" fill="#17647b"/>
+<text x="48" y="98">Tokio</text>
+<rect x="179" y="85" width="14" height="14" rx="2" fill="#b55625"/>
+<text x="201" y="98">Blocking</text>
+<rect x="332" y="85" width="14" height="14" rx="2" fill="#6251a3"/>
+<text x="354" y="98">epoll</text>
+<text x="145" y="136" font-size="16" font-weight="bold">Single POSTs</text>
+<path d="M145 172 V665" stroke="#cfdae6"/>
+<text x="145" y="160" text-anchor="middle">0</text>
+<path d="M301.0 172 V665" stroke="#cfdae6"/>
+<text x="301.0" y="160" text-anchor="middle">100,000</text>
+<path d="M457 172 V665" stroke="#cfdae6"/>
+<text x="457" y="160" text-anchor="middle">200,000</text>
+<text x="24" y="214" font-weight="bold">Akashi</text>
+<rect x="145" y="181" width="278.55" height="15" rx="2" fill="#17647b"><title>Akashi, Tokio, single p99 2.100 ms</title></rect>
+<text x="429.55" y="194" font-size="13">178,555</text>
+<rect x="145" y="202" width="127.10" height="15" rx="2" fill="#b55625"><title>Akashi, Blocking, single p99 5.547 ms</title></rect>
+<text x="278.10" y="215" font-size="13">81,476</text>
+<rect x="145" y="223" width="217.18" height="15" rx="2" fill="#6251a3"><title>Akashi, epoll, single p99 2.747 ms</title></rect>
+<text x="368.18" y="236" font-size="13">139,218</text>
+<text x="24" y="296" font-weight="bold">Ohkami</text>
+<rect x="145" y="263" width="189.26" height="15" rx="2" fill="#17647b"><title>Ohkami, Tokio, single p99 1.900 ms</title></rect>
+<text x="340.26" y="276" font-size="13">121,323</text>
+<rect x="145" y="284" width="145.14" height="15" rx="2" fill="#b55625"><title>Ohkami, Blocking, single p99 3.179 ms</title></rect>
+<text x="296.14" y="297" font-size="13">93,036</text>
+<rect x="145" y="305" width="195.08" height="15" rx="2" fill="#6251a3"><title>Ohkami, epoll, single p99 2.273 ms</title></rect>
+<text x="346.08" y="318" font-size="13">125,054</text>
+<text x="24" y="378" font-weight="bold">Axum</text>
+<rect x="145" y="345" width="146.28" height="15" rx="2" fill="#17647b"><title>Axum, Tokio, single p99 2.212 ms</title></rect>
+<text x="297.28" y="358" font-size="13">93,768</text>
+<rect x="145" y="366" width="75.36" height="15" rx="2" fill="#b55625"><title>Axum, Blocking, single p99 6.017 ms</title></rect>
+<text x="226.36" y="379" font-size="13">48,307</text>
+<rect x="145" y="387" width="130.96" height="15" rx="2" fill="#6251a3"><title>Axum, epoll, single p99 2.811 ms</title></rect>
+<text x="281.96" y="400" font-size="13">83,947</text>
+<text x="24" y="460" font-weight="bold">Actix Web</text>
+<rect x="145" y="427" width="133.61" height="15" rx="2" fill="#17647b"><title>Actix Web, Tokio, single p99 2.267 ms</title></rect>
+<text x="284.61" y="440" font-size="13">85,645</text>
+<rect x="145" y="448" width="89.44" height="15" rx="2" fill="#b55625"><title>Actix Web, Blocking, single p99 5.176 ms</title></rect>
+<text x="240.44" y="461" font-size="13">57,333</text>
+<rect x="145" y="469" width="106.42" height="15" rx="2" fill="#6251a3"><title>Actix Web, epoll, single p99 3.795 ms</title></rect>
+<text x="257.42" y="482" font-size="13">68,218</text>
+<text x="24" y="542" font-weight="bold">Hono-Bun</text>
+<rect x="145" y="509" width="98.36" height="15" rx="2" fill="#17647b"><title>Hono-Bun, Tokio, single p99 2.683 ms</title></rect>
+<text x="249.36" y="522" font-size="13">63,052</text>
+<rect x="145" y="530" width="57.07" height="15" rx="2" fill="#b55625"><title>Hono-Bun, Blocking, single p99 6.303 ms</title></rect>
+<text x="208.07" y="543" font-size="13">36,581</text>
+<rect x="145" y="551" width="78.12" height="15" rx="2" fill="#6251a3"><title>Hono-Bun, epoll, single p99 3.753 ms</title></rect>
+<text x="229.12" y="564" font-size="13">50,079</text>
+<text x="24" y="624" font-weight="bold">Hono-Node</text>
+<rect x="145" y="591" width="28.91" height="15" rx="2" fill="#17647b"><title>Hono-Node, Tokio, single p99 12.930 ms</title></rect>
+<text x="179.91" y="604" font-size="13">18,532</text>
+<rect x="145" y="612" width="21.14" height="15" rx="2" fill="#b55625"><title>Hono-Node, Blocking, single p99 15.162 ms</title></rect>
+<text x="172.14" y="625" font-size="13">13,549</text>
+<rect x="145" y="633" width="29.46" height="15" rx="2" fill="#6251a3"><title>Hono-Node, epoll, single p99 12.676 ms</title></rect>
+<text x="180.46" y="646" font-size="13">18,883</text>
+<text x="590" y="136" font-size="16" font-weight="bold">95% batched</text>
+<path d="M590 172 V665" stroke="#cfdae6"/>
+<text x="590" y="160" text-anchor="middle">0</text>
+<path d="M746.0 172 V665" stroke="#cfdae6"/>
+<text x="746.0" y="160" text-anchor="middle">200,000</text>
+<path d="M902 172 V665" stroke="#cfdae6"/>
+<text x="902" y="160" text-anchor="middle">400,000</text>
+<rect x="590" y="181" width="302.93" height="15" rx="2" fill="#17647b"><title>Akashi, Tokio, single p99 2.123 ms</title></rect>
+<text x="898.93" y="194" font-size="13">388,372</text>
+<rect x="590" y="202" width="216.49" height="15" rx="2" fill="#b55625"><title>Akashi, Blocking, single p99 3.976 ms</title></rect>
+<text x="812.49" y="215" font-size="13">277,557</text>
+<rect x="590" y="223" width="276.53" height="15" rx="2" fill="#6251a3"><title>Akashi, epoll, single p99 2.637 ms</title></rect>
+<text x="872.53" y="236" font-size="13">354,528</text>
+<text x="602" y="296" fill="#5b6570">Incomplete batch in preflight</text>
+<rect x="590" y="345" width="5.01" height="15" rx="2" fill="#17647b"><title>Axum, Tokio, single p99 2.595 ms</title></rect>
+<text x="601.01" y="358" font-size="13">6,420</text>
+<rect x="590" y="366" width="5.00" height="15" rx="2" fill="#b55625"><title>Axum, Blocking, single p99 3.241 ms</title></rect>
+<text x="601.00" y="379" font-size="13">6,410</text>
+<rect x="590" y="387" width="5.02" height="15" rx="2" fill="#6251a3"><title>Axum, epoll, single p99 2.867 ms</title></rect>
+<text x="601.02" y="400" font-size="13">6,434</text>
+<rect x="590" y="427" width="114.05" height="15" rx="2" fill="#17647b"><title>Actix Web, Tokio, single p99 4.365 ms</title></rect>
+<text x="710.05" y="440" font-size="13">146,217</text>
+<rect x="590" y="448" width="86.85" height="15" rx="2" fill="#b55625"><title>Actix Web, Blocking, single p99 6.380 ms</title></rect>
+<text x="682.85" y="461" font-size="13">111,352</text>
+<rect x="590" y="469" width="89.87" height="15" rx="2" fill="#6251a3"><title>Actix Web, epoll, single p99 6.051 ms</title></rect>
+<text x="685.87" y="482" font-size="13">115,215</text>
+<rect x="590" y="509" width="51.37" height="15" rx="2" fill="#17647b"><title>Hono-Bun, Tokio, single p99 6.758 ms</title></rect>
+<text x="647.37" y="522" font-size="13">65,858</text>
+<rect x="590" y="530" width="38.28" height="15" rx="2" fill="#b55625"><title>Hono-Bun, Blocking, single p99 11.598 ms</title></rect>
+<text x="634.28" y="543" font-size="13">49,073</text>
+<rect x="590" y="551" width="40.43" height="15" rx="2" fill="#6251a3"><title>Hono-Bun, epoll, single p99 12.528 ms</title></rect>
+<text x="636.43" y="564" font-size="13">51,834</text>
+<rect x="590" y="591" width="21.05" height="15" rx="2" fill="#17647b"><title>Hono-Node, Tokio, single p99 46.331 ms</title></rect>
+<text x="617.05" y="604" font-size="13">26,991</text>
+<rect x="590" y="612" width="13.94" height="15" rx="2" fill="#b55625"><title>Hono-Node, Blocking, single p99 56.943 ms</title></rect>
+<text x="609.94" y="625" font-size="13">17,872</text>
+<rect x="590" y="633" width="16.78" height="15" rx="2" fill="#6251a3"><title>Hono-Node, epoll, single p99 49.447 ms</title></rect>
+<text x="612.78" y="646" font-size="13">21,512</text>
+<text x="24" y="686">32 loopback sockets · 1,152 bytes per POST · 8 requests per batch · warmup excluded</text>
+</svg>

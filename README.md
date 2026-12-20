@@ -295,7 +295,7 @@ The [integration tests](tests/runtime.py) cover the standalone example, OpenAPI 
 
 ## Benchmarks
 
-[Sustained load](bench/sustained/README.md) · [Load and saturation](bench/saturation/README.md) · [Fixed-rate latency](bench/paced/README.md) · [JSON POST comparison](bench/posts.md) · [CPU and latency profiles](bench/profile.md) · [GET comparison](bench/comparison.md) · [Raw GET trials](bench/comparison.json) · [Router scaling](bench/scale.json) · [Original linear baseline](bench/RESULTS.md)
+[Load client comparison](bench/drivers/README.md) · [Sustained load](bench/sustained/README.md) · [Load and saturation](bench/saturation/README.md) · [Fixed-rate latency](bench/paced/README.md) · [JSON POST comparison](bench/posts.md) · [CPU and latency profiles](bench/profile.md) · [GET comparison](bench/comparison.md) · [Raw GET trials](bench/comparison.json) · [Router scaling](bench/scale.json) · [Original linear baseline](bench/RESULTS.md)
 
 We measured GET requests against [Akashi 8637dc7](https://github.com/relationalproof/akashi/commit/8637dc712691393c5af10b812b6a3bb983c599cc) on a shared host with one worker per Akashi process. The trials cover two route layouts and one or 16 concurrent connections. These GET workloads use the root group. They do not measure nested groups, multi-parameter handlers, JSON decoding, or worker scaling. Other workloads were active during the trials, so differences from earlier runs cannot be attributed to individual code changes.
 
@@ -414,6 +414,12 @@ In [two six-server runs](bench/paced/README.md) at 10,000 and 30,000 scheduled r
 An [epoll experiment](bench/paced/README.md#rechecking-epoll-before-sleeping) increased paired CPU time per request by 4.1–5.6% and reduced p99.9 in 6 of 16 pairs. Akashi keeps the original blocking wait.
 
 Run `make paced ARGS="--out /tmp/akashi-paced.json"` and `python3 -B bench/paced_report.py /tmp/akashi-paced.json` to measure and check a new run.
+
+### How the load client affects the ranking
+
+The [three-client comparison](bench/drivers/README.md) ran Tokio, blocking sockets and Linux epoll against Akashi with Rason, Hono on Node and Bun, Axum, Ohkami and Actix Web. On single POSTs, Akashi led throughput in 16 of 18 rounds and had the lowest p99 in seven. Ohkami had the lowest median p99 with every client. With 95% batched traffic, Akashi led throughput in 15 of 15 rounds among the five servers that passed the pipeline checks.
+
+The report includes a separate Axum TCP_NODELAY comparison. Run `make drivers OUT="$(mktemp -d)"` on a compatible Linux host.
 
 ### Client receive latency
 

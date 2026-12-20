@@ -60,6 +60,7 @@ import receive_join
 import receive_report
 import drivers
 import driver_report
+import driver_nodelay
 import socket_batch
 import socket_batch_probe
 import socket_batch_report
@@ -812,6 +813,56 @@ class Balance(unittest.TestCase):
 
 class DriverComparison(unittest.TestCase):
     groups = [["14", "8-13"], ["6", "0-5"]]
+
+    folder = BENCH / "drivers"
+
+    def load(self, stem="trials"):
+        return json.loads((self.folder / (stem + ".json")).read_text())
+
+    def test_checkpoint_and_recorded_progress(self):
+        data = self.load()
+        drivers.validate(data)
+        self.assertEqual(len(data["trials"]), 219)
+        self.assertEqual(len(pipeline.eligible(data["probes"], 1)), 6)
+        self.assertEqual(set(drivers.APPS)-set(pipeline.eligible(data["probes"], 8)), {"Ohkami"})
+        data["trials"] = data["trials"][:17]
+        drivers.validate(data, partial=True)
+        with self.assertRaisesRegex(ValueError, "unbalanced"):
+            drivers.validate(data)
+        for key, value in (("client_ns", 0), ("cpu_ns", -1), ("workers", 1), ("load1", -1),
+                           ("port", 9999), ("driver", "unknown")):
+            broken = dict(data, trials=[{**data["trials"][0], key: value}])
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                drivers.validate(broken, partial=True)
+        data["trials"][0]["batch"]["socket_batches"][0] += 1
+        with self.assertRaisesRegex(ValueError, "socket progress"):
+            drivers.validate(data, partial=True)
+
+    def test_nodelay_keeps_the_same_binary_and_reverses_positions(self):
+        main, ctrl = self.load(), self.load("nodelay")
+        driver_nodelay.audit(main, ctrl)
+        self.assertEqual(len(ctrl["trials"]), 18)
+        for driver in drivers.DRIVERS:
+            orders = [[r["app"] for r in ctrl["trials"] if r["core"] == core and r["driver"] == driver]
+                      for core, _ in self.groups]
+            self.assertEqual(orders[0], orders[1][::-1])
+            self.assertCountEqual(orders[0], ["Axum", "Axum-ND", "Akashi"])
+        ctrl["sha256"]["Axum-ND"] = main["sha256"]["Akashi"]
+        with self.assertRaisesRegex(ValueError, "differ"):
+            driver_nodelay.audit(main, ctrl)
+
+    def test_reproduce_driver_tables_and_figure(self):
+        from xml.etree import ElementTree
+        main = self.load()
+        text = (self.folder / "README.md").read_text()
+        for part in driver_report.tables(main, self.load("nodelay")):
+            self.assertIn(part, text)
+        _, groups = driver_report.cells(main)
+        self.assertEqual(driver_report.totals(groups, 0), (18, 16, 7))
+        self.assertEqual(driver_report.totals(groups, 95), (15, 15, 11))
+        svg = driver_report.chart(main)
+        ElementTree.fromstring(svg)
+        self.assertEqual(svg, (self.folder / "comparison.svg").read_text())
 
     def test_rotation_with_an_incompatible_pipeline(self):
         from itertools import permutations
