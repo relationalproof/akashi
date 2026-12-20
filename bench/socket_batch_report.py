@@ -54,7 +54,9 @@ def change(a, b, metric, higher=False):
         raise ValueError("unmatched CPU or round")
     ratios = [metric(b[k]) / metric(row) for k, row in a.items()]
     wins = sum(x > 1 if higher else x < 1 for x in ratios)
-    return f"{median(ratios)-1:+.1%} ({wins}/{len(ratios)})"
+    delta = median(ratios) - 1
+    value = "≈0%" if abs(delta) < 0.0005 else f"{delta:+.1%}"
+    return f"{value} ({wins}/{len(ratios)})"
 
 
 def comparisons(groups, depths, tail):
@@ -124,9 +126,71 @@ def tables(timing, counts, batches):
     return ["\n".join(lines) for lines in sections]
 
 
+def chart(timing):
+    from math import ceil, floor, log10
+
+    validate(timing)
+    rows = timing["trials"]
+    xmin = floor(log10(max(1, min(map(wait, rows)))))
+    xmax = max(xmin+1, ceil(log10(max(1, max(map(wait, rows))))))
+
+    def position(ns):
+        return 420 * (log10(max(1, ns))-xmin)/(xmax-xmin)
+
+    lo = floor(log10(min(map(latency, rows))))
+    hi = max(lo+1, ceil(log10(max(map(latency, rows)))))
+    ymax = max(100, ceil(max(map(calls, rows))*10)*100)
+    parts = [
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 480" width="1060" height="480">',
+        '<title>Runnable wait, scheduled latency and read calls at 400,000 POSTs per second</title>',
+        '<rect width="100%" height="100%" fill="white"/>',
+        '<g font-family="DejaVu Sans, sans-serif" font-size="13" fill="#20374b">',
+    ]
+
+    def text(x, y, label, attrs=""):
+        parts.append(f'<text x="{x}" y="{y}" {attrs}>{label}</text>')
+
+    def mark(x, y, app, depth, label):
+        color = "#00766d" if app == "stock" else "#b74912"
+        shape = {8: '<circle r="5.5"/>', 16: '<rect x="-5" y="-5" width="10" height="10"/>',
+                 32: '<path d="M0 -7L6 5H-6Z"/>'}[depth]
+        parts.append(f'<g transform="translate({x:.2f} {y:.2f})" fill="{color}" fill-opacity=".85" '
+                     f'stroke="white" stroke-width=".8"><title>{label}</title>{shape}</g>')
+
+    text(23, 32, "400,000 scheduled POSTs/s", 'font-size="22" font-weight="bold"')
+    for i, app in enumerate(BUDGETS):
+        for j, depth in enumerate(DEPTHS):
+            x = 406 + 333*i + 95*j
+            mark(x, 25, app, depth, f"{LABELS[app]}, depth {depth}")
+            text(x+11, 30, f'{LABELS[app]} ×{depth}')
+    text(23, 62, "Each point represents one five-second run. Color indicates the read budget and shape indicates pipeline depth.")
+    for i, heading in enumerate(("Scheduled p99.9 in ms (log scale)", "Server read calls per 1,000 requests")):
+        left = 72 + 522*i
+        text(left, 102, heading, 'font-size="16" font-weight="bold"')
+        ticks = ([10**j for j in range(lo, hi+1)] if not i else [ymax*j/5 for j in range(6)])
+        for value in ticks:
+            y = 393 - 265*((log10(value)-lo)/(hi-lo) if not i else value/ymax)
+            parts.append(f'<path d="M{left} {y}h420" stroke="#ccd9e1"/>')
+            text(left-10, y+5, f"{value:g}", 'text-anchor="end"')
+        for j in range(xmin, xmax+1):
+            x = left + position(10**j)
+            parts.append(f'<path d="M{x} 128v265" stroke="#e1e9f0"/>')
+            text(x, 417, f"{10**j:,}", 'text-anchor="middle"')
+        text(left+210, 451, "Server runnable wait in ns/request (log scale)", 'text-anchor="middle"')
+        for r in rows:
+            frac = 1000*calls(r)/ymax if i else (log10(latency(r))-lo)/(hi-lo)
+            label = (f'{LABELS[r["app"]]}, depth {r["window"]}, CPU {r["core"]}, round {r["round"]}, '
+                     f'{wait(r):.1f} ns wait/request, {latency(r):,.2f} ms p99.9, {1000*calls(r):.1f} reads/1k')
+            mark(left + position(wait(r)), 393 - 265*frac, r["app"], r["window"], label)
+    return "\n".join([*parts, "</g>", "</svg>", ""])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--chart", type=Path)
     args = parser.parse_args()
     inputs = [json.loads((args.directory / f"{name}.json").read_text()) for name in ("trials", "probes", "control")]
     print("\n\n".join(tables(*inputs)))
+    if args.chart:
+        args.chart.write_text(chart(inputs[0]))
