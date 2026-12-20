@@ -1,0 +1,1967 @@
+{
+  "revision": "0389e447e3bf6f21a903c70e444bb3c810d121d2",
+  "groups": [
+    [
+      "14",
+      "8-13"
+    ],
+    [
+      "6",
+      "0-5"
+    ]
+  ],
+  "cores": {
+    "14": {
+      "l3": "8-15,24-31",
+      "siblings": "14,30"
+    },
+    "8": {
+      "l3": "8-15,24-31",
+      "siblings": "8,24"
+    },
+    "9": {
+      "l3": "8-15,24-31",
+      "siblings": "9,25"
+    },
+    "10": {
+      "l3": "8-15,24-31",
+      "siblings": "10,26"
+    },
+    "11": {
+      "l3": "8-15,24-31",
+      "siblings": "11,27"
+    },
+    "12": {
+      "l3": "8-15,24-31",
+      "siblings": "12,28"
+    },
+    "13": {
+      "l3": "8-15,24-31",
+      "siblings": "13,29"
+    },
+    "6": {
+      "l3": "0-7,16-23",
+      "siblings": "6,22"
+    },
+    "0": {
+      "l3": "0-7,16-23",
+      "siblings": "0,16"
+    },
+    "1": {
+      "l3": "0-7,16-23",
+      "siblings": "1,17"
+    },
+    "2": {
+      "l3": "0-7,16-23",
+      "siblings": "2,18"
+    },
+    "3": {
+      "l3": "0-7,16-23",
+      "siblings": "3,19"
+    },
+    "4": {
+      "l3": "0-7,16-23",
+      "siblings": "4,20"
+    },
+    "5": {
+      "l3": "0-7,16-23",
+      "siblings": "5,21"
+    }
+  },
+  "kernel": "7.2.15-1-omarchy",
+  "sha256": {
+    "Akashi": "0bc2577ffa2c4c3878f7c45aa85be17e78b871c945068368e98f2841482bda6d",
+    "Ohkami": "b5a4b3d8ae4d70ed556c2d06a4988a8514132ba80272e1bd68081d7658569af1",
+    "Rust": "85ab78ca9315b8b858b11bc631f25f79dbb2dc4f6c2eebed93912943ed2babb6"
+  },
+  "trials": [
+    {
+      "round": 1,
+      "core": "14",
+      "app": "Akashi",
+      "load1": 59.4638671875,
+      "client": {
+        "batch": null,
+        "count": 344694,
+        "elapsed_ns": 1000248051,
+        "outside_seconds": 32,
+        "percent": 0,
+        "seconds": [
+          344662
+        ],
+        "single": {
+          "count": 344694,
+          "depth": 1,
+          "max_ns": 4717297,
+          "p50_ns": 87524,
+          "p999_ns": 264216,
+          "p99_ns": 173666,
+          "socket_batches": [
+            10658,
+            10922,
+            10745,
+            10794,
+            10858,
+            10751,
+            10613,
+            10827,
+            10716,
+            10845,
+            10766,
+            10695,
+            10718,
+            10769,
+            10829,
+            10751,
+            10804,
+            10887,
+            10676,
+            10827,
+            10728,
+            10848,
+            10716,
+            10727,
+            10807,
+            10804,
+            10870,
+            10680,
+            10706,
+            10805,
+            10775,
+            10777
+          ]
+        }
+      },
+      "prior_ns": 165439430,
+      "prior_write_ns": 329234023,
+      "to_poll_ns": 349095155,
+      "cutoff_ns": 173555,
+      "n": 3447,
+      "stages": {
+        "before_read": {
+          "median_ns": 74831,
+          "wall": 522766926,
+          "preempt": 5858628,
+          "other": 1418126
+        },
+        "read": {
+          "median_ns": 220,
+          "wall": 1007506,
+          "preempt": 0,
+          "other": 0
+        },
+        "http": {
+          "median_ns": 270,
+          "wall": 993339,
+          "preempt": 0,
+          "other": 0
+        },
+        "route": {
+          "median_ns": 60,
+          "wall": 242773,
+          "preempt": 0,
+          "other": 0
+        },
+        "json": {
+          "median_ns": 261,
+          "wall": 1033021,
+          "preempt": 0,
+          "other": 0
+        },
+        "frame": {
+          "median_ns": 50,
+          "wall": 183159,
+          "preempt": 0,
+          "other": 0
+        },
+        "deliver": {
+          "median_ns": 1132,
+          "wall": 4653518,
+          "preempt": 198263,
+          "other": 0
+        },
+        "receive": {
+          "median_ns": 6603,
+          "wall": 373258742,
+          "preempt": 66556,
+          "other": 149760652
+        }
+      },
+      "write_median_ns": 1613,
+      "write_total_ns": 6821808,
+      "switches": 10317,
+      "total_ns": 904138984,
+      "majority": 31
+    },
+    {
+      "round": 1,
+      "core": "14",
+      "app": "Ohkami",
+      "load1": 59.4638671875,
+      "client": {
+        "batch": null,
+        "count": 250330,
+        "elapsed_ns": 1000124329,
+        "outside_seconds": 32,
+        "percent": 0,
+        "seconds": [
+          250298
+        ],
+        "single": {
+          "count": 250330,
+          "depth": 1,
+          "max_ns": 3494792,
+          "p50_ns": 118743,
+          "p999_ns": 555843,
+          "p99_ns": 193464,
+          "socket_batches": [
+            7810,
+            7828,
+            7841,
+            7821,
+            7824,
+            7828,
+            7825,
+            7825,
+            7842,
+            7808,
+            7815,
+            7846,
+            7840,
+            7820,
+            7809,
+            7800,
+            7833,
+            7833,
+            7806,
+            7798,
+            7809,
+            7835,
+            7816,
+            7836,
+            7826,
+            7825,
+            7838,
+            7830,
+            7813,
+            7814,
+            7843,
+            7793
+          ]
+        }
+      },
+      "prior_ns": 137685471,
+      "prior_write_ns": 190695248,
+      "to_poll_ns": 324901976,
+      "cutoff_ns": 193253,
+      "n": 2504,
+      "stages": {
+        "before_read": {
+          "median_ns": 113654,
+          "wall": 426442711,
+          "preempt": 997287,
+          "other": 25757273
+        },
+        "read": {
+          "median_ns": 231,
+          "wall": 966637,
+          "preempt": 0,
+          "other": 0
+        },
+        "http": {
+          "median_ns": 141,
+          "wall": 484454,
+          "preempt": 0,
+          "other": 0
+        },
+        "route": {
+          "median_ns": 80,
+          "wall": 281098,
+          "preempt": 0,
+          "other": 0
+        },
+        "json": {
+          "median_ns": 681,
+          "wall": 2713014,
+          "preempt": 0,
+          "other": 0
+        },
+        "frame": {
+          "median_ns": 100,
+          "wall": 350737,
+          "preempt": 0,
+          "other": 0
+        },
+        "deliver": {
+          "median_ns": 1212,
+          "wall": 4119546,
+          "preempt": 0,
+          "other": 0
+        },
+        "receive": {
+          "median_ns": 2114,
+          "wall": 340144400,
+          "preempt": 230744,
+          "other": 138269240
+        }
+      },
+      "write_median_ns": 1743,
+      "write_total_ns": 6323347,
+      "switches": 105,
+      "total_ns": 775502597,
+      "majority": 0
+    },
+    {
+      "round": 1,
+      "core": "6",
+      "app": "Ohkami",
+      "load1": 56.86376953125,
+      "client": {
+        "batch": null,
+        "count": 226945,
+        "elapsed_ns": 1000120260,
+        "outside_seconds": 32,
+        "percent": 0,
+        "seconds": [
+          226913
+        ],
+        "single": {
+          "count": 226945,
+          "depth": 1,
+          "max_ns": 5487212,
+          "p50_ns": 118122,
+          "p999_ns": 1621274,
+          "p99_ns": 275167,
+          "socket_batches": [
+            7086,
+            7107,
+            7109,
+            7079,
+            7067,
+            7085,
+            7104,
+            7087,
+            7101,
+            7126,
+            7100,
+            7095,
+            7069,
+            7102,
+            7078,
+            7072,
+            7116,
+            7093,
+            7119,
+            7057,
+            7095,
+            7060,
+            7110,
+            7103,
+            7113,
+            7105,
+            7109,
+            7065,
+            7094,
+            7066,
+            7082,
+            7091
+          ]
+        }
+      },
+      "prior_ns": 117933257,
+      "prior_write_ns": 163894693,
+      "to_poll_ns": 1039924990,
+      "cutoff_ns": 274175,
+      "n": 2270,
+      "stages": {
+        "before_read": {
+          "median_ns": 110828,
+          "wall": 730983931,
+          "preempt": 273150297,
+          "other": 114550618
+        },
+        "read": {
+          "median_ns": 240,
+          "wall": 797636,
+          "preempt": 0,
+          "other": 0
+        },
+        "http": {
+          "median_ns": 141,
+          "wall": 1741215,
+          "preempt": 1273902,
+          "other": 0
+        },
+        "route": {
+          "median_ns": 71,
+          "wall": 238790,
+          "preempt": 0,
+          "other": 0
+        },
+        "json": {
+          "median_ns": 671,
+          "wall": 5819413,
+          "preempt": 3465518,
+          "other": 0
+        },
+        "frame": {
+          "median_ns": 100,
+          "wall": 1901470,
+          "preempt": 1570940,
+          "other": 0
+        },
+        "deliver": {
+          "median_ns": 1192,
+          "wall": 3635411,
+          "preempt": 0,
+          "other": 0
+        },
+        "receive": {
+          "median_ns": 2314,
+          "wall": 1055616362,
+          "preempt": 606001,
+          "other": 657458269
+        }
+      },
+      "write_median_ns": 1873,
+      "write_total_ns": 5505373,
+      "switches": 132,
+      "total_ns": 1800734228,
+      "majority": 214
+    },
+    {
+      "round": 1,
+      "core": "6",
+      "app": "Akashi",
+      "load1": 56.86376953125,
+      "client": {
+        "batch": null,
+        "count": 306842,
+        "elapsed_ns": 1000119028,
+        "outside_seconds": 32,
+        "percent": 0,
+        "seconds": [
+          306810
+        ],
+        "single": {
+          "count": 306842,
+          "depth": 1,
+          "max_ns": 2259993,
+          "p50_ns": 107502,
+          "p999_ns": 787719,
+          "p99_ns": 213691,
+          "socket_batches": [
+            9534,
+            9508,
+            9515,
+            9453,
+            9446,
+            9542,
+            9608,
+            9557,
+            9630,
+            9682,
+            9537,
+            9708,
+            9579,
+            9610,
+            9562,
+            9644,
+            9561,
+            9574,
+            9595,
+            9621,
+            9715,
+            9637,
+            9523,
+            9589,
+            9664,
+            9595,
+            9677,
+            9570,
+            9709,
+            9581,
+            9519,
+            9597
+          ]
+        }
+      },
+      "prior_ns": 179848658,
+      "prior_write_ns": 357712709,
+      "to_poll_ns": 374161860,
+      "cutoff_ns": 213511,
+      "n": 3069,
+      "stages": {
+        "before_read": {
+          "median_ns": 84719,
+          "wall": 776421872,
+          "preempt": 64156648,
+          "other": 154392836
+        },
+        "read": {
+          "median_ns": 260,
+          "wall": 1012816,
+          "preempt": 0,
+          "other": 0
+        },
+        "http": {
+          "median_ns": 330,
+          "wall": 1059113,
+          "preempt": 0,
+          "other": 0
+        },
+        "route": {
+          "median_ns": 80,
+          "wall": 271136,
+          "preempt": 0,
+          "other": 0
+        },
+        "json": {
+          "median_ns": 360,
+          "wall": 1817009,
+          "preempt": 652284,
+          "other": 0
+        },
+        "frame": {
+          "median_ns": 50,
+          "wall": 183604,
+          "preempt": 0,
+          "other": 0
+        },
+        "deliver": {
+          "median_ns": 1413,
+          "wall": 6338767,
+          "preempt": 1469489,
+          "other": 0
+        },
+        "receive": {
+          "median_ns": 2675,
+          "wall": 379406096,
+          "preempt": 27612,
+          "other": 277704001
+        }
+      },
+      "write_median_ns": 2084,
+      "write_total_ns": 8726640,
+      "switches": 2391,
+      "total_ns": 1166510413,
+      "majority": 93
+    },
+    {
+      "round": 2,
+      "core": "14",
+      "app": "Ohkami",
+      "load1": 56.86376953125,
+      "client": {
+        "batch": null,
+        "count": 198993,
+        "elapsed_ns": 1000196693,
+        "outside_seconds": 32,
+        "percent": 0,
+        "seconds": [
+          198961
+        ],
+        "single": {
+          "count": 198993,
+          "depth": 1,
+          "max_ns": 3089661,
+          "p50_ns": 147417,
+          "p999_ns": 1409617,
+          "p99_ns": 564400,
+          "socket_batches": [
+            6237,
+            6216,
+            6220,
+            6213,
+            6238,
+            6214,
+            6206,
+            6232,
+            6228,
+            6239,
+            6233,
+            6234,
+            6201,
+            6229,
+            6234,
+            6202,
+            6159,
+            6217,
+            6241,
+            6232,
+            6209,
+            6213,
+            6231,
+            6238,
+            6191,
+            6220,
+            6216,
+            6219,
+            6215,
+            6198,
+            6228,
+            6190
+          ]
+        }
+      },
+      "prior_ns": 105542320,
+      "prior_write_ns": 297623539,
+      "to_poll_ns": 1047100851,
+      "cutoff_ns": 561925,
+      "n": 1990,
+      "stages": {
+        "before_read": {
+          "median_ns": 133842,
+          "wall": 785427856,
+          "preempt": 164018661,
+          "other": 78695467
+        },
+        "read": {
+          "median_ns": 291,
+          "wall": 759035,
+          "preempt": 0,
+          "other": 0
+        },
+        "http": {
+          "median_ns": 180,
+          "wall": 392012,
+          "preempt": 0,
+          "other": 0
+        },
+        "route": {
+          "median_ns": 100,
+          "wall": 211298,
+          "preempt": 0,
+          "other": 0
+        },
+        "json": {
+          "median_ns": 1042,
+          "wall": 3621352,
+          "preempt": 1528480,
+          "other": 0
+        },
+        "frame": {
+          "median_ns": 130,
+          "wall": 275247,
+          "preempt": 0,
+          "other": 0
+        },
+        "deliver": {
+          "median_ns": 1513,
+          "wall": 8216668,
+          "preempt": 533962,
+          "other": 0
+        },
+        "receive": {
+          "median_ns": 2836,
+          "wall": 1059515451,
+          "preempt": 1530916,
+          "other": 781481359
+        }
+      },
+      "write_median_ns": 2234,
+      "write_total_ns": 9930000,
+      "switches": 267,
+      "total_ns": 1858418919,
+      "majority": 217
+    },
+    {
+      "round": 2,
+      "core": "14",
+      "app": "Akashi",
+      "load1": 54.55224609375,
+      "client": {
+        "batch": null,
+        "count": 292071,
+        "elapsed_ns": 1000094040,
+        "outside_seconds": 32,
+        "percent": 0,
+        "seconds": [
+          292039
+        ],
+        "single": {
+          "count": 292071,
+          "depth": 1,
+          "max_ns": 3877991,
+          "p50_ns": 91982,
+          "p999_ns": 1175537,
+          "p99_ns": 386245,
+          "socket_batches": [
+            9252,
+            9115,
+            9091,
+            9132,
+            9062,
+            9150,
+            9142,
+            9071,
+            9137,
+            9219,
+            9008,
+            9127,
+            9121,
+            9188,
+            9207,
+            9159,
+            9193,
+            9138,
+            9085,
+            9107,
+            9084,
+            9033,
+            9205,
+            9105,
+            9129,
+            8989,
+            9149,
+            9118,
+            9215,
+            9159,
+            9052,
+            9129
+          ]
+        }
+      },
+      "prior_ns": 92718054,
+      "prior_write_ns": 543239052,
+      "to_poll_ns": 942896161,
+      "cutoff_ns": 384191,
+      "n": 2921,
+      "stages": {
+        "before_read": {
+          "median_ns": 78657,
+          "wall": 996790938,
+          "preempt": 84374881,
+          "other": 142538911
+        },
+        "read": {
+          "median_ns": 230,
+          "wall": 951604,
+          "preempt": 0,
+          "other": 0
+        },
+        "http": {
+          "median_ns": 270,
+          "wall": 919870,
+          "preempt": 0,
+          "other": 0
+        },
+        "route": {
+          "median_ns": 60,
+          "wall": 234519,
+          "preempt": 0,
+          "other": 0
+        },
+        "json": {
+          "median_ns": 270,
+          "wall": 988172,
+          "preempt": 0,
+          "other": 0
+        },
+        "frame": {
+          "median_ns": 50,
+          "wall": 167855,
+          "preempt": 0,
+          "other": 0
+        },
+        "deliver": {
+          "median_ns": 1162,
+          "wall": 16422185,
+          "preempt": 1829054,
+          "other": 0
+        },
+        "receive": {
+          "median_ns": 3928,
+          "wall": 959432099,
+          "preempt": 9468,
+          "other": 659043779
+        }
+      },
+      "write_median_ns": 1703,
+      "write_total_ns": 18375585,
+      "switches": 11038,
+      "total_ns": 1975907242,
+      "majority": 55
+    },
+    {
+      "round": 2,
+      "core": "6",
+      "app": "Akashi",
+      "load1": 54.55224609375,
+      "client": {
+        "batch": null,
+        "count": 292947,
+        "elapsed_ns": 1000213493,
+        "outside_seconds": 32,
+        "percent": 0,
+        "seconds": [
+          292915
+        ],
+        "single": {
+          "count": 292947,
+          "depth": 1,
+          "max_ns": 3818750,
+          "p50_ns": 102843,
+          "p999_ns": 1088805,
+          "p99_ns": 378761,
+          "socket_batches": [
+            9226,
+            9162,
+            9235,
+            9154,
+            9175,
+            9144,
+            9151,
+            9066,
+            9056,
+            9168,
+            9253,
+            9118,
+            9189,
+            9074,
+            9195,
+            9175,
+            9018,
+            9058,
+            9196,
+            9218,
+            9189,
+            9223,
+            9088,
+            9079,
+            9090,
+            9142,
+            9020,
+            9216,
+            9261,
+            9254,
+            9206,
+            9148
+          ]
+        }
+      },
+      "prior_ns": 98339264,
+      "prior_write_ns": 551010042,
+      "to_poll_ns": 526397255,
+      "cutoff_ns": 377378,
+      "n": 2931,
+      "stages": {
+        "before_read": {
+          "median_ns": 88086,
+          "wall": 1190072075,
+          "preempt": 163377349,
+          "other": 128813188
+        },
+        "read": {
+          "median_ns": 260,
+          "wall": 867219,
+          "preempt": 0,
+          "other": 0
+        },
+        "http": {
+          "median_ns": 271,
+          "wall": 909969,
+          "preempt": 0,
+          "other": 0
+        },
+        "route": {
+          "median_ns": 70,
+          "wall": 228382,
+          "preempt": 0,
+          "other": 0
+        },
+        "json": {
+          "median_ns": 271,
+          "wall": 993611,
+          "preempt": 0,
+          "other": 0
+        },
+        "frame": {
+          "median_ns": 50,
+          "wall": 158018,
+          "preempt": 0,
+          "other": 0
+        },
+        "deliver": {
+          "median_ns": 1342,
+          "wall": 17284693,
+          "preempt": 2583250,
+          "other": 0
+        },
+        "receive": {
+          "median_ns": 2415,
+          "wall": 533970477,
+          "preempt": 100289,
+          "other": 399892810
+        }
+      },
+      "write_median_ns": 2004,
+      "write_total_ns": 19306556,
+      "switches": 375,
+      "total_ns": 1744484444,
+      "majority": 126
+    },
+    {
+      "round": 2,
+      "core": "6",
+      "app": "Ohkami",
+      "load1": 54.55224609375,
+      "client": {
+        "batch": null,
+        "count": 200151,
+        "elapsed_ns": 1000129606,
+        "outside_seconds": 32,
+        "percent": 0,
+        "seconds": [
+          200119
+        ],
+        "single": {
+          "count": 200151,
+          "depth": 1,
+          "max_ns": 2110613,
+          "p50_ns": 166613,
+          "p999_ns": 805332,
+          "p99_ns": 243136,
+          "socket_batches": [
+            6244,
+            6263,
+            6257,
+            6256,
+            6259,
+            6250,
+            6262,
+            6259,
+            6255,
+            6251,
+            6249,
+            6259,
+            6251,
+            6260,
+            6250,
+            6241,
+            6257,
+            6254,
+            6253,
+            6259,
+            6253,
+            6253,
+            6256,
+            6256,
+            6253,
+            6247,
+            6251,
+            6255,
+            6265,
+            6260,
+            6255,
+            6258
+          ]
+        }
+      },
+      "prior_ns": 113210171,
+      "prior_write_ns": 179632684,
+      "to_poll_ns": 481142614,
+      "cutoff_ns": 241483,
+      "n": 2002,
+      "stages": {
+        "before_read": {
+          "median_ns": 160501,
+          "wall": 447053727,
+          "preempt": 17813753,
+          "other": 20517692
+        },
+        "read": {
+          "median_ns": 301,
+          "wall": 749830,
+          "preempt": 0,
+          "other": 0
+        },
+        "http": {
+          "median_ns": 181,
+          "wall": 390340,
+          "preempt": 0,
+          "other": 0
+        },
+        "route": {
+          "median_ns": 110,
+          "wall": 225474,
+          "preempt": 0,
+          "other": 0
+        },
+        "json": {
+          "median_ns": 1132,
+          "wall": 2229543,
+          "preempt": 0,
+          "other": 0
+        },
+        "frame": {
+          "median_ns": 140,
+          "wall": 283515,
+          "preempt": 0,
+          "other": 0
+        },
+        "deliver": {
+          "median_ns": 1553,
+          "wall": 4237667,
+          "preempt": 0,
+          "other": 0
+        },
+        "receive": {
+          "median_ns": 2234,
+          "wall": 485697446,
+          "preempt": 2791621,
+          "other": 309546370
+        }
+      },
+      "write_median_ns": 2344,
+      "write_total_ns": 5848017,
+      "switches": 72,
+      "total_ns": 940867542,
+      "majority": 32
+    },
+    {
+      "round": 3,
+      "core": "14",
+      "app": "Akashi",
+      "load1": 51.544921875,
+      "client": {
+        "batch": null,
+        "count": 347862,
+        "elapsed_ns": 1000558621,
+        "outside_seconds": 32,
+        "percent": 0,
+        "seconds": [
+          347830
+        ],
+        "single": {
+          "count": 347862,
+          "depth": 1,
+          "max_ns": 3063041,
+          "p50_ns": 86803,
+          "p999_ns": 230613,
+          "p99_ns": 173245,
+          "socket_batches": [
+            10675,
+            10829,
+            10795,
+            10869,
+            10789,
+            10743,
+            10956,
+            11001,
+            10970,
+            10905,
+            10872,
+            10899,
+            10760,
+            10832,
+            10853,
+            10879,
+            10866,
+            10813,
+            10945,
+            10975,
+            10912,
+            10976,
+            10920,
+            10922,
+            10922,
+            10959,
+            10853,
+            10948,
+            10841,
+            10901,
+            10645,
+            10837
+          ]
+        }
+      },
+      "prior_ns": 185306144,
+      "prior_write_ns": 394990333,
+      "to_poll_ns": 86256228,
+      "cutoff_ns": 173125,
+      "n": 3479,
+      "stages": {
+        "before_read": {
+          "median_ns": 80451,
+          "wall": 604692545,
+          "preempt": 89270,
+          "other": 76957
+        },
+        "read": {
+          "median_ns": 220,
+          "wall": 933253,
+          "preempt": 0,
+          "other": 0
+        },
+        "http": {
+          "median_ns": 270,
+          "wall": 1003475,
+          "preempt": 0,
+          "other": 0
+        },
+        "route": {
+          "median_ns": 60,
+          "wall": 231759,
+          "preempt": 0,
+          "other": 0
+        },
+        "json": {
+          "median_ns": 261,
+          "wall": 1014332,
+          "preempt": 0,
+          "other": 0
+        },
+        "frame": {
+          "median_ns": 50,
+          "wall": 181467,
+          "preempt": 0,
+          "other": 0
+        },
+        "deliver": {
+          "median_ns": 1132,
+          "wall": 5137273,
+          "preempt": 0,
+          "other": 0
+        },
+        "receive": {
+          "median_ns": 2826,
+          "wall": 93558155,
+          "preempt": 47680,
+          "other": 24496731
+        }
+      },
+      "write_median_ns": 1673,
+      "write_total_ns": 7381397,
+      "switches": 3331,
+      "total_ns": 706752259,
+      "majority": 0
+    },
+    {
+      "round": 3,
+      "core": "14",
+      "app": "Ohkami",
+      "load1": 51.544921875,
+      "client": {
+        "batch": null,
+        "count": 259876,
+        "elapsed_ns": 1000157237,
+        "outside_seconds": 32,
+        "percent": 0,
+        "seconds": [
+          259844
+        ],
+        "single": {
+          "count": 259876,
+          "depth": 1,
+          "max_ns": 6713946,
+          "p50_ns": 118252,
+          "p999_ns": 260529,
+          "p99_ns": 181982,
+          "socket_batches": [
+            8141,
+            8133,
+            8115,
+            8123,
+            8134,
+            8134,
+            8118,
+            8134,
+            8076,
+            8076,
+            8127,
+            8110,
+            8114,
+            8119,
+            8136,
+            8130,
+            8129,
+            8136,
+            8066,
+            8131,
+            8133,
+            8125,
+            8130,
+            8118,
+            8139,
+            8126,
+            8129,
+            8123,
+            8116,
+            8127,
+            8092,
+            8136
+          ]
+        }
+      },
+      "prior_ns": 138815895,
+      "prior_write_ns": 187736400,
+      "to_poll_ns": 188733390,
+      "cutoff_ns": 181792,
+      "n": 2600,
+      "stages": {
+        "before_read": {
+          "median_ns": 113463,
+          "wall": 399369907,
+          "preempt": 3052287,
+          "other": 222495
+        },
+        "read": {
+          "median_ns": 231,
+          "wall": 938011,
+          "preempt": 23805,
+          "other": 0
+        },
+        "http": {
+          "median_ns": 141,
+          "wall": 476025,
+          "preempt": 0,
+          "other": 0
+        },
+        "route": {
+          "median_ns": 70,
+          "wall": 293685,
+          "preempt": 13866,
+          "other": 0
+        },
+        "json": {
+          "median_ns": 681,
+          "wall": 2707166,
+          "preempt": 0,
+          "other": 0
+        },
+        "frame": {
+          "median_ns": 100,
+          "wall": 357799,
+          "preempt": 0,
+          "other": 0
+        },
+        "deliver": {
+          "median_ns": 1212,
+          "wall": 4168921,
+          "preempt": 42760,
+          "other": 0
+        },
+        "receive": {
+          "median_ns": 1983,
+          "wall": 195128642,
+          "preempt": 333919,
+          "other": 68238036
+        }
+      },
+      "write_median_ns": 1713,
+      "write_total_ns": 6385471,
+      "switches": 178,
+      "total_ns": 603440156,
+      "majority": 0
+    },
+    {
+      "round": 3,
+      "core": "6",
+      "app": "Ohkami",
+      "load1": 51.544921875,
+      "client": {
+        "batch": null,
+        "count": 230352,
+        "elapsed_ns": 1000113475,
+        "outside_seconds": 32,
+        "percent": 0,
+        "seconds": [
+          230320
+        ],
+        "single": {
+          "count": 230352,
+          "depth": 1,
+          "max_ns": 1947727,
+          "p50_ns": 118783,
+          "p999_ns": 337945,
+          "p99_ns": 187492,
+          "socket_batches": [
+            7198,
+            7202,
+            7198,
+            7194,
+            7184,
+            7202,
+            7198,
+            7190,
+            7198,
+            7204,
+            7199,
+            7200,
+            7198,
+            7198,
+            7203,
+            7197,
+            7196,
+            7198,
+            7202,
+            7202,
+            7197,
+            7202,
+            7194,
+            7198,
+            7199,
+            7197,
+            7202,
+            7200,
+            7197,
+            7202,
+            7197,
+            7206
+          ]
+        }
+      },
+      "prior_ns": 139147524,
+      "prior_write_ns": 188184947,
+      "to_poll_ns": 177653900,
+      "cutoff_ns": 187041,
+      "n": 2304,
+      "stages": {
+        "before_read": {
+          "median_ns": 112190,
+          "wall": 413378231,
+          "preempt": 13862420,
+          "other": 6891449
+        },
+        "read": {
+          "median_ns": 260,
+          "wall": 888959,
+          "preempt": 33544,
+          "other": 0
+        },
+        "http": {
+          "median_ns": 141,
+          "wall": 488884,
+          "preempt": 20529,
+          "other": 0
+        },
+        "route": {
+          "median_ns": 71,
+          "wall": 251523,
+          "preempt": 0,
+          "other": 0
+        },
+        "json": {
+          "median_ns": 662,
+          "wall": 2873924,
+          "preempt": 139371,
+          "other": 0
+        },
+        "frame": {
+          "median_ns": 101,
+          "wall": 323649,
+          "preempt": 0,
+          "other": 0
+        },
+        "deliver": {
+          "median_ns": 1273,
+          "wall": 3888748,
+          "preempt": 61513,
+          "other": 0
+        },
+        "receive": {
+          "median_ns": 1954,
+          "wall": 181900765,
+          "preempt": 22972,
+          "other": 125608978
+        }
+      },
+      "write_median_ns": 2044,
+      "write_total_ns": 6011299,
+      "switches": 172,
+      "total_ns": 603994683,
+      "majority": 0
+    },
+    {
+      "round": 3,
+      "core": "6",
+      "app": "Akashi",
+      "load1": 48.6982421875,
+      "client": {
+        "batch": null,
+        "count": 285852,
+        "elapsed_ns": 1001203430,
+        "outside_seconds": 32,
+        "percent": 0,
+        "seconds": [
+          285820
+        ],
+        "single": {
+          "count": 285852,
+          "depth": 1,
+          "max_ns": 6466491,
+          "p50_ns": 99257,
+          "p999_ns": 1398145,
+          "p99_ns": 414828,
+          "socket_batches": [
+            8989,
+            8854,
+            8978,
+            8966,
+            9013,
+            9024,
+            8960,
+            8924,
+            8894,
+            8861,
+            8937,
+            8773,
+            8896,
+            8992,
+            8845,
+            8992,
+            8893,
+            8978,
+            8931,
+            8835,
+            8884,
+            8933,
+            8934,
+            8954,
+            9051,
+            8939,
+            8810,
+            8907,
+            9118,
+            8924,
+            8962,
+            8901
+          ]
+        }
+      },
+      "prior_ns": 105108706,
+      "prior_write_ns": 695557145,
+      "to_poll_ns": 1043349774,
+      "cutoff_ns": 413246,
+      "n": 2859,
+      "stages": {
+        "before_read": {
+          "median_ns": 79049,
+          "wall": 1235870004,
+          "preempt": 106149311,
+          "other": 202441402
+        },
+        "read": {
+          "median_ns": 250,
+          "wall": 915413,
+          "preempt": 0,
+          "other": 0
+        },
+        "http": {
+          "median_ns": 271,
+          "wall": 954299,
+          "preempt": 0,
+          "other": 0
+        },
+        "route": {
+          "median_ns": 61,
+          "wall": 249408,
+          "preempt": 0,
+          "other": 0
+        },
+        "json": {
+          "median_ns": 281,
+          "wall": 1123625,
+          "preempt": 65002,
+          "other": 0
+        },
+        "frame": {
+          "median_ns": 50,
+          "wall": 166255,
+          "preempt": 0,
+          "other": 0
+        },
+        "deliver": {
+          "median_ns": 1333,
+          "wall": 18179675,
+          "preempt": 36909,
+          "other": 0
+        },
+        "receive": {
+          "median_ns": 4338,
+          "wall": 1070001451,
+          "preempt": 2280942,
+          "other": 638817519
+        }
+      },
+      "write_median_ns": 1994,
+      "write_total_ns": 20346912,
+      "switches": 5699,
+      "total_ns": 2327460130,
+      "majority": 96
+    },
+    {
+      "round": 4,
+      "core": "14",
+      "app": "Ohkami",
+      "load1": 48.6982421875,
+      "client": {
+        "batch": null,
+        "count": 167124,
+        "elapsed_ns": 1000164489,
+        "outside_seconds": 32,
+        "percent": 0,
+        "seconds": [
+          167092
+        ],
+        "single": {
+          "count": 167124,
+          "depth": 1,
+          "max_ns": 6179974,
+          "p50_ns": 175109,
+          "p999_ns": 2317782,
+          "p99_ns": 936738,
+          "socket_batches": [
+            5225,
+            5235,
+            5250,
+            5181,
+            5222,
+            5245,
+            5189,
+            5206,
+            5161,
+            5224,
+            5252,
+            5223,
+            5199,
+            5270,
+            5245,
+            5244,
+            5254,
+            5235,
+            5248,
+            5211,
+            5271,
+            5196,
+            5210,
+            5250,
+            5256,
+            5171,
+            5183,
+            5191,
+            5154,
+            5227,
+            5256,
+            5240
+          ]
+        }
+      },
+      "prior_ns": 94961770,
+      "prior_write_ns": 207195884,
+      "to_poll_ns": 1570000369,
+      "cutoff_ns": 934966,
+      "n": 1672,
+      "stages": {
+        "before_read": {
+          "median_ns": 165842,
+          "wall": 873842811,
+          "preempt": 325757752,
+          "other": 118238212
+        },
+        "read": {
+          "median_ns": 330,
+          "wall": 709541,
+          "preempt": 0,
+          "other": 0
+        },
+        "http": {
+          "median_ns": 190,
+          "wall": 354957,
+          "preempt": 0,
+          "other": 0
+        },
+        "route": {
+          "median_ns": 110,
+          "wall": 192877,
+          "preempt": 0,
+          "other": 0
+        },
+        "json": {
+          "median_ns": 1132,
+          "wall": 2752935,
+          "preempt": 892796,
+          "other": 0
+        },
+        "frame": {
+          "median_ns": 140,
+          "wall": 1613694,
+          "preempt": 1337271,
+          "other": 0
+        },
+        "deliver": {
+          "median_ns": 1623,
+          "wall": 8520206,
+          "preempt": 3354157,
+          "other": 0
+        },
+        "receive": {
+          "median_ns": 3126,
+          "wall": 1593646601,
+          "preempt": 1990119,
+          "other": 1208058219
+        }
+      },
+      "write_median_ns": 2414,
+      "write_total_ns": 9962640,
+      "switches": 492,
+      "total_ns": 2481633622,
+      "majority": 256
+    },
+    {
+      "round": 4,
+      "core": "14",
+      "app": "Akashi",
+      "load1": 48.6982421875,
+      "client": {
+        "batch": null,
+        "count": 247994,
+        "elapsed_ns": 1001082002,
+        "outside_seconds": 32,
+        "percent": 0,
+        "seconds": [
+          247962
+        ],
+        "single": {
+          "count": 247994,
+          "depth": 1,
+          "max_ns": 2364851,
+          "p50_ns": 118703,
+          "p999_ns": 996972,
+          "p99_ns": 492204,
+          "socket_batches": [
+            7712,
+            7795,
+            7829,
+            7784,
+            7688,
+            7759,
+            7796,
+            7769,
+            7772,
+            7691,
+            7841,
+            7770,
+            7818,
+            7614,
+            7708,
+            7715,
+            7756,
+            7779,
+            7806,
+            7741,
+            7643,
+            7795,
+            7749,
+            7810,
+            7678,
+            7734,
+            7829,
+            7640,
+            7662,
+            7760,
+            7681,
+            7870
+          ]
+        }
+      },
+      "prior_ns": 91279529,
+      "prior_write_ns": 670597850,
+      "to_poll_ns": 726256539,
+      "cutoff_ns": 489900,
+      "n": 2480,
+      "stages": {
+        "before_read": {
+          "median_ns": 108042,
+          "wall": 1003607841,
+          "preempt": 73895904,
+          "other": 19142221
+        },
+        "read": {
+          "median_ns": 291,
+          "wall": 846760,
+          "preempt": 0,
+          "other": 0
+        },
+        "http": {
+          "median_ns": 360,
+          "wall": 1353675,
+          "preempt": 486102,
+          "other": 0
+        },
+        "route": {
+          "median_ns": 90,
+          "wall": 223675,
+          "preempt": 0,
+          "other": 0
+        },
+        "json": {
+          "median_ns": 391,
+          "wall": 947998,
+          "preempt": 0,
+          "other": 0
+        },
+        "frame": {
+          "median_ns": 60,
+          "wall": 151412,
+          "preempt": 0,
+          "other": 0
+        },
+        "deliver": {
+          "median_ns": 1563,
+          "wall": 18139057,
+          "preempt": 0,
+          "other": 0
+        },
+        "receive": {
+          "median_ns": 3506,
+          "wall": 735727203,
+          "preempt": 47459,
+          "other": 553318050
+        }
+      },
+      "write_median_ns": 2284,
+      "write_total_ns": 19953279,
+      "switches": 2003,
+      "total_ns": 1760997621,
+      "majority": 95
+    },
+    {
+      "round": 4,
+      "core": "6",
+      "app": "Akashi",
+      "load1": 46.23974609375,
+      "client": {
+        "batch": null,
+        "count": 228748,
+        "elapsed_ns": 1000241413,
+        "outside_seconds": 32,
+        "percent": 0,
+        "seconds": [
+          228716
+        ],
+        "single": {
+          "count": 228748,
+          "depth": 1,
+          "max_ns": 10042255,
+          "p50_ns": 115437,
+          "p999_ns": 2591806,
+          "p99_ns": 828386,
+          "socket_batches": [
+            7208,
+            7190,
+            7024,
+            7078,
+            7274,
+            7153,
+            7048,
+            7127,
+            7262,
+            7186,
+            7223,
+            7026,
+            6869,
+            7103,
+            7057,
+            7177,
+            7209,
+            7193,
+            7194,
+            7117,
+            7129,
+            7126,
+            7104,
+            7152,
+            7299,
+            7182,
+            7358,
+            7163,
+            7060,
+            7140,
+            7271,
+            7046
+          ]
+        }
+      },
+      "prior_ns": 109307128,
+      "prior_write_ns": 275368995,
+      "to_poll_ns": 1917200748,
+      "cutoff_ns": 825931,
+      "n": 2288,
+      "stages": {
+        "before_read": {
+          "median_ns": 74209,
+          "wall": 1505127736,
+          "preempt": 631605854,
+          "other": 410306051
+        },
+        "read": {
+          "median_ns": 291,
+          "wall": 3380404,
+          "preempt": 2262839,
+          "other": 0
+        },
+        "http": {
+          "median_ns": 351,
+          "wall": 1906824,
+          "preempt": 1046314,
+          "other": 0
+        },
+        "route": {
+          "median_ns": 90,
+          "wall": 243129,
+          "preempt": 0,
+          "other": 0
+        },
+        "json": {
+          "median_ns": 381,
+          "wall": 4194194,
+          "preempt": 3203033,
+          "other": 0
+        },
+        "frame": {
+          "median_ns": 60,
+          "wall": 156514,
+          "preempt": 0,
+          "other": 0
+        },
+        "deliver": {
+          "median_ns": 1513,
+          "wall": 15096500,
+          "preempt": 8630242,
+          "other": 0
+        },
+        "receive": {
+          "median_ns": 26670,
+          "wall": 2045350757,
+          "preempt": 8387979,
+          "other": 1125776288
+        }
+      },
+      "write_median_ns": 2214,
+      "write_total_ns": 17306994,
+      "switches": 4476,
+      "total_ns": 3575456058,
+      "majority": 416
+    },
+    {
+      "round": 4,
+      "core": "6",
+      "app": "Ohkami",
+      "load1": 46.23974609375,
+      "client": {
+        "batch": null,
+        "count": 165558,
+        "elapsed_ns": 1000290825,
+        "outside_seconds": 32,
+        "percent": 0,
+        "seconds": [
+          165526
+        ],
+        "single": {
+          "count": 165558,
+          "depth": 1,
+          "max_ns": 6232312,
+          "p50_ns": 173325,
+          "p999_ns": 2425464,
+          "p99_ns": 1060501,
+          "socket_batches": [
+            5183,
+            5194,
+            5187,
+            5153,
+            5165,
+            5204,
+            5200,
+            5148,
+            5183,
+            5172,
+            5198,
+            5184,
+            5197,
+            5192,
+            5163,
+            5130,
+            5092,
+            5177,
+            5117,
+            5207,
+            5155,
+            5181,
+            5203,
+            5170,
+            5180,
+            5136,
+            5169,
+            5142,
+            5181,
+            5231,
+            5189,
+            5175
+          ]
+        }
+      },
+      "prior_ns": 103169684,
+      "prior_write_ns": 139837430,
+      "to_poll_ns": 1698142528,
+      "cutoff_ns": 1059459,
+      "n": 1656,
+      "stages": {
+        "before_read": {
+          "median_ns": 164860,
+          "wall": 890123347,
+          "preempt": 477130267,
+          "other": 108257547
+        },
+        "read": {
+          "median_ns": 321,
+          "wall": 743264,
+          "preempt": 0,
+          "other": 0
+        },
+        "http": {
+          "median_ns": 191,
+          "wall": 404782,
+          "preempt": 0,
+          "other": 0
+        },
+        "route": {
+          "median_ns": 110,
+          "wall": 204875,
+          "preempt": 0,
+          "other": 0
+        },
+        "json": {
+          "median_ns": 1152,
+          "wall": 7733889,
+          "preempt": 5714019,
+          "other": 0
+        },
+        "frame": {
+          "median_ns": 140,
+          "wall": 774218,
+          "preempt": 499478,
+          "other": 0
+        },
+        "deliver": {
+          "median_ns": 1613,
+          "wall": 3053357,
+          "preempt": 0,
+          "other": 0
+        },
+        "receive": {
+          "median_ns": 2966,
+          "wall": 1707629605,
+          "preempt": 20396877,
+          "other": 1410689852
+        }
+      },
+      "write_median_ns": 2414,
+      "write_total_ns": 4598508,
+      "switches": 286,
+      "total_ns": 2610667337,
+      "majority": 278
+    }
+  ]
+}

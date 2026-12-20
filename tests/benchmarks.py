@@ -59,6 +59,9 @@ import receive_capture
 import receive_join
 import receive_report
 import drivers
+import duel
+import duel_paced
+import duel_trace
 import driver_report
 import driver_nodelay
 import socket_batch
@@ -809,6 +812,84 @@ class Balance(unittest.TestCase):
                               [(r, a) for r in (1, 2) for a in balance.BUILDS] * 3)
         with self.assertRaises(ValueError):
             list(balance.schedule(6, [1, 2]))
+
+
+class SingleDuel(unittest.TestCase):
+    folder = BENCH / "duel"
+
+    def load(self, stem):
+        return json.loads((self.folder / f"{stem}.json").read_text())
+
+    def test_adjacent_pairs_reverse_order_within_each_placement(self):
+        from itertools import permutations
+        data = self.load("trials")
+        duel.validate(data)
+        rows = data["trials"]
+        self.assertEqual(len(rows), 72)
+        for core, _ in data["groups"]:
+            first = [r for r in rows[::2] if r["core"] == core]
+            self.assertCountEqual([tuple(r["driver"] for r in first[i:i+3]) for i in range(0, 18, 3)],
+                                  permutations(drivers.DRIVERS))
+            for driver in drivers.DRIVERS:
+                self.assertCountEqual([r["app"] for r in first if r["driver"] == driver], list(duel.SERVERS)*3)
+        for a, b in zip(rows[::2], rows[1::2]):
+            for k in ("round", "core", "driver"):
+                self.assertEqual(a[k], b[k])
+            self.assertNotEqual(a["app"], b["app"])
+        duel.validate(dict(data, trials=rows[:7]), partial=True)
+        for key, value in (("wait_ns", -1), ("slices", 0), ("app", "Ohkami"), ("percent", 95)):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                duel.validate(dict(data, trials=[dict(rows[0], **{key: value})]), partial=True)
+
+    def test_paced_rotation_and_one_outstanding_post(self):
+        timing, data = self.load("trials"), self.load("paced")
+        duel_paced.validate(timing, data)
+        self.assertEqual(len(data["trials"]), 32)
+        for key, value in (("rotate_cases", False), ("window", 2), ("count", 4), ("rate", 80000)):
+            row = data["trials"][0]
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                duel_paced.validate(timing, dict(data, trials=[dict(row, **{key: value}), *data["trials"][1:]]))
+
+    def test_checked_trace_and_overlapping_costs(self):
+        timing, data = self.load("trials"), self.load("probes")
+        duel_trace.validate(timing, data)
+        self.assertEqual(len(data["trials"]), 16)
+        row = data["trials"][0]
+        for key in ("prior_ns", "prior_write_ns", "to_poll_ns", "majority", "n", "total_ns"):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                duel_trace.validate(timing, dict(data, trials=[dict(row, **{key: row["total_ns"]+1}), *data["trials"][1:]]))
+        with self.assertRaisesRegex(ValueError, "binaries"):
+            duel_trace.validate(timing, dict(data, sha256=timing["sha256"]))
+
+    def test_before_read_clips_prior_work_and_excludes_switches(self):
+        service = [(5, 20, 30), (40, 50, 60), (70, 80, 90)]
+        tail = [((10, 70), 0, 0), ((58, 70), 0, 0)]
+        events = [(15, 25, True), (27, 44, False)]
+        self.assertEqual(duel_trace.preceding(service, tail, events, [25, 44]), [11, 14])
+
+    def test_per_socket_join_uses_arrival_even_if_write_returns_later(self):
+        client = dict(count=32, elapsed_ns=10**9, percent=0, seconds=[0], outside_seconds=32, batch=None,
+                      single=dict(depth=1, socket_batches=[1]*32, count=32, p50_ns=80, p99_ns=80,
+                                  p999_ns=80, max_ns=80))
+        spans, receipts, records = [], [], []
+        for i in range(32):
+            t, port = 100*i+10, 10000+i
+            spans.append([port, [[t, t+80]]])
+            receipts.append([port, [[t+60, 0, t+65, t+70, t+75, 1, 1]]])
+            records.append(duel_trace.EVENT.pack(port, t+10, t+20, t+30, t+35, t+40, t+45, t+85))
+        events = [[10, 17, True]]
+        row = duel_trace.join(client, b"".join(records),
+                              spans[::-1], receipts[::-1], events)
+        self.assertEqual((row["n"], row["cutoff_ns"], row["total_ns"]), (32, 80, 32*80))
+        self.assertEqual(row["stages"]["deliver"]["wall"], 32*15)
+        self.assertEqual(row["stages"]["before_read"]["preempt"], 7)
+        self.assertEqual((row["write_median_ns"], row["to_poll_ns"]), (40, 32*5))
+        for bad in (records[:-1], records[1:]+records[:1], records[:1]*32):
+            with self.assertRaises(ValueError):
+                duel_trace.join(client, b"".join(bad), spans, receipts, events)
+        receipts[0][1][0][0] = 42
+        with self.assertRaisesRegex(ValueError, "chronology"):
+            duel_trace.join(client, b"".join(records), spans, receipts, events)
 
 
 class DriverComparison(unittest.TestCase):
