@@ -54,6 +54,7 @@ import turn_trace
 import turn_report
 import turn_wait
 import turn_wait_trace
+import turn_wait_report
 import socket_batch
 import socket_batch_probe
 import socket_batch_report
@@ -805,6 +806,65 @@ class Balance(unittest.TestCase):
 
 
 class TurnWaiting(unittest.TestCase):
+    def load(self, key):
+        return json.loads((BENCH / "turn-wait" / f"{key}.json").read_text())
+
+    def test_warm_and_measured_windows_stay_distinct(self):
+        timing = self.load("trials")
+        self.assertEqual(len(timing["trials"]), 32)
+        self.assertEqual(timing["sha256"], json.loads((BENCH / "turns/trials.json").read_text())["sha256"])
+        turn_wait.audit(timing)
+        with self.assertRaises(ValueError):
+            mixed.audit_mix(timing["trials"][0], 95)
+        windows = timing["trials"][0]["seconds"]
+        windows[0] += windows.pop()
+        with self.assertRaisesRegex(ValueError, "mix or drain"):
+            turn_wait.audit(timing)
+
+    def test_control_uses_the_same_servers_and_opposite_siblings(self):
+        timing, control, trace = (self.load(k) for k in ("trials", "pressure", "observations"))
+        self.assertEqual(len(control["trials"]), 16)
+        turn_wait.audit(control, control=True)
+        for core, _ in control["groups"]:
+            order = [r["app"] for r in control["trials"] if r["core"] == core]
+            self.assertEqual(order[::2].count("wide"), 2)
+            self.assertEqual(order[1::2].count("wide"), 2)
+        row = control["trials"][0]
+        row["busy_cpu"] = int(row["core"])
+        with self.assertRaisesRegex(ValueError, "placement"):
+            turn_wait.audit(control, control=True)
+        control = self.load("pressure")
+        control["sha256"]["Rust"] = "0"*64
+        with self.assertRaisesRegex(ValueError, "different"):
+            turn_wait_report.tables(timing, control, trace)
+
+    def test_timeline_durations_and_switch_intersections(self):
+        timing, trace = self.load("trials"), self.load("observations")
+        turn_wait_trace.validate(timing, trace)
+        rows = trace["observations"]
+        self.assertEqual(len(rows), 16)
+        pooled = turn_wait_report.pool(rows)
+        self.assertEqual((pooled["n"], pooled["majority"]), (635, 202))
+        self.assertAlmostEqual(sum(pooled["wall"]), 1)
+        stage = rows[0]["stages"]["before"]
+        stage["preempt"] = stage["wall"]+1
+        with self.assertRaisesRegex(ValueError, "phase overlap"):
+            turn_wait_trace.validate(timing, trace)
+
+    def test_published_wait_results(self):
+        from xml.etree import ElementTree
+        inputs = [self.load(k) for k in ("trials", "pressure", "observations")]
+        folder = BENCH / "turn-wait"
+        text = (folder / "README.md").read_text()
+        for table in turn_wait_report.tables(*inputs):
+            self.assertIn(table, text)
+        svg = turn_wait_report.chart(inputs[-1])
+        ElementTree.fromstring(svg)
+        self.assertEqual(svg, (folder / "phases.svg").read_text())
+        for run, expected in zip(inputs, (True, False)):
+            for group in turn_wait_report.groups(run).values():
+                self.assertEqual(turn_report.compare(group["wide"], group["two"]).passes(), expected)
+
     def test_clip_poll_and_response_to_client_interval(self):
         events = [(5, 15, True), (19, 23, False), (42, 56, True)]
         ends = [end for _, end, _ in events]

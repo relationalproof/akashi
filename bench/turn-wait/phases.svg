@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 356" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#1b3046">
+<title>Where the slowest single POSTs spent their time</title>
+<rect width="920" height="356" rx="12" fill="#f7f9fc"/>
+<text x="24" y="36" font-weight="bold" font-size="21">Where the slowest single POSTs spent their time</text>
+<text x="24" y="62">Share of elapsed time at or above each trace’s single-request p99.9</text>
+<rect x="26" y="85" width="15" height="15" fill="#194b78"/>
+<text x="49" y="98">Before poll</text>
+<rect x="198" y="85" width="15" height="15" fill="#a54c27"/>
+<text x="221" y="98">In epoll</text>
+<rect x="370" y="85" width="15" height="15" fill="#107768"/>
+<text x="393" y="98">Ready queue</text>
+<rect x="542" y="85" width="15" height="15" fill="#913b74"/>
+<text x="565" y="98">Callback</text>
+<rect x="714" y="85" width="15" height="15" fill="#65738d"/>
+<text x="737" y="98">Receive</text>
+<text x="24" y="143" font-weight="bold">8 KiB</text>
+<rect x="128.000" y="124" width="314.027" height="28" fill="#194b78"><title>Before poll 41.00%</title></rect>
+<text x="285.01" y="143" text-anchor="middle" fill="white">41.0%</text>
+<rect x="442.027" y="124" width="1.469" height="28" fill="#a54c27"><title>In epoll 0.19%</title></rect>
+<rect x="443.496" y="124" width="205.000" height="28" fill="#107768"><title>Ready queue 26.76%</title></rect>
+<text x="546.00" y="143" text-anchor="middle" fill="white">26.8%</text>
+<rect x="648.496" y="124" width="1.688" height="28" fill="#913b74"><title>Callback 0.22%</title></rect>
+<rect x="650.184" y="124" width="243.816" height="28" fill="#65738d"><title>Receive 31.83%</title></rect>
+<text x="772.09" y="143" text-anchor="middle" fill="white">31.8%</text>
+<text x="24" y="183" font-weight="bold">9 KiB</text>
+<rect x="128.000" y="164" width="207.669" height="28" fill="#194b78"><title>Before poll 27.11%</title></rect>
+<text x="231.83" y="183" text-anchor="middle" fill="white">27.1%</text>
+<rect x="335.669" y="164" width="99.380" height="28" fill="#a54c27"><title>In epoll 12.97%</title></rect>
+<text x="385.36" y="183" text-anchor="middle" fill="white">13.0%</text>
+<rect x="435.049" y="164" width="131.379" height="28" fill="#107768"><title>Ready queue 17.15%</title></rect>
+<text x="500.74" y="183" text-anchor="middle" fill="white">17.2%</text>
+<rect x="566.427" y="164" width="1.572" height="28" fill="#913b74"><title>Callback 0.21%</title></rect>
+<rect x="567.999" y="164" width="326.001" height="28" fill="#65738d"><title>Receive 42.56%</title></rect>
+<text x="731.00" y="183" text-anchor="middle" fill="white">42.6%</text>
+<text x="24" y="223" font-weight="bold">9 KiB / 4</text>
+<rect x="128.000" y="204" width="103.646" height="28" fill="#194b78"><title>Before poll 13.53%</title></rect>
+<text x="179.82" y="223" text-anchor="middle" fill="white">13.5%</text>
+<rect x="231.646" y="204" width="54.448" height="28" fill="#a54c27"><title>In epoll 7.11%</title></rect>
+<text x="258.87" y="223" text-anchor="middle" fill="white">7.1%</text>
+<rect x="286.094" y="204" width="121.141" height="28" fill="#107768"><title>Ready queue 15.81%</title></rect>
+<text x="346.66" y="223" text-anchor="middle" fill="white">15.8%</text>
+<rect x="407.235" y="204" width="1.979" height="28" fill="#913b74"><title>Callback 0.26%</title></rect>
+<rect x="409.214" y="204" width="484.786" height="28" fill="#65738d"><title>Receive 63.29%</title></rect>
+<text x="651.61" y="223" text-anchor="middle" fill="white">63.3%</text>
+<text x="24" y="263" font-weight="bold">9 KiB / 2</text>
+<rect x="128.000" y="244" width="274.686" height="28" fill="#194b78"><title>Before poll 35.86%</title></rect>
+<text x="265.34" y="263" text-anchor="middle" fill="white">35.9%</text>
+<rect x="402.686" y="244" width="61.929" height="28" fill="#a54c27"><title>In epoll 8.08%</title></rect>
+<text x="433.65" y="263" text-anchor="middle" fill="white">8.1%</text>
+<rect x="464.615" y="244" width="125.899" height="28" fill="#107768"><title>Ready queue 16.44%</title></rect>
+<text x="527.56" y="263" text-anchor="middle" fill="white">16.4%</text>
+<rect x="590.514" y="244" width="2.620" height="28" fill="#913b74"><title>Callback 0.34%</title></rect>
+<rect x="593.134" y="244" width="300.866" height="28" fill="#65738d"><title>Receive 39.28%</title></rect>
+<text x="743.57" y="263" text-anchor="middle" fill="white">39.3%</text>
+<text x="24" y="313" font-weight="bold">Pooled</text>
+<rect x="128.000" y="294" width="219.223" height="28" fill="#194b78"><title>Before poll 28.62%</title></rect>
+<text x="237.61" y="313" text-anchor="middle" fill="white">28.6%</text>
+<rect x="347.223" y="294" width="58.910" height="28" fill="#a54c27"><title>In epoll 7.69%</title></rect>
+<text x="376.68" y="313" text-anchor="middle" fill="white">7.7%</text>
+<rect x="406.134" y="294" width="140.766" height="28" fill="#107768"><title>Ready queue 18.38%</title></rect>
+<text x="476.52" y="313" text-anchor="middle" fill="white">18.4%</text>
+<rect x="546.899" y="294" width="1.997" height="28" fill="#913b74"><title>Callback 0.26%</title></rect>
+<rect x="548.896" y="294" width="345.104" height="28" fill="#65738d"><title>Receive 45.05%</title></rect>
+<text x="721.45" y="313" text-anchor="middle" fill="white">45.1%</text>
+</svg>

@@ -415,6 +415,12 @@ An [epoll experiment](bench/paced/README.md#rechecking-epoll-before-sleeping) in
 
 Run `make paced ARGS="--out /tmp/akashi-paced.json"` and `python3 -B bench/paced_report.py /tmp/akashi-paced.json` to measure and check a new run.
 
+### Scheduling and single-request latency
+
+The [five-second replication](bench/turn-wait/README.md) tested 95% batched traffic on two CPU placements. A two-request cap passed both placements under ambient load and failed both with a busy SMT sibling. In separate traces of 635 single requests at or above p99.9, worker preemption covered at least half the client interval before callback completion in 202 cases. The time from callback completion through client validation accounted for 45.05% of total tail time. Akashi keeps its existing worker.
+
+Run `make turn-wait OUT="$(mktemp -d)"` on a compatible Linux host with perf and SMT. The follow-up pins a busy loop to the server's sibling CPU.
+
 ### Limiting work per ready connection
 
 In the [callback budget study](bench/turns/README.md), limiting each connection to four requests per turn roughly halved the batch CPU time ahead of single requests at 95% batched traffic. Compared with uncapped 9 KiB reads, single p99.9 fell 33.9% on CPU 14 and 1.9% on CPU 6. Batch p99.9 rose 26.9% on CPU 6. Neither a two-request nor a four-request cap passed on both CPUs at any tested mix. The public worker keeps its 8 KiB reads and existing dispatch order.
