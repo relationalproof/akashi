@@ -133,7 +133,7 @@ def main():
     collect(groups, apps, args.out, schedule, BUDGETS)
 
 
-def collect(groups, apps, out, order, sizes, *, ms=MEASURE_MS, counters=snapshot):
+def collect(groups, apps, out, order, sizes, *, ms=MEASURE_MS, counters=snapshot, run=measure):
     data = dict(revision=git("rev-parse", "HEAD"), groups=groups, cores=topology(groups),
                 kernel=os.uname().release, sha256=hashes(apps), clients=CLIENTS, depth=DEPTH,
                 warm_ms=WARM_MS, measure_ms=ms, budgets=sizes, trials=[], resumes=[])
@@ -147,7 +147,7 @@ def collect(groups, apps, out, order, sizes, *, ms=MEASURE_MS, counters=snapshot
         data["resumes"].append(len(data["trials"]))
     for step in list(order(groups))[len(data["trials"]):]:
         command = apps["stock" if step[-1] == "repeat" else step[-1]]
-        row = measure(groups, step, command, ms, counters)
+        row = run(groups, step, command, ms, counters)
         data["trials"].append(row)
         audit_trials(data, order, sizes, partial=True, ms=ms)
         if hashes(apps) != data["sha256"]:
