@@ -219,9 +219,13 @@ def chart(data):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("file", type=Path)
+    parser.add_argument("--probes", type=Path)
     parser.add_argument("--chart", type=Path)
     args = parser.parse_args()
     data = json.loads(args.file.read_text())
     print("\n\n".join(tables(data)))
+    if args.probes:
+        import mixed_probe
+        print("\n" + mixed_probe.render(data, json.loads(args.probes.read_text())))
     if args.chart:
         args.chart.write_text(chart(data))
