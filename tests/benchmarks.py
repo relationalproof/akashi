@@ -49,6 +49,9 @@ import sustained_report
 import mixed
 import mixed_report
 import mixed_probe
+import turns
+import turn_trace
+import turn_report
 import socket_batch
 import socket_batch_probe
 import socket_batch_report
@@ -797,6 +800,109 @@ class Balance(unittest.TestCase):
                               [(r, a) for r in (1, 2) for a in balance.BUILDS] * 3)
         with self.assertRaises(ValueError):
             list(balance.schedule(6, [1, 2]))
+
+
+class CallbackBudget(unittest.TestCase):
+    folder = BENCH / "turns"
+    groups = [["14", "8-13"], ["6", "0-5"]]
+
+    def load(self, stem):
+        return json.loads((self.folder / (stem + ".json")).read_text())
+
+    def test_rotation_balances_positions_and_predecessors(self):
+        from itertools import permutations
+        plan = list(turns.schedule(self.groups))
+        self.assertEqual(len(plan), 160)
+        for p in (0, 75, 90, 95, 100):
+            orders = {}
+            for core, _ in self.groups:
+                runs = [[a for i, c, share, a in plan if i == r and c == core and share == p]
+                        for r in range(1, 5)]
+                for position in zip(*runs):
+                    self.assertCountEqual(position, turns.BUILDS.keys())
+                self.assertCountEqual([pair for run in runs for pair in zip(run, run[1:])],
+                                      permutations(turns.BUILDS, 2))
+                orders[core] = runs
+            self.assertEqual(orders["6"], [run[::-1] for run in orders["14"]])
+
+    def test_paired_thresholds_and_matching(self):
+        from dataclasses import replace
+        result = turn_report.Result(.95, 1, .95, 3, 1.05)
+        self.assertTrue(result.passes())
+        for change in (dict(throughput=.949), dict(single=.951), dict(wins=2), dict(batch=1.051)):
+            self.assertFalse(replace(result, **change).passes())
+
+        def row(n):
+            return dict(single={"p999_ns": n}, batch={"p999_ns": n}, count=n, elapsed_ns=1, cpu_ns=n)
+
+        base = {i: row(i*100) for i in range(1, 5)}
+        candidate = {i: row(i*(100 if i == 2 else 90)) for i in reversed(base)}
+        self.assertEqual(turn_report.compare(base, candidate), turn_report.Result(.9, 1, .9, 3, .9))
+        del candidate[4]
+        with self.assertRaisesRegex(ValueError, "matched"):
+            turn_report.compare(base, candidate)
+
+    def test_replay_continuations_and_detect_bad_offsets(self):
+        self.assertEqual(turn_trace.cycle(50), [1]*8 + [8])
+        client = dict(single=dict(socket_batches=[8, 1] + [0]*30),
+                      batch=dict(socket_batches=[1] + [0]*31))
+        start = [(i, 0, 0, 1, 10, 10, 5, 0) for i in range(1, 9)]
+        first = (9, 0, 0, 4, 10, 10, 5, 1)
+        single = (9, 1, 0, 1, 30, 10, 0, 0)
+        last = (9, 0, 4608, 4, 50, 10, 5, 0)
+        result = turn_trace.summarize(start + [first, single, last], 50, 4, client)
+        self.assertEqual((result["resumed"], result["zero_cpu"]), (1, 1))
+        self.assertEqual(result["preceding"]["total"], 5)
+        self.assertEqual(result["delay"]["clear"]["n"], 8)
+        self.assertEqual(result["delay"]["behind"]["total"], 30)
+        for end in ([], [(10, *last[1:])], [(9, 0, 4096, *last[3:])], [(9, 1, *last[2:])],
+                    [(9, 0, 4608, 5, 50, 10, 5, 0)], [(9, 0, 4608, 4, 39, 10, 5, 0)]):
+            with self.subTest(end=end), self.assertRaises(ValueError):
+                turn_trace.summarize(start + [first, single] + end, 50, 4, client)
+
+    def test_batch_suffix_of_one_still_delays_another_socket(self):
+        client = dict(single=dict(socket_batches=[8, 1] + [0]*30),
+                      batch=dict(socket_batches=[1] + [0]*31))
+        events = [(i, 0, 0, 1, 10, 10, 5, 0) for i in range(1, 9)]
+        events.extend([(9, 0, 0, 7, 10, 10, 8, 0), (10, 0, 0, 1, 10, 10, 3, 0),
+                       (10, 1, 0, 1, 25, 10, 4, 0)])
+        result = turn_trace.summarize(events, 50, 0, client)
+        self.assertEqual(result["preceding"]["total"], 3)
+        self.assertEqual(result["delay"]["all"]["n"], 9)
+        self.assertEqual(result["cpu"]["1"]["n"], 10)
+
+    def test_inconsistent_traces_are_rejected(self):
+        data = self.load("trials")
+        for change in (dict(resumed=1), dict(zero_cpu=-1), dict(cpu={}), dict(core="6")):
+            trace = self.load("observations")
+            trace["observations"][0].update(change)
+            with self.assertRaises(ValueError):
+                turn_trace.validate(data, trace)
+        trace = self.load("observations")
+        trace["observations"][0]["delay"]["behind"]["total"] += 1
+        with self.assertRaises(ValueError):
+            turn_trace.validate(data, trace)
+        trace["sha256"]["stock"] = data["sha256"]["stock"]
+        with self.assertRaisesRegex(ValueError, "builds"):
+            turn_trace.validate(data, trace)
+
+    def test_recorded_results(self):
+        data, trace = self.load("trials"), self.load("observations")
+        turn_trace.validate(data, trace)
+        self.assertEqual((len(data["trials"]), len(trace["observations"])), (160, 24))
+        for name in ("two", "four"):
+            check = self.load(name)
+            self.assertEqual(check["sha256"]["Akashi"], data["sha256"][name])
+            self.assertEqual(check["matches"], {"201": 765, "400": 14157})
+        self.assertEqual(self.load("two")["inputs_sha256"], self.load("four")["inputs_sha256"])
+        for r in trace["observations"]:
+            cap = turns.BUILDS[r["app"]][1]
+            batches = r["client"]["batch"]["count"] // 8
+            self.assertEqual(r["resumed"], (8//cap-1)*batches if cap else 0)
+        groups = turn_report.cells(data)
+        passed = {(p, core, name) for (p, core), g in groups.items() if p in turn_trace.MIXES
+                  for name in ("two", "four") if turn_report.compare(g["wide"], g[name]).passes()}
+        self.assertEqual(passed, {(90, "6", "two"), (90, "6", "four"), (95, "14", "four")})
 
 
 class MixedTraffic(unittest.TestCase):
