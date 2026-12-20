@@ -1,0 +1,122 @@
+--- a/src/http.rt
++++ b/src/http.rt
+@@ -91,13 +91,20 @@
+
+     // The next call must retain bytes[used..] and append any new input.
+     pub fn consume(&mut self, service: &Service, bytes: &[u8], out: &mut Vec<u8>) -> io::Result<(usize, bool)> {
++        let mut requests = 0;
++        self.consume_part(service, bytes, out, usize::MAX, &mut requests)
++    }
++
++    pub(crate) fn consume_part(&mut self, service: &Service, bytes: &[u8], out: &mut Vec<u8>,
++        budget: usize, requests: &mut usize) -> io::Result<(usize, bool)> {
+         let mut used = 0;
+-        while used < bytes.len() {
++        while used < bytes.len() && *requests < budget {
+             let (response, next, close) = match self.dispatch(service, &bytes[used..], out) {
+                 Ok(None) => break,
+                 Err(reason) => return reject(out, reason, bytes.len()),
+                 Ok(Some(done)) => done,
+             };
++            *requests += 1;
+             used += next;
+             if let Some(response) = response { write_response(out, response, close)?; }
+             if close {
+--- a/src/runtime.rt
++++ b/src/runtime.rt
+@@ -12,6 +12,7 @@
+ const SLOTS: usize = 4096;
+ const EVENT: usize = 12; // packed Linux x86-64 epoll_event
+ const BATCH: usize = 64;
++const BUDGET: usize = 4;
+
+ fn watch(ep: u32, fd: u32, add: bool, write: bool) -> io::Result<()> {
+     let mut event = [0u8; EVENT];
+@@ -38,16 +39,17 @@
+ }
+
+ enum Activity {
++    More(usize),
+     Close,
+     Blocked,
+     Progress,
+ }
+
+ impl Client {
+-    fn ready(&mut self, ep: u32, fd: u32, service: &Service) -> io::Result<Activity> {
++    fn ready(&mut self, ep: u32, fd: u32, service: &Service, offset: usize, requests: &mut usize) -> io::Result<Activity> {
+         let mut activity = Activity::Blocked;
+-        let writing = self.sent < self.output.len();
+-        if !writing {
++        let writing = offset == 0 && self.sent < self.output.len();
++        if offset == 0 && !writing {
+             // Grow only when a partial body fills the current buffer.
+             if self.filled == self.input.len() {
+                 self.input.resize((self.filled + http::LIMIT).min(http::CAPACITY), 0);
+@@ -59,9 +61,17 @@
+                 result => result?,
+             };
+             if n == 0 { return Ok(Activity::Close); }
++            self.filled += n;
++        }
++        if !writing {
+             activity = Activity::Progress;
+-            self.filled += n;
+-            let (used, close) = self.decoder.consume(service, &self.input[..self.filled], &mut self.output)?;
++            let (n, close) = self.decoder.consume_part(service, &self.input[offset..self.filled],
++                &mut self.output, BUDGET, requests)?;
++            let used = offset + n;
++            // Keep the unflushed replies and resume only the buffered suffix.
++            if !close && *requests == BUDGET && used < self.filled {
++                return Ok(Activity::More(used));
++            }
+             self.input.copy_within(used..self.filled, 0);
+             self.filled -= used;
+             self.closing = close;
+@@ -161,15 +171,28 @@
+     let mut slots: Vec<Option<Client>> = (0..SLOTS).map(|_| None).collect();
+     let mut events = [0u8; BATCH * EVENT];
+     let mut touched = [0usize; BATCH];
++    // At most one continuation per ready descriptor. Drain this FIFO
++    // before polling again, even if the socket has no further input.
++    let mut queue = [(0u32, 0usize); BATCH];
+     let mut swept = Instant::now();
+     while !stop.load(Ordering::Relaxed) {
+         let count = linux::epoll_wait(ep, &mut events, BATCH as u32, 1000);
+         if count == -4 { continue; }
+         if count < 0 { return Err(io::Error::from_raw_os_error(-count as i32)); }
+         let mut used = 0;
+-        for i in 0..count as usize {
+-            let p = i * EVENT + 4;
+-            let fd = u32::from_le_bytes([events[p], events[p + 1], events[p + 2], events[p + 3]]);
++        let mut head = 0usize;
++        let mut tail = 0usize;
++        let mut i = 0usize;
++        while i < count as usize || head < tail {
++            let (fd, offset) = if i < count as usize {
++                let p = i * EVENT + 4;
++                i += 1;
++                (u32::from_le_bytes([events[p], events[p + 1], events[p + 2], events[p + 3]]), 0usize)
++            } else {
++                let entry = queue[head % BATCH];
++                head += 1;
++                entry
++            };
+             if fd == server {
+                 for _ in 0..BATCH {
+                     let stream = match accept(&listener) {
+@@ -192,7 +215,13 @@
+             }
+             let slot = &mut slots[fd as usize];
+             if let Some(client) = slot {
+-                match client.ready(ep, fd, service) {
++                let mut requests = 0usize;
++                let result = client.ready(ep, fd, service, offset, &mut requests);
++                match result {
++                    Ok(Activity::More(next)) => {
++                        queue[tail % BATCH] = (fd, next);
++                        tail += 1;
++                    }
+                     Ok(Activity::Progress) => {
+                         touched[used] = fd as usize;
+                         used += 1;
