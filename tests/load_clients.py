@@ -19,11 +19,11 @@ from run import load_client
 class LoadClients(unittest.TestCase):
     def test_mixed_pipeline_finishes_the_cycle_and_checks_order(self):
         cases = workload()
-        for reverse in (False, True):
-            with self.subTest(reverse=reverse), socket.create_server(("127.0.0.1", 0)) as listener:
+        for reverse, trace in ((False, False), (True, False), (False, True), (True, True)):
+            with self.subTest(reverse=reverse, trace=trace), socket.create_server(("127.0.0.1", 0)) as listener:
                 listener.settimeout(5)
                 port = listener.getsockname()[1]
-                cfg = dict(Port=port, Clients=1, Cases=cases, Pipeline=4, BatchPercent=50,
+                cfg = dict(Port=port, Clients=1, Cases=cases, Pipeline=4, BatchPercent=50, Trace=trace, Phases=trace,
                            WarmMS=0, MeasureMS=5, Meter=False, ReuseBody=False)
                 with subprocess.Popen([RUST], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                       stderr=subprocess.PIPE) as proc:
@@ -32,6 +32,7 @@ class LoadClients(unittest.TestCase):
                         proc.stdin.close()
                         with listener.accept()[0] as sock, sock.makefile("rb") as source:
                             sock.settimeout(5)
+                            peer_port = sock.getpeername()[1]
                             frames = []
                             # The first reply arrives after the deadline. The client
                             # must still send three singles and a complete batch.
@@ -57,6 +58,14 @@ class LoadClients(unittest.TestCase):
                             self.assertEqual(row["count"], row["outside_seconds"])
                             self.assertEqual(row["count"], 8)
                             self.assertGreaterEqual(row["single"]["p999_ns"], 20_000_000)
+                            if trace:
+                                (local, spans), = row["timeline"]
+                                self.assertEqual(local, peer_port)
+                                self.assertEqual(len(spans), 4)
+                                self.assertGreaterEqual(spans[0][1] - spans[0][0], 20_000_000)
+                                self.assertEqual(sorted(sum(spans, [])), sum(spans, []))
+                            else:
+                                self.assertNotIn("timeline", row)
                     finally:
                         if proc.poll() is None:
                             proc.kill()

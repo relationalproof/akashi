@@ -90,7 +90,11 @@ impl Cohort {
 }
 
 pub(super) async fn run(cfg: Config, depth: usize) -> io::Result<()> {
-    if !(1..=64).contains(&depth) || cfg.rate.is_some() || cfg.trace || cfg.warm_ms != 0 {
+    if !(1..=64).contains(&depth)
+        || cfg.rate.is_some()
+        || (cfg.trace && cfg.batch_percent.is_none())
+        || cfg.warm_ms != 0
+    {
         return Err(invalid(
             "pipeline mode requires depth 1..64 and separate warmup",
         ));
@@ -107,8 +111,28 @@ pub(super) async fn run(cfg: Config, depth: usize) -> io::Result<()> {
     );
     let singles: Arc<Vec<String>> = Arc::new(cases.iter().map(|c| c.wire(cfg.port)).collect());
     if let Some(percent) = cfg.batch_percent {
-        return mixed::run(
-            cfg.port, cfg.clients, cfg.measure_ms, depth, percent, cases, singles, wires,
+        if cfg.trace {
+            return mixed::run::<true>(
+                cfg.port,
+                cfg.clients,
+                cfg.measure_ms,
+                depth,
+                percent,
+                cases,
+                singles,
+                wires,
+            )
+            .await;
+        }
+        return mixed::run::<false>(
+            cfg.port,
+            cfg.clients,
+            cfg.measure_ms,
+            depth,
+            percent,
+            cases,
+            singles,
+            wires,
         )
         .await;
     }

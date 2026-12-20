@@ -1,6 +1,7 @@
 // Choose the fraction of logical requests sent in full writes. Every socket
 // completes whole periods, including the part after the measurement deadline.
 use super::{Case, Cohort, receive, record};
+use crate::realtime_ns;
 use std::io;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -23,7 +24,7 @@ fn period(percent: usize, depth: usize) -> Vec<bool> {
     }
 }
 
-pub(super) async fn run(
+pub(super) async fn run<const TRACE: bool>(
     port: u16,
     clients: usize,
     measure_ms: u64,
@@ -49,6 +50,12 @@ pub(super) async fn run(
         cycle.rotate_left(shift);
         tasks.push(tokio::spawn(async move {
             let mut buf = vec![0; 8192 * depth];
+            let local = if TRACE {
+                stream.local_addr()?.port()
+            } else {
+                0
+            };
+            let mut spans = Vec::new();
             let mut samples = [Vec::new(), Vec::new()];
             let mut windows = vec![0; full_seconds];
             let mut first = id % cases.len();
@@ -65,15 +72,19 @@ pub(super) async fn run(
                         (1, &singles[first])
                     };
                     let sent = Instant::now();
+                    let begin = if TRACE && !batch { realtime_ns() } else { 0 };
                     stream.write_all(wire.as_bytes()).await?;
                     receive(&mut stream, &mut buf, &cases, first, width).await?;
+                    if TRACE && !batch {
+                        spans.push([begin, realtime_ns()]);
+                    }
                     done = Instant::now();
                     record(&mut windows, done - start, width);
                     samples[usize::from(batch)].push((done - sent).as_nanos() as u64);
                     first = (first + width) % cases.len();
                 }
             }
-            Ok::<_, io::Error>((samples, windows, done))
+            Ok::<_, io::Error>((samples, windows, done, local, spans))
         }));
     }
     ready.wait().await;
@@ -82,8 +93,12 @@ pub(super) async fn run(
     let mut last = start;
     let mut seconds = vec![0; full_seconds];
     let [mut single, mut batch] = [Cohort::default(), Cohort::default()];
+    let mut timeline = Vec::new();
     for task in tasks {
-        let ([one, many], windows, done) = task.await??;
+        let ([one, many], windows, done, port, spans) = task.await??;
+        if TRACE {
+            timeline.push((port, spans));
+        }
         single.add(one);
         batch.add(many);
         for (total, n) in seconds.iter_mut().zip(windows) {
@@ -92,12 +107,15 @@ pub(super) async fn run(
         last = last.max(done);
     }
     let count = single.samples.len() + batch.samples.len() * depth;
-    let result = serde_json::json!({
+    let mut result = serde_json::json!({
         "percent":percent, "count":count, "seconds":seconds,
         "outside_seconds":count-seconds.iter().sum::<usize>(),
         "elapsed_ns":(last-start).as_nanos() as u64,
         "single":single.summary(1), "batch":batch.summary(depth)
     });
+    if TRACE {
+        result["timeline"] = serde_json::to_value(timeline)?;
+    }
     println!("{result}");
     Ok(())
 }
