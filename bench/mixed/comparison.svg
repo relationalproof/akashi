@@ -1,0 +1,235 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="788" viewBox="0 0 1080 788">
+<title>Throughput and class-specific p99.9 by share of requests sent in batches of eight</title>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="DejaVu Sans, sans-serif" font-size="13" fill="#20374b">
+<text x="23" y="33" font-size="22" font-weight="bold">Mixed single and batched POSTs</text>
+<g transform="translate(682.00 28)"><title>8 KiB</title><circle r="4.2" fill="#12689a"/></g>
+<text x="694" y="33" >8 KiB</text>
+<g transform="translate(796.00 28)"><title>8 KiB repeat</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<text x="808" y="33" >8 KiB repeat</text>
+<g transform="translate(953.00 28)"><title>9 KiB</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<text x="965" y="33" >9 KiB</text>
+<text x="23" y="62" >Share counts individual requests sent in batches of eight. Each point is the median of six trials.</text>
+<text x="23" y="101" font-weight="bold" font-size="16">CPU 14</text>
+<rect x="15" y="141" width="1048" height="34" fill="#f1f6fa"/>
+<text x="78" y="163" text-anchor="end">0%</text>
+<text x="78" y="197" text-anchor="end">10%</text>
+<rect x="15" y="209" width="1048" height="34" fill="#f1f6fa"/>
+<text x="78" y="231" text-anchor="end">25%</text>
+<text x="78" y="265" text-anchor="end">50%</text>
+<rect x="15" y="277" width="1048" height="34" fill="#f1f6fa"/>
+<text x="78" y="299" text-anchor="end">75%</text>
+<text x="78" y="333" text-anchor="end">90%</text>
+<rect x="15" y="345" width="1048" height="34" fill="#f1f6fa"/>
+<text x="78" y="367" text-anchor="end">95%</text>
+<text x="78" y="401" text-anchor="end">100%</text>
+<text x="252" y="101" text-anchor="middle" font-weight="bold" font-size="15">Throughput (k POSTs/s)</text>
+<text x="120.0" y="126" text-anchor="middle">0</text>
+<path d="M120.0 141v272" stroke="#cbd8e2"/>
+<text x="186.0" y="126" text-anchor="middle">200</text>
+<path d="M186.0 141v272" stroke="#cbd8e2"/>
+<text x="252.0" y="126" text-anchor="middle">400</text>
+<path d="M252.0 141v272" stroke="#cbd8e2"/>
+<text x="318.0" y="126" text-anchor="middle">600</text>
+<path d="M318.0 141v272" stroke="#cbd8e2"/>
+<text x="384.0" y="126" text-anchor="middle">800</text>
+<path d="M384.0 141v272" stroke="#cbd8e2"/>
+<g transform="translate(194.81 149)"><title>CPU 14, 0% batched, 8 KiB, Throughput (k POSTs/s) 226.705</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(199.67 158)"><title>CPU 14, 0% batched, 8 KiB repeat, Throughput (k POSTs/s) 241.436</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(193.55 167)"><title>CPU 14, 0% batched, 9 KiB, Throughput (k POSTs/s) 222.876</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(192.38 183)"><title>CPU 14, 10% batched, 8 KiB, Throughput (k POSTs/s) 219.338</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(192.18 192)"><title>CPU 14, 10% batched, 8 KiB repeat, Throughput (k POSTs/s) 218.733</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(200.33 201)"><title>CPU 14, 10% batched, 9 KiB, Throughput (k POSTs/s) 243.437</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(200.33 217)"><title>CPU 14, 25% batched, 8 KiB, Throughput (k POSTs/s) 243.430</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(204.34 226)"><title>CPU 14, 25% batched, 8 KiB repeat, Throughput (k POSTs/s) 255.583</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(203.97 235)"><title>CPU 14, 25% batched, 9 KiB, Throughput (k POSTs/s) 254.463</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(212.99 251)"><title>CPU 14, 50% batched, 8 KiB, Throughput (k POSTs/s) 281.777</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(215.94 260)"><title>CPU 14, 50% batched, 8 KiB repeat, Throughput (k POSTs/s) 290.742</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(216.36 269)"><title>CPU 14, 50% batched, 9 KiB, Throughput (k POSTs/s) 292.001</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(237.77 285)"><title>CPU 14, 75% batched, 8 KiB, Throughput (k POSTs/s) 356.893</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(249.12 294)"><title>CPU 14, 75% batched, 8 KiB repeat, Throughput (k POSTs/s) 391.262</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(263.23 303)"><title>CPU 14, 75% batched, 9 KiB, Throughput (k POSTs/s) 434.031</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(259.73 319)"><title>CPU 14, 90% batched, 8 KiB, Throughput (k POSTs/s) 423.429</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(246.95 328)"><title>CPU 14, 90% batched, 8 KiB repeat, Throughput (k POSTs/s) 384.698</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(293.88 337)"><title>CPU 14, 90% batched, 9 KiB, Throughput (k POSTs/s) 526.898</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(265.66 353)"><title>CPU 14, 95% batched, 8 KiB, Throughput (k POSTs/s) 441.395</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(261.03 362)"><title>CPU 14, 95% batched, 8 KiB repeat, Throughput (k POSTs/s) 427.361</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(318.37 371)"><title>CPU 14, 95% batched, 9 KiB, Throughput (k POSTs/s) 601.114</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(278.08 387)"><title>CPU 14, 100% batched, 8 KiB, Throughput (k POSTs/s) 479.039</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(267.06 396)"><title>CPU 14, 100% batched, 8 KiB repeat, Throughput (k POSTs/s) 445.629</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(322.90 405)"><title>CPU 14, 100% batched, 9 KiB, Throughput (k POSTs/s) 614.859</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<text x="578" y="101" text-anchor="middle" font-weight="bold" font-size="15">Single p99.9 (ms)</text>
+<text x="446.0" y="126" text-anchor="middle">1</text>
+<path d="M446.0 141v272" stroke="#cbd8e2"/>
+<text x="525.471918855291" y="126" text-anchor="middle">2</text>
+<path d="M525.471918855291 141v272" stroke="#cbd8e2"/>
+<text x="630.528081144709" y="126" text-anchor="middle">5</text>
+<path d="M630.528081144709 141v272" stroke="#cbd8e2"/>
+<text x="710.0" y="126" text-anchor="middle">10</text>
+<path d="M710.0 141v272" stroke="#cbd8e2"/>
+<g transform="translate(546.81 149)"><title>CPU 14, 0% batched, 8 KiB, Single p99.9 (ms) 2.409</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(534.72 158)"><title>CPU 14, 0% batched, 8 KiB repeat, Single p99.9 (ms) 2.168</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(548.36 167)"><title>CPU 14, 0% batched, 9 KiB, Single p99.9 (ms) 2.442</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(535.25 183)"><title>CPU 14, 10% batched, 8 KiB, Single p99.9 (ms) 2.178</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(542.73 192)"><title>CPU 14, 10% batched, 8 KiB repeat, Single p99.9 (ms) 2.325</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(540.69 201)"><title>CPU 14, 10% batched, 9 KiB, Single p99.9 (ms) 2.284</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(549.40 217)"><title>CPU 14, 25% batched, 8 KiB, Single p99.9 (ms) 2.464</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(542.48 226)"><title>CPU 14, 25% batched, 8 KiB repeat, Single p99.9 (ms) 2.320</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(556.07 235)"><title>CPU 14, 25% batched, 9 KiB, Single p99.9 (ms) 2.612</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(540.75 251)"><title>CPU 14, 50% batched, 8 KiB, Single p99.9 (ms) 2.285</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(539.49 260)"><title>CPU 14, 50% batched, 8 KiB repeat, Single p99.9 (ms) 2.260</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(563.52 269)"><title>CPU 14, 50% batched, 9 KiB, Single p99.9 (ms) 2.787</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(548.78 285)"><title>CPU 14, 75% batched, 8 KiB, Single p99.9 (ms) 2.451</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(533.77 294)"><title>CPU 14, 75% batched, 8 KiB repeat, Single p99.9 (ms) 2.150</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(545.52 303)"><title>CPU 14, 75% batched, 9 KiB, Single p99.9 (ms) 2.382</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(575.40 319)"><title>CPU 14, 90% batched, 8 KiB, Single p99.9 (ms) 3.091</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(578.55 328)"><title>CPU 14, 90% batched, 8 KiB repeat, Single p99.9 (ms) 3.177</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(580.71 337)"><title>CPU 14, 90% batched, 9 KiB, Single p99.9 (ms) 3.238</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(569.81 353)"><title>CPU 14, 95% batched, 8 KiB, Single p99.9 (ms) 2.944</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(567.97 362)"><title>CPU 14, 95% batched, 8 KiB repeat, Single p99.9 (ms) 2.897</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(572.38 371)"><title>CPU 14, 95% batched, 9 KiB, Single p99.9 (ms) 3.011</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<text x="578" y="400" text-anchor="middle" fill="#617385">No samples</text>
+<text x="904" y="101" text-anchor="middle" font-weight="bold" font-size="15">Batch p99.9 (ms)</text>
+<text x="772.0" y="126" text-anchor="middle">1</text>
+<path d="M772.0 141v272" stroke="#cbd8e2"/>
+<text x="851.471918855291" y="126" text-anchor="middle">2</text>
+<path d="M851.471918855291 141v272" stroke="#cbd8e2"/>
+<text x="956.528081144709" y="126" text-anchor="middle">5</text>
+<path d="M956.528081144709 141v272" stroke="#cbd8e2"/>
+<text x="1036.0" y="126" text-anchor="middle">10</text>
+<path d="M1036.0 141v272" stroke="#cbd8e2"/>
+<text x="904" y="162" text-anchor="middle" fill="#617385">No samples</text>
+<g transform="translate(891.47 183)"><title>CPU 14, 10% batched, 8 KiB, Batch p99.9 (ms) 2.835</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(897.74 192)"><title>CPU 14, 10% batched, 8 KiB repeat, Batch p99.9 (ms) 2.994</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(875.28 201)"><title>CPU 14, 10% batched, 9 KiB, Batch p99.9 (ms) 2.462</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(895.56 217)"><title>CPU 14, 25% batched, 8 KiB, Batch p99.9 (ms) 2.938</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(885.74 226)"><title>CPU 14, 25% batched, 8 KiB repeat, Batch p99.9 (ms) 2.697</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(877.54 235)"><title>CPU 14, 25% batched, 9 KiB, Batch p99.9 (ms) 2.511</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(886.51 251)"><title>CPU 14, 50% batched, 8 KiB, Batch p99.9 (ms) 2.715</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(891.31 260)"><title>CPU 14, 50% batched, 8 KiB repeat, Batch p99.9 (ms) 2.831</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(894.48 269)"><title>CPU 14, 50% batched, 9 KiB, Batch p99.9 (ms) 2.910</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(890.17 285)"><title>CPU 14, 75% batched, 8 KiB, Batch p99.9 (ms) 2.803</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(885.59 294)"><title>CPU 14, 75% batched, 8 KiB repeat, Batch p99.9 (ms) 2.693</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(873.48 303)"><title>CPU 14, 75% batched, 9 KiB, Batch p99.9 (ms) 2.423</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(911.58 319)"><title>CPU 14, 90% batched, 8 KiB, Batch p99.9 (ms) 3.379</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(925.36 328)"><title>CPU 14, 90% batched, 8 KiB repeat, Batch p99.9 (ms) 3.810</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(909.09 337)"><title>CPU 14, 90% batched, 9 KiB, Batch p99.9 (ms) 3.306</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(910.92 353)"><title>CPU 14, 95% batched, 8 KiB, Batch p99.9 (ms) 3.359</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(923.27 362)"><title>CPU 14, 95% batched, 8 KiB repeat, Batch p99.9 (ms) 3.741</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(898.90 371)"><title>CPU 14, 95% batched, 9 KiB, Batch p99.9 (ms) 3.025</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(938.49 387)"><title>CPU 14, 100% batched, 8 KiB, Batch p99.9 (ms) 4.272</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(921.20 396)"><title>CPU 14, 100% batched, 8 KiB repeat, Batch p99.9 (ms) 3.674</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(912.30 405)"><title>CPU 14, 100% batched, 9 KiB, Batch p99.9 (ms) 3.400</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<text x="23" y="431" font-weight="bold" font-size="16">CPU 6</text>
+<rect x="15" y="471" width="1048" height="34" fill="#f1f6fa"/>
+<text x="78" y="493" text-anchor="end">0%</text>
+<text x="78" y="527" text-anchor="end">10%</text>
+<rect x="15" y="539" width="1048" height="34" fill="#f1f6fa"/>
+<text x="78" y="561" text-anchor="end">25%</text>
+<text x="78" y="595" text-anchor="end">50%</text>
+<rect x="15" y="607" width="1048" height="34" fill="#f1f6fa"/>
+<text x="78" y="629" text-anchor="end">75%</text>
+<text x="78" y="663" text-anchor="end">90%</text>
+<rect x="15" y="675" width="1048" height="34" fill="#f1f6fa"/>
+<text x="78" y="697" text-anchor="end">95%</text>
+<text x="78" y="731" text-anchor="end">100%</text>
+<text x="252" y="431" text-anchor="middle" font-weight="bold" font-size="15">Throughput (k POSTs/s)</text>
+<text x="120.0" y="456" text-anchor="middle">0</text>
+<path d="M120.0 471v272" stroke="#cbd8e2"/>
+<text x="186.0" y="456" text-anchor="middle">200</text>
+<path d="M186.0 471v272" stroke="#cbd8e2"/>
+<text x="252.0" y="456" text-anchor="middle">400</text>
+<path d="M252.0 471v272" stroke="#cbd8e2"/>
+<text x="318.0" y="456" text-anchor="middle">600</text>
+<path d="M318.0 471v272" stroke="#cbd8e2"/>
+<text x="384.0" y="456" text-anchor="middle">800</text>
+<path d="M384.0 471v272" stroke="#cbd8e2"/>
+<g transform="translate(201.14 479)"><title>CPU 6, 0% batched, 8 KiB, Throughput (k POSTs/s) 245.865</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(194.70 488)"><title>CPU 6, 0% batched, 8 KiB repeat, Throughput (k POSTs/s) 226.373</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(200.91 497)"><title>CPU 6, 0% batched, 9 KiB, Throughput (k POSTs/s) 245.184</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(206.21 513)"><title>CPU 6, 10% batched, 8 KiB, Throughput (k POSTs/s) 261.256</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(203.30 522)"><title>CPU 6, 10% batched, 8 KiB repeat, Throughput (k POSTs/s) 252.425</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(205.74 531)"><title>CPU 6, 10% batched, 9 KiB, Throughput (k POSTs/s) 259.817</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(202.60 547)"><title>CPU 6, 25% batched, 8 KiB, Throughput (k POSTs/s) 250.301</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(210.00 556)"><title>CPU 6, 25% batched, 8 KiB repeat, Throughput (k POSTs/s) 272.714</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(209.32 565)"><title>CPU 6, 25% batched, 9 KiB, Throughput (k POSTs/s) 270.652</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(227.44 581)"><title>CPU 6, 50% batched, 8 KiB, Throughput (k POSTs/s) 325.569</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(219.87 590)"><title>CPU 6, 50% batched, 8 KiB repeat, Throughput (k POSTs/s) 302.645</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(228.68 599)"><title>CPU 6, 50% batched, 9 KiB, Throughput (k POSTs/s) 329.329</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(244.47 615)"><title>CPU 6, 75% batched, 8 KiB, Throughput (k POSTs/s) 377.170</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(244.72 624)"><title>CPU 6, 75% batched, 8 KiB repeat, Throughput (k POSTs/s) 377.951</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(266.02 633)"><title>CPU 6, 75% batched, 9 KiB, Throughput (k POSTs/s) 442.475</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(267.23 649)"><title>CPU 6, 90% batched, 8 KiB, Throughput (k POSTs/s) 446.153</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(276.85 658)"><title>CPU 6, 90% batched, 8 KiB repeat, Throughput (k POSTs/s) 475.307</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(323.45 667)"><title>CPU 6, 90% batched, 9 KiB, Throughput (k POSTs/s) 616.508</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(269.71 683)"><title>CPU 6, 95% batched, 8 KiB, Throughput (k POSTs/s) 453.670</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(261.61 692)"><title>CPU 6, 95% batched, 8 KiB repeat, Throughput (k POSTs/s) 429.117</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(301.90 701)"><title>CPU 6, 95% batched, 9 KiB, Throughput (k POSTs/s) 551.206</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(300.65 717)"><title>CPU 6, 100% batched, 8 KiB, Throughput (k POSTs/s) 547.423</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(290.89 726)"><title>CPU 6, 100% batched, 8 KiB repeat, Throughput (k POSTs/s) 517.854</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(351.32 735)"><title>CPU 6, 100% batched, 9 KiB, Throughput (k POSTs/s) 700.977</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<text x="578" y="431" text-anchor="middle" font-weight="bold" font-size="15">Single p99.9 (ms)</text>
+<text x="446.0" y="456" text-anchor="middle">1</text>
+<path d="M446.0 471v272" stroke="#cbd8e2"/>
+<text x="525.471918855291" y="456" text-anchor="middle">2</text>
+<path d="M525.471918855291 471v272" stroke="#cbd8e2"/>
+<text x="630.528081144709" y="456" text-anchor="middle">5</text>
+<path d="M630.528081144709 471v272" stroke="#cbd8e2"/>
+<text x="710.0" y="456" text-anchor="middle">10</text>
+<path d="M710.0 471v272" stroke="#cbd8e2"/>
+<g transform="translate(559.50 479)"><title>CPU 6, 0% batched, 8 KiB, Single p99.9 (ms) 2.691</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(571.85 488)"><title>CPU 6, 0% batched, 8 KiB repeat, Single p99.9 (ms) 2.997</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(546.09 497)"><title>CPU 6, 0% batched, 9 KiB, Single p99.9 (ms) 2.394</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(537.63 513)"><title>CPU 6, 10% batched, 8 KiB, Single p99.9 (ms) 2.224</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(532.98 522)"><title>CPU 6, 10% batched, 8 KiB repeat, Single p99.9 (ms) 2.135</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(532.39 531)"><title>CPU 6, 10% batched, 9 KiB, Single p99.9 (ms) 2.124</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(563.54 547)"><title>CPU 6, 25% batched, 8 KiB, Single p99.9 (ms) 2.788</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(555.05 556)"><title>CPU 6, 25% batched, 8 KiB repeat, Single p99.9 (ms) 2.589</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(568.24 565)"><title>CPU 6, 25% batched, 9 KiB, Single p99.9 (ms) 2.904</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(541.21 581)"><title>CPU 6, 50% batched, 8 KiB, Single p99.9 (ms) 2.294</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(563.72 590)"><title>CPU 6, 50% batched, 8 KiB repeat, Single p99.9 (ms) 2.792</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(553.81 599)"><title>CPU 6, 50% batched, 9 KiB, Single p99.9 (ms) 2.561</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(563.90 615)"><title>CPU 6, 75% batched, 8 KiB, Single p99.9 (ms) 2.796</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(559.87 624)"><title>CPU 6, 75% batched, 8 KiB repeat, Single p99.9 (ms) 2.700</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(571.00 633)"><title>CPU 6, 75% batched, 9 KiB, Single p99.9 (ms) 2.975</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(575.07 649)"><title>CPU 6, 90% batched, 8 KiB, Single p99.9 (ms) 3.083</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(580.93 658)"><title>CPU 6, 90% batched, 8 KiB repeat, Single p99.9 (ms) 3.244</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(553.97 667)"><title>CPU 6, 90% batched, 9 KiB, Single p99.9 (ms) 2.564</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(568.54 683)"><title>CPU 6, 95% batched, 8 KiB, Single p99.9 (ms) 2.912</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(561.57 692)"><title>CPU 6, 95% batched, 8 KiB repeat, Single p99.9 (ms) 2.740</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(597.97 701)"><title>CPU 6, 95% batched, 9 KiB, Single p99.9 (ms) 3.764</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<text x="578" y="730" text-anchor="middle" fill="#617385">No samples</text>
+<text x="904" y="431" text-anchor="middle" font-weight="bold" font-size="15">Batch p99.9 (ms)</text>
+<text x="772.0" y="456" text-anchor="middle">1</text>
+<path d="M772.0 471v272" stroke="#cbd8e2"/>
+<text x="851.471918855291" y="456" text-anchor="middle">2</text>
+<path d="M851.471918855291 471v272" stroke="#cbd8e2"/>
+<text x="956.528081144709" y="456" text-anchor="middle">5</text>
+<path d="M956.528081144709 471v272" stroke="#cbd8e2"/>
+<text x="1036.0" y="456" text-anchor="middle">10</text>
+<path d="M1036.0 471v272" stroke="#cbd8e2"/>
+<text x="904" y="492" text-anchor="middle" fill="#617385">No samples</text>
+<g transform="translate(908.04 513)"><title>CPU 6, 10% batched, 8 KiB, Batch p99.9 (ms) 3.276</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(881.86 522)"><title>CPU 6, 10% batched, 8 KiB repeat, Batch p99.9 (ms) 2.607</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(876.26 531)"><title>CPU 6, 10% batched, 9 KiB, Batch p99.9 (ms) 2.483</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(909.04 547)"><title>CPU 6, 25% batched, 8 KiB, Batch p99.9 (ms) 3.304</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(908.60 556)"><title>CPU 6, 25% batched, 8 KiB repeat, Batch p99.9 (ms) 3.292</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(905.07 565)"><title>CPU 6, 25% batched, 9 KiB, Batch p99.9 (ms) 3.192</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(899.62 581)"><title>CPU 6, 50% batched, 8 KiB, Batch p99.9 (ms) 3.044</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(907.11 590)"><title>CPU 6, 50% batched, 8 KiB repeat, Batch p99.9 (ms) 3.249</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(882.10 599)"><title>CPU 6, 50% batched, 9 KiB, Batch p99.9 (ms) 2.612</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(915.60 615)"><title>CPU 6, 75% batched, 8 KiB, Batch p99.9 (ms) 3.499</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(910.08 624)"><title>CPU 6, 75% batched, 8 KiB repeat, Batch p99.9 (ms) 3.335</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(896.12 633)"><title>CPU 6, 75% batched, 9 KiB, Batch p99.9 (ms) 2.952</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(939.20 649)"><title>CPU 6, 90% batched, 8 KiB, Batch p99.9 (ms) 4.299</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(917.48 658)"><title>CPU 6, 90% batched, 8 KiB repeat, Batch p99.9 (ms) 3.557</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(881.37 667)"><title>CPU 6, 90% batched, 9 KiB, Batch p99.9 (ms) 2.596</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(935.85 683)"><title>CPU 6, 95% batched, 8 KiB, Batch p99.9 (ms) 4.175</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(906.91 692)"><title>CPU 6, 95% batched, 8 KiB repeat, Batch p99.9 (ms) 3.244</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(924.14 701)"><title>CPU 6, 95% batched, 9 KiB, Batch p99.9 (ms) 3.770</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<g transform="translate(902.88 717)"><title>CPU 6, 100% batched, 8 KiB, Batch p99.9 (ms) 3.131</title><circle r="4.2" fill="#12689a"/></g>
+<g transform="translate(912.23 726)"><title>CPU 6, 100% batched, 8 KiB repeat, Batch p99.9 (ms) 3.398</title><circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/></g>
+<g transform="translate(900.33 735)"><title>CPU 6, 100% batched, 9 KiB, Batch p99.9 (ms) 3.063</title><path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/></g>
+<text x="23" y="773" >Higher throughput and lower latency are better. Both latency panels use the same logarithmic scale.</text>
+</g>
+</svg>
