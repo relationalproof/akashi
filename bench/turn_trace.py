@@ -41,34 +41,33 @@ def stats(samples):
                 p999=values[n*999//1000], maximum=values[-1])
 
 
-def summarize(events, share, budget, client):
+def replay(events, share, budget, client):
+    """Check callback order and label each completion by its originating write.
+
+    Field seven carries the probe-specific measurement through unchanged.
+    """
     period = cycle(share)
     steps = [i*len(period)//CLIENTS for i in range(CLIENTS)]
     left = [0]*CLIENTS
     writes = {1: [0]*CLIENTS, DEPTH: [0]*CLIENTS}
-    cpu_by_count = defaultdict(list)
-    delays = defaultdict(list)
-    prior_cpu = []
     pending = deque()
     previous = 0
-    resumed = 0
-    zero_cpu = 0
-    for poll, peer, offset, n, delay, elapsed, cpu, more in events:
+    for event in events:
+        poll, peer, offset, n, delay, elapsed, _, more = event
         if (poll < previous or not poll or peer >= CLIENTS or n > (budget or DEPTH)
-                or more > 1 or not elapsed or cpu < 0):
+                or more > 1 or elapsed <= 0):
             raise ValueError("invalid callback")
         if poll != previous:
             if pending:
                 raise ValueError("unfinished turns at next poll")
             previous = poll
-            seen, end, prior, batches, deferred = set(), 0, 0, 0, False
+            seen, end, deferred = set(), 0, False
         if delay < end:
             raise ValueError("overlapping callbacks")
         end = delay + elapsed
         if offset:
             if not pending or pending.popleft() != (peer, offset):
                 raise ValueError("out-of-order continuation")
-            resumed += 1
             deferred = True
         elif deferred or peer in seen:
             raise ValueError("unexpected fresh callback")
@@ -77,11 +76,8 @@ def summarize(events, share, budget, client):
             if not budget or n != budget:
                 raise ValueError("invalid yield")
             pending.append((peer, offset + n*1152))
-        # Two successful thread-clock reads can report the same timestamp.
-        # Retain the raw delta and disclose the frequency of ties.
-        zero_cpu += cpu == 0
-        cpu_by_count[n].append(cpu)
         if not n:
+            yield 0, event
             continue
         width = period[steps[peer] % len(period)]
         if not left[peer]:
@@ -92,6 +88,30 @@ def summarize(events, share, budget, client):
         if not left[peer]:
             writes[width][peer] += 1
             steps[peer] += 1
+        yield width, event
+    if pending or any(left) or any(writes[w] != client[key]["socket_batches"]
+                                   for key, w in (("single", 1), ("batch", DEPTH))):
+        raise ValueError("incomplete callback trace or socket mismatch")
+
+
+def summarize(events, share, budget, client):
+    cpu_by_count = defaultdict(list)
+    delays = defaultdict(list)
+    prior_cpu = []
+    resumed = zero_cpu = previous = 0
+    for width, event in replay(events, share, budget, client):
+        poll, _, offset, n, delay, _, cpu, _ = event
+        if cpu < 0:
+            raise ValueError("invalid callback CPU time")
+        if poll != previous:
+            previous, prior, batches = poll, 0, 0
+        resumed += offset != 0
+        # Two successful thread-clock reads can report the same timestamp.
+        # Retain the raw delta and disclose the frequency of ties.
+        zero_cpu += cpu == 0
+        cpu_by_count[n].append(cpu)
+        if not n:
+            continue
         if width == 1:
             delays["all"].append(delay)
             delays["behind" if batches else "clear"].append(delay)
@@ -99,9 +119,6 @@ def summarize(events, share, budget, client):
         else:
             batches += 1
             prior += cpu
-    if pending or any(left) or any(writes[w] != client[key]["socket_batches"]
-                                   for key, w in (("single", 1), ("batch", DEPTH))):
-        raise ValueError("incomplete callback trace or socket mismatch")
     return dict(resumed=resumed, zero_cpu=zero_cpu, cpu={str(k): stats(v) for k, v in sorted(cpu_by_count.items())},
                 delay={k: stats(v) for k, v in delays.items()}, preceding=stats(prior_cpu))
 
