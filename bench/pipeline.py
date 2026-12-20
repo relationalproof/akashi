@@ -106,6 +106,8 @@ def load_batches(port, depth, args, cases, ms, *, cycle=False, singles=None, bat
         if getattr(args, "driver", None):
             config["Driver"] = args.driver
         config["BatchPercent"] = batch_percent
+        if getattr(args, "pin_workers", None) is not None:
+            config["PinWorkers"] = args.pin_workers
     if singles is not None:
         config["PipelineSingles"] = singles
     if cycle:

@@ -58,10 +58,11 @@ def child_cpu():
     return round((u.ru_utime+u.ru_stime)*1e9)
 
 
-def measure(groups, step, commands=APPS, *, ms=None, snapshot=None):
+def measure(groups, step, commands=APPS, *, ms=None, snapshot=None, pin_workers=None):
     stage, number, core, share, name, driver = step
     pool = dict(groups)[core]
-    opts = SimpleNamespace(clients=CLIENTS, clients_cpu=pool, driver=None if driver == "tokio" else driver)
+    opts = SimpleNamespace(clients=CLIENTS, clients_cpu=pool, pin_workers=pin_workers,
+                           driver=None if driver == "tokio" else driver)
     posts = cases()
     if ms is None:
         ms = DURATION[stage]
