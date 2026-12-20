@@ -46,6 +46,9 @@ import saturation
 import sustained
 import sustained_pressure
 import sustained_report
+import mixed
+import mixed_report
+import mixed_probe
 import socket_batch
 import socket_batch_probe
 import socket_batch_report
@@ -794,6 +797,73 @@ class Balance(unittest.TestCase):
                               [(r, a) for r in (1, 2) for a in balance.BUILDS] * 3)
         with self.assertRaises(ValueError):
             list(balance.schedule(6, [1, 2]))
+
+
+class MixedTraffic(unittest.TestCase):
+    groups = [["14", "8-13"], ["6", "0-5"]]
+
+    def test_eight_distinct_equal_width_posts(self):
+        cases = mixed.cases()
+        self.assertEqual(len(cases), 8)
+        self.assertEqual(len({r["Body"] for r in cases}), 8)
+        for case in cases:
+            self.assertEqual(len(pipeline.request(65535, case)), 1152)
+            self.assertEqual(json.loads(case["JSON"])["title"], json.loads(case["Body"])["title"])
+
+    def test_mixed_order_balances_both_references(self):
+        from itertools import permutations
+        plan = list(mixed.schedule(self.groups))
+        self.assertEqual(len(plan), 288)
+        for p in (0, 10, 25, 50, 75, 90, 95, 100):
+            for core, _ in self.groups:
+                names = [a for _, cpu, share, a in plan if core == cpu and p == share]
+                orders = [tuple(names[j:j+3]) for j in range(0, len(names), 3)]
+                self.assertCountEqual(orders, permutations(("stock", "wide", "repeat")))
+
+    def test_checks_require_both_tails_and_sustained_gain(self):
+        from dataclasses import replace
+        f = mixed_report.Finding(1.05, 5, 1.00, 0.91, 1.05, 1.05)
+        self.assertEqual(f.misses(), [])
+        for change, failure in ((dict(throughput=1.049), "gain"), (dict(wins=4), "wins"),
+                                (dict(p99=1.051), "p99"), (dict(p999=1.051), "p99.9")):
+            self.assertEqual(replace(f, **change).misses(), [failure])
+        threshold = mixed_report.threshold
+        self.assertEqual(threshold({90: True, 95: True, 100: True}), 90)
+        self.assertEqual(threshold({75: True, 90: True, 100: True}), 100)
+        self.assertIsNone(threshold({90: True, 95: True, 100: False}))
+        self.assertEqual(threshold(dict.fromkeys(mixed.SHARES, True)), 0)
+
+    def test_compare_matches_rounds_and_takes_the_worst_class(self):
+        def trial(n, single=100, batch=200):
+            return dict(count=n, elapsed_ns=1000, cpu_ns=500, syscr=60,
+                        single=dict(p99_ns=single, p999_ns=150), batch=dict(p99_ns=180, p999_ns=batch))
+
+        cell = {"stock": {i: trial(100*i) for i in range(1, 7)},
+                "repeat": {i: trial(110*i) for i in range(1, 7)},
+                "wide": {i: trial(112*i, 108, 250) for i in range(6, 0, -1)}}
+        aa, worst, missed = mixed_report.assess(cell)
+        self.assertAlmostEqual(aa, 1.1)
+        self.assertAlmostEqual(worst.throughput, 112/110)
+        self.assertEqual((worst.wins, worst.p99, worst.p999), (6, 1.08, 1.25))
+        self.assertCountEqual(missed, ["gain", "control", "p99", "p99.9"])
+        del cell["wide"][1]
+        with self.assertRaisesRegex(ValueError, "matched"):
+            mixed_report.assess(cell)
+
+    def test_exact_share_must_hold_on_every_socket(self):
+        def group(depth, writes):
+            return dict(depth=depth, count=depth*sum(writes), socket_batches=writes,
+                        p50_ns=1, p99_ns=2, p999_ns=3, max_ns=4)
+        row = dict(percent=50, count=1024, single=group(1, [16]*32), batch=group(8, [2]*32),
+                   seconds=[992], outside_seconds=32, elapsed_ns=10**9)
+        mixed.audit_mix(row, 50)
+        # The global mix remains exact while two sockets violate the schedule.
+        uneven = group(8, [1, 3] + [2]*30)
+        for change in (dict(batch=uneven), dict(batch=None), dict(percent=0), dict(count=1025),
+                       dict(seconds=[993], outside_seconds=31), dict(seconds=[511], outside_seconds=513),
+                       dict(single=dict(row["single"], p999_ns=5))):
+            with self.assertRaises(ValueError):
+                mixed.audit_mix({**row, **change}, 50)
 
 
 class SocketBatch(unittest.TestCase):
