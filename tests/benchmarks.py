@@ -62,6 +62,7 @@ import drivers
 import duel
 import duel_paced
 import duel_trace
+import duel_report
 import driver_report
 import driver_nodelay
 import socket_batch
@@ -840,6 +841,13 @@ class SingleDuel(unittest.TestCase):
         for key, value in (("wait_ns", -1), ("slices", 0), ("app", "Ohkami"), ("percent", 95)):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 duel.validate(dict(data, trials=[dict(rows[0], **{key: value})]), partial=True)
+
+    def test_paired_medians_and_plot(self):
+        pairs = [dict(app=name, value=value) for name, value in
+                 [("Akashi", 8), ("Ohkami", 4), ("Ohkami", 20), ("Akashi", 10)]]
+        self.assertEqual(duel_report.comparison(pairs, lambda r: r["value"]), (9, 12, 0.25, "1/2"))
+        self.assertEqual(duel_report.chart(self.load("trials")), (self.folder / "pairs.svg").read_text())
+        self.assertEqual(len(list(duel_report.tables(self.folder))), 3)
 
     def test_paced_rotation_and_one_outstanding_post(self):
         timing, data = self.load("trials"), self.load("paced")

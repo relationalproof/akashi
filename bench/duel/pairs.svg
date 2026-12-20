@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 500" font-family="sans-serif" fill="#18324a">
+<title>Single POSTs, Akashi relative to Ohkami</title>
+<rect width="860" height="500" fill="#fff"/>
+<text x="40" y="38" font-weight="bold" font-size="22">Akashi vs. Ohkami</text>
+<text x="40" y="70" font-size="14">Lower p99 ↑</text>
+<rect x="214.0" y="88" width="600.0" height="168.0" fill="#e3f5ed"/>
+<text x="814" y="70" text-anchor="end" font-size="14">Shaded area favors Akashi on both metrics</text>
+<g transform="translate(483.00 31.00)" fill="#234ab6" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>Tokio</title><circle r="6"/></g>
+<text x="498" y="36" font-size="15">Tokio</text>
+<g transform="translate(603.00 31.00)" fill="#b9460a" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>Blocking</title><rect x="-6" y="-6" width="12" height="12" rx="1"/></g>
+<text x="618" y="36" font-size="15">Blocking</text>
+<g transform="translate(723.00 31.00)" fill="#008473" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>epoll</title><path d="M0 -8 L8 6 H-8 Z"/></g>
+<text x="738" y="36" font-size="15">epoll</text>
+<path d="M94.0 88V424" stroke="#c6d7df"/>
+<text x="94.0" y="449" text-anchor="middle" font-size="14">-20%</text>
+<path d="M214.0 88V424" stroke="#46637a"/>
+<text x="214.0" y="449" text-anchor="middle" font-size="14">0%</text>
+<path d="M334.0 88V424" stroke="#c6d7df"/>
+<text x="334.0" y="449" text-anchor="middle" font-size="14">20%</text>
+<path d="M454.0 88V424" stroke="#c6d7df"/>
+<text x="454.0" y="449" text-anchor="middle" font-size="14">40%</text>
+<path d="M574.0 88V424" stroke="#c6d7df"/>
+<text x="574.0" y="449" text-anchor="middle" font-size="14">60%</text>
+<path d="M694.0 88V424" stroke="#c6d7df"/>
+<text x="694.0" y="449" text-anchor="middle" font-size="14">80%</text>
+<path d="M814.0 88V424" stroke="#c6d7df"/>
+<text x="814.0" y="449" text-anchor="middle" font-size="14">100%</text>
+<path d="M94 424.0H814" stroke="#c6d7df"/>
+<text x="81" y="424.0" dy="5" text-anchor="end" font-size="14">-90%</text>
+<path d="M94 368.0H814" stroke="#c6d7df"/>
+<text x="81" y="368.0" dy="5" text-anchor="end" font-size="14">-60%</text>
+<path d="M94 312.0H814" stroke="#c6d7df"/>
+<text x="81" y="312.0" dy="5" text-anchor="end" font-size="14">-30%</text>
+<path d="M94 256.0H814" stroke="#46637a"/>
+<text x="81" y="256.0" dy="5" text-anchor="end" font-size="14">0%</text>
+<path d="M94 200.0H814" stroke="#c6d7df"/>
+<text x="81" y="200.0" dy="5" text-anchor="end" font-size="14">30%</text>
+<path d="M94 144.0H814" stroke="#c6d7df"/>
+<text x="81" y="144.0" dy="5" text-anchor="end" font-size="14">60%</text>
+<path d="M94 88.0H814" stroke="#c6d7df"/>
+<text x="81" y="88.0" dy="5" text-anchor="end" font-size="14">90%</text>
+<g transform="translate(514.12 262.06)" fill="#234ab6" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>Tokio, CPU 14, round 1, POSTs/s +50.0%, p99 +3.2%</title><circle r="6"/></g>
+<g transform="translate(351.86 255.00)" fill="#b9460a" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>Blocking, CPU 14, round 1, POSTs/s +23.0%, p99 -0.5%</title><rect x="-6" y="-6" width="12" height="12" rx="1"/></g>
+<g transform="translate(500.76 232.01)" fill="#008473" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>epoll, CPU 14, round 1, POSTs/s +47.8%, p99 -12.9%</title><path d="M0 -8 L8 6 H-8 Z"/></g>
+<g transform="translate(475.32 224.95)" fill="#008473" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>epoll, CPU 6, round 1, POSTs/s +43.6%, p99 -16.6%</title><path d="M0 -8 L8 6 H-8 Z"/></g>
+<g transform="translate(354.40 228.34)" fill="#b9460a" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>Blocking, CPU 6, round 1, POSTs/s +23.4%, p99 -14.8%</title><rect x="-6" y="-6" width="12" height="12" rx="1"/></g>
+<g transform="translate(467.99 259.34)" fill="#234ab6" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>Tokio, CPU 6, round 1, POSTs/s +42.3%, p99 +1.8%</title><circle r="6"/></g>
+<g transform="translate(527.93 230.28)" fill="#234ab6" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>Tokio, CPU 14, round 2, POSTs/s +52.3%, p99 -13.8%</title><circle r="6"/></g>
+<g transform="translate(763.24 219.39)" fill="#008473" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>epoll, CPU 14, round 2, POSTs/s +91.5%, p99 -19.6%</title><path d="M0 -8 L8 6 H-8 Z"/></g>
+<g transform="translate(156.18 307.82)" fill="#b9460a" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>Blocking, CPU 14, round 2, POSTs/s -9.6%, p99 +27.8%</title><rect x="-6" y="-6" width="12" height="12" rx="1"/></g>
+<g transform="translate(381.69 231.10)" fill="#b9460a" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>Blocking, CPU 6, round 2, POSTs/s +27.9%, p99 -13.3%</title><rect x="-6" y="-6" width="12" height="12" rx="1"/></g>
+<g transform="translate(403.62 316.28)" fill="#008473" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>epoll, CPU 6, round 2, POSTs/s +31.6%, p99 +32.3%</title><path d="M0 -8 L8 6 H-8 Z"/></g>
+<g transform="translate(530.38 230.45)" fill="#234ab6" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>Tokio, CPU 6, round 2, POSTs/s +52.7%, p99 -13.7%</title><circle r="6"/></g>
+<g transform="translate(365.24 236.49)" fill="#b9460a" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>Blocking, CPU 14, round 3, POSTs/s +25.2%, p99 -10.4%</title><rect x="-6" y="-6" width="12" height="12" rx="1"/></g>
+<g transform="translate(503.24 293.47)" fill="#234ab6" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>Tokio, CPU 14, round 3, POSTs/s +48.2%, p99 +20.1%</title><circle r="6"/></g>
+<g transform="translate(603.40 162.32)" fill="#008473" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>epoll, CPU 14, round 3, POSTs/s +64.9%, p99 -50.2%</title><path d="M0 -8 L8 6 H-8 Z"/></g>
+<g transform="translate(411.24 340.11)" fill="#008473" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>epoll, CPU 6, round 3, POSTs/s +32.9%, p99 +45.1%</title><path d="M0 -8 L8 6 H-8 Z"/></g>
+<g transform="translate(466.26 261.59)" fill="#234ab6" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>Tokio, CPU 6, round 3, POSTs/s +42.0%, p99 +3.0%</title><circle r="6"/></g>
+<g transform="translate(437.83 228.18)" fill="#b9460a" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>Blocking, CPU 6, round 3, POSTs/s +37.3%, p99 -14.9%</title><rect x="-6" y="-6" width="12" height="12" rx="1"/></g>
+<g transform="translate(318.06 269.00)" fill="#b9460a" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>Blocking, CPU 14, round 4, POSTs/s +17.3%, p99 +7.0%</title><rect x="-6" y="-6" width="12" height="12" rx="1"/></g>
+<g transform="translate(527.98 179.25)" fill="#008473" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>epoll, CPU 14, round 4, POSTs/s +52.3%, p99 -41.1%</title><path d="M0 -8 L8 6 H-8 Z"/></g>
+<g transform="translate(538.28 224.73)" fill="#234ab6" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>Tokio, CPU 14, round 4, POSTs/s +54.0%, p99 -16.8%</title><circle r="6"/></g>
+<g transform="translate(439.45 300.01)" fill="#234ab6" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>Tokio, CPU 6, round 4, POSTs/s +37.6%, p99 +23.6%</title><circle r="6"/></g>
+<g transform="translate(578.96 172.38)" fill="#008473" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>epoll, CPU 6, round 4, POSTs/s +60.8%, p99 -44.8%</title><path d="M0 -8 L8 6 H-8 Z"/></g>
+<g transform="translate(242.65 376.56)" fill="#b9460a" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>Blocking, CPU 6, round 4, POSTs/s +4.8%, p99 +64.6%</title><rect x="-6" y="-6" width="12" height="12" rx="1"/></g>
+<g transform="translate(528.23 193.85)" fill="#008473" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>epoll, CPU 14, round 5, POSTs/s +52.4%, p99 -33.3%</title><path d="M0 -8 L8 6 H-8 Z"/></g>
+<g transform="translate(506.87 240.46)" fill="#234ab6" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>Tokio, CPU 14, round 5, POSTs/s +48.8%, p99 -8.3%</title><circle r="6"/></g>
+<g transform="translate(485.94 148.57)" fill="#b9460a" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>Blocking, CPU 14, round 5, POSTs/s +45.3%, p99 -57.5%</title><rect x="-6" y="-6" width="12" height="12" rx="1"/></g>
+<g transform="translate(437.24 219.12)" fill="#b9460a" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>Blocking, CPU 6, round 5, POSTs/s +37.2%, p99 -19.8%</title><rect x="-6" y="-6" width="12" height="12" rx="1"/></g>
+<g transform="translate(539.16 231.56)" fill="#234ab6" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>Tokio, CPU 6, round 5, POSTs/s +54.2%, p99 -13.1%</title><circle r="6"/></g>
+<g transform="translate(396.20 250.30)" fill="#008473" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>epoll, CPU 6, round 5, POSTs/s +30.4%, p99 -3.1%</title><path d="M0 -8 L8 6 H-8 Z"/></g>
+<g transform="translate(455.89 251.87)" fill="#008473" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>epoll, CPU 14, round 6, POSTs/s +40.3%, p99 -2.2%</title><path d="M0 -8 L8 6 H-8 Z"/></g>
+<g transform="translate(765.53 103.50)" fill="#b9460a" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>Blocking, CPU 14, round 6, POSTs/s +91.9%, p99 -81.7%</title><rect x="-6" y="-6" width="12" height="12" rx="1"/></g>
+<g transform="translate(599.18 226.01)" fill="#234ab6" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>Tokio, CPU 14, round 6, POSTs/s +64.2%, p99 -16.1%</title><circle r="6"/></g>
+<g transform="translate(338.98 339.78)" fill="#234ab6" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>Tokio, CPU 6, round 6, POSTs/s +20.8%, p99 +44.9%</title><circle r="6"/></g>
+<g transform="translate(375.31 252.46)" fill="#b9460a" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>Blocking, CPU 6, round 6, POSTs/s +26.9%, p99 -1.9%</title><rect x="-6" y="-6" width="12" height="12" rx="1"/></g>
+<g transform="translate(413.59 303.23)" fill="#008473" fill-opacity=".83" stroke="white" stroke-width="1.2"><title>epoll, CPU 6, round 6, POSTs/s +33.3%, p99 +25.3%</title><path d="M0 -8 L8 6 H-8 Z"/></g>
+<text x="454" y="482" text-anchor="middle" font-size="15">Higher throughput →</text>
+</svg>

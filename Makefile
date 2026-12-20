@@ -226,3 +226,13 @@ drivers: rust-client rust-bench rason-server node_modules/.package-lock.json
 	python3 -B bench/drivers.py --out "$(OUT)/trials.json" $(ARGS)
 	python3 -B bench/driver_nodelay.py "$(OUT)/trials.json" --out "$(OUT)/nodelay.json"
 	python3 -B bench/driver_report.py "$(OUT)/trials.json" --nodelay "$(OUT)/nodelay.json" --chart "$(OUT)/comparison.svg"
+
+.PHONY: duel
+duel: rust-client rust-bench rason-server node_modules/.package-lock.json
+	@test -n "$(OUT)" || { echo 'Set OUT to a results directory'; exit 1; }
+	mkdir -p "$(OUT)"
+	python3 -B bench/duel.py --out "$(OUT)/trials.json" $(ARGS)
+	python3 -B bench/duel_build.py --bin "$(OUT)/bin"
+	python3 -B bench/duel_trace.py "$(OUT)/trials.json" --bin "$(OUT)/bin" --raw "$(OUT)/raw" --out "$(OUT)/probes.json"
+	python3 -B bench/duel_paced.py "$(OUT)/trials.json" --out "$(OUT)/paced.json"
+	python3 -B bench/duel_report.py "$(OUT)" --chart "$(OUT)/pairs.svg"
