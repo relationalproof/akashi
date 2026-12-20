@@ -31,7 +31,7 @@ def schedule(groups):
                 yield i+1, core, name
 
 
-def capture(binary, core, pool, path, *, receive=None):
+def capture(binary, core, pool, path, *, receive=None, share=SHARE, server_tid=False):
     with subprocess.Popen(["taskset", "-c", core, binary, "json"], stdout=subprocess.PIPE) as worker:
         try:
             if not select.select([worker.stdout], [], [], 10)[0]:
@@ -41,10 +41,14 @@ def capture(binary, core, pool, path, *, receive=None):
                 raise ValueError("five-digit port required")
             config = dict(Port=port, Clients=CLIENTS, WarmMS=0, MeasureMS=MEASURE_MS,
                           Cases=cases(), Meter=False, ReuseBody=False, Trace=True, Phases=True,
-                          BatchPercent=SHARE, Pipeline=DEPTH)
+                          BatchPercent=share, Pipeline=DEPTH)
             # The receive study records client threads, including their switches
             # before a task resumes. The earlier study targets just the worker.
             target = ["-p", str(worker.pid)] if receive is None else []
+            if server_tid:
+                # Limit the recording to the HTTP thread even if the process
+                # also runs a signal handler on another thread.
+                target = ["-t", str(worker.pid)]
             if receive is not None:
                 config["ReceiveTrace"] = receive
             cmd = ["perf", "record", "-q", "-m", "64", "--switch-events", "-e", "dummy:u",
@@ -60,7 +64,7 @@ def capture(binary, core, pool, path, *, receive=None):
                 worker.kill()
     events = subprocess.check_output(["perf", "script", "-i", path, "--show-switch-events",
                                       "--show-lost-events", "--ns"], text=True)
-    return json.loads(raw), records, list(switches(events)) if receive is None else events
+    return json.loads(raw), records, list(switches(events)) if receive is None or server_tid else events
 
 
 def callbacks(records, ports, layout=EVENT):
