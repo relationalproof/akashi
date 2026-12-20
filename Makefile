@@ -183,3 +183,11 @@ socket-batch: rust-client rason-server
 	python3 -B bench/socket_batch_probe.py "$(OUT)/trials.json" --bin "$(OUT)/bin" --out "$(OUT)/probes.json"
 	python3 -B bench/socket_batch_control.py "$(OUT)/trials.json" --bin "$(OUT)/bin" --out "$(OUT)/control.json"
 	python3 -B bench/socket_batch_report.py "$(OUT)" --chart "$(OUT)/scheduling.svg"
+
+.PHONY: mixed
+mixed: rust-client rason-server
+	@test -n "$(OUT)" || { echo 'Set OUT to a new results directory'; exit 1; }
+	python3 -B bench/socket_batch_build.py --bin "$(OUT)/bin"
+	python3 -B bench/mixed.py --bin "$(OUT)/bin" --out "$(OUT)/trials.json" $(ARGS)
+	python3 -B bench/mixed_probe.py "$(OUT)/trials.json" --bin "$(OUT)/bin" --out "$(OUT)/probes.json"
+	python3 -B bench/mixed_report.py "$(OUT)/trials.json" --chart "$(OUT)/comparison.svg"
