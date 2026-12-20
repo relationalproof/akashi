@@ -236,3 +236,12 @@ duel: rust-client rust-bench rason-server node_modules/.package-lock.json
 	python3 -B bench/duel_trace.py "$(OUT)/trials.json" --bin "$(OUT)/bin" --raw "$(OUT)/raw" --out "$(OUT)/probes.json"
 	python3 -B bench/duel_paced.py "$(OUT)/trials.json" --out "$(OUT)/paced.json"
 	python3 -B bench/duel_report.py "$(OUT)" --chart "$(OUT)/pairs.svg"
+
+.PHONY: affinity
+affinity: rust-client rust-bench rason-server node_modules/.package-lock.json
+	@test -n "$(OUT)" || { echo 'Set OUT to a results directory'; exit 1; }
+	mkdir -p "$(OUT)"
+	python3 -B bench/affinity.py --out "$(OUT)/trials.json" $(ARGS)
+	python3 -B bench/duel_build.py --bin "$(OUT)/bin"
+	python3 -B bench/affinity_trace.py "$(OUT)/trials.json" --bin "$(OUT)/bin" --raw "$(OUT)/raw" --out "$(OUT)/probes.json"
+	python3 -B bench/affinity_report.py "$(OUT)" --chart "$(OUT)/controls.svg"
