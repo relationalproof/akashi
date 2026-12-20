@@ -44,15 +44,15 @@ pub(super) fn prepare(pin: bool) -> io::Result<Vec<Worker>> {
             .map_err(|_| invalid("bad thread ID"))?;
         let tid = Pid::from_raw(id);
         if tid != getpid() {
-            if fs::read_to_string(entry.path().join("comm"))?.trim() != "tokio-rt-worker"
-                || mask(tid)? != pool
-            {
-                return Err(invalid("unexpected thread or launch mask"));
+            if mask(tid)? != pool {
+                return Err(invalid("unexpected launch mask"));
             }
             tids.push(tid);
         }
     }
-    if tids.len() != pool.len() {
+    if tids.len() != pool.len()
+        || tokio::runtime::Handle::current().metrics().num_workers() != pool.len()
+    {
         return Err(invalid("expected one Tokio worker per launch CPU"));
     }
     tids.sort_by_key(|tid| tid.as_raw());
@@ -80,6 +80,12 @@ pub(super) fn prepare(pin: bool) -> io::Result<Vec<Worker>> {
 pub(super) fn finish(workers: Vec<Worker>) -> io::Result<Value> {
     let mut rows = Vec::new();
     for worker in workers {
+        // A newly created worker can still have the process name when
+        // another thread reaches the launch gate. Check names after drain.
+        let name = fs::read_to_string(format!("/proc/self/task/{}/comm", worker.tid))?;
+        if name.trim() != "tokio-rt-worker" {
+            return Err(invalid("unexpected worker thread"));
+        }
         let after = counters(worker.tid)?;
         if mask(worker.tid)? != worker.mask || (0..3).any(|i| after[i] < worker.before[i]) {
             return Err(invalid(

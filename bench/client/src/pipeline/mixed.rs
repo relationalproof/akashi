@@ -105,7 +105,10 @@ pub(super) async fn run<const TRACE: bool>(
             let mut windows = vec![0; full_seconds];
             let mut first = id % cases.len();
             ready.wait().await;
-            clock.changed().await.unwrap();
+            clock
+                .changed()
+                .await
+                .map_err(|_| crate::invalid("load gate closed"))?;
             let start = *clock.borrow();
             let end = start + duration;
             let mut done = start;
