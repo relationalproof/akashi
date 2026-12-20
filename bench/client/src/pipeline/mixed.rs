@@ -69,6 +69,7 @@ pub(super) async fn run<const TRACE: bool>(
     depth: usize,
     percent: usize,
     receive_trace: bool,
+    pin_workers: Option<bool>,
     cases: Arc<Vec<Case>>,
     singles: Arc<Vec<String>>,
     batches: Arc<Vec<String>>,
@@ -142,6 +143,8 @@ pub(super) async fn run<const TRACE: bool>(
         }));
     }
     ready.wait().await;
+    #[cfg(target_os = "linux")]
+    let workers = pin_workers.map(super::placement::prepare).transpose()?;
     let start = Instant::now();
     gate.send(start).unwrap();
     let mut summary = Summary::new(start, full_seconds);
@@ -157,7 +160,13 @@ pub(super) async fn run<const TRACE: bool>(
         }
         summary.add(samples, windows, done);
     }
+    #[cfg(target_os = "linux")]
+    let placement = workers.map(super::placement::finish).transpose()?;
     let mut result = summary.finish(start, percent, depth);
+    #[cfg(target_os = "linux")]
+    if let Some(placement) = placement {
+        result["placement"] = placement;
+    }
     if TRACE {
         result["timeline"] = serde_json::to_value(timeline)?;
     }

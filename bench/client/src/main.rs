@@ -44,6 +44,8 @@ struct Config {
     #[serde(default)]
     driver: Option<String>,
     #[serde(default)]
+    pin_workers: Option<bool>,
+    #[serde(default)]
     pacer_cpu: Option<usize>,
     #[serde(default)]
     socket_map: Option<String>,
@@ -222,6 +224,8 @@ fn main() -> io::Result<()> {
         || cfg.reuse_body
         || (cfg.receive_trace
             && (!cfg!(target_os = "linux") || !cfg.trace || cfg.batch_percent.is_none()))
+        || (cfg.pin_workers.is_some()
+            && (!cfg!(target_os = "linux") || cfg.batch_percent.is_none() || cfg.driver.is_some()))
         || cfg.phases != cfg.trace
         || ((cfg.pacer_cpu.is_some() || cfg.socket_map.is_some() || cfg.rotate_cases)
             && cfg.rate.is_none())

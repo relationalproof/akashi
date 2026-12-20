@@ -4,6 +4,8 @@ mod mixed;
 #[cfg(target_os = "linux")]
 pub(super) mod native;
 #[cfg(target_os = "linux")]
+mod placement;
+#[cfg(target_os = "linux")]
 mod receive_probe;
 
 use super::{Case, Config, frame, invalid};
@@ -151,6 +153,7 @@ pub(super) async fn run(cfg: Config, depth: usize) -> io::Result<()> {
                 depth,
                 percent,
                 cfg.receive_trace,
+                cfg.pin_workers,
                 cases,
                 singles,
                 wires,
@@ -164,6 +167,7 @@ pub(super) async fn run(cfg: Config, depth: usize) -> io::Result<()> {
             depth,
             percent,
             false,
+            cfg.pin_workers,
             cases,
             singles,
             wires,

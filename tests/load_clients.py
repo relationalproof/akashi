@@ -127,12 +127,49 @@ class LoadClients(unittest.TestCase):
                     if proc.poll() is None:
                         proc.kill()
 
+    @unittest.skipUnless(sys.platform == "linux", "requires sched_setaffinity")
+    def test_worker_affinity_is_opt_in_and_checked(self):
+        pool = sorted(os.sched_getaffinity(0))[:2]
+        if len(pool) != 2:
+            self.skipTest("needs two logical CPUs")
+        case = workload()[0]
+        for pin, workers in ((False, 2), (True, 2), (True, 1)):
+            with self.subTest(pin=pin, workers=workers), socket.create_server(("127.0.0.1", 0)) as listener:
+                port = listener.getsockname()[1]
+                listener.settimeout(5)
+                cfg = dict(Port=port, Clients=1, Cases=[case], Pipeline=8, BatchPercent=0, PinWorkers=pin,
+                           WarmMS=0, MeasureMS=5, Meter=False, ReuseBody=False)
+                with subprocess.Popen(["taskset", "-c", ",".join(map(str, pool)), RUST],
+                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                      env=dict(os.environ, TOKIO_WORKER_THREADS=str(workers))) as proc:
+                    proc.stdin.write(json.dumps(cfg).encode())
+                    proc.stdin.close()
+                    with listener.accept()[0] as sock, sock.makefile("rb") as source:
+                        sock.settimeout(5)
+                        if workers == 2:
+                            self.check_request(source, case, port)
+                            time.sleep(.02)
+                            body = case["Body"].encode()
+                            sock.sendall(f'HTTP/1.1 {case["Status"]} OK\r\nContent-Length: {len(body)}\r\n\r\n'.encode()+body)
+                        else:
+                            self.assertEqual(sock.recv(1), b"")
+                    code = proc.wait(timeout=5)
+                    if workers != 2:
+                        self.assertNotEqual(code, 0)
+                        self.assertIn(b"one Tokio worker", proc.stderr.read())
+                        continue
+                    self.assertEqual(code, 0, proc.stderr.read())
+                    rows = json.load(proc.stdout)["placement"]
+                    self.assertEqual([r["mask"] for r in rows], [[c] for c in pool] if pin else [pool, pool])
+                    self.assertEqual(len({r["tid"] for r in rows}), workers)
+
     def test_mixed_pipeline_rejects_ambiguous_configs(self):
         cfg = dict(Port=0, Clients=1, Cases=workload(), Pipeline=32, BatchPercent=50,
                    WarmMS=0, MeasureMS=5, Meter=False, ReuseBody=False)
         for change in (dict(Pipeline=None), dict(Pipeline=1), dict(BatchPercent=101), dict(ReceiveTrace=True),
                        dict(Driver="epoll", Trace=True, Phases=True), dict(Driver="blocking", BatchPercent=None),
-                       dict(Driver="other"),
+                       dict(Driver="other"), dict(Driver="epoll", PinWorkers=True),
+                       dict(PinWorkers=False, BatchPercent=None),
                        dict(PipelineCycle=True), dict(PipelineSingles=1)):
             with self.subTest(change=change):
                 result = subprocess.run([RUST], input=json.dumps({**cfg, **change}).encode(),
