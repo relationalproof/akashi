@@ -817,7 +817,7 @@ class ReceivePhases(unittest.TestCase):
             (55, [0]*6, (0, 0)),
         ):
             marks = [20, 30, 40, 44, 46, 7, 2]
-            result = receive_join.partition(1, 50, 10, end, marks, table)
+            result = receive_join.partition(1, 50, 10, end, marks, table, ([], []))
             self.assertEqual([result[k] for k in receive_join.STAGES], expected)
             self.assertEqual((result["preempt"], result["other"]), switches)
             self.assertEqual((result["split"], result["marked"], result["wire"]), (1, 1, 10))
@@ -825,12 +825,21 @@ class ReceivePhases(unittest.TestCase):
     def test_ready_reads_and_racing_notifications_remain_unattributed(self):
         table = {7: ([], [])}
         for wake in (0, 15, 43):
-            result = receive_join.partition(1, 50, 10, 25, [20, wake, 40, 44, 46, 7, 1], table)
+            result = receive_join.partition(1, 50, 10, 25, [20, wake, 40, 44, 46, 7, 1], table, ([], []))
             self.assertEqual((result["notice"], result["queue"], result["unmarked"]), (0, 0, 15))
         for marks in ([9, 30, 40, 44, 46, 7, 1], [20, 30, 40, 44, 46, 8, 1],
                       [20, 30, 40, 44, 46, 7, 0], [20, 30, 40, 44, 43, 7, 1]):
             with self.assertRaises(ValueError):
-                receive_join.partition(1, 50, 10, 25, marks, table)
+                receive_join.partition(1, 50, 10, 25, marks, table, ([], []))
+
+    def test_all_workers_off_cpu_requires_simultaneous_switch_intervals(self):
+        workers = {7: ([(10, 30, False), (35, 45, True)], [30, 45]),
+                   8: ([(20, 40, False)], [40])}
+        pool = receive_join.pool_intervals(workers)
+        self.assertEqual(pool, ([(20, 30, False), (35, 40, True)], [30, 40]))
+        result = receive_join.partition(1, 70, 10, 15, [20, 38, 55, 56, 60, 7, 1], workers, pool)
+        self.assertEqual((result["pool_preempt"], result["pool_other"]), (3, 10))
+        self.assertEqual(result["preempt"], 7)
 
     def test_interleaved_switches_by_thread(self):
         events = """worker 5 [-01] 1.000000001: PERF_RECORD_SWITCH OUT preempt

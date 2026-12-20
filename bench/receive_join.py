@@ -5,6 +5,7 @@ from pathlib import Path
 import struct
 
 from mixed import CLIENTS, audit_mix
+from placement import cpu_list
 from receive_capture import thread_switches
 from timeline_join import overlap
 from turn_trace import replay
@@ -16,7 +17,28 @@ EVENT = struct.Struct("<9Q")
 STAGES = ("delivery", "notice", "queue", "unmarked", "read", "validate")
 
 
-def partition(sent, done, write, end, marks, threads):
+def pool_intervals(threads):
+    """Intersect complete off-CPU spans of all client workers.
+
+    Label an intersection as preempted if at least one thread switched
+    out with that flag. Gaps outside complete switch pairs never count.
+    """
+    edges = []
+    for events, _ in threads.values():
+        for start, end, preempt in events:
+            edges.extend(((start, 1, int(preempt)), (end, -1, -int(preempt))))
+    last = off = forced = 0
+    spans = []
+    for stamp, delta, preempt in sorted(edges):
+        if off == len(threads) and stamp > last:
+            spans.append((last, stamp, forced > 0))
+        off += delta
+        forced += preempt
+        last = stamp
+    return spans, [end for _, end, _ in spans]
+
+
+def partition(sent, done, write, end, marks, threads, pool):
     arrival, wake, poll, first, last, tid, reads = marks
     if (not sent <= write <= arrival <= first <= last <= done
             or not sent <= poll <= first or (wake and not sent <= wake <= first)
@@ -34,11 +56,12 @@ def partition(sent, done, write, end, marks, threads):
     spans = {name: b-a for name, a, b in zip(STAGES, points, points[1:])}
     events, ends = threads[tid]
     forced, other = overlap(events, ends, notified, queued)
-    return dict(**spans, preempt=forced, other=other, marked=int(marked),
+    stalled, sleeping = overlap(*pool, rx, notified)
+    return dict(**spans, preempt=forced, other=other, pool_preempt=stalled, pool_other=sleeping, marked=int(marked),
                 split=int(reads > 1), by_end=int(arrival <= end), wire=arrival-write)
 
 
-def summarize(row, timeline, reads, records, switches):
+def summarize(row, timeline, reads, records, switches, workers):
     client = row["client"]
     audit_mix(client, SHARE)
     ports = {port: i for i, (port, _) in enumerate(timeline)}
@@ -50,7 +73,11 @@ def summarize(row, timeline, reads, records, switches):
         if (len(pairs) != client["single"]["socket_batches"][i] or (reads and len(reads[i][1]) != len(pairs))
                 or any(a[1] > b[0] for a, b in zip(pairs, pairs[1:]))):
             raise ValueError("invalid per-socket timeline")
-    threads = {tid: (intervals, [end for _, end, _ in intervals]) for tid, intervals in switches.items()}
+    tids = {m[5] for _, batch in reads for m in batch} if reads else set()
+    if reads and (len(tids) != workers or not tids <= switches.keys()):
+        raise ValueError("incomplete worker thread coverage")
+    threads = {tid: (switches[tid], [end for _, end, _ in switches[tid]]) for tid in tids}
+    pool = pool_intervals(threads)
     samples = []
     indices = [0]*CLIENTS
     for width, event in replay(callbacks(records, ports, EVENT), SHARE, BUILDS[row["app"]][1], client):
@@ -66,7 +93,7 @@ def summarize(row, timeline, reads, records, switches):
         sent, done = timeline[peer][1][i]
         if not 0 < sent <= poll <= begin <= write < done:
             raise ValueError("unmatched single or missing write")
-        detail = partition(sent, done, write, end, reads[peer][1][i], threads) if reads else {}
+        detail = partition(sent, done, write, end, reads[peer][1][i], threads, pool) if reads else {}
         samples.append(dict(elapsed=done-sent, receive=max(done-end, 0), **detail))
     if indices != client["single"]["socket_batches"]:
         raise ValueError("unmatched single completions")
@@ -84,7 +111,8 @@ def analyze(folder):
     for i, row in enumerate(data["trials"]):
         timeline, reads = json.loads((folder / f"{i}.json").read_text())
         intervals = thread_switches((folder / f"{i}.perf").read_text())
-        row.update(summarize(row, timeline, reads, (folder / f"{i}.bin").read_bytes(), intervals))
+        workers = len(cpu_list(dict(data["groups"])[row["core"]]))
+        row.update(summarize(row, timeline, reads, (folder / f"{i}.bin").read_bytes(), intervals, workers))
         print(i+1, row["app"], row["tail"]["n"], row["tail"]["receive"], flush=True)
     return data
 
