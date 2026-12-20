@@ -191,3 +191,12 @@ mixed: rust-client rason-server
 	python3 -B bench/mixed.py --bin "$(OUT)/bin" --out "$(OUT)/trials.json" $(ARGS)
 	python3 -B bench/mixed_probe.py "$(OUT)/trials.json" --bin "$(OUT)/bin" --out "$(OUT)/probes.json"
 	python3 -B bench/mixed_report.py "$(OUT)/trials.json" --chart "$(OUT)/comparison.svg"
+
+.PHONY: turns
+turns: rust-client rason-server
+	@test -n "$(OUT)" || { echo 'Set OUT to a new results directory'; exit 1; }
+	python3 -B bench/turn_build.py --bin "$(OUT)/bin"
+	python3 -B bench/turn_trace_build.py --bin "$(OUT)/trace"
+	python3 -B bench/turns.py --bin "$(OUT)/bin" --out "$(OUT)/trials.json" $(ARGS)
+	python3 -B bench/turn_trace.py "$(OUT)/trials.json" --bin "$(OUT)/trace" --out "$(OUT)/observations.json"
+	python3 -B bench/turn_report.py "$(OUT)" --chart "$(OUT)/comparison.svg"
