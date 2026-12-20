@@ -41,24 +41,37 @@ def response_sizes():
     return sizes
 
 
-def observe(binary, timing, core, name):
-    args = SimpleNamespace(**settings(timing, core, name))
-    depth = CELLS[name][1]
+def count_exchange(binary, core, name, exchange):
     with subprocess.Popen(["taskset", "-c", core, binary, "json"], stdout=subprocess.PIPE, text=True) as p:
         try:
             if not select.select([p.stdout], [], [], 10)[0]:
                 raise TimeoutError("counter server did not start")
             port = int(p.stdout.readline())
-            result = paced.load(port, name, timing["rate"], args, workload(), window=depth)
+            count = exchange(port)
             output = p.communicate(timeout=10)[0]
-            if p.returncode != 0 or result["window"] != depth or result["rotate_cases"]:
+            if p.returncode != 0:
                 raise ValueError("invalid counter run")
         finally:
             if p.poll() is None:
                 p.kill()
     clients, writes, incoming, outgoing, *reads = map(int, output.split())
     return dict(core=core, app=name, clients=clients, port=port, writes=writes,
-                incoming=incoming, outgoing=outgoing, reads=reads, count=result["count"] + result["warm_count"])
+                incoming=incoming, outgoing=outgoing, reads=reads, count=count)
+
+
+def count_window(binary, core, name, rate, args, depth):
+    def exchange(port):
+        result = paced.load(port, name, rate, args, workload(), window=depth)
+        if result["window"] != depth or result["rotate_cases"]:
+            raise ValueError("invalid counter window")
+        return result["count"] + result["warm_count"]
+
+    return count_exchange(binary, core, name, exchange)
+
+
+def observe(binary, timing, core, name):
+    args = SimpleNamespace(**settings(timing, core, name))
+    return count_window(binary, core, name, timing["rate"], args, CELLS[name][1])
 
 
 def schedule(timing):
