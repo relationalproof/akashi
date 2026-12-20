@@ -174,3 +174,12 @@ window-cross: rust-bench rust-client rason-server node_modules/.package-lock.jso
 .PHONY: sustained
 sustained: rust-bench rust-client rason-server node_modules/.package-lock.json
 	python3 -B bench/sustained.py $(ARGS)
+
+.PHONY: socket-batch
+socket-batch: rust-client rason-server
+	@test -n "$(OUT)" || { echo 'Set OUT to a new results directory'; exit 1; }
+	python3 -B bench/socket_batch_build.py --bin "$(OUT)/bin"
+	python3 -B bench/socket_batch.py --bin "$(OUT)/bin" --out "$(OUT)/trials.json" $(ARGS)
+	python3 -B bench/socket_batch_probe.py "$(OUT)/trials.json" --bin "$(OUT)/bin" --out "$(OUT)/probes.json"
+	python3 -B bench/socket_batch_control.py "$(OUT)/trials.json" --bin "$(OUT)/bin" --out "$(OUT)/control.json"
+	python3 -B bench/socket_batch_report.py "$(OUT)" --chart "$(OUT)/scheduling.svg"
