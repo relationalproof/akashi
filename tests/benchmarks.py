@@ -52,6 +52,8 @@ import mixed_probe
 import turns
 import turn_trace
 import turn_report
+import turn_wait
+import turn_wait_trace
 import socket_batch
 import socket_batch_probe
 import socket_batch_report
@@ -800,6 +802,40 @@ class Balance(unittest.TestCase):
                               [(r, a) for r in (1, 2) for a in balance.BUILDS] * 3)
         with self.assertRaises(ValueError):
             list(balance.schedule(6, [1, 2]))
+
+
+class TurnWaiting(unittest.TestCase):
+    def test_clip_poll_and_response_to_client_interval(self):
+        events = [(5, 15, True), (19, 23, False), (42, 56, True)]
+        ends = [end for _, end, _ in events]
+        ns, spans = turn_wait_trace.split(10, 50, 16, 20, 30, 40, events, ends)
+        self.assertEqual(ns, 40)
+        self.assertEqual(spans, [(6, 5, 0), (4, 0, 1), (10, 0, 3), (10, 0, 0), (10, 8, 0)])
+        _, clipped = turn_wait_trace.split(10, 50, 1, 20, 30, 60, events, ends)
+        self.assertEqual(clipped, [(0, 0, 0), (10, 5, 1), (10, 0, 3), (20, 8, 0), (0, 0, 0)])
+        with self.assertRaises(ValueError):
+            turn_wait_trace.split(21, 50, 1, 20, 30, 60, events, ends)
+
+    def test_include_ties_and_exclude_preemption_after_callback_from_majority(self):
+        def row(duration, interval):
+            return turn_wait_trace.split(1, duration+1, 2, 4, 6, 9, [interval], [interval[1]])
+        rows = [row(8, (2, 3, False))]*1998 + [row(14, (1, 8, True)), row(14, (9, 15, True))]
+        summary = turn_wait_trace.aggregate(rows)
+        self.assertEqual((summary["cutoff"], summary["n"], summary["majority"]), (14, 2, 1))
+        self.assertEqual(sum(s["wall"] for s in summary["stages"].values()), 28)
+        self.assertEqual(summary["stages"]["receive"]["preempt"], 6)
+
+    def test_worker_record_chronology(self):
+        header = struct.pack("<Q", 32)
+        pack = turn_trace.EVENT.pack
+        first = header + pack(1234, 1, 10, 11, 15, 0, 1, 0)
+        valid = first + pack(2345, 1, 10, 16, 19, 0, 4, 1)
+        ports = {1234: 0, 2345: 1}
+        self.assertEqual(list(turn_wait_trace.callbacks(valid, ports))[-1], (10, 1, 0, 4, 6, 3, 1, 1))
+        for bad in (first[:-1], first + pack(3456, 1, 10, 16, 20, 0, 1, 0),
+                    first + pack(2345, 2, 10, 16, 19, 0, 1, 0), first + pack(2345, 14, 17, 19, 20, 0, 1, 0)):
+            with self.assertRaises(ValueError):
+                list(turn_wait_trace.callbacks(bad, ports))
 
 
 class CallbackBudget(unittest.TestCase):
