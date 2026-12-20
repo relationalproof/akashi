@@ -19,15 +19,15 @@ from run import load_client
 class LoadClients(unittest.TestCase):
     def test_mixed_pipeline_finishes_the_cycle_and_checks_order(self):
         cases = workload()
-        modes = [(False, False), (True, False)]
+        modes = [(False, False, None), (True, False, None)]
         if sys.platform == "linux":
-            modes.append((True, True))
-        for reverse, trace, rx in ((r, t, x) for r in (False, True) for t, x in modes):
-            with self.subTest(reverse=reverse, trace=trace, rx=rx), socket.create_server(("127.0.0.1", 0)) as listener:
+            modes.extend([(True, True, None), (False, False, "blocking"), (False, False, "epoll")])
+        for reverse, trace, rx, driver in ((r, *mode) for r in (False, True) for mode in modes):
+            with self.subTest(reverse=reverse, trace=trace, rx=rx, driver=driver), socket.create_server(("127.0.0.1", 0)) as listener:
                 listener.settimeout(5)
                 port = listener.getsockname()[1]
                 cfg = dict(Port=port, Clients=1, Cases=cases, Pipeline=4, BatchPercent=50, Trace=trace, Phases=trace, ReceiveTrace=rx,
-                           WarmMS=0, MeasureMS=5, Meter=False, ReuseBody=False)
+                           WarmMS=0, MeasureMS=5, Meter=False, ReuseBody=False, Driver=driver)
                 with subprocess.Popen([RUST], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                       stderr=subprocess.PIPE) as proc:
                     try:
@@ -87,6 +87,8 @@ class LoadClients(unittest.TestCase):
         cfg = dict(Port=0, Clients=1, Cases=workload(), Pipeline=32, BatchPercent=50,
                    WarmMS=0, MeasureMS=5, Meter=False, ReuseBody=False)
         for change in (dict(Pipeline=None), dict(Pipeline=1), dict(BatchPercent=101), dict(ReceiveTrace=True),
+                       dict(Driver="epoll", Trace=True, Phases=True), dict(Driver="blocking", BatchPercent=None),
+                       dict(Driver="other"),
                        dict(PipelineCycle=True), dict(PipelineSingles=1)):
             with self.subTest(change=change):
                 result = subprocess.run([RUST], input=json.dumps({**cfg, **change}).encode(),

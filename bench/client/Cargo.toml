@@ -11,4 +11,4 @@ serde_json = "1"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "sync"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-nix = { version = "0.31", features = ["socket", "uio", "process"] }
+nix = { version = "0.31", features = ["socket", "uio", "process", "event"] }

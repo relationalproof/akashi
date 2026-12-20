@@ -2,6 +2,8 @@
 // reading responses and checks FIFO order before starting the next batch.
 mod mixed;
 #[cfg(target_os = "linux")]
+pub(super) mod native;
+#[cfg(target_os = "linux")]
 mod receive_probe;
 
 use super::{Case, Config, frame, invalid};

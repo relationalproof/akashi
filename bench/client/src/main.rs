@@ -42,6 +42,8 @@ struct Config {
     #[serde(default)]
     batch_percent: Option<usize>,
     #[serde(default)]
+    driver: Option<String>,
+    #[serde(default)]
     pacer_cpu: Option<usize>,
     #[serde(default)]
     socket_map: Option<String>,
@@ -194,8 +196,7 @@ impl Trace {
     }
 }
 
-#[tokio::main]
-async fn main() -> io::Result<()> {
+fn main() -> io::Result<()> {
     let cfg: Config = serde_json::from_reader(io::stdin().lock())?;
     if cfg.clients == 0
         || cfg.measure_ms == 0
@@ -227,6 +228,24 @@ async fn main() -> io::Result<()> {
     {
         return Err(invalid("unsupported benchmark configuration"));
     }
+    if let Some(driver) = cfg.driver.as_deref() {
+        #[cfg(target_os = "linux")]
+        if let (Some(depth), Some(percent)) = (cfg.pipeline, cfg.batch_percent)
+            && matches!(driver, "blocking" | "epoll")
+            && !cfg.trace
+            && cfg.rate.is_none()
+            && cfg.warm_ms == 0
+        {
+            let epoll = driver == "epoll";
+            return pipeline::native::run(cfg, depth, percent, epoll);
+        }
+        return Err(invalid("unsupported benchmark configuration"));
+    }
+    run_async(cfg)
+}
+
+#[tokio::main]
+async fn run_async(cfg: Config) -> io::Result<()> {
     if let Some(depth) = cfg.pipeline {
         pipeline::run(cfg, depth).await
     } else if let Some(rate) = cfg.rate {
