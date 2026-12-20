@@ -1,0 +1,131 @@
+// Choose the fraction of logical requests sent in full writes. Every socket
+// completes whole periods, including the part after the measurement deadline.
+use super::{Case, Cohort, receive, record};
+use std::io;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+use tokio::io::AsyncWriteExt;
+use tokio::net::TcpStream;
+use tokio::sync::{Barrier, watch};
+
+fn period(percent: usize, depth: usize) -> Vec<bool> {
+    let full = percent;
+    let total = full + (100 - percent) * depth;
+    let mut credit = 0;
+    let mut cycle = Vec::new();
+    loop {
+        credit += full;
+        cycle.push(credit >= total);
+        credit %= total;
+        if credit == 0 {
+            return cycle;
+        }
+    }
+}
+
+pub(super) async fn run(
+    port: u16,
+    clients: usize,
+    measure_ms: u64,
+    depth: usize,
+    percent: usize,
+    cases: Arc<Vec<Case>>,
+    singles: Arc<Vec<String>>,
+    batches: Arc<Vec<String>>,
+) -> io::Result<()> {
+    let cycle = period(percent, depth);
+    let ready = Arc::new(Barrier::new(clients + 1));
+    let (gate, clock) = watch::channel(Instant::now());
+    let duration = Duration::from_millis(measure_ms);
+    let full_seconds = duration.as_secs() as usize;
+    let mut tasks = Vec::new();
+    for id in 0..clients {
+        let mut stream = TcpStream::connect((std::net::Ipv4Addr::LOCALHOST, port)).await?;
+        stream.set_nodelay(true)?;
+        let (cases, singles, batches) = (cases.clone(), singles.clone(), batches.clone());
+        let (ready, mut clock) = (ready.clone(), clock.clone());
+        let mut cycle = cycle.clone();
+        let shift = id * cycle.len() / clients;
+        cycle.rotate_left(shift);
+        tasks.push(tokio::spawn(async move {
+            let mut buf = vec![0; 8192 * depth];
+            let mut samples = [Vec::new(), Vec::new()];
+            let mut windows = vec![0; full_seconds];
+            let mut first = id % cases.len();
+            ready.wait().await;
+            clock.changed().await.unwrap();
+            let start = *clock.borrow();
+            let end = start + duration;
+            let mut done = start;
+            while done < end {
+                for &batch in &cycle {
+                    let (width, wire) = if batch {
+                        (depth, &batches[first])
+                    } else {
+                        (1, &singles[first])
+                    };
+                    let sent = Instant::now();
+                    stream.write_all(wire.as_bytes()).await?;
+                    receive(&mut stream, &mut buf, &cases, first, width).await?;
+                    done = Instant::now();
+                    record(&mut windows, done - start, width);
+                    samples[usize::from(batch)].push((done - sent).as_nanos() as u64);
+                    first = (first + width) % cases.len();
+                }
+            }
+            Ok::<_, io::Error>((samples, windows, done))
+        }));
+    }
+    ready.wait().await;
+    let start = Instant::now();
+    gate.send(start).unwrap();
+    let mut last = start;
+    let mut seconds = vec![0; full_seconds];
+    let [mut single, mut batch] = [Cohort::default(), Cohort::default()];
+    for task in tasks {
+        let ([one, many], windows, done) = task.await??;
+        single.add(one);
+        batch.add(many);
+        for (total, n) in seconds.iter_mut().zip(windows) {
+            *total += n;
+        }
+        last = last.max(done);
+    }
+    let count = single.samples.len() + batch.samples.len() * depth;
+    let result = serde_json::json!({
+        "percent":percent, "count":count, "seconds":seconds,
+        "outside_seconds":count-seconds.iter().sum::<usize>(),
+        "elapsed_ns":(last-start).as_nanos() as u64,
+        "single":single.summary(1), "batch":batch.summary(depth)
+    });
+    println!("{result}");
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::period;
+
+    #[test]
+    fn all_shares_are_exact_and_evenly_spaced() {
+        for depth in [2, 8, 32, 64] {
+            for percent in 0..=100 {
+                let cycle = period(percent, depth);
+                let batches = cycle.iter().filter(|&&full| full).count();
+                let requests = batches * depth + cycle.len() - batches;
+                assert_eq!(100 * batches * depth, percent * requests);
+                let mut sent = 0;
+                for (i, &full) in cycle.iter().enumerate() {
+                    sent += usize::from(full);
+                    assert_eq!(sent, (i + 1) * batches / cycle.len());
+                }
+            }
+        }
+        assert_eq!(period(0, 8), [false]);
+        assert_eq!(period(100, 8), [true]);
+        assert_eq!(
+            period(50, 8),
+            [false, false, false, false, false, false, false, false, true]
+        );
+    }
+}

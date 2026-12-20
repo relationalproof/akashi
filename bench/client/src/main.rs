@@ -38,6 +38,8 @@ struct Config {
     #[serde(default)]
     pipeline_singles: Option<usize>,
     #[serde(default)]
+    batch_percent: Option<usize>,
+    #[serde(default)]
     pacer_cpu: Option<usize>,
     #[serde(default)]
     socket_map: Option<String>,
@@ -197,6 +199,12 @@ async fn main() -> io::Result<()> {
         || cfg.measure_ms == 0
         || cfg.cases.is_empty()
         || (cfg.pipeline_cycle && (cfg.pipeline != Some(32) || cfg.cases.len() != 4))
+        || cfg.batch_percent.is_some_and(|p| {
+            p > 100
+                || !matches!(cfg.pipeline, Some(2..=64))
+                || cfg.pipeline_cycle
+                || cfg.pipeline_singles.is_some()
+        })
         || cfg.pipeline_singles.is_some_and(|n| {
             n == 0
                 || n > cfg.clients

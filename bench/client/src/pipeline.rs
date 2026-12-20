@@ -1,5 +1,7 @@
 // Closed-loop HTTP/1.1 bursts. Each connection sends the full batch before
 // reading responses and checks FIFO order before starting the next batch.
+mod mixed;
+
 use super::{Case, Config, frame, invalid};
 use serde_json::json;
 use std::io;
@@ -104,6 +106,12 @@ pub(super) async fn run(cfg: Config, depth: usize) -> io::Result<()> {
             .collect(),
     );
     let singles: Arc<Vec<String>> = Arc::new(cases.iter().map(|c| c.wire(cfg.port)).collect());
+    if let Some(percent) = cfg.batch_percent {
+        return mixed::run(
+            cfg.port, cfg.clients, cfg.measure_ms, depth, percent, cases, singles, wires,
+        )
+        .await;
+    }
     let ready = Arc::new(Barrier::new(cfg.clients + 1));
     let (gate, clock) = watch::channel(Instant::now());
     let duration = Duration::from_millis(cfg.measure_ms);
