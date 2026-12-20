@@ -1,0 +1,275 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1110 776" width="1110" height="776">
+<title>Scheduled JSON POSTs meeting the latency and completion targets on both CPUs</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g font-family="DejaVu Sans, sans-serif" font-size="14" fill="#1c3345">
+<text x="20" y="33" font-weight="bold" font-size="22">Scheduled POSTs per second</text>
+<g transform="translate(671 27)"><title>Both placements passed</title>
+<circle r="8" fill="#00796b"/><path d="M-4 0L-1 3L4 -3" fill="none" stroke="white" stroke-width="2"/>
+</g>
+<text x="687" y="32" >Both passed</text>
+<g transform="translate(817 27)"><title>One or both placements missed</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<text x="833" y="32" >Miss</text>
+<text x="914" y="32" >Blank = untested</text>
+<text x="20" y="63" >Columns show offered rates in thousands. The gaps between rates vary.</text>
+<text x="20" y="96" >Server</text>
+<text x="153" y="96" text-anchor="middle">Depth</text>
+<text x="214" y="96" text-anchor="middle">Time</text>
+<text x="261" y="96" text-anchor="middle">5</text>
+<text x="306" y="96" text-anchor="middle">10</text>
+<text x="351" y="96" text-anchor="middle">15</text>
+<text x="396" y="96" text-anchor="middle">20</text>
+<text x="441" y="96" text-anchor="middle">25</text>
+<text x="486" y="96" text-anchor="middle">30</text>
+<text x="531" y="96" text-anchor="middle">40</text>
+<text x="576" y="96" text-anchor="middle">50</text>
+<text x="621" y="96" text-anchor="middle">60</text>
+<text x="666" y="96" text-anchor="middle">75</text>
+<text x="711" y="96" text-anchor="middle">90</text>
+<text x="756" y="96" text-anchor="middle">110</text>
+<text x="801" y="96" text-anchor="middle">130</text>
+<text x="846" y="96" text-anchor="middle">150</text>
+<text x="891" y="96" text-anchor="middle">180</text>
+<text x="936" y="96" text-anchor="middle">210</text>
+<text x="981" y="96" text-anchor="middle">240</text>
+<text x="1026" y="96" text-anchor="middle">280</text>
+<text x="1071" y="96" text-anchor="middle">320</text>
+<rect x="10" y="109" width="1088" height="54" fill="#f0f5f9"/>
+<text x="20" y="141" font-weight="bold">Akashi</text>
+<text x="153" y="141" text-anchor="middle">1</text>
+<text x="214" y="129" text-anchor="middle">5 s</text>
+<text x="214" y="153" text-anchor="middle">30 s</text>
+<g transform="translate(666 124)"><title>Akashi, depth 1, 5 s, 75,000/s, miss, CPU 14 p99 11.84 ms, CPU 6 p99 11.02 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(441 124)"><title>Akashi, depth 1, 5 s, 25,000/s, pass, CPU 14 p99 2.71 ms, CPU 6 p99 9.63 ms</title>
+<circle r="8" fill="#00796b"/><path d="M-4 0L-1 3L4 -3" fill="none" stroke="white" stroke-width="2"/>
+</g>
+<g transform="translate(531 124)"><title>Akashi, depth 1, 5 s, 40,000/s, miss, CPU 14 p99 16.00 ms, CPU 6 p99 8.01 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(486 124)"><title>Akashi, depth 1, 5 s, 30,000/s, miss, CPU 14 p99 17.02 ms, CPU 6 p99 10.24 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(441 148)"><title>Akashi, depth 1, 30 s, 25,000/s, miss, CPU 14 p99 23.30 ms, CPU 6 p99 22.04 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(351 148)"><title>Akashi, depth 1, 30 s, 15,000/s, miss, CPU 14 p99 17.58 ms, CPU 6 p99 11.94 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<rect x="10" y="165" width="1088" height="54" fill="#fafbfc"/>
+<text x="20" y="197" font-weight="bold">Hono-Node</text>
+<text x="153" y="197" text-anchor="middle">1</text>
+<text x="214" y="185" text-anchor="middle">5 s</text>
+<text x="214" y="209" text-anchor="middle">30 s</text>
+<g transform="translate(666 180)"><title>Hono-Node, depth 1, 5 s, 75,000/s, miss, CPU 14 p99 7,767.59 ms, CPU 6 p99 2,788.52 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(441 180)"><title>Hono-Node, depth 1, 5 s, 25,000/s, miss, CPU 14 p99 94.03 ms, CPU 6 p99 58.92 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(306 180)"><title>Hono-Node, depth 1, 5 s, 10,000/s, miss, CPU 14 p99 202.87 ms, CPU 6 p99 74.96 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(261 180)"><title>Hono-Node, depth 1, 5 s, 5,000/s, miss, CPU 14 p99 58.41 ms, CPU 6 p99 44.83 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(261 204)"><title>Hono-Node, depth 1, 30 s, 5,000/s, miss, CPU 14 p99 111.02 ms, CPU 6 p99 43.45 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<rect x="10" y="221" width="1088" height="54" fill="#f0f5f9"/>
+<text x="20" y="253" font-weight="bold">Hono-Bun</text>
+<text x="153" y="253" text-anchor="middle">1</text>
+<text x="214" y="241" text-anchor="middle">5 s</text>
+<text x="214" y="265" text-anchor="middle">30 s</text>
+<g transform="translate(666 236)"><title>Hono-Bun, depth 1, 5 s, 75,000/s, miss, CPU 14 p99 5,072.07 ms, CPU 6 p99 38.65 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(441 236)"><title>Hono-Bun, depth 1, 5 s, 25,000/s, pass, CPU 14 p99 3.71 ms, CPU 6 p99 7.50 ms</title>
+<circle r="8" fill="#00796b"/><path d="M-4 0L-1 3L4 -3" fill="none" stroke="white" stroke-width="2"/>
+</g>
+<g transform="translate(531 236)"><title>Hono-Bun, depth 1, 5 s, 40,000/s, miss, CPU 14 p99 83.43 ms, CPU 6 p99 17.62 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(486 236)"><title>Hono-Bun, depth 1, 5 s, 30,000/s, miss, CPU 14 p99 18.56 ms, CPU 6 p99 16.88 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(441 260)"><title>Hono-Bun, depth 1, 30 s, 25,000/s, miss, CPU 14 p99 22.66 ms, CPU 6 p99 88.18 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(351 260)"><title>Hono-Bun, depth 1, 30 s, 15,000/s, miss, CPU 14 p99 16.70 ms, CPU 6 p99 9.42 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<rect x="10" y="277" width="1088" height="54" fill="#fafbfc"/>
+<text x="20" y="309" font-weight="bold">Axum-ND</text>
+<text x="153" y="309" text-anchor="middle">1</text>
+<text x="214" y="297" text-anchor="middle">5 s</text>
+<text x="214" y="321" text-anchor="middle">30 s</text>
+<g transform="translate(666 292)"><title>Axum-ND, depth 1, 5 s, 75,000/s, miss, CPU 14 p99 184.12 ms, CPU 6 p99 7.58 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(441 292)"><title>Axum-ND, depth 1, 5 s, 25,000/s, pass, CPU 14 p99 2.36 ms, CPU 6 p99 4.75 ms</title>
+<circle r="8" fill="#00796b"/><path d="M-4 0L-1 3L4 -3" fill="none" stroke="white" stroke-width="2"/>
+</g>
+<g transform="translate(531 292)"><title>Axum-ND, depth 1, 5 s, 40,000/s, miss, CPU 14 p99 18.36 ms, CPU 6 p99 10.64 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(486 292)"><title>Axum-ND, depth 1, 5 s, 30,000/s, miss, CPU 14 p99 22.91 ms, CPU 6 p99 20.06 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(441 316)"><title>Axum-ND, depth 1, 30 s, 25,000/s, miss, CPU 14 p99 12.63 ms, CPU 6 p99 14.60 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(351 316)"><title>Axum-ND, depth 1, 30 s, 15,000/s, miss, CPU 14 p99 7.94 ms, CPU 6 p99 16.95 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<rect x="10" y="333" width="1088" height="54" fill="#f0f5f9"/>
+<text x="20" y="365" font-weight="bold">Ohkami</text>
+<text x="153" y="365" text-anchor="middle">1</text>
+<text x="214" y="353" text-anchor="middle">5 s</text>
+<text x="214" y="377" text-anchor="middle">30 s</text>
+<g transform="translate(666 348)"><title>Ohkami, depth 1, 5 s, 75,000/s, pass, CPU 14 p99 6.32 ms, CPU 6 p99 7.06 ms</title>
+<circle r="8" fill="#00796b"/><path d="M-4 0L-1 3L4 -3" fill="none" stroke="white" stroke-width="2"/>
+</g>
+<g transform="translate(891 348)"><title>Ohkami, depth 1, 5 s, 180,000/s, miss, CPU 14 p99 97.18 ms, CPU 6 p99 473.18 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(756 348)"><title>Ohkami, depth 1, 5 s, 110,000/s, miss, CPU 14 p99 37.84 ms, CPU 6 p99 73.97 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(711 348)"><title>Ohkami, depth 1, 5 s, 90,000/s, miss, CPU 14 p99 137.87 ms, CPU 6 p99 141.04 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(666 372)"><title>Ohkami, depth 1, 30 s, 75,000/s, miss, CPU 14 p99 28.63 ms, CPU 6 p99 72.52 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(576 372)"><title>Ohkami, depth 1, 30 s, 50,000/s, miss, CPU 14 p99 10.45 ms, CPU 6 p99 14.90 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<rect x="10" y="389" width="1088" height="54" fill="#fafbfc"/>
+<text x="20" y="421" font-weight="bold">Actix Web</text>
+<text x="153" y="421" text-anchor="middle">1</text>
+<text x="214" y="409" text-anchor="middle">5 s</text>
+<text x="214" y="433" text-anchor="middle">30 s</text>
+<g transform="translate(666 404)"><title>Actix Web, depth 1, 5 s, 75,000/s, miss, CPU 14 p99 694.44 ms, CPU 6 p99 11.13 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(441 404)"><title>Actix Web, depth 1, 5 s, 25,000/s, miss, CPU 14 p99 21.79 ms, CPU 6 p99 11.68 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(306 404)"><title>Actix Web, depth 1, 5 s, 10,000/s, pass, CPU 14 p99 6.00 ms, CPU 6 p99 5.93 ms</title>
+<circle r="8" fill="#00796b"/><path d="M-4 0L-1 3L4 -3" fill="none" stroke="white" stroke-width="2"/>
+</g>
+<g transform="translate(351 404)"><title>Actix Web, depth 1, 5 s, 15,000/s, miss, CPU 14 p99 19.67 ms, CPU 6 p99 10.98 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(306 428)"><title>Actix Web, depth 1, 30 s, 10,000/s, pass, CPU 14 p99 1.93 ms, CPU 6 p99 2.98 ms</title>
+<circle r="8" fill="#00796b"/><path d="M-4 0L-1 3L4 -3" fill="none" stroke="white" stroke-width="2"/>
+</g>
+<rect x="10" y="445" width="1088" height="54" fill="#f0f5f9"/>
+<text x="20" y="477" font-weight="bold">Akashi</text>
+<text x="153" y="477" text-anchor="middle">8</text>
+<text x="214" y="465" text-anchor="middle">5 s</text>
+<text x="214" y="489" text-anchor="middle">30 s</text>
+<g transform="translate(666 460)"><title>Akashi, depth 8, 5 s, 75,000/s, pass, CPU 14 p99 9.00 ms, CPU 6 p99 1.84 ms</title>
+<circle r="8" fill="#00796b"/><path d="M-4 0L-1 3L4 -3" fill="none" stroke="white" stroke-width="2"/>
+</g>
+<g transform="translate(891 460)"><title>Akashi, depth 8, 5 s, 180,000/s, miss, CPU 14 p99 10.73 ms, CPU 6 p99 8.11 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(756 460)"><title>Akashi, depth 8, 5 s, 110,000/s, miss, CPU 14 p99 54.10 ms, CPU 6 p99 13.50 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(711 460)"><title>Akashi, depth 8, 5 s, 90,000/s, miss, CPU 14 p99 57.57 ms, CPU 6 p99 34.92 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(666 484)"><title>Akashi, depth 8, 30 s, 75,000/s, pass, CPU 14 p99 7.25 ms, CPU 6 p99 8.87 ms</title>
+<circle r="8" fill="#00796b"/><path d="M-4 0L-1 3L4 -3" fill="none" stroke="white" stroke-width="2"/>
+</g>
+<rect x="10" y="501" width="1088" height="54" fill="#fafbfc"/>
+<text x="20" y="533" font-weight="bold">Hono-Node</text>
+<text x="153" y="533" text-anchor="middle">8</text>
+<text x="214" y="521" text-anchor="middle">5 s</text>
+<text x="214" y="545" text-anchor="middle">30 s</text>
+<g transform="translate(666 516)"><title>Hono-Node, depth 8, 5 s, 75,000/s, miss, CPU 14 p99 158.18 ms, CPU 6 p99 113.57 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(441 516)"><title>Hono-Node, depth 8, 5 s, 25,000/s, miss, CPU 14 p99 33.37 ms, CPU 6 p99 3.81 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(306 516)"><title>Hono-Node, depth 8, 5 s, 10,000/s, miss, CPU 14 p99 116.89 ms, CPU 6 p99 131.79 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(261 516)"><title>Hono-Node, depth 8, 5 s, 5,000/s, miss, CPU 14 p99 23.88 ms, CPU 6 p99 25.48 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(261 540)"><title>Hono-Node, depth 8, 30 s, 5,000/s, miss, CPU 14 p99 50.64 ms, CPU 6 p99 46.78 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<rect x="10" y="557" width="1088" height="54" fill="#f0f5f9"/>
+<text x="20" y="589" font-weight="bold">Hono-Bun</text>
+<text x="153" y="589" text-anchor="middle">8</text>
+<text x="214" y="577" text-anchor="middle">5 s</text>
+<text x="214" y="601" text-anchor="middle">30 s</text>
+<g transform="translate(666 572)"><title>Hono-Bun, depth 8, 5 s, 75,000/s, miss, CPU 14 p99 74.29 ms, CPU 6 p99 231.93 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(441 572)"><title>Hono-Bun, depth 8, 5 s, 25,000/s, miss, CPU 14 p99 39.78 ms, CPU 6 p99 2.57 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(306 572)"><title>Hono-Bun, depth 8, 5 s, 10,000/s, miss, CPU 14 p99 33.65 ms, CPU 6 p99 15.19 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(261 572)"><title>Hono-Bun, depth 8, 5 s, 5,000/s, miss, CPU 14 p99 42.79 ms, CPU 6 p99 13.17 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(261 596)"><title>Hono-Bun, depth 8, 30 s, 5,000/s, miss, CPU 14 p99 23.68 ms, CPU 6 p99 18.81 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<rect x="10" y="613" width="1088" height="54" fill="#fafbfc"/>
+<text x="20" y="645" font-weight="bold">Axum-ND</text>
+<text x="153" y="645" text-anchor="middle">8</text>
+<text x="214" y="633" text-anchor="middle">5 s</text>
+<text x="214" y="657" text-anchor="middle">30 s</text>
+<g transform="translate(666 628)"><title>Axum-ND, depth 8, 5 s, 75,000/s, miss, CPU 14 p99 19.38 ms, CPU 6 p99 66.01 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(441 628)"><title>Axum-ND, depth 8, 5 s, 25,000/s, miss, CPU 14 p99 16.39 ms, CPU 6 p99 1.23 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(306 628)"><title>Axum-ND, depth 8, 5 s, 10,000/s, pass, CPU 14 p99 6.16 ms, CPU 6 p99 8.21 ms</title>
+<circle r="8" fill="#00796b"/><path d="M-4 0L-1 3L4 -3" fill="none" stroke="white" stroke-width="2"/>
+</g>
+<g transform="translate(351 628)"><title>Axum-ND, depth 8, 5 s, 15,000/s, miss, CPU 14 p99 23.07 ms, CPU 6 p99 25.10 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(306 652)"><title>Axum-ND, depth 8, 30 s, 10,000/s, miss, CPU 14 p99 9.68 ms, CPU 6 p99 16.96 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(261 652)"><title>Axum-ND, depth 8, 30 s, 5,000/s, miss, CPU 14 p99 30.68 ms, CPU 6 p99 14.26 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<rect x="10" y="669" width="1088" height="54" fill="#f0f5f9"/>
+<text x="20" y="701" font-weight="bold">Actix Web</text>
+<text x="153" y="701" text-anchor="middle">8</text>
+<text x="214" y="689" text-anchor="middle">5 s</text>
+<text x="214" y="713" text-anchor="middle">30 s</text>
+<g transform="translate(666 684)"><title>Actix Web, depth 8, 5 s, 75,000/s, miss, CPU 14 p99 4.09 ms, CPU 6 p99 10.45 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(441 684)"><title>Actix Web, depth 8, 5 s, 25,000/s, miss, CPU 14 p99 13.83 ms, CPU 6 p99 4.78 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(306 684)"><title>Actix Web, depth 8, 5 s, 10,000/s, miss, CPU 14 p99 6.92 ms, CPU 6 p99 14.63 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(261 684)"><title>Actix Web, depth 8, 5 s, 5,000/s, miss, CPU 14 p99 15.18 ms, CPU 6 p99 6.35 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(261 708)"><title>Actix Web, depth 8, 30 s, 5,000/s, miss, CPU 14 p99 25.34 ms, CPU 6 p99 17.61 ms</title>
+<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b0431b" stroke-width="3" stroke-linecap="round"/>
+</g>
+<text x="20" y="757" >Each CPU must reach p99 ≤ 10 ms, finish ≥ 99% by the deadline and complete ≥ 99% of the second half’s volume in that half.</text>
+</g>
+</svg>
