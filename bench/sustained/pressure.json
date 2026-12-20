@@ -1,0 +1,761 @@
+{
+  "groups": [
+    [
+      "14",
+      "8-13"
+    ],
+    [
+      "6",
+      "0-5"
+    ]
+  ],
+  "cores": {
+    "14": {
+      "l3": "8-15,24-31",
+      "siblings": "14,30"
+    },
+    "8": {
+      "l3": "8-15,24-31",
+      "siblings": "8,24"
+    },
+    "9": {
+      "l3": "8-15,24-31",
+      "siblings": "9,25"
+    },
+    "10": {
+      "l3": "8-15,24-31",
+      "siblings": "10,26"
+    },
+    "11": {
+      "l3": "8-15,24-31",
+      "siblings": "11,27"
+    },
+    "12": {
+      "l3": "8-15,24-31",
+      "siblings": "12,28"
+    },
+    "13": {
+      "l3": "8-15,24-31",
+      "siblings": "13,29"
+    },
+    "6": {
+      "l3": "0-7,16-23",
+      "siblings": "6,22"
+    },
+    "0": {
+      "l3": "0-7,16-23",
+      "siblings": "0,16"
+    },
+    "1": {
+      "l3": "0-7,16-23",
+      "siblings": "1,17"
+    },
+    "2": {
+      "l3": "0-7,16-23",
+      "siblings": "2,18"
+    },
+    "3": {
+      "l3": "0-7,16-23",
+      "siblings": "3,19"
+    },
+    "4": {
+      "l3": "0-7,16-23",
+      "siblings": "4,20"
+    },
+    "5": {
+      "l3": "0-7,16-23",
+      "siblings": "5,21"
+    }
+  },
+  "warm_ms": 1000,
+  "clients": 64,
+  "kernel": "7.2.15-1-omarchy",
+  "rate": 400000,
+  "measure_ms": 5000,
+  "sha256": {
+    "Akashi": "3c33aa9d1522178cc032265a98b0bd4669f2a19c9ed56bb788754c76db88ebb1",
+    "Rust": "fdbb21215b2d8d3130048af8ea71cebbb55ec4cbf4b8e7a00d8c0c91f13bfb0a"
+  },
+  "trials": [
+    {
+      "app": "Akashi",
+      "round": 1,
+      "core": "14",
+      "rate": 400000,
+      "clients": 64,
+      "load1": 137.60546875,
+      "cpu_ns": 4147166809,
+      "wait_ns": 3210232623,
+      "slices": 57490,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 510,
+          "queued": 298747,
+          "unreleased": 393
+        },
+        {
+          "in_flight": 506,
+          "queued": 496708,
+          "unreleased": 5082
+        },
+        {
+          "in_flight": 493,
+          "queued": 675855,
+          "unreleased": 4269
+        },
+        {
+          "in_flight": 504,
+          "queued": 881467,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 3115261.111,
+      "lag_p50_us": 1945143.67,
+      "lag_p999_us": 3239189.023,
+      "lag_p99_us": 3188294.449,
+      "p50_us": 1946766.003,
+      "p999_us": 3240372.573,
+      "p99_us": 3189538.072,
+      "past_end": 881971,
+      "release_p50_us": 1089.579,
+      "release_p999_us": 135354.979,
+      "release_p99_us": 113249.315,
+      "rotate_cases": false,
+      "send_occupancy": [
+        186507,
+        246260,
+        251648,
+        255910,
+        257164,
+        258666,
+        259368,
+        284477
+      ],
+      "tail999": {
+        "busy_ns": 6485316013106,
+        "count": 2000,
+        "cutoff_ns": 3240372573,
+        "dispatch_ns": 180664096,
+        "release_ns": 3329752713,
+        "response_ns": 2473646747,
+        "total_ns": 6491300076662
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 8,
+      "wire_p50_us": 1622.516,
+      "wire_p999_us": 11386.842,
+      "wire_p99_us": 6728.549
+    },
+    {
+      "app": "Akashi",
+      "round": 1,
+      "core": "14",
+      "rate": 400000,
+      "clients": 64,
+      "load1": 141.59326171875,
+      "cpu_ns": 3678112870,
+      "wait_ns": 1579416870,
+      "slices": 38452,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 948,
+          "queued": 127619,
+          "unreleased": 487
+        },
+        {
+          "in_flight": 958,
+          "queued": 247892,
+          "unreleased": 561
+        },
+        {
+          "in_flight": 1002,
+          "queued": 294437,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 1024,
+          "queued": 298233,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 669510.221,
+      "lag_p50_us": 586424.524,
+      "lag_p999_us": 989850.848,
+      "lag_p99_us": 945740.796,
+      "p50_us": 589223.919,
+      "p999_us": 992372.149,
+      "p99_us": 948272.693,
+      "past_end": 299257,
+      "release_p50_us": 1129.241,
+      "release_p999_us": 78622.582,
+      "release_p99_us": 62629.059,
+      "rotate_cases": false,
+      "send_occupancy": [
+        93109,
+        93229,
+        93430,
+        93583,
+        93647,
+        93697,
+        93753,
+        93802,
+        93866,
+        161715,
+        162048,
+        163092,
+        163286,
+        163503,
+        172028,
+        172212
+      ],
+      "tail999": {
+        "busy_ns": 1984296283152,
+        "count": 2000,
+        "cutoff_ns": 992372149,
+        "dispatch_ns": 71635097,
+        "release_ns": 11251980880,
+        "response_ns": 5196530442,
+        "total_ns": 2000816429571
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 16,
+      "wire_p50_us": 2101.394,
+      "wire_p999_us": 24349.993,
+      "wire_p99_us": 13825.479
+    },
+    {
+      "app": "Akashi",
+      "round": 1,
+      "core": "6",
+      "rate": 400000,
+      "clients": 64,
+      "load1": 140.50439453125,
+      "cpu_ns": 3566820341,
+      "wait_ns": 2586100338,
+      "slices": 32559,
+      "affinity": {
+        "pacer": "0",
+        "workers": [
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 995,
+          "queued": 218378,
+          "unreleased": 496
+        },
+        {
+          "in_flight": 947,
+          "queued": 315029,
+          "unreleased": 23549
+        },
+        {
+          "in_flight": 1000,
+          "queued": 363885,
+          "unreleased": 797
+        },
+        {
+          "in_flight": 1012,
+          "queued": 484413,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 1678551.994,
+      "lag_p50_us": 906475.898,
+      "lag_p999_us": 1773351.669,
+      "lag_p99_us": 1686886.674,
+      "p50_us": 909176.672,
+      "p999_us": 1775885.978,
+      "p99_us": 1689379.577,
+      "past_end": 485425,
+      "release_p50_us": 4307.584,
+      "release_p999_us": 240886.438,
+      "release_p99_us": 233121.696,
+      "rotate_cases": false,
+      "send_occupancy": [
+        93004,
+        93111,
+        93311,
+        93435,
+        93532,
+        93603,
+        93699,
+        93768,
+        93844,
+        161083,
+        161383,
+        162656,
+        162833,
+        163027,
+        173724,
+        173987
+      ],
+      "tail999": {
+        "busy_ns": 3564925246493,
+        "count": 2000,
+        "cutoff_ns": 1775885978,
+        "dispatch_ns": 96514025,
+        "release_ns": 4727371325,
+        "response_ns": 5194631024,
+        "total_ns": 3574943762867
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 16,
+      "wire_p50_us": 2802.671,
+      "wire_p999_us": 29005.031,
+      "wire_p99_us": 12060.076
+    },
+    {
+      "app": "Akashi",
+      "round": 1,
+      "core": "6",
+      "rate": 400000,
+      "clients": 64,
+      "load1": 139.8916015625,
+      "cpu_ns": 3868846450,
+      "wait_ns": 3352554971,
+      "slices": 46388,
+      "affinity": {
+        "pacer": "0",
+        "workers": [
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 512,
+          "queued": 322469,
+          "unreleased": 7500
+        },
+        {
+          "in_flight": 503,
+          "queued": 510281,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 502,
+          "queued": 726681,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 499,
+          "queued": 862456,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 2968609.403,
+      "lag_p50_us": 1920559.501,
+      "lag_p999_us": 3016529.008,
+      "lag_p99_us": 2958511.902,
+      "p50_us": 1922327.11,
+      "p999_us": 3017735.444,
+      "p99_us": 2959882.882,
+      "past_end": 862955,
+      "release_p50_us": 1951.787,
+      "release_p999_us": 55369.685,
+      "release_p99_us": 45948.267,
+      "rotate_cases": false,
+      "send_occupancy": [
+        186515,
+        246691,
+        251638,
+        255412,
+        256603,
+        258216,
+        259033,
+        285892
+      ],
+      "tail999": {
+        "busy_ns": 6049602492355,
+        "count": 2000,
+        "cutoff_ns": 3017735444,
+        "dispatch_ns": 169890027,
+        "release_ns": 14043193439,
+        "response_ns": 2498961544,
+        "total_ns": 6066314537365
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 8,
+      "wire_p50_us": 1509.163,
+      "wire_p999_us": 13429.777,
+      "wire_p99_us": 6847.352
+    },
+    {
+      "app": "Akashi",
+      "round": 2,
+      "core": "6",
+      "rate": 400000,
+      "clients": 64,
+      "load1": 140.30078125,
+      "cpu_ns": 3937084117,
+      "wait_ns": 3154620143,
+      "slices": 64435,
+      "affinity": {
+        "pacer": "0",
+        "workers": [
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 500,
+          "queued": 316308,
+          "unreleased": 784
+        },
+        {
+          "in_flight": 491,
+          "queued": 484739,
+          "unreleased": 850
+        },
+        {
+          "in_flight": 500,
+          "queued": 642795,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 500,
+          "queued": 816060,
+          "unreleased": 3490
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 2942556.805,
+      "lag_p50_us": 1750541.583,
+      "lag_p999_us": 2983300.238,
+      "lag_p99_us": 2939687.026,
+      "p50_us": 1752191.353,
+      "p999_us": 2984464.393,
+      "p99_us": 2940945.316,
+      "past_end": 820050,
+      "release_p50_us": 1224.94,
+      "release_p999_us": 28325.966,
+      "release_p99_us": 20261.215,
+      "rotate_cases": false,
+      "send_occupancy": [
+        186439,
+        245028,
+        250961,
+        255700,
+        257071,
+        258746,
+        259501,
+        286554
+      ],
+      "tail999": {
+        "busy_ns": 5992515781173,
+        "count": 2000,
+        "cutoff_ns": 2984464393,
+        "dispatch_ns": 80162891,
+        "release_ns": 10697692213,
+        "response_ns": 2552048548,
+        "total_ns": 6005845684825
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 8,
+      "wire_p50_us": 1528.839,
+      "wire_p999_us": 10631.605,
+      "wire_p99_us": 6371.559
+    },
+    {
+      "app": "Akashi",
+      "round": 2,
+      "core": "6",
+      "rate": 400000,
+      "clients": 64,
+      "load1": 142.0869140625,
+      "cpu_ns": 3329950925,
+      "wait_ns": 2495697859,
+      "slices": 29830,
+      "affinity": {
+        "pacer": "0",
+        "workers": [
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 980,
+          "queued": 186887,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 1024,
+          "queued": 262683,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 1001,
+          "queued": 242730,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 967,
+          "queued": 368335,
+          "unreleased": 301
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 1053486.06,
+      "lag_p50_us": 649777.726,
+      "lag_p999_us": 1193705.519,
+      "lag_p99_us": 1092381.097,
+      "p50_us": 652405.293,
+      "p999_us": 1196060.199,
+      "p99_us": 1094865.462,
+      "past_end": 369603,
+      "release_p50_us": 38.539,
+      "release_p999_us": 16752.149,
+      "release_p99_us": 12040.565,
+      "rotate_cases": false,
+      "send_occupancy": [
+        93122,
+        93215,
+        93370,
+        93481,
+        93563,
+        93627,
+        93696,
+        93753,
+        93814,
+        160831,
+        161161,
+        162500,
+        162699,
+        162890,
+        174030,
+        174248
+      ],
+      "tail999": {
+        "busy_ns": 2429635193869,
+        "count": 2000,
+        "cutoff_ns": 1196060199,
+        "dispatch_ns": 133089176,
+        "release_ns": 5252376384,
+        "response_ns": 5184695321,
+        "total_ns": 2440205354750
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 16,
+      "wire_p50_us": 2530.169,
+      "wire_p999_us": 18015.564,
+      "wire_p99_us": 9908.047
+    },
+    {
+      "app": "Akashi",
+      "round": 2,
+      "core": "14",
+      "rate": 400000,
+      "clients": 64,
+      "load1": 136.73681640625,
+      "cpu_ns": 3470176281,
+      "wait_ns": 3039215064,
+      "slices": 24267,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 1024,
+          "queued": 371831,
+          "unreleased": 2534
+        },
+        {
+          "in_flight": 1014,
+          "queued": 569269,
+          "unreleased": 361
+        },
+        {
+          "in_flight": 984,
+          "queued": 557895,
+          "unreleased": 5147
+        },
+        {
+          "in_flight": 990,
+          "queued": 679097,
+          "unreleased": 1282
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 1798567.6530000002,
+      "lag_p50_us": 1474707.471,
+      "lag_p999_us": 2327142.77,
+      "lag_p99_us": 2237767.472,
+      "p50_us": 1478265.616,
+      "p999_us": 2329575.761,
+      "p99_us": 2240177.742,
+      "past_end": 681369,
+      "release_p50_us": 186.353,
+      "release_p999_us": 24750.706,
+      "release_p99_us": 14907.495,
+      "rotate_cases": false,
+      "send_occupancy": [
+        93175,
+        93276,
+        93431,
+        93510,
+        93575,
+        93635,
+        93693,
+        93765,
+        93811,
+        161272,
+        161517,
+        162533,
+        162732,
+        162922,
+        173473,
+        173680
+      ],
+      "tail999": {
+        "busy_ns": 4668118480796,
+        "count": 2000,
+        "cutoff_ns": 2329575761,
+        "dispatch_ns": 675506436,
+        "release_ns": 368541006,
+        "response_ns": 5568587521,
+        "total_ns": 4674731115759
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 16,
+      "wire_p50_us": 2606.292,
+      "wire_p999_us": 21278.077,
+      "wire_p99_us": 11712.905
+    },
+    {
+      "app": "Akashi",
+      "round": 2,
+      "core": "14",
+      "rate": 400000,
+      "clients": 64,
+      "load1": 132.43359375,
+      "cpu_ns": 3974488155,
+      "wait_ns": 3463143526,
+      "slices": 51934,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 512,
+          "queued": 332274,
+          "unreleased": 3975
+        },
+        {
+          "in_flight": 497,
+          "queued": 552547,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 502,
+          "queued": 644611,
+          "unreleased": 3452
+        },
+        {
+          "in_flight": 494,
+          "queued": 801446,
+          "unreleased": 406
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 3125147.614,
+      "lag_p50_us": 1752237.637,
+      "lag_p999_us": 3199284.202,
+      "lag_p99_us": 3163425.255,
+      "p50_us": 1753938.801,
+      "p999_us": 3200561.537,
+      "p99_us": 3164680.411,
+      "past_end": 802346,
+      "release_p50_us": 973.78,
+      "release_p999_us": 85097.027,
+      "release_p99_us": 70728.805,
+      "rotate_cases": false,
+      "send_occupancy": [
+        186538,
+        246446,
+        251279,
+        255413,
+        256730,
+        257751,
+        258378,
+        287465
+      ],
+      "tail999": {
+        "busy_ns": 6418382442794,
+        "count": 2000,
+        "cutoff_ns": 3200561537,
+        "dispatch_ns": 70605974,
+        "release_ns": 692703692,
+        "response_ns": 2507203879,
+        "total_ns": 6421652956339
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 8,
+      "wire_p50_us": 1595.635,
+      "wire_p999_us": 10638.688,
+      "wire_p99_us": 6712.859
+    }
+  ]
+}
