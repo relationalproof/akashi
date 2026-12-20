@@ -16,6 +16,7 @@ BENCH = Path(__file__).resolve().parents[1] / "bench"
 sys.path.insert(0, str(BENCH))
 import adaptive_io
 import affinity
+import affinity_report
 import affinity_trace
 import balance
 import balance_report
@@ -818,6 +819,50 @@ class Balance(unittest.TestCase):
 
 
 class WorkerPlacement(unittest.TestCase):
+    folder = BENCH / "affinity"
+
+    def load(self, name):
+        return json.loads((self.folder / f"{name}.json").read_text())
+
+    def test_affinity_rows_require_the_real_masks_and_balanced_order(self):
+        timing = self.load("trials")
+        affinity.validate(timing)
+        self.assertEqual(len(timing["trials"]), 72)
+        timing["trials"] = timing["trials"][:5]
+        affinity.validate(timing, incomplete=True)
+        with self.assertRaisesRegex(ValueError, "unbalanced"):
+            affinity.validate(timing)
+        pinned = timing["trials"][-1]
+        for key, value in (("mode", "pool"), ("server_busy", pinned["server_ticks"]+1),
+                           ("client_ticks", -1), ("wait_ns", -1)):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                affinity.validate(dict(timing, trials=timing["trials"][:-1]+[dict(pinned, **{key: value})]), incomplete=True)
+        workers = pinned["placement"]
+        for key, value in (("mask", workers[1]["mask"]), ("tid", workers[1]["tid"]), ("run_ns", -1)):
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "worker"):
+                affinity.check_workers(dict(placement=[dict(workers[0], **{key: value}), *workers[1:]]), "8-13", "pinned")
+
+    def test_trace_requires_matching_binary_and_consistent_totals(self):
+        timing, probes = self.load("trials"), self.load("probes")
+        affinity_trace.validate(timing, probes)
+        self.assertEqual(len(probes["trials"]), 16)
+        with self.assertRaisesRegex(ValueError, "binaries"):
+            affinity_trace.validate(timing, dict(probes, sha256=timing["sha256"]))
+        r = probes["trials"][0]
+        for section, field in (("wake", "queue"), ("wake", "marked"), ("wake", "pool_other"),
+                               ("wake", "validate"), ("writes", "p50"), ("writes", "active")):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "accounting"):
+                item = dict(r[section], **{field: r["total_ns"]*1000})
+                rows = [dict(r, **{section: item}), *probes["trials"][1:]]
+                affinity_trace.validate(timing, dict(probes, trials=rows))
+
+    def test_pinned_change_is_symmetric_in_the_two_control_labels(self):
+        for a, b in ((2, 8), (8, 2)):
+            self.assertEqual(affinity_report.relative([(a, b, 6)], float, True), (4, .5, 3, 0))
+            self.assertEqual(affinity_report.relative([(a, b, 1)], float, False), (4, -.75, 3, 1))
+        self.assertEqual(affinity_report.plot(self.load("trials")["trials"]), (self.folder / "controls.svg").read_text())
+        self.assertEqual(len(list(affinity_report.tables(self.folder))), 3)
+
     def test_each_cpu_sees_all_six_orders_and_balanced_servers(self):
         from itertools import permutations
         for core, _ in duel.GROUPS:
