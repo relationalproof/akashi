@@ -80,11 +80,13 @@ def check_affinity(sample, opts, app):
         raise ValueError("unexpected client affinity")
 
 
-def load(port, app, rate, args, cases, *, window=None, drain_timeout=15, stderr=None):
+def load(port, app, rate, args, cases, *, window=None, drain_timeout=15, stderr=None, rotate_cases=False):
     cfg = dict(Port=port, Clients=args.clients, Cases=cases, WarmMS=args.warm_ms,
                MeasureMS=args.measure_ms, Rate=rate, Meter=False, ReuseBody=False)
     if window is not None:
         cfg["Window"] = window
+    if rotate_cases:
+        cfg["RotateCases"] = True
     threads = len(cpu_list(args.clients_cpu)) - 1
     pacer, pool = layout(vars(args), app)
     cfg["PacerCpu"] = pacer

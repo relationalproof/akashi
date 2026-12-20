@@ -12,10 +12,10 @@ from saturation_report import check_backlog, full_rate
 from windows import CELLS, COMMANDS, CONTROLS, schedule, settings, validate
 
 
-def audit_window(row, opts, rate, depth):
+def audit_window(row, opts, rate, depth, *, rotate_cases=False):
     clients = opts["clients"]
     if (row["rate"] != rate or row["clients"] != clients
-            or row["window"] != depth or row["rotate_cases"] is not False
+            or row["window"] != depth or row["rotate_cases"] is not rotate_cases
             or type(row["cpu_ns"]) is not int or row["cpu_ns"] <= 0):
         raise ValueError("unexpected window settings or CPU measurement")
     audit(row, opts)
