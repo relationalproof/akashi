@@ -1,0 +1,3495 @@
+{
+  "revision": "c6303dad134e4dd3c6a3c3f84b9526cfce59e549",
+  "groups": [
+    [
+      "14",
+      "8-13"
+    ],
+    [
+      "6",
+      "0-5"
+    ]
+  ],
+  "cores": {
+    "14": {
+      "l3": "8-15,24-31",
+      "siblings": "14,30"
+    },
+    "8": {
+      "l3": "8-15,24-31",
+      "siblings": "8,24"
+    },
+    "9": {
+      "l3": "8-15,24-31",
+      "siblings": "9,25"
+    },
+    "10": {
+      "l3": "8-15,24-31",
+      "siblings": "10,26"
+    },
+    "11": {
+      "l3": "8-15,24-31",
+      "siblings": "11,27"
+    },
+    "12": {
+      "l3": "8-15,24-31",
+      "siblings": "12,28"
+    },
+    "13": {
+      "l3": "8-15,24-31",
+      "siblings": "13,29"
+    },
+    "6": {
+      "l3": "0-7,16-23",
+      "siblings": "6,22"
+    },
+    "0": {
+      "l3": "0-7,16-23",
+      "siblings": "0,16"
+    },
+    "1": {
+      "l3": "0-7,16-23",
+      "siblings": "1,17"
+    },
+    "2": {
+      "l3": "0-7,16-23",
+      "siblings": "2,18"
+    },
+    "3": {
+      "l3": "0-7,16-23",
+      "siblings": "3,19"
+    },
+    "4": {
+      "l3": "0-7,16-23",
+      "siblings": "4,20"
+    },
+    "5": {
+      "l3": "0-7,16-23",
+      "siblings": "5,21"
+    }
+  },
+  "kernel": "7.2.15-1-omarchy",
+  "sha256": {
+    "stock": "3c33aa9d1522178cc032265a98b0bd4669f2a19c9ed56bb788754c76db88ebb1",
+    "wide": "fa6b74d76f5c511fdb0cac5538c2c487d22c6e34aed1284047440979a264a926",
+    "Rust": "fdbb21215b2d8d3130048af8ea71cebbb55ec4cbf4b8e7a00d8c0c91f13bfb0a"
+  },
+  "clients": 64,
+  "rate": 400000,
+  "warm_ms": 1000,
+  "measure_ms": 5000,
+  "budgets": {
+    "stock": 8192,
+    "wide": 9216
+  },
+  "trials": [
+    {
+      "app": "stock",
+      "round": 1,
+      "core": "14",
+      "port": 51999,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 56.75,
+      "cpu_ns": 3828177399,
+      "wait_ns": 433370555,
+      "slices": 45108,
+      "rchar": 946800000,
+      "syscr": 775033,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 399,
+          "queued": 1653,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 490,
+          "queued": 5611,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 428,
+          "queued": 2583,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 427,
+          "queued": 23371,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 37099.034,
+      "lag_p50_us": 4225.221,
+      "lag_p999_us": 262729.229,
+      "lag_p99_us": 238054.639,
+      "p50_us": 5408.329,
+      "p999_us": 263950.032,
+      "p99_us": 239299.251,
+      "past_end": 23798,
+      "release_p50_us": 0.047,
+      "release_p999_us": 29142.44,
+      "release_p99_us": 5984.934,
+      "rotate_cases": false,
+      "send_occupancy": [
+        187708,
+        284269,
+        302181,
+        282232,
+        257070,
+        237953,
+        223411,
+        225176
+      ],
+      "tail999": {
+        "busy_ns": 555222797177,
+        "count": 2000,
+        "cutoff_ns": 263950032,
+        "dispatch_ns": 232962148,
+        "release_ns": 1845754954,
+        "response_ns": 2476943657,
+        "total_ns": 559778457936
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 8,
+      "wire_p50_us": 714.181,
+      "wire_p999_us": 8341.648,
+      "wire_p99_us": 3865.546
+    },
+    {
+      "app": "wide",
+      "round": 1,
+      "core": "14",
+      "port": 44363,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 54.5302734375,
+      "cpu_ns": 3547271575,
+      "wait_ns": 1938751361,
+      "slices": 144531,
+      "rchar": 946800000,
+      "syscr": 502361,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 496,
+          "queued": 35866,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 502,
+          "queued": 125689,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 507,
+          "queued": 194318,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 505,
+          "queued": 260967,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 762501.573,
+      "lag_p50_us": 331401.072,
+      "lag_p999_us": 826564.829,
+      "lag_p99_us": 786593.017,
+      "p50_us": 332830.343,
+      "p999_us": 827835.189,
+      "p99_us": 787858.142,
+      "past_end": 261472,
+      "release_p50_us": 0.048,
+      "release_p999_us": 17372.882,
+      "release_p99_us": 6632.919,
+      "rotate_cases": false,
+      "send_occupancy": [
+        187257,
+        263414,
+        270301,
+        261921,
+        251659,
+        244095,
+        238702,
+        282651
+      ],
+      "tail999": {
+        "busy_ns": 1660508321688,
+        "count": 2000,
+        "cutoff_ns": 827835189,
+        "dispatch_ns": 56524068,
+        "release_ns": 318887338,
+        "response_ns": 2621747321,
+        "total_ns": 1663505480415
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 8,
+      "wire_p50_us": 1064.218,
+      "wire_p999_us": 9836.664,
+      "wire_p99_us": 5864.858
+    },
+    {
+      "app": "wide",
+      "round": 1,
+      "core": "14",
+      "port": 37911,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 53.68701171875,
+      "cpu_ns": 3024653002,
+      "wait_ns": 2143256943,
+      "slices": 175501,
+      "rchar": 946800000,
+      "syscr": 336250,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 996,
+          "queued": 120668,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 1018,
+          "queued": 163686,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 962,
+          "queued": 61014,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 379,
+          "queued": 354,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 1815.833,
+      "lag_p50_us": 214418.885,
+      "lag_p999_us": 867202.049,
+      "lag_p99_us": 792415.94,
+      "p50_us": 216596.203,
+      "p999_us": 869722.44,
+      "p99_us": 794945.012,
+      "past_end": 733,
+      "release_p50_us": 0.046,
+      "release_p999_us": 34486.25,
+      "release_p99_us": 9283.179,
+      "rotate_cases": false,
+      "send_occupancy": [
+        93156,
+        111321,
+        118027,
+        114348,
+        107610,
+        101550,
+        96938,
+        93590,
+        90955,
+        149272,
+        147766,
+        147079,
+        146312,
+        145758,
+        155951,
+        180367
+      ],
+      "tail999": {
+        "busy_ns": 1761389792351,
+        "count": 2000,
+        "cutoff_ns": 869722440,
+        "dispatch_ns": 74533669,
+        "release_ns": 28539502,
+        "response_ns": 5240437530,
+        "total_ns": 1766733303052
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 16,
+      "wire_p50_us": 1561.371,
+      "wire_p999_us": 14246.963,
+      "wire_p99_us": 8552.794
+    },
+    {
+      "app": "stock",
+      "round": 1,
+      "core": "14",
+      "port": 45543,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 52.5107421875,
+      "cpu_ns": 3692999815,
+      "wait_ns": 646277443,
+      "slices": 57361,
+      "rchar": 946800000,
+      "syscr": 819261,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 251,
+          "queued": 0,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 146,
+          "queued": 4,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 145,
+          "queued": 6,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 139,
+          "queued": 1,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 878.515,
+      "lag_p50_us": 73.761,
+      "lag_p999_us": 55462.544,
+      "lag_p99_us": 35495.257,
+      "p50_us": 708.34,
+      "p999_us": 57981.82,
+      "p99_us": 37926.025,
+      "past_end": 140,
+      "release_p50_us": 0.045,
+      "release_p999_us": 4692.899,
+      "release_p99_us": 1106.1,
+      "rotate_cases": false,
+      "send_occupancy": [
+        166929,
+        292425,
+        321718,
+        247212,
+        180688,
+        136135,
+        102257,
+        83382,
+        70888,
+        74263,
+        66206,
+        59934,
+        54922,
+        50591,
+        47735,
+        44715
+      ],
+      "tail999": {
+        "busy_ns": 117552854895,
+        "count": 2000,
+        "cutoff_ns": 57981820,
+        "dispatch_ns": 52029570,
+        "release_ns": 488882844,
+        "response_ns": 6097419963,
+        "total_ns": 124191187272
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 16,
+      "wire_p50_us": 518.744,
+      "wire_p999_us": 12021.394,
+      "wire_p99_us": 6282.122
+    },
+    {
+      "app": "stock",
+      "round": 1,
+      "core": "14",
+      "port": 49835,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 50.57763671875,
+      "cpu_ns": 3419720810,
+      "wait_ns": 1373121989,
+      "slices": 60833,
+      "rchar": 946800000,
+      "syscr": 533246,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 1249,
+          "queued": 2277,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 1941,
+          "queued": 6983,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 1749,
+          "queued": 3722,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 775,
+          "queued": 20049,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 50857.059,
+      "lag_p50_us": 8070.682,
+      "lag_p999_us": 369686.375,
+      "lag_p99_us": 306538.572,
+      "p50_us": 12603.796,
+      "p999_us": 374642.03,
+      "p99_us": 311529.22,
+      "past_end": 20824,
+      "release_p50_us": 0.048,
+      "release_p999_us": 18089.79,
+      "release_p99_us": 8312.403,
+      "rotate_cases": false,
+      "send_occupancy": [
+        46099,
+        67782,
+        79240,
+        80864,
+        77415,
+        73108,
+        68511,
+        64437,
+        60961,
+        58424,
+        56234,
+        54002,
+        52136,
+        50317,
+        48849,
+        47325,
+        46102,
+        44869,
+        43758,
+        42713,
+        41823,
+        40996,
+        40224,
+        39525,
+        38969,
+        91060,
+        90425,
+        89771,
+        91957,
+        91254,
+        90695,
+        90155
+      ],
+      "tail999": {
+        "busy_ns": 763606290924,
+        "count": 2000,
+        "cutoff_ns": 374642030,
+        "dispatch_ns": 329666202,
+        "release_ns": 1231162775,
+        "response_ns": 11566437542,
+        "total_ns": 776733557443
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 32,
+      "wire_p50_us": 2401.307,
+      "wire_p999_us": 34541.125,
+      "wire_p99_us": 17042.45
+    },
+    {
+      "app": "wide",
+      "round": 1,
+      "core": "14",
+      "port": 43651,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 50.451171875,
+      "cpu_ns": 3250366077,
+      "wait_ns": 1516931867,
+      "slices": 48975,
+      "rchar": 946800000,
+      "syscr": 471172,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 1754,
+          "queued": 2657,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 2048,
+          "queued": 65221,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 644,
+          "queued": 3748,
+          "unreleased": 488
+        },
+        {
+          "in_flight": 469,
+          "queued": 11,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 780.336,
+      "lag_p50_us": 4421.916,
+      "lag_p999_us": 663994.491,
+      "lag_p99_us": 605935.672,
+      "p50_us": 7826.001,
+      "p999_us": 669003.325,
+      "p99_us": 610958.883,
+      "past_end": 480,
+      "release_p50_us": 0.049,
+      "release_p999_us": 38351.269,
+      "release_p99_us": 17276.803,
+      "rotate_cases": false,
+      "send_occupancy": [
+        56041,
+        105832,
+        129906,
+        118883,
+        100361,
+        86395,
+        75633,
+        67643,
+        61407,
+        56141,
+        52052,
+        48754,
+        46364,
+        44358,
+        42567,
+        40947,
+        39702,
+        38568,
+        37538,
+        36351,
+        35467,
+        34686,
+        33844,
+        33071,
+        32433,
+        75395,
+        74645,
+        74176,
+        76634,
+        76884,
+        78017,
+        89305
+      ],
+      "tail999": {
+        "busy_ns": 1353398616261,
+        "count": 2000,
+        "cutoff_ns": 669003325,
+        "dispatch_ns": 82693584,
+        "release_ns": 1085777814,
+        "response_ns": 12701444380,
+        "total_ns": 1367268532039
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 32,
+      "wire_p50_us": 1821.669,
+      "wire_p999_us": 47694.895,
+      "wire_p99_us": 18061.622
+    },
+    {
+      "app": "wide",
+      "round": 1,
+      "core": "6",
+      "port": 47279,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 50.2548828125,
+      "cpu_ns": 3495021237,
+      "wait_ns": 945395511,
+      "slices": 18171,
+      "rchar": 946800000,
+      "syscr": 634454,
+      "affinity": {
+        "pacer": "0",
+        "workers": [
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 272,
+          "queued": 130,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 1962,
+          "queued": 44664,
+          "unreleased": 5257
+        },
+        {
+          "in_flight": 1753,
+          "queued": 2562,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 923,
+          "queued": 1325,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 3713.825,
+      "lag_p50_us": 1060.46,
+      "lag_p999_us": 424771.487,
+      "lag_p99_us": 365995.884,
+      "p50_us": 3145.668,
+      "p999_us": 429672.474,
+      "p99_us": 370903.762,
+      "past_end": 2248,
+      "release_p50_us": 0.048,
+      "release_p999_us": 23130.265,
+      "release_p99_us": 15422.152,
+      "rotate_cases": false,
+      "send_occupancy": [
+        105549,
+        165322,
+        161879,
+        127560,
+        102137,
+        84660,
+        73675,
+        66458,
+        60696,
+        55802,
+        51842,
+        48493,
+        45710,
+        43265,
+        41323,
+        39016,
+        37248,
+        35670,
+        34309,
+        32919,
+        31825,
+        30878,
+        30041,
+        29284,
+        28492,
+        61294,
+        60576,
+        59969,
+        61752,
+        61640,
+        62350,
+        68366
+      ],
+      "tail999": {
+        "busy_ns": 869091258356,
+        "count": 2000,
+        "cutoff_ns": 429672474,
+        "dispatch_ns": 685815287,
+        "release_ns": 882548258,
+        "response_ns": 10853445895,
+        "total_ns": 881513067796
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 32,
+      "wire_p50_us": 1383.016,
+      "wire_p999_us": 28962.504,
+      "wire_p99_us": 14181.85
+    },
+    {
+      "app": "stock",
+      "round": 1,
+      "core": "6",
+      "port": 49493,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 49.9140625,
+      "cpu_ns": 3961742177,
+      "wait_ns": 110608395,
+      "slices": 18598,
+      "rchar": 946800000,
+      "syscr": 1045627,
+      "affinity": {
+        "pacer": "0",
+        "workers": [
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 123,
+          "queued": 81,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 92,
+          "queued": 0,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 409,
+          "queued": 11,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 122,
+          "queued": 36,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 626.963,
+      "lag_p50_us": 28.448,
+      "lag_p999_us": 20863.855,
+      "lag_p99_us": 6808.258,
+      "p50_us": 478.346,
+      "p999_us": 25796.986,
+      "p99_us": 10640.437,
+      "past_end": 158,
+      "release_p50_us": 0.042,
+      "release_p999_us": 211.388,
+      "release_p99_us": 0.112,
+      "rotate_cases": false,
+      "send_occupancy": [
+        291073,
+        387621,
+        330875,
+        219860,
+        143716,
+        94642,
+        70980,
+        58026,
+        48863,
+        42119,
+        36876,
+        32621,
+        29136,
+        26219,
+        23706,
+        20611,
+        17036,
+        14105,
+        11804,
+        10017,
+        8953,
+        8038,
+        7389,
+        6836,
+        6361,
+        8767,
+        8250,
+        7821,
+        7486,
+        7123,
+        6720,
+        6350
+      ],
+      "tail999": {
+        "busy_ns": 45782428818,
+        "count": 2000,
+        "cutoff_ns": 25796986,
+        "dispatch_ns": 1216862636,
+        "release_ns": 455993,
+        "response_ns": 14083008881,
+        "total_ns": 61082756328
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 32,
+      "wire_p50_us": 374.923,
+      "wire_p999_us": 13071.045,
+      "wire_p99_us": 5441.494
+    },
+    {
+      "app": "stock",
+      "round": 1,
+      "core": "6",
+      "port": 44515,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 47.12744140625,
+      "cpu_ns": 3897047950,
+      "wait_ns": 178769737,
+      "slices": 7651,
+      "rchar": 946800000,
+      "syscr": 906960,
+      "affinity": {
+        "pacer": "0",
+        "workers": [
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 93,
+          "queued": 0,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 83,
+          "queued": 19,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 301,
+          "queued": 847,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 286,
+          "queued": 31,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 911.67,
+      "lag_p50_us": 25.016,
+      "lag_p999_us": 19261.651,
+      "lag_p99_us": 6869.191,
+      "p50_us": 441.094,
+      "p999_us": 21739.941,
+      "p99_us": 8927.297,
+      "past_end": 317,
+      "release_p50_us": 0.042,
+      "release_p999_us": 3229.499,
+      "release_p99_us": 672.853,
+      "rotate_cases": false,
+      "send_occupancy": [
+        292035,
+        439196,
+        390328,
+        249426,
+        155646,
+        95855,
+        68018,
+        54104,
+        44343,
+        43006,
+        36900,
+        32258,
+        28527,
+        25728,
+        23586,
+        21044
+      ],
+      "tail999": {
+        "busy_ns": 45250991698,
+        "count": 2000,
+        "cutoff_ns": 21739941,
+        "dispatch_ns": 319519857,
+        "release_ns": 128025,
+        "response_ns": 7147234510,
+        "total_ns": 52717874090
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 16,
+      "wire_p50_us": 352.452,
+      "wire_p999_us": 7757.601,
+      "wire_p99_us": 3513.385
+    },
+    {
+      "app": "wide",
+      "round": 1,
+      "core": "6",
+      "port": 37287,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 45.8359375,
+      "cpu_ns": 3648402528,
+      "wait_ns": 717958065,
+      "slices": 16309,
+      "rchar": 946800000,
+      "syscr": 692636,
+      "affinity": {
+        "pacer": "0",
+        "workers": [
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 997,
+          "queued": 9556,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 153,
+          "queued": 3,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 1008,
+          "queued": 12368,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 0,
+          "queued": 1,
+          "unreleased": 31069
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 66774.79,
+      "lag_p50_us": 350.823,
+      "lag_p999_us": 133469.214,
+      "lag_p99_us": 111101.905,
+      "p50_us": 1395.844,
+      "p999_us": 136005.39,
+      "p99_us": 113540.985,
+      "past_end": 31070,
+      "release_p50_us": 0.048,
+      "release_p999_us": 86564.202,
+      "release_p99_us": 69030.749,
+      "rotate_cases": false,
+      "send_occupancy": [
+        149997,
+        260306,
+        264092,
+        194571,
+        143961,
+        112005,
+        95332,
+        85447,
+        78139,
+        98652,
+        93306,
+        89157,
+        85198,
+        81774,
+        82731,
+        85332
+      ],
+      "tail999": {
+        "busy_ns": 289193932728,
+        "count": 2000,
+        "cutoff_ns": 136005390,
+        "dispatch_ns": 77233633,
+        "release_ns": 2045673908,
+        "response_ns": 5160943377,
+        "total_ns": 296477783646
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 16,
+      "wire_p50_us": 699.232,
+      "wire_p999_us": 13102.494,
+      "wire_p99_us": 6392.178
+    },
+    {
+      "app": "wide",
+      "round": 1,
+      "core": "6",
+      "port": 42195,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 44.7275390625,
+      "cpu_ns": 3483560009,
+      "wait_ns": 1036691655,
+      "slices": 33788,
+      "rchar": 946800000,
+      "syscr": 589781,
+      "affinity": {
+        "pacer": "0",
+        "workers": [
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 488,
+          "queued": 36880,
+          "unreleased": 423
+        },
+        {
+          "in_flight": 500,
+          "queued": 92871,
+          "unreleased": 214
+        },
+        {
+          "in_flight": 505,
+          "queued": 168249,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 179,
+          "queued": 56,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 1020.2080000000001,
+      "lag_p50_us": 181915.043,
+      "lag_p999_us": 536529.864,
+      "lag_p99_us": 516418.867,
+      "p50_us": 183016.782,
+      "p999_us": 537784.698,
+      "p99_us": 517671.903,
+      "past_end": 235,
+      "release_p50_us": 0.055,
+      "release_p999_us": 198208.955,
+      "release_p99_us": 177826.416,
+      "rotate_cases": false,
+      "send_occupancy": [
+        196295,
+        268821,
+        272182,
+        259761,
+        248984,
+        242250,
+        238154,
+        273553
+      ],
+      "tail999": {
+        "busy_ns": 1074522843861,
+        "count": 2000,
+        "cutoff_ns": 537784698,
+        "dispatch_ns": 46447390,
+        "release_ns": 6599973818,
+        "response_ns": 2623554935,
+        "total_ns": 1083792820004
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 8,
+      "wire_p50_us": 789.131,
+      "wire_p999_us": 7458.089,
+      "wire_p99_us": 3649.69
+    },
+    {
+      "app": "stock",
+      "round": 1,
+      "core": "6",
+      "port": 49525,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 45.63037109375,
+      "cpu_ns": 3739896758,
+      "wait_ns": 331564621,
+      "slices": 23792,
+      "rchar": 946800000,
+      "syscr": 1005554,
+      "affinity": {
+        "pacer": "0",
+        "workers": [
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 503,
+          "queued": 7106,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 111,
+          "queued": 0,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 110,
+          "queued": 1,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 252,
+          "queued": 255,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 1801.4669999999999,
+      "lag_p50_us": 60.81,
+      "lag_p999_us": 130916.463,
+      "lag_p99_us": 117196.243,
+      "p50_us": 461.637,
+      "p999_us": 132159.198,
+      "p99_us": 118451.488,
+      "past_end": 507,
+      "release_p50_us": 0.043,
+      "release_p999_us": 4949.221,
+      "release_p99_us": 1603.924,
+      "rotate_cases": false,
+      "send_occupancy": [
+        330667,
+        475086,
+        416891,
+        274864,
+        178949,
+        127484,
+        103609,
+        92450
+      ],
+      "tail999": {
+        "busy_ns": 267084011172,
+        "count": 2000,
+        "cutoff_ns": 132159198,
+        "dispatch_ns": 203315216,
+        "release_ns": 243142326,
+        "response_ns": 2636959379,
+        "total_ns": 270167428093
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 8,
+      "wire_p50_us": 351.861,
+      "wire_p999_us": 5982.67,
+      "wire_p99_us": 3121.87
+    },
+    {
+      "app": "wide",
+      "round": 2,
+      "core": "14",
+      "port": 50347,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 45.45263671875,
+      "cpu_ns": 3807848771,
+      "wait_ns": 339621437,
+      "slices": 15309,
+      "rchar": 946800000,
+      "syscr": 916130,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 96,
+          "queued": 0,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 198,
+          "queued": 377,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 366,
+          "queued": 12,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 107,
+          "queued": 5,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 505.026,
+      "lag_p50_us": 67.793,
+      "lag_p999_us": 68859.092,
+      "lag_p99_us": 53103.753,
+      "p50_us": 680.838,
+      "p999_us": 71253.053,
+      "p99_us": 55579.847,
+      "past_end": 112,
+      "release_p50_us": 0.045,
+      "release_p999_us": 27314.522,
+      "release_p99_us": 5813.84,
+      "rotate_cases": false,
+      "send_occupancy": [
+        184232,
+        323898,
+        312334,
+        228811,
+        168838,
+        126830,
+        100579,
+        83777,
+        71371,
+        74726,
+        66311,
+        59745,
+        54560,
+        49897,
+        48005,
+        46086
+      ],
+      "tail999": {
+        "busy_ns": 142729740906,
+        "count": 2000,
+        "cutoff_ns": 71253053,
+        "dispatch_ns": 477973614,
+        "release_ns": 8216505004,
+        "response_ns": 5303847615,
+        "total_ns": 156728067139
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 16,
+      "wire_p50_us": 480.662,
+      "wire_p999_us": 12056.2,
+      "wire_p99_us": 5311.55
+    },
+    {
+      "app": "stock",
+      "round": 2,
+      "core": "14",
+      "port": 43813,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 46.37744140625,
+      "cpu_ns": 3788985023,
+      "wait_ns": 457863433,
+      "slices": 22049,
+      "rchar": 946800000,
+      "syscr": 846483,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 184,
+          "queued": 1,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 960,
+          "queued": 2404,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 973,
+          "queued": 220,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 876,
+          "queued": 8411,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 13650.853,
+      "lag_p50_us": 157.104,
+      "lag_p999_us": 38486.942,
+      "lag_p99_us": 24980.237,
+      "p50_us": 1111.222,
+      "p999_us": 40984.639,
+      "p99_us": 27444.17,
+      "past_end": 9287,
+      "release_p50_us": 0.046,
+      "release_p999_us": 8387.589,
+      "release_p99_us": 3585.803,
+      "rotate_cases": false,
+      "send_occupancy": [
+        148124,
+        230229,
+        246424,
+        204059,
+        164739,
+        132304,
+        110808,
+        96747,
+        86746,
+        99942,
+        92383,
+        86274,
+        80963,
+        76468,
+        74114,
+        69676
+      ],
+      "tail999": {
+        "busy_ns": 82738449804,
+        "count": 2000,
+        "cutoff_ns": 40984639,
+        "dispatch_ns": 393629564,
+        "release_ns": 173798,
+        "response_ns": 6385504760,
+        "total_ns": 89517757926
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 16,
+      "wire_p50_us": 669.376,
+      "wire_p999_us": 12512.306,
+      "wire_p99_us": 6738.84
+    },
+    {
+      "app": "stock",
+      "round": 2,
+      "core": "14",
+      "port": 38105,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 45.54638671875,
+      "cpu_ns": 3620163500,
+      "wait_ns": 683150215,
+      "slices": 14979,
+      "rchar": 946800000,
+      "syscr": 633251,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 1887,
+          "queued": 3065,
+          "unreleased": 6200
+        },
+        {
+          "in_flight": 458,
+          "queued": 192,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 431,
+          "queued": 12,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 139,
+          "queued": 4,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 763.7959999999999,
+      "lag_p50_us": 419.402,
+      "lag_p999_us": 105151.794,
+      "lag_p99_us": 63458.458,
+      "p50_us": 2039.07,
+      "p999_us": 109763.627,
+      "p99_us": 68323.207,
+      "past_end": 143,
+      "release_p50_us": 0.049,
+      "release_p999_us": 21244.133,
+      "release_p99_us": 7515.0,
+      "rotate_cases": false,
+      "send_occupancy": [
+        90518,
+        150701,
+        168482,
+        141811,
+        120759,
+        101432,
+        88027,
+        78021,
+        70047,
+        63019,
+        57560,
+        53067,
+        49825,
+        47006,
+        44514,
+        41745,
+        39101,
+        36646,
+        34761,
+        32860,
+        31311,
+        30073,
+        28850,
+        27817,
+        26775,
+        51506,
+        50402,
+        49393,
+        49727,
+        48873,
+        48100,
+        47271
+      ],
+      "tail999": {
+        "busy_ns": 222967633236,
+        "count": 2000,
+        "cutoff_ns": 109763627,
+        "dispatch_ns": 1239631126,
+        "release_ns": 975814352,
+        "response_ns": 12227883803,
+        "total_ns": 237410962517
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 32,
+      "wire_p50_us": 1092.01,
+      "wire_p999_us": 26293.023,
+      "wire_p99_us": 13998.786
+    },
+    {
+      "app": "wide",
+      "round": 2,
+      "core": "14",
+      "port": 42245,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 46.3837890625,
+      "cpu_ns": 3864814713,
+      "wait_ns": 117818557,
+      "slices": 12896,
+      "rchar": 946800000,
+      "syscr": 1374713,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 45,
+          "queued": 0,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 7,
+          "queued": 0,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 99,
+          "queued": 0,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 88,
+          "queued": 0,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 719.034,
+      "lag_p50_us": 1.947,
+      "lag_p999_us": 16183.751,
+      "lag_p99_us": 2944.743,
+      "p50_us": 216.831,
+      "p999_us": 21103.431,
+      "p99_us": 5455.512,
+      "past_end": 88,
+      "release_p50_us": 0.041,
+      "release_p999_us": 1478.162,
+      "release_p99_us": 375.903,
+      "rotate_cases": false,
+      "send_occupancy": [
+        816969,
+        457065,
+        232120,
+        129791,
+        81969,
+        54446,
+        40121,
+        30259,
+        23922,
+        19757,
+        16797,
+        14414,
+        12574,
+        11161,
+        9760,
+        7349,
+        5545,
+        4392,
+        3678,
+        3137,
+        2770,
+        2501,
+        2245,
+        1981,
+        1759,
+        2284,
+        2147,
+        2026,
+        1878,
+        1763,
+        1706,
+        1714
+      ],
+      "tail999": {
+        "busy_ns": 33815144002,
+        "count": 2000,
+        "cutoff_ns": 21103431,
+        "dispatch_ns": 399660987,
+        "release_ns": 123762,
+        "response_ns": 14885827916,
+        "total_ns": 49100756667
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 32,
+      "wire_p50_us": 184.737,
+      "wire_p999_us": 10200.758,
+      "wire_p99_us": 2839.079
+    },
+    {
+      "app": "wide",
+      "round": 2,
+      "core": "14",
+      "port": 46531,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 46.43359375,
+      "cpu_ns": 3587789757,
+      "wait_ns": 125796969,
+      "slices": 22743,
+      "rchar": 946800000,
+      "syscr": 1269373,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 109,
+          "queued": 61,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 104,
+          "queued": 43,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 195,
+          "queued": 0,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 35,
+          "queued": 0,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 113.339,
+      "lag_p50_us": 11.893,
+      "lag_p999_us": 3604.585,
+      "lag_p99_us": 2192.23,
+      "p50_us": 310.68,
+      "p999_us": 4663.188,
+      "p99_us": 2876.224,
+      "past_end": 35,
+      "release_p50_us": 0.043,
+      "release_p999_us": 2477.468,
+      "release_p99_us": 1580.639,
+      "rotate_cases": false,
+      "send_occupancy": [
+        616529,
+        488528,
+        307394,
+        197696,
+        139438,
+        103310,
+        80729,
+        66376
+      ],
+      "tail999": {
+        "busy_ns": 5040611549,
+        "count": 2000,
+        "cutoff_ns": 4663188,
+        "dispatch_ns": 1316342416,
+        "release_ns": 1224402981,
+        "response_ns": 3462173854,
+        "total_ns": 11043530800
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 8,
+      "wire_p50_us": 221.266,
+      "wire_p999_us": 2619.517,
+      "wire_p99_us": 1486.51
+    },
+    {
+      "app": "stock",
+      "round": 2,
+      "core": "14",
+      "port": 55611,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 43.99609375,
+      "cpu_ns": 3623169427,
+      "wait_ns": 48997655,
+      "slices": 35465,
+      "rchar": 946800000,
+      "syscr": 1663269,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 22,
+          "queued": 276,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 84,
+          "queued": 111,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 51,
+          "queued": 0,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 36,
+          "queued": 0,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 131.786,
+      "lag_p50_us": 1.563,
+      "lag_p999_us": 2301.744,
+      "lag_p99_us": 1287.978,
+      "p50_us": 157.109,
+      "p999_us": 2915.632,
+      "p99_us": 1841.934,
+      "past_end": 36,
+      "release_p50_us": 0.041,
+      "release_p999_us": 2013.033,
+      "release_p99_us": 962.213,
+      "rotate_cases": false,
+      "send_occupancy": [
+        1034545,
+        431203,
+        199911,
+        118874,
+        81792,
+        58482,
+        43025,
+        32168
+      ],
+      "tail999": {
+        "busy_ns": 587843441,
+        "count": 2000,
+        "cutoff_ns": 2915632,
+        "dispatch_ns": 398199648,
+        "release_ns": 3125536159,
+        "response_ns": 2372051877,
+        "total_ns": 6483631125
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 8,
+      "wire_p50_us": 133.14,
+      "wire_p999_us": 2022.626,
+      "wire_p99_us": 1271.426
+    },
+    {
+      "app": "stock",
+      "round": 2,
+      "core": "6",
+      "port": 47469,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 41.513671875,
+      "cpu_ns": 3881557380,
+      "wait_ns": 99297816,
+      "slices": 8404,
+      "rchar": 946800000,
+      "syscr": 1158720,
+      "affinity": {
+        "pacer": "0",
+        "workers": [
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 86,
+          "queued": 0,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 264,
+          "queued": 133,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 242,
+          "queued": 58,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 130,
+          "queued": 0,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 299.533,
+      "lag_p50_us": 1.434,
+      "lag_p999_us": 1797.805,
+      "lag_p99_us": 604.552,
+      "p50_us": 263.631,
+      "p999_us": 2641.063,
+      "p99_us": 1381.981,
+      "past_end": 130,
+      "release_p50_us": 0.04,
+      "release_p999_us": 65.745,
+      "release_p99_us": 0.065,
+      "rotate_cases": false,
+      "send_occupancy": [
+        614920,
+        643141,
+        421273,
+        190811,
+        77555,
+        27000,
+        14727,
+        10573
+      ],
+      "tail999": {
+        "busy_ns": 3391595392,
+        "count": 2000,
+        "cutoff_ns": 2641063,
+        "dispatch_ns": 1653582753,
+        "release_ns": 1464320,
+        "response_ns": 2730690847,
+        "total_ns": 7777333312
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 8,
+      "wire_p50_us": 232.867,
+      "wire_p999_us": 2046.822,
+      "wire_p99_us": 989.157
+    },
+    {
+      "app": "wide",
+      "round": 2,
+      "core": "6",
+      "port": 42425,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 39.22998046875,
+      "cpu_ns": 3925078296,
+      "wait_ns": 45931200,
+      "slices": 5601,
+      "rchar": 946800000,
+      "syscr": 1314792,
+      "affinity": {
+        "pacer": "0",
+        "workers": [
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 113,
+          "queued": 47,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 96,
+          "queued": 0,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 27,
+          "queued": 0,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 122,
+          "queued": 95,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 963.23,
+      "lag_p50_us": 0.876,
+      "lag_p999_us": 1094.469,
+      "lag_p99_us": 300.519,
+      "p50_us": 180.314,
+      "p999_us": 2063.223,
+      "p99_us": 931.139,
+      "past_end": 217,
+      "release_p50_us": 0.04,
+      "release_p999_us": 3.965,
+      "release_p99_us": 0.064,
+      "rotate_cases": false,
+      "send_occupancy": [
+        938161,
+        579530,
+        289453,
+        131231,
+        39198,
+        12389,
+        5992,
+        4046
+      ],
+      "tail999": {
+        "busy_ns": 1283323630,
+        "count": 2000,
+        "cutoff_ns": 2063223,
+        "dispatch_ns": 894310319,
+        "release_ns": 6737325,
+        "response_ns": 2985607824,
+        "total_ns": 5169979098
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 8,
+      "wire_p50_us": 167.535,
+      "wire_p999_us": 1652.462,
+      "wire_p99_us": 734.669
+    },
+    {
+      "app": "wide",
+      "round": 2,
+      "core": "6",
+      "port": 59381,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 35.17138671875,
+      "cpu_ns": 3836262010,
+      "wait_ns": 101122776,
+      "slices": 18428,
+      "rchar": 946800000,
+      "syscr": 1546112,
+      "affinity": {
+        "pacer": "0",
+        "workers": [
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 72,
+          "queued": 14,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 406,
+          "queued": 0,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 78,
+          "queued": 0,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 92,
+          "queued": 0,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 550.749,
+      "lag_p50_us": 1.394,
+      "lag_p999_us": 3068.698,
+      "lag_p99_us": 629.785,
+      "p50_us": 176.187,
+      "p999_us": 4366.253,
+      "p99_us": 1679.937,
+      "past_end": 92,
+      "release_p50_us": 0.039,
+      "release_p999_us": 358.18,
+      "release_p99_us": 0.364,
+      "rotate_cases": false,
+      "send_occupancy": [
+        935675,
+        629229,
+        253466,
+        89214,
+        30918,
+        13705,
+        9013,
+        6575,
+        5656,
+        4837,
+        4047,
+        3185,
+        2363,
+        1913,
+        1600,
+        1288,
+        1083,
+        899,
+        782,
+        675,
+        565,
+        476,
+        400,
+        344,
+        311,
+        348,
+        312,
+        265,
+        239,
+        211,
+        210,
+        196
+      ],
+      "tail999": {
+        "busy_ns": 210570463,
+        "count": 2000,
+        "cutoff_ns": 4366253,
+        "dispatch_ns": 3968412133,
+        "release_ns": 2611655196,
+        "response_ns": 4666327670,
+        "total_ns": 11456965462
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 32,
+      "wire_p50_us": 157.355,
+      "wire_p999_us": 2709.566,
+      "wire_p99_us": 1168.674
+    },
+    {
+      "app": "stock",
+      "round": 2,
+      "core": "6",
+      "port": 39785,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 34.8369140625,
+      "cpu_ns": 3657522187,
+      "wait_ns": 507360679,
+      "slices": 9167,
+      "rchar": 946800000,
+      "syscr": 1022315,
+      "affinity": {
+        "pacer": "0",
+        "workers": [
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 101,
+          "queued": 0,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 36,
+          "queued": 0,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 141,
+          "queued": 83,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 1125,
+          "queued": 878,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 3651.9519999999998,
+      "lag_p50_us": 46.768,
+      "lag_p999_us": 71699.668,
+      "lag_p99_us": 48275.79,
+      "p50_us": 479.974,
+      "p999_us": 76660.161,
+      "p99_us": 53363.856,
+      "past_end": 2003,
+      "release_p50_us": 0.042,
+      "release_p999_us": 6887.746,
+      "release_p99_us": 2920.443,
+      "rotate_cases": false,
+      "send_occupancy": [
+        296960,
+        411330,
+        315108,
+        190348,
+        108500,
+        70504,
+        53452,
+        44529,
+        38811,
+        34679,
+        31457,
+        28442,
+        25853,
+        23585,
+        21606,
+        19804,
+        18468,
+        17282,
+        16293,
+        15345,
+        14627,
+        13823,
+        13178,
+        12570,
+        11895,
+        23034,
+        22359,
+        21740,
+        21768,
+        21289,
+        20897,
+        20464
+      ],
+      "tail999": {
+        "busy_ns": 148250691025,
+        "count": 2000,
+        "cutoff_ns": 76660161,
+        "dispatch_ns": 894517027,
+        "release_ns": 531773181,
+        "response_ns": 13650817191,
+        "total_ns": 163327798424
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 32,
+      "wire_p50_us": 370.906,
+      "wire_p999_us": 19206.201,
+      "wire_p99_us": 9179.69
+    },
+    {
+      "app": "stock",
+      "round": 2,
+      "core": "6",
+      "port": 51967,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 37.49267578125,
+      "cpu_ns": 3697680784,
+      "wait_ns": 561199437,
+      "slices": 21522,
+      "rchar": 946800000,
+      "syscr": 793316,
+      "affinity": {
+        "pacer": "0",
+        "workers": [
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 159,
+          "queued": 96,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 898,
+          "queued": 3176,
+          "unreleased": 500
+        },
+        {
+          "in_flight": 526,
+          "queued": 310,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 98,
+          "queued": 1,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 527.2779999999999,
+      "lag_p50_us": 147.951,
+      "lag_p999_us": 49292.283,
+      "lag_p99_us": 36870.326,
+      "p50_us": 847.837,
+      "p999_us": 51470.768,
+      "p99_us": 39194.47,
+      "past_end": 99,
+      "release_p50_us": 0.046,
+      "release_p999_us": 4633.978,
+      "release_p99_us": 2656.94,
+      "rotate_cases": false,
+      "send_occupancy": [
+        176604,
+        290343,
+        297344,
+        223373,
+        160739,
+        117405,
+        92953,
+        79983,
+        71588,
+        83012,
+        77407,
+        72320,
+        68250,
+        64785,
+        63400,
+        60494
+      ],
+      "tail999": {
+        "busy_ns": 102647751611,
+        "count": 2000,
+        "cutoff_ns": 51470768,
+        "dispatch_ns": 574861902,
+        "release_ns": 646839489,
+        "response_ns": 4982540047,
+        "total_ns": 108851993049
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 16,
+      "wire_p50_us": 529.615,
+      "wire_p999_us": 12260.484,
+      "wire_p99_us": 6443.875
+    },
+    {
+      "app": "wide",
+      "round": 2,
+      "core": "6",
+      "port": 37905,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 37.93408203125,
+      "cpu_ns": 3766672582,
+      "wait_ns": 124600787,
+      "slices": 16936,
+      "rchar": 946800000,
+      "syscr": 1608186,
+      "affinity": {
+        "pacer": "0",
+        "workers": [
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 45,
+          "queued": 2,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 470,
+          "queued": 153,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 133,
+          "queued": 5,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 5,
+          "queued": 0,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 89.739,
+      "lag_p50_us": 1.139,
+      "lag_p999_us": 1796.177,
+      "lag_p99_us": 730.321,
+      "p50_us": 133.285,
+      "p999_us": 2986.047,
+      "p99_us": 1740.982,
+      "past_end": 5,
+      "release_p50_us": 0.039,
+      "release_p999_us": 897.173,
+      "release_p99_us": 3.357,
+      "rotate_cases": false,
+      "send_occupancy": [
+        1107331,
+        432435,
+        216655,
+        105694,
+        47482,
+        25762,
+        16655,
+        11358,
+        8295,
+        6928,
+        5700,
+        4560,
+        3737,
+        3081,
+        2450,
+        1877
+      ],
+      "tail999": {
+        "busy_ns": 284564776,
+        "count": 2000,
+        "cutoff_ns": 2986047,
+        "dispatch_ns": 2006903082,
+        "release_ns": 287395932,
+        "response_ns": 4439883680,
+        "total_ns": 7018747470
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 16,
+      "wire_p50_us": 121.248,
+      "wire_p999_us": 2571.267,
+      "wire_p99_us": 1360.083
+    },
+    {
+      "app": "stock",
+      "round": 3,
+      "core": "14",
+      "port": 48195,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 34.70849609375,
+      "cpu_ns": 3618359643,
+      "wait_ns": 522969585,
+      "slices": 61616,
+      "rchar": 946800000,
+      "syscr": 1360590,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 33,
+          "queued": 4,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 163,
+          "queued": 5,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 286,
+          "queued": 197,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 145,
+          "queued": 417,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 1949.812,
+      "lag_p50_us": 16.901,
+      "lag_p999_us": 27525.93,
+      "lag_p99_us": 12364.165,
+      "p50_us": 417.625,
+      "p999_us": 32408.799,
+      "p99_us": 16930.415,
+      "past_end": 562,
+      "release_p50_us": 0.043,
+      "release_p999_us": 2700.672,
+      "release_p99_us": 848.543,
+      "rotate_cases": false,
+      "send_occupancy": [
+        535238,
+        328773,
+        243057,
+        173533,
+        124385,
+        90963,
+        70182,
+        56771,
+        47323,
+        39999,
+        34546,
+        30024,
+        26607,
+        23535,
+        21030,
+        18100,
+        15058,
+        12251,
+        10382,
+        8981,
+        7895,
+        7010,
+        6451,
+        5989,
+        5575,
+        9028,
+        8611,
+        8260,
+        8061,
+        7716,
+        7444,
+        7222
+      ],
+      "tail999": {
+        "busy_ns": 54938661610,
+        "count": 2000,
+        "cutoff_ns": 32408799,
+        "dispatch_ns": 572720546,
+        "release_ns": 2042442,
+        "response_ns": 17951252076,
+        "total_ns": 73464676674
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 32,
+      "wire_p50_us": 303.459,
+      "wire_p999_us": 15157.721,
+      "wire_p99_us": 6100.331
+    },
+    {
+      "app": "wide",
+      "round": 3,
+      "core": "14",
+      "port": 50241,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 34.0908203125,
+      "cpu_ns": 3734873238,
+      "wait_ns": 401831872,
+      "slices": 14682,
+      "rchar": 946800000,
+      "syscr": 885601,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 141,
+          "queued": 29,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 468,
+          "queued": 157,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 385,
+          "queued": 815,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 67,
+          "queued": 47,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 1065.835,
+      "lag_p50_us": 80.733,
+      "lag_p999_us": 28555.627,
+      "lag_p99_us": 17891.951,
+      "p50_us": 834.546,
+      "p999_us": 33501.452,
+      "p99_us": 22798.558,
+      "past_end": 114,
+      "release_p50_us": 0.047,
+      "release_p999_us": 5843.211,
+      "release_p99_us": 1737.088,
+      "rotate_cases": false,
+      "send_occupancy": [
+        175173,
+        253842,
+        259076,
+        193486,
+        146935,
+        110157,
+        87882,
+        73374,
+        62995,
+        55160,
+        49145,
+        44410,
+        40648,
+        37366,
+        34261,
+        31363,
+        28612,
+        25900,
+        23849,
+        21978,
+        20394,
+        18999,
+        17817,
+        16823,
+        15802,
+        24137,
+        23055,
+        22150,
+        21850,
+        21215,
+        20809,
+        21337
+      ],
+      "tail999": {
+        "busy_ns": 55603856042,
+        "count": 2000,
+        "cutoff_ns": 33501452,
+        "dispatch_ns": 965690793,
+        "release_ns": 450101026,
+        "response_ns": 14455730777,
+        "total_ns": 71475378638
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 32,
+      "wire_p50_us": 562.837,
+      "wire_p999_us": 15955.139,
+      "wire_p99_us": 9455.618
+    },
+    {
+      "app": "wide",
+      "round": 3,
+      "core": "14",
+      "port": 35509,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 36.40625,
+      "cpu_ns": 3960316125,
+      "wait_ns": 179976151,
+      "slices": 14730,
+      "rchar": 946800000,
+      "syscr": 882026,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 485,
+          "queued": 6157,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 162,
+          "queued": 135,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 107,
+          "queued": 0,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 125,
+          "queued": 15,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 791.563,
+      "lag_p50_us": 19.821,
+      "lag_p999_us": 72990.715,
+      "lag_p99_us": 55514.655,
+      "p50_us": 466.097,
+      "p999_us": 74242.141,
+      "p99_us": 56765.881,
+      "past_end": 140,
+      "release_p50_us": 0.044,
+      "release_p999_us": 6688.728,
+      "release_p99_us": 2984.719,
+      "rotate_cases": false,
+      "send_occupancy": [
+        364722,
+        447754,
+        394413,
+        258084,
+        195925,
+        135505,
+        106698,
+        96899
+      ],
+      "tail999": {
+        "busy_ns": 149283642922,
+        "count": 2000,
+        "cutoff_ns": 74242141,
+        "dispatch_ns": 122818141,
+        "release_ns": 4419927272,
+        "response_ns": 2595673952,
+        "total_ns": 156422062287
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 8,
+      "wire_p50_us": 376.747,
+      "wire_p999_us": 6347.074,
+      "wire_p99_us": 2678.247
+    },
+    {
+      "app": "stock",
+      "round": 3,
+      "core": "14",
+      "port": 53995,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 37.8154296875,
+      "cpu_ns": 3773499767,
+      "wait_ns": 131043234,
+      "slices": 12688,
+      "rchar": 946800000,
+      "syscr": 1210757,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 100,
+          "queued": 0,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 44,
+          "queued": 0,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 227,
+          "queued": 32,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 340,
+          "queued": 168,
+          "unreleased": 153
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 3828.204,
+      "lag_p50_us": 10.97,
+      "lag_p999_us": 7122.862,
+      "lag_p99_us": 3712.1,
+      "p50_us": 366.853,
+      "p999_us": 8268.504,
+      "p99_us": 4771.718,
+      "past_end": 661,
+      "release_p50_us": 0.043,
+      "release_p999_us": 2923.049,
+      "release_p99_us": 1729.38,
+      "rotate_cases": false,
+      "send_occupancy": [
+        554318,
+        457521,
+        340624,
+        221878,
+        154305,
+        110483,
+        86783,
+        74088
+      ],
+      "tail999": {
+        "busy_ns": 14133385475,
+        "count": 2000,
+        "cutoff_ns": 8268504,
+        "dispatch_ns": 923758504,
+        "release_ns": 286646020,
+        "response_ns": 3868947392,
+        "total_ns": 19212737391
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 8,
+      "wire_p50_us": 288.482,
+      "wire_p999_us": 3510.019,
+      "wire_p99_us": 1944.059
+    },
+    {
+      "app": "stock",
+      "round": 3,
+      "core": "14",
+      "port": 41365,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 36.197265625,
+      "cpu_ns": 2002705731,
+      "wait_ns": 4137676082,
+      "slices": 2873,
+      "rchar": 946800000,
+      "syscr": 273832,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 1024,
+          "queued": 386733,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 1024,
+          "queued": 457864,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 1001,
+          "queued": 423429,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 1022,
+          "queued": 362303,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 897187.852,
+      "lag_p50_us": 855155.615,
+      "lag_p999_us": 2559111.719,
+      "lag_p99_us": 2509577.918,
+      "p50_us": 857696.038,
+      "p999_us": 2561665.411,
+      "p99_us": 2512124.282,
+      "past_end": 363325,
+      "release_p50_us": 0.042,
+      "release_p999_us": 4297.845,
+      "release_p99_us": 2717.95,
+      "rotate_cases": false,
+      "send_occupancy": [
+        93654,
+        93679,
+        93701,
+        93710,
+        93717,
+        93726,
+        93732,
+        93744,
+        93760,
+        163780,
+        163811,
+        163898,
+        163943,
+        163989,
+        168549,
+        168607
+      ],
+      "tail999": {
+        "busy_ns": 5135766081381,
+        "count": 2000,
+        "cutoff_ns": 2561665411,
+        "dispatch_ns": 16262793,
+        "release_ns": 234981,
+        "response_ns": 5519041983,
+        "total_ns": 5141301621138
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 16,
+      "wire_p50_us": 1422.009,
+      "wire_p999_us": 15595.242,
+      "wire_p99_us": 11061.563
+    },
+    {
+      "app": "wide",
+      "round": 3,
+      "core": "14",
+      "port": 46601,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 34.49951171875,
+      "cpu_ns": 2542839879,
+      "wait_ns": 7882291696,
+      "slices": 4016,
+      "rchar": 946800000,
+      "syscr": 190382,
+      "affinity": {
+        "pacer": "8",
+        "workers": [
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13",
+          "9-13"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 992,
+          "queued": 271612,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 1024,
+          "queued": 530434,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 1024,
+          "queued": 918652,
+          "unreleased": 549
+        },
+        {
+          "in_flight": 1024,
+          "queued": 1277375,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 5272988.181,
+      "lag_p50_us": 3349125.421,
+      "lag_p999_us": 6914829.913,
+      "lag_p99_us": 6847898.463,
+      "p50_us": 3354415.629,
+      "p999_us": 6917386.196,
+      "p99_us": 6850453.218,
+      "past_end": 1278399,
+      "release_p50_us": 0.044,
+      "release_p999_us": 8357.564,
+      "release_p99_us": 1957.709,
+      "rotate_cases": false,
+      "send_occupancy": [
+        93623,
+        93644,
+        93658,
+        93676,
+        93690,
+        93702,
+        93715,
+        93731,
+        93760,
+        156393,
+        156445,
+        156550,
+        156593,
+        156693,
+        162130,
+        211997
+      ],
+      "tail999": {
+        "busy_ns": 13840177053838,
+        "count": 2000,
+        "cutoff_ns": 6917386196,
+        "dispatch_ns": 15513179,
+        "release_ns": 2985743,
+        "response_ns": 5652241884,
+        "total_ns": 13845847794644
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 16,
+      "wire_p50_us": 3256.553,
+      "wire_p999_us": 28938.168,
+      "wire_p99_us": 19258.569
+    },
+    {
+      "app": "wide",
+      "round": 3,
+      "core": "6",
+      "port": 33267,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 32.46875,
+      "cpu_ns": 3689152120,
+      "wait_ns": 350260291,
+      "slices": 20080,
+      "rchar": 946800000,
+      "syscr": 964612,
+      "affinity": {
+        "pacer": "0",
+        "workers": [
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 74,
+          "queued": 0,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 986,
+          "queued": 7561,
+          "unreleased": 90
+        },
+        {
+          "in_flight": 707,
+          "queued": 1374,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 160,
+          "queued": 1,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 789.668,
+      "lag_p50_us": 82.312,
+      "lag_p999_us": 104098.713,
+      "lag_p99_us": 84023.531,
+      "p50_us": 558.176,
+      "p999_us": 106491.566,
+      "p99_us": 86449.714,
+      "past_end": 161,
+      "release_p50_us": 0.043,
+      "release_p999_us": 14468.438,
+      "release_p99_us": 8045.156,
+      "rotate_cases": false,
+      "send_occupancy": [
+        418304,
+        400632,
+        243811,
+        146488,
+        91950,
+        73458,
+        64393,
+        58953,
+        54775,
+        69290,
+        66866,
+        64669,
+        62826,
+        61040,
+        61586,
+        60959
+      ],
+      "tail999": {
+        "busy_ns": 216249719847,
+        "count": 2000,
+        "cutoff_ns": 106491566,
+        "dispatch_ns": 322415517,
+        "release_ns": 416271916,
+        "response_ns": 5695276348,
+        "total_ns": 222683683628
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 16,
+      "wire_p50_us": 372.77,
+      "wire_p999_us": 13103.856,
+      "wire_p99_us": 6734.962
+    },
+    {
+      "app": "stock",
+      "round": 3,
+      "core": "6",
+      "port": 38627,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 30.109375,
+      "cpu_ns": 3568129026,
+      "wait_ns": 590688075,
+      "slices": 18442,
+      "rchar": 946800000,
+      "syscr": 1198655,
+      "affinity": {
+        "pacer": "0",
+        "workers": [
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 109,
+          "queued": 0,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 277,
+          "queued": 17,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 82,
+          "queued": 0,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 445,
+          "queued": 115,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 1164.774,
+      "lag_p50_us": 18.873,
+      "lag_p999_us": 4887.925,
+      "lag_p99_us": 2252.085,
+      "p50_us": 392.289,
+      "p999_us": 6881.073,
+      "p99_us": 4099.96,
+      "past_end": 560,
+      "release_p50_us": 0.041,
+      "release_p999_us": 1700.255,
+      "release_p99_us": 437.745,
+      "rotate_cases": false,
+      "send_occupancy": [
+        472228,
+        422163,
+        285636,
+        179578,
+        119210,
+        87598,
+        69490,
+        58133,
+        49955,
+        50905,
+        44920,
+        39870,
+        35288,
+        31664,
+        28559,
+        24803
+      ],
+      "tail999": {
+        "busy_ns": 7176390645,
+        "count": 2000,
+        "cutoff_ns": 6881073,
+        "dispatch_ns": 1555298172,
+        "release_ns": 46676694,
+        "response_ns": 8068965389,
+        "total_ns": 16847330900
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 16,
+      "wire_p50_us": 293.681,
+      "wire_p999_us": 5128.656,
+      "wire_p99_us": 3292.631
+    },
+    {
+      "app": "stock",
+      "round": 3,
+      "core": "6",
+      "port": 39349,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 34.10498046875,
+      "cpu_ns": 3227156157,
+      "wait_ns": 1074174498,
+      "slices": 18956,
+      "rchar": 946800000,
+      "syscr": 1280895,
+      "affinity": {
+        "pacer": "0",
+        "workers": [
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 341,
+          "queued": 1,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 40,
+          "queued": 0,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 82,
+          "queued": 4,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 512,
+          "queued": 448,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 1541.502,
+      "lag_p50_us": 7.509,
+      "lag_p999_us": 9057.861,
+      "lag_p99_us": 2258.904,
+      "p50_us": 301.652,
+      "p999_us": 10299.359,
+      "p99_us": 3499.633,
+      "past_end": 960,
+      "release_p50_us": 0.04,
+      "release_p999_us": 983.437,
+      "release_p99_us": 77.603,
+      "rotate_cases": false,
+      "send_occupancy": [
+        731837,
+        410044,
+        253821,
+        174121,
+        134160,
+        112408,
+        97471,
+        86138
+      ],
+      "tail999": {
+        "busy_ns": 21915698553,
+        "count": 2000,
+        "cutoff_ns": 10299359,
+        "dispatch_ns": 248436933,
+        "release_ns": 140254,
+        "response_ns": 2769760947,
+        "total_ns": 24934036687
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 8,
+      "wire_p50_us": 220.544,
+      "wire_p999_us": 3697.249,
+      "wire_p99_us": 2834.891
+    },
+    {
+      "app": "wide",
+      "round": 3,
+      "core": "6",
+      "port": 40563,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 34.2568359375,
+      "cpu_ns": 2537773040,
+      "wait_ns": 5358513407,
+      "slices": 8193,
+      "rchar": 946800000,
+      "syscr": 464811,
+      "affinity": {
+        "pacer": "0",
+        "workers": [
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 505,
+          "queued": 95626,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 512,
+          "queued": 314794,
+          "unreleased": 92
+        },
+        {
+          "in_flight": 505,
+          "queued": 456068,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 512,
+          "queued": 604912,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 2900457.5360000003,
+      "lag_p50_us": 1066874.037,
+      "lag_p999_us": 2925206.174,
+      "lag_p99_us": 2882851.337,
+      "p50_us": 1069295.045,
+      "p999_us": 2926477.7,
+      "p99_us": 2884424.723,
+      "past_end": 605424,
+      "release_p50_us": 0.04,
+      "release_p999_us": 1492.25,
+      "release_p99_us": 318.194,
+      "rotate_cases": false,
+      "send_occupancy": [
+        203752,
+        260799,
+        255640,
+        250190,
+        246486,
+        243988,
+        242065,
+        297080
+      ],
+      "tail999": {
+        "busy_ns": 5897618309726,
+        "count": 2000,
+        "cutoff_ns": 2926477700,
+        "dispatch_ns": 20473348,
+        "release_ns": 2566154,
+        "response_ns": 2806985622,
+        "total_ns": 5900448334850
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 8,
+      "wire_p50_us": 885.993,
+      "wire_p999_us": 13526.81,
+      "wire_p99_us": 10380.324
+    },
+    {
+      "app": "wide",
+      "round": 3,
+      "core": "6",
+      "port": 41627,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 32.98046875,
+      "cpu_ns": 2352980898,
+      "wait_ns": 8767375912,
+      "slices": 3832,
+      "rchar": 946800000,
+      "syscr": 133701,
+      "affinity": {
+        "pacer": "0",
+        "workers": [
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 1536,
+          "queued": 436218,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 1536,
+          "queued": 756696,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 1524,
+          "queued": 1045256,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 2048,
+          "queued": 1195583,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 5861253.715,
+      "lag_p50_us": 2537885.817,
+      "lag_p999_us": 7788279.453,
+      "lag_p99_us": 7756527.45,
+      "p50_us": 2544678.033,
+      "p999_us": 7793386.884,
+      "p99_us": 7761640.859,
+      "past_end": 1197631,
+      "release_p50_us": 0.04,
+      "release_p999_us": 1555.369,
+      "release_p99_us": 237.079,
+      "rotate_cases": false,
+      "send_occupancy": [
+        46838,
+        46838,
+        46838,
+        46838,
+        46851,
+        46854,
+        46858,
+        46855,
+        46859,
+        46860,
+        46861,
+        46860,
+        46864,
+        46866,
+        46868,
+        46870,
+        46872,
+        46872,
+        46872,
+        46871,
+        46876,
+        46880,
+        46885,
+        46888,
+        46903,
+        109741,
+        109813,
+        109998,
+        114547,
+        115840,
+        118377,
+        150087
+      ],
+      "tail999": {
+        "busy_ns": 15579913984575,
+        "count": 2000,
+        "cutoff_ns": 7793386884,
+        "dispatch_ns": 58635545,
+        "release_ns": 6482975,
+        "response_ns": 12496254769,
+        "total_ns": 15592475357864
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 32,
+      "wire_p50_us": 6383.852,
+      "wire_p999_us": 49387.653,
+      "wire_p99_us": 31850.494
+    },
+    {
+      "app": "stock",
+      "round": 3,
+      "core": "6",
+      "port": 47417,
+      "rate": 400000,
+      "clients": 64,
+      "load1": 33.4189453125,
+      "cpu_ns": 1788657742,
+      "wait_ns": 4166533475,
+      "slices": 3036,
+      "rchar": 946800000,
+      "syscr": 155236,
+      "affinity": {
+        "pacer": "0",
+        "workers": [
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5",
+          "1-5"
+        ]
+      },
+      "backlog": [
+        {
+          "in_flight": 32,
+          "queued": 499904,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 1536,
+          "queued": 785206,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 1536,
+          "queued": 927519,
+          "unreleased": 0
+        },
+        {
+          "in_flight": 553,
+          "queued": 388366,
+          "unreleased": 0
+        }
+      ],
+      "count": 2000000,
+      "drain_us": 462597.223,
+      "lag_p50_us": 1690128.271,
+      "lag_p999_us": 4384423.308,
+      "lag_p99_us": 4362781.443,
+      "p50_us": 1694981.853,
+      "p999_us": 4389516.21,
+      "p99_us": 4367548.691,
+      "past_end": 388919,
+      "release_p50_us": 0.041,
+      "release_p999_us": 992.7,
+      "release_p99_us": 134.061,
+      "rotate_cases": false,
+      "send_occupancy": [
+        50879,
+        51247,
+        49596,
+        48234,
+        47578,
+        47105,
+        46858,
+        46765,
+        46690,
+        46667,
+        46577,
+        46538,
+        46462,
+        46441,
+        46402,
+        46312,
+        46270,
+        46258,
+        46251,
+        46239,
+        46219,
+        46209,
+        46213,
+        46214,
+        46218,
+        116966,
+        116991,
+        117018,
+        118124,
+        118143,
+        118144,
+        118172
+      ],
+      "tail999": {
+        "busy_ns": 8773392212561,
+        "count": 2000,
+        "cutoff_ns": 4389516210,
+        "dispatch_ns": 12913318,
+        "release_ns": 37114391,
+        "response_ns": 12010911238,
+        "total_ns": 8785453151508
+      },
+      "threads": 5,
+      "warm_count": 400000,
+      "window": 32,
+      "wire_p50_us": 1293.778,
+      "wire_p999_us": 20119.556,
+      "wire_p99_us": 13211.699
+    }
+  ]
+}

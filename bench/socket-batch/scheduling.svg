@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 480" width="1060" height="480">
+<title>Runnable wait, scheduled latency and read calls at 400,000 POSTs per second</title>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="DejaVu Sans, sans-serif" font-size="13" fill="#20374b">
+<text x="23" y="32" font-size="22" font-weight="bold">400,000 scheduled POSTs/s</text>
+<g transform="translate(406.00 25.00)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 8</title><circle r="5.5"/></g>
+<text x="417" y="30" >8 KiB ×8</text>
+<g transform="translate(501.00 25.00)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 16</title><rect x="-5" y="-5" width="10" height="10"/></g>
+<text x="512" y="30" >8 KiB ×16</text>
+<g transform="translate(596.00 25.00)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 32</title><path d="M0 -7L6 5H-6Z"/></g>
+<text x="607" y="30" >8 KiB ×32</text>
+<g transform="translate(739.00 25.00)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 8</title><circle r="5.5"/></g>
+<text x="750" y="30" >9 KiB ×8</text>
+<g transform="translate(834.00 25.00)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 16</title><rect x="-5" y="-5" width="10" height="10"/></g>
+<text x="845" y="30" >9 KiB ×16</text>
+<g transform="translate(929.00 25.00)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 32</title><path d="M0 -7L6 5H-6Z"/></g>
+<text x="940" y="30" >9 KiB ×32</text>
+<text x="23" y="62" >Each point represents one five-second run. Color indicates the read budget and shape indicates pipeline depth.</text>
+<text x="72" y="102" font-size="16" font-weight="bold">Scheduled p99.9 in ms (log scale)</text>
+<path d="M72 393.0h420" stroke="#ccd9e1"/>
+<text x="62" y="398.0" text-anchor="end">1</text>
+<path d="M72 326.75h420" stroke="#ccd9e1"/>
+<text x="62" y="331.75" text-anchor="end">10</text>
+<path d="M72 260.5h420" stroke="#ccd9e1"/>
+<text x="62" y="265.5" text-anchor="end">100</text>
+<path d="M72 194.25h420" stroke="#ccd9e1"/>
+<text x="62" y="199.25" text-anchor="end">1000</text>
+<path d="M72 128.0h420" stroke="#ccd9e1"/>
+<text x="62" y="133.0" text-anchor="end">10000</text>
+<path d="M72.0 128v265" stroke="#e1e9f0"/>
+<text x="72.0" y="417" text-anchor="middle">10</text>
+<path d="M212.0 128v265" stroke="#e1e9f0"/>
+<text x="212.0" y="417" text-anchor="middle">100</text>
+<path d="M352.0 128v265" stroke="#e1e9f0"/>
+<text x="352.0" y="417" text-anchor="middle">1,000</text>
+<path d="M492.0 128v265" stroke="#e1e9f0"/>
+<text x="492.0" y="417" text-anchor="middle">10,000</text>
+<text x="282" y="451" text-anchor="middle">Server runnable wait in ns/request (log scale)</text>
+<g transform="translate(247.93 232.57)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 8, CPU 14, round 1, 180.6 ns wait/request, 263.95 ms p99.9, 322.9 reads/1k</title><circle r="5.5"/></g>
+<g transform="translate(339.02 199.69)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 8, CPU 14, round 1, 807.8 ns wait/request, 827.84 ms p99.9, 209.3 reads/1k</title><circle r="5.5"/></g>
+<g transform="translate(345.12 198.27)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 16, CPU 14, round 1, 893.0 ns wait/request, 869.72 ms p99.9, 140.1 reads/1k</title><rect x="-5" y="-5" width="10" height="10"/></g>
+<g transform="translate(272.23 276.18)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 16, CPU 14, round 1, 269.3 ns wait/request, 57.98 ms p99.9, 341.4 reads/1k</title><rect x="-5" y="-5" width="10" height="10"/></g>
+<g transform="translate(318.05 222.50)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 32, CPU 14, round 1, 572.1 ns wait/request, 374.64 ms p99.9, 222.2 reads/1k</title><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(324.11 205.82)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 32, CPU 14, round 1, 632.1 ns wait/request, 669.00 ms p99.9, 196.3 reads/1k</title><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(295.36 218.55)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 32, CPU 6, round 1, 393.9 ns wait/request, 429.67 ms p99.9, 264.4 reads/1k</title><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(164.90 299.48)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 32, CPU 6, round 1, 46.1 ns wait/request, 25.80 ms p99.9, 435.7 reads/1k</title><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(194.09 304.41)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 16, CPU 6, round 1, 74.5 ns wait/request, 21.74 ms p99.9, 377.9 reads/1k</title><rect x="-5" y="-5" width="10" height="10"/></g>
+<g transform="translate(278.62 251.65)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 16, CPU 6, round 1, 299.1 ns wait/request, 136.01 ms p99.9, 288.6 reads/1k</title><rect x="-5" y="-5" width="10" height="10"/></g>
+<g transform="translate(300.96 212.10)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 8, CPU 6, round 1, 432.0 ns wait/request, 537.78 ms p99.9, 245.7 reads/1k</title><circle r="5.5"/></g>
+<g transform="translate(231.65 252.48)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 8, CPU 6, round 1, 138.2 ns wait/request, 132.16 ms p99.9, 419.0 reads/1k</title><circle r="5.5"/></g>
+<g transform="translate(233.11 270.25)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 16, CPU 14, round 2, 141.5 ns wait/request, 71.25 ms p99.9, 381.7 reads/1k</title><rect x="-5" y="-5" width="10" height="10"/></g>
+<g transform="translate(251.27 286.16)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 16, CPU 14, round 2, 190.8 ns wait/request, 40.98 ms p99.9, 352.7 reads/1k</title><rect x="-5" y="-5" width="10" height="10"/></g>
+<g transform="translate(275.60 257.82)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 32, CPU 14, round 2, 284.6 ns wait/request, 109.76 ms p99.9, 263.9 reads/1k</title><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(168.74 305.26)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 32, CPU 14, round 2, 49.1 ns wait/request, 21.10 ms p99.9, 572.8 reads/1k</title><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(172.72 348.70)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 8, CPU 14, round 2, 52.4 ns wait/request, 4.66 ms p99.9, 528.9 reads/1k</title><circle r="5.5"/></g>
+<g transform="translate(115.39 362.21)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 8, CPU 14, round 2, 20.4 ns wait/request, 2.92 ms p99.9, 693.0 reads/1k</title><circle r="5.5"/></g>
+<g transform="translate(158.34 365.06)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 8, CPU 6, round 2, 41.4 ns wait/request, 2.64 ms p99.9, 482.8 reads/1k</title><circle r="5.5"/></g>
+<g transform="translate(111.47 372.16)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 8, CPU 6, round 2, 19.1 ns wait/request, 2.06 ms p99.9, 547.8 reads/1k</title><circle r="5.5"/></g>
+<g transform="translate(159.45 350.59)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 32, CPU 6, round 2, 42.1 ns wait/request, 4.37 ms p99.9, 644.2 reads/1k</title><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(257.51 268.15)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 32, CPU 6, round 2, 211.4 ns wait/request, 76.66 ms p99.9, 426.0 reads/1k</title><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(263.65 279.61)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 16, CPU 6, round 2, 233.8 ns wait/request, 51.47 ms p99.9, 330.5 reads/1k</title><rect x="-5" y="-5" width="10" height="10"/></g>
+<g transform="translate(172.14 361.52)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 16, CPU 6, round 2, 51.9 ns wait/request, 2.99 ms p99.9, 670.1 reads/1k</title><rect x="-5" y="-5" width="10" height="10"/></g>
+<g transform="translate(259.36 292.92)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 32, CPU 14, round 3, 217.9 ns wait/request, 32.41 ms p99.9, 566.9 reads/1k</title><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(243.34 291.96)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 32, CPU 14, round 3, 167.4 ns wait/request, 33.50 ms p99.9, 369.0 reads/1k</title><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(194.50 269.07)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 8, CPU 14, round 3, 75.0 ns wait/request, 74.24 ms p99.9, 367.5 reads/1k</title><circle r="5.5"/></g>
+<g transform="translate(175.21 332.22)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 8, CPU 14, round 3, 54.6 ns wait/request, 8.27 ms p99.9, 504.5 reads/1k</title><circle r="5.5"/></g>
+<g transform="translate(385.12 167.19)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 16, CPU 14, round 3, 1724.0 ns wait/request, 2,561.67 ms p99.9, 114.1 reads/1k</title><rect x="-5" y="-5" width="10" height="10"/></g>
+<g transform="translate(424.30 138.60)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 16, CPU 14, round 3, 3284.3 ns wait/request, 6,917.39 ms p99.9, 79.3 reads/1k</title><rect x="-5" y="-5" width="10" height="10"/></g>
+<g transform="translate(234.99 258.69)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 16, CPU 6, round 3, 145.9 ns wait/request, 106.49 ms p99.9, 401.9 reads/1k</title><rect x="-5" y="-5" width="10" height="10"/></g>
+<g transform="translate(266.76 337.51)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 16, CPU 6, round 3, 246.1 ns wait/request, 6.88 ms p99.9, 499.4 reads/1k</title><rect x="-5" y="-5" width="10" height="10"/></g>
+<g transform="translate(303.12 325.90)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 8, CPU 6, round 3, 447.6 ns wait/request, 10.30 ms p99.9, 533.7 reads/1k</title><circle r="5.5"/></g>
+<g transform="translate(400.84 163.35)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 8, CPU 6, round 3, 2232.7 ns wait/request, 2,926.48 ms p99.9, 193.7 reads/1k</title><circle r="5.5"/></g>
+<g transform="translate(430.77 135.17)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 32, CPU 6, round 3, 3653.1 ns wait/request, 7,793.39 ms p99.9, 55.7 reads/1k</title><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(385.54 151.69)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 32, CPU 6, round 3, 1736.1 ns wait/request, 4,389.52 ms p99.9, 64.7 reads/1k</title><path d="M0 -7L6 5H-6Z"/></g>
+<text x="594" y="102" font-size="16" font-weight="bold">Server read calls per 1,000 requests</text>
+<path d="M594 393.0h420" stroke="#ccd9e1"/>
+<text x="584" y="398.0" text-anchor="end">0</text>
+<path d="M594 340.0h420" stroke="#ccd9e1"/>
+<text x="584" y="345.0" text-anchor="end">140</text>
+<path d="M594 287.0h420" stroke="#ccd9e1"/>
+<text x="584" y="292.0" text-anchor="end">280</text>
+<path d="M594 234.0h420" stroke="#ccd9e1"/>
+<text x="584" y="239.0" text-anchor="end">420</text>
+<path d="M594 181.0h420" stroke="#ccd9e1"/>
+<text x="584" y="186.0" text-anchor="end">560</text>
+<path d="M594 128.0h420" stroke="#ccd9e1"/>
+<text x="584" y="133.0" text-anchor="end">700</text>
+<path d="M594.0 128v265" stroke="#e1e9f0"/>
+<text x="594.0" y="417" text-anchor="middle">10</text>
+<path d="M734.0 128v265" stroke="#e1e9f0"/>
+<text x="734.0" y="417" text-anchor="middle">100</text>
+<path d="M874.0 128v265" stroke="#e1e9f0"/>
+<text x="874.0" y="417" text-anchor="middle">1,000</text>
+<path d="M1014.0 128v265" stroke="#e1e9f0"/>
+<text x="1014.0" y="417" text-anchor="middle">10,000</text>
+<text x="804" y="451" text-anchor="middle">Server runnable wait in ns/request (log scale)</text>
+<g transform="translate(769.93 270.75)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 8, CPU 14, round 1, 180.6 ns wait/request, 263.95 ms p99.9, 322.9 reads/1k</title><circle r="5.5"/></g>
+<g transform="translate(861.02 313.76)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 8, CPU 14, round 1, 807.8 ns wait/request, 827.84 ms p99.9, 209.3 reads/1k</title><circle r="5.5"/></g>
+<g transform="translate(867.12 339.96)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 16, CPU 14, round 1, 893.0 ns wait/request, 869.72 ms p99.9, 140.1 reads/1k</title><rect x="-5" y="-5" width="10" height="10"/></g>
+<g transform="translate(794.23 263.77)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 16, CPU 14, round 1, 269.3 ns wait/request, 57.98 ms p99.9, 341.4 reads/1k</title><rect x="-5" y="-5" width="10" height="10"/></g>
+<g transform="translate(840.05 308.89)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 32, CPU 14, round 1, 572.1 ns wait/request, 374.64 ms p99.9, 222.2 reads/1k</title><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(846.11 318.68)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 32, CPU 14, round 1, 632.1 ns wait/request, 669.00 ms p99.9, 196.3 reads/1k</title><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(817.36 292.92)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 32, CPU 6, round 1, 393.9 ns wait/request, 429.67 ms p99.9, 264.4 reads/1k</title><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(686.90 228.06)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 32, CPU 6, round 1, 46.1 ns wait/request, 25.80 ms p99.9, 435.7 reads/1k</title><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(716.09 249.94)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 16, CPU 6, round 1, 74.5 ns wait/request, 21.74 ms p99.9, 377.9 reads/1k</title><rect x="-5" y="-5" width="10" height="10"/></g>
+<g transform="translate(800.62 283.74)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 16, CPU 6, round 1, 299.1 ns wait/request, 136.01 ms p99.9, 288.6 reads/1k</title><rect x="-5" y="-5" width="10" height="10"/></g>
+<g transform="translate(822.96 299.97)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 8, CPU 6, round 1, 432.0 ns wait/request, 537.78 ms p99.9, 245.7 reads/1k</title><circle r="5.5"/></g>
+<g transform="translate(753.65 234.39)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 8, CPU 6, round 1, 138.2 ns wait/request, 132.16 ms p99.9, 419.0 reads/1k</title><circle r="5.5"/></g>
+<g transform="translate(755.11 248.49)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 16, CPU 14, round 2, 141.5 ns wait/request, 71.25 ms p99.9, 381.7 reads/1k</title><rect x="-5" y="-5" width="10" height="10"/></g>
+<g transform="translate(773.27 259.48)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 16, CPU 14, round 2, 190.8 ns wait/request, 40.98 ms p99.9, 352.7 reads/1k</title><rect x="-5" y="-5" width="10" height="10"/></g>
+<g transform="translate(797.60 293.11)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 32, CPU 14, round 2, 284.6 ns wait/request, 109.76 ms p99.9, 263.9 reads/1k</title><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(690.74 176.16)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 32, CPU 14, round 2, 49.1 ns wait/request, 21.10 ms p99.9, 572.8 reads/1k</title><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(694.72 192.77)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 8, CPU 14, round 2, 52.4 ns wait/request, 4.66 ms p99.9, 528.9 reads/1k</title><circle r="5.5"/></g>
+<g transform="translate(637.39 130.64)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 8, CPU 14, round 2, 20.4 ns wait/request, 2.92 ms p99.9, 693.0 reads/1k</title><circle r="5.5"/></g>
+<g transform="translate(680.34 210.23)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 8, CPU 6, round 2, 41.4 ns wait/request, 2.64 ms p99.9, 482.8 reads/1k</title><circle r="5.5"/></g>
+<g transform="translate(633.47 185.61)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 8, CPU 6, round 2, 19.1 ns wait/request, 2.06 ms p99.9, 547.8 reads/1k</title><circle r="5.5"/></g>
+<g transform="translate(681.45 149.12)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 32, CPU 6, round 2, 42.1 ns wait/request, 4.37 ms p99.9, 644.2 reads/1k</title><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(779.51 231.74)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 32, CPU 6, round 2, 211.4 ns wait/request, 76.66 ms p99.9, 426.0 reads/1k</title><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(785.65 267.86)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 16, CPU 6, round 2, 233.8 ns wait/request, 51.47 ms p99.9, 330.5 reads/1k</title><rect x="-5" y="-5" width="10" height="10"/></g>
+<g transform="translate(694.14 139.33)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 16, CPU 6, round 2, 51.9 ns wait/request, 2.99 ms p99.9, 670.1 reads/1k</title><rect x="-5" y="-5" width="10" height="10"/></g>
+<g transform="translate(781.36 178.38)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 32, CPU 14, round 3, 217.9 ns wait/request, 32.41 ms p99.9, 566.9 reads/1k</title><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(765.34 253.31)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 32, CPU 14, round 3, 167.4 ns wait/request, 33.50 ms p99.9, 369.0 reads/1k</title><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(716.50 253.87)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 8, CPU 14, round 3, 75.0 ns wait/request, 74.24 ms p99.9, 367.5 reads/1k</title><circle r="5.5"/></g>
+<g transform="translate(697.21 202.02)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 8, CPU 14, round 3, 54.6 ns wait/request, 8.27 ms p99.9, 504.5 reads/1k</title><circle r="5.5"/></g>
+<g transform="translate(907.12 349.81)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 16, CPU 14, round 3, 1724.0 ns wait/request, 2,561.67 ms p99.9, 114.1 reads/1k</title><rect x="-5" y="-5" width="10" height="10"/></g>
+<g transform="translate(946.30 362.97)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 16, CPU 14, round 3, 3284.3 ns wait/request, 6,917.39 ms p99.9, 79.3 reads/1k</title><rect x="-5" y="-5" width="10" height="10"/></g>
+<g transform="translate(756.99 240.84)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 16, CPU 6, round 3, 145.9 ns wait/request, 106.49 ms p99.9, 401.9 reads/1k</title><rect x="-5" y="-5" width="10" height="10"/></g>
+<g transform="translate(788.76 203.93)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 16, CPU 6, round 3, 246.1 ns wait/request, 6.88 ms p99.9, 499.4 reads/1k</title><rect x="-5" y="-5" width="10" height="10"/></g>
+<g transform="translate(825.12 190.95)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 8, CPU 6, round 3, 447.6 ns wait/request, 10.30 ms p99.9, 533.7 reads/1k</title><circle r="5.5"/></g>
+<g transform="translate(922.84 319.68)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 8, CPU 6, round 3, 2232.7 ns wait/request, 2,926.48 ms p99.9, 193.7 reads/1k</title><circle r="5.5"/></g>
+<g transform="translate(952.77 371.91)" fill="#b74912" fill-opacity=".85" stroke="white" stroke-width=".8"><title>9 KiB, depth 32, CPU 6, round 3, 3653.1 ns wait/request, 7,793.39 ms p99.9, 55.7 reads/1k</title><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(907.54 368.51)" fill="#00766d" fill-opacity=".85" stroke="white" stroke-width=".8"><title>8 KiB, depth 32, CPU 6, round 3, 1736.1 ns wait/request, 4,389.52 ms p99.9, 64.7 reads/1k</title><path d="M0 -7L6 5H-6Z"/></g>
+</g>
+</svg>
