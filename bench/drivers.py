@@ -2,6 +2,7 @@
 import argparse
 from itertools import permutations
 import json
+from math import isfinite
 import os
 from pathlib import Path
 import resource
@@ -57,13 +58,13 @@ def child_cpu():
     return round((u.ru_utime+u.ru_stime)*1e9)
 
 
-def measure(groups, step):
+def measure(groups, step, commands=APPS):
     stage, number, core, share, name, driver = step
     pool = dict(groups)[core]
     opts = SimpleNamespace(clients=CLIENTS, clients_cpu=pool, driver=None if driver == "tokio" else driver)
     posts = cases()
     ms = DURATION[stage]
-    with server(["taskset", "-c", core, *APPS[name]], with_pid=True) as (port, pid):
+    with server(["taskset", "-c", core, *commands[name]], with_pid=True) as (port, pid):
         if any(len(request(port, c)) != 1152 for c in posts):
             raise ValueError("need five-digit ports")
         check(port, name, posts)
@@ -97,7 +98,10 @@ def validate(data, partial=False):
     if "Akashi" not in eligible(probes, DEPTH):
         raise ValueError("Akashi failed preflight")
     plan = list(schedule(groups, probes))
-    rows = data["trials"]
+    validate_rows(groups, data["trials"], plan, partial)
+
+
+def validate_rows(groups, rows, plan, partial=False):
     keys = ("stage", "round", "core", "percent", "app", "driver")
     if [tuple(r[k] for k in keys) for r in rows] != (plan[:len(rows)] if partial else plan):
         raise ValueError("unbalanced driver order")
@@ -105,6 +109,7 @@ def validate(data, partial=False):
         audit_mix(r, r["percent"], DURATION[r["stage"]])
         workers = {"tokio": None, "blocking": CLIENTS, "epoll": min(CLIENTS, len(cpu_list(dict(groups)[r["core"]])))}
         if (r.get("workers") != workers[r["driver"]] or not 10000 <= r["port"] <= 65535
+                or not isfinite(r["load1"]) or r["load1"] < 0
                 or any(type(r[k]) is not int or r[k] <= 0 for k in ("cpu_ns", "client_ns"))):
             raise ValueError("invalid driver counters or worker count")
 

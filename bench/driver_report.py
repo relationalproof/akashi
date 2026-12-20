@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from statistics import median
 
+from driver_nodelay import audit as audit_nodelay
 from drivers import APPS, DRIVERS, SHARE, validate
 from mixed_report import cost, rate
 
@@ -170,7 +171,19 @@ def chart(data):
     return "\n".join([*svg, "</svg>"]) + "\n"
 
 
-def tables(data):
+def socket_control(control):
+    yield "| CPU | Client | Akashi POSTs/s | Axum POSTs/s | Axum with NODELAY | Axum batch p99 | With NODELAY |"
+    yield "|---:|---|---:|---:|---:|---:|---:|"
+    groups = defaultdict(dict)
+    for row in control["trials"]:
+        groups[row["core"], row["driver"]][row["app"]] = row
+    for (core, driver), group in groups.items():
+        akashi, default, enabled = (group[k] for k in ("Akashi", "Axum", "Axum-ND"))
+        yield (f"| {core} | {NAMES[driver]} | {rate(akashi):,.0f} | {rate(default):,.0f} | "
+               f"{rate(enabled):,.0f} | {batch(default):.3f} | {batch(enabled):.3f} |")
+
+
+def tables(data, control=None):
     calibration, comparison = cells(data)
     rows = data["trials"]
     load = [r["load1"] for r in rows]
@@ -181,6 +194,9 @@ def tables(data):
                f'and the smallest batch sample had {min(r["batch"]["count"] for r in mixed)//8:,} batches.')
     parts = (checked(data["probes"]), calibration_rows(calibration), calibration_pairs(calibration),
              ranking(comparison, 0), ranking(comparison, SHARE), by_core(comparison, data["groups"]))
+    if control is not None:
+        audit_nodelay(data, control)
+        parts += (socket_control(control),)
     return [summary, *("\n".join(part) for part in parts)]
 
 
@@ -188,8 +204,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("file", type=Path)
     parser.add_argument("--chart", type=Path)
+    parser.add_argument("--nodelay", type=Path)
     args = parser.parse_args()
     data = json.loads(args.file.read_text())
-    print("\n\n".join(tables(data)))
+    print("\n\n".join(tables(data, json.loads(args.nodelay.read_text()) if args.nodelay else None)))
     if args.chart:
         args.chart.write_text(chart(data))

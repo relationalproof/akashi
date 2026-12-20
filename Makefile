@@ -224,4 +224,5 @@ drivers: rust-client rust-bench rason-server node_modules/.package-lock.json
 	@test -n "$(OUT)" || { echo 'Set OUT to a results directory'; exit 1; }
 	mkdir -p "$(OUT)"
 	python3 -B bench/drivers.py --out "$(OUT)/trials.json" $(ARGS)
-	python3 -B bench/driver_report.py "$(OUT)/trials.json" --chart "$(OUT)/comparison.svg"
+	python3 -B bench/driver_nodelay.py "$(OUT)/trials.json" --out "$(OUT)/nodelay.json"
+	python3 -B bench/driver_report.py "$(OUT)/trials.json" --nodelay "$(OUT)/nodelay.json" --chart "$(OUT)/comparison.svg"
