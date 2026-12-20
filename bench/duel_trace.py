@@ -1,6 +1,8 @@
 """Join single-request socket traces with the HTTP worker's Linux switches."""
 import argparse
+from bisect import bisect_right
 import json
+from math import isfinite
 import os
 from pathlib import Path
 import re
@@ -75,6 +77,7 @@ def join(client, records, timeline, receipts, events):
         raise ValueError("no switch coverage")
     last = 0
     samples = []
+    service = []
     for port, begin, read, route, handler, encoded, write, returned in EVENT.iter_unpack(records):
         pair = next(streams[port], None) if port in streams else None
         if not pair:
@@ -88,28 +91,48 @@ def join(client, records, timeline, receipts, events):
                 or reads < 1 or tid < 1):
             raise ValueError("invalid request chronology")
         last = returned
+        service.append((begin, write, returned))
         points = (sent, max(sent, begin), read, route, handler, encoded, write, arrival, done)
-        samples.append((done-sent, points, returned-write))
-    if not any(p[0] < ends[-1] and events[0][0] < p[-1] for _, p, _ in samples):
+        samples.append((done-sent, points, returned-write, max(poll, arrival)-arrival))
+    if not any(p[0] < ends[-1] and events[0][0] < p[-1] for _, p, _, _ in samples):
         raise ValueError("unaligned switches")
-    return aggregate(samples, events, ends)
+    return aggregate(samples, events, ends, service)
 
 
-def aggregate(samples, events, ends):
-    cutoff = sorted(ns for ns, _, _ in samples)[99*len(samples)//100]
-    tail = [(p, call) for ns, p, call in samples if ns >= cutoff]
+def preceding(service, tail, events, ends):
+    """Count on-CPU work on earlier requests while each tail request waits."""
+    returns = [row[-1] for row in service]
+    totals = [0, 0]
+    for points, _, _ in tail:
+        start, stop = points[:2]
+        index = bisect_right(returns, start)
+        while index < len(service) and service[index][0] < stop:
+            begin, write, returned = service[index]
+            for i, (a, b) in enumerate(((begin, write), (write, returned))):
+                a, b = max(start, a), min(stop, b)
+                if b > a:
+                    totals[i] += b-a-sum(overlap(events, ends, a, b))
+            index += 1
+    return totals
+
+
+def aggregate(samples, events, ends, service):
+    cutoff = sorted(ns for ns, *_ in samples)[99*len(samples)//100]
+    tail = [(p, call, delay) for ns, p, call, delay in samples if ns >= cutoff]
     stages = {}
     for i, name in enumerate(STAGES):
-        times = sorted(p[i+1]-p[i] for _, p, _ in samples)
-        spans = [(p[i], p[i+1]) for p, _ in tail]
+        times = sorted(p[i+1]-p[i] for _, p, _, _ in samples)
+        spans = [(p[i], p[i+1]) for p, _, _ in tail]
         preempt, other = map(sum, zip(*(overlap(events, ends, a, b) for a, b in spans)))
         stages[name] = dict(median_ns=times[len(times)//2], wall=sum(b-a for a, b in spans),
                             preempt=preempt, other=other)
-    writes = sorted(call for _, _, call in samples)
-    return dict(cutoff_ns=cutoff, n=len(tail), stages=stages, write_median_ns=writes[len(writes)//2],
-                write_total_ns=sum(call for _, call in tail), switches=len(events),
-                total_ns=sum(p[-1]-p[0] for p, _ in tail),
-                majority=sum(2*overlap(events, ends, p[0], p[1])[0] >= p[-1]-p[0] for p, _ in tail))
+    writes = sorted(call for _, _, call, _ in samples)
+    prior, sending = preceding(service, tail, events, ends)
+    return dict(prior_ns=prior, prior_write_ns=sending, to_poll_ns=sum(delay for _, _, delay in tail),
+                cutoff_ns=cutoff, n=len(tail), stages=stages, write_median_ns=writes[len(writes)//2],
+                write_total_ns=sum(call for _, call, _ in tail), switches=len(events),
+                total_ns=sum(p[-1]-p[0] for p, _, _ in tail),
+                majority=sum(2*overlap(events, ends, p[0], p[1])[0] >= p[-1]-p[0] for p, _, _ in tail))
 
 
 def validate(timing, data):
@@ -124,7 +147,12 @@ def validate(timing, data):
         audit_mix(row["client"], 0)
         count = row["client"]["count"]
         stages = row["stages"]
-        if (any(type(row[k]) is not int or row[k] <= 0 for k in
+        before = stages["before_read"]
+        if (not isfinite(row["load1"]) or row["load1"] < 0
+                or any(type(row[k]) is not int or row[k] < 0 for k in ("prior_ns", "prior_write_ns", "to_poll_ns", "majority"))
+                or row["prior_ns"] + row["prior_write_ns"] + before["preempt"] + before["other"] > before["wall"]
+                or row["to_poll_ns"] > stages["receive"]["wall"]
+                or any(type(row[k]) is not int or row[k] <= 0 for k in
                 ("n", "cutoff_ns", "total_ns", "write_total_ns", "write_median_ns", "switches"))
                 or not count - 99*count//100 <= row["n"] <= count
                 or not 0 <= row["majority"] <= row["n"]
