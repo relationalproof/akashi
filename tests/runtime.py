@@ -457,6 +457,18 @@ class Runtime(unittest.TestCase):
             sock.sendall(request)
             self.assertEqual(source.read(len(expected)), expected)
 
+    def test_flush_before_partial_pipeline_suffix(self):
+        request = b"GET /health HTTP/1.1\r\nHost: x\r\n\r\n"
+        close = self.health()
+        keep = close.replace(b"Connection: close\r\n", b"")
+        for count in (2, 4, 8):
+            with self.subTest(count=count), self.connect() as sock, sock.makefile("rb") as source:
+                with self.paused_worker():
+                    sock.sendall(request * count + b"GET /hea")
+                self.assertEqual(source.read(len(keep) * count), keep * count)
+                sock.sendall(b"lth HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n")
+                self.assertEqual(source.read(), close)
+
     def test_pipelined_header_limit_after_short_request(self):
         first = b"GET /health HTTP/1.1\r\nHost: x\r\n\r\n"
         prefix = b"GET /health HTTP/1.1\r\nHost: x\r\nConnection: close\r\nX: "
