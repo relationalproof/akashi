@@ -106,6 +106,23 @@ def ranking(groups, share):
                    f"{wins(group, app, single, lower=True)}/{count} | {full} |")
 
 
+def ratios(groups):
+    yield "| Batched | Reference | Tokio | Blocking | epoll |"
+    yield "|---:|---|---:|---:|---:|"
+    for share in (0, SHARE):
+        for app in APPS:
+            if app == "Akashi" or app not in groups[share, "tokio"]:
+                continue
+            values = []
+            for driver in DRIVERS:
+                group = groups[share, driver]
+                a, b = group["Akashi"], group[app]
+                ratio = 1 + change(a, b, rate)
+                faster = sum(rate(row) > rate(b[i]) for i, row in a.items())
+                values.append(f"{ratio:.2f}× ({faster}/{len(a)})")
+            yield f"| {share}% | {app} | " + " | ".join(values) + " |"
+
+
 def by_core(groups, cores):
     yield "| Batched | Server CPU | Client | Rounds | Median Akashi POSTs/s | Most POSTs/s | Lowest single p99 |"
     yield "|---:|---:|---|---:|---:|---:|---:|"
@@ -193,7 +210,7 @@ def tables(data, control=None):
                f'The smallest mixed comparison sample had {min(r["single"]["count"] for r in mixed):,} singles '
                f'and the smallest batch sample had {min(r["batch"]["count"] for r in mixed)//8:,} batches.')
     parts = (checked(data["probes"]), calibration_rows(calibration), calibration_pairs(calibration),
-             ranking(comparison, 0), ranking(comparison, SHARE), by_core(comparison, data["groups"]))
+             ranking(comparison, 0), ranking(comparison, SHARE), ratios(comparison), by_core(comparison, data["groups"]))
     if control is not None:
         audit_nodelay(data, control)
         parts += (socket_control(control),)
