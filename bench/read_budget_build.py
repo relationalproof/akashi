@@ -17,14 +17,16 @@ def builds(adaptive):
     return ADAPTIVE if adaptive else BUILDS
 
 
-def widen(source):
+def widen(source, size=16384):
     # Only the socket loop changes. The HTTP decoder still scans at most
     # 8 KiB of headers and caps the complete request at 72 KiB.
+    if size not in (9216, 16384):
+        raise ValueError("unsupported read budget")
     anchor = "const BATCH: usize = 64;"
     if source.count(anchor) != 1 or source.count("http::LIMIT") != 3:
         raise ValueError("unexpected read budget sites")
     return source.replace("http::LIMIT", "READ_BUDGET").replace(
-        anchor, anchor + "\nconst READ_BUDGET: usize = 16384;")
+        anchor, anchor + f"\nconst READ_BUDGET: usize = {size};")
 
 
 def prepare(folder, name):
