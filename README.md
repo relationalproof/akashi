@@ -415,6 +415,12 @@ An [epoll experiment](bench/paced/README.md#rechecking-epoll-before-sleeping) in
 
 Run `make paced ARGS="--out /tmp/akashi-paced.json"` and `python3 -B bench/paced_report.py /tmp/akashi-paced.json` to measure and check a new run.
 
+### Socket batching
+
+The [socket batching study](bench/socket-batch/README.md) tested a 9 KiB read buffer inspired by RattleWire's receive capacity experiments. For batches of eight 1,152-byte POSTs sent together, it halved the number of reads and writes. Median paired throughput rose 42.2% and server CPU time per request fell 17.3%. Batch p99 rose 5.2%.
+
+**Akashi keeps its 8 KiB default.** With seven large POSTs per batch, the larger buffer lost throughput. With individually scheduled writes at 400,000 requests/s and pipeline depths 8, 16 and 32, it lowered CPU time per request in 8 of 18 comparisons and scheduled p99.9 in 4. Scheduler wait varied substantially across trials. Run `make socket-batch OUT="$(mktemp -d)"` on a compatible Linux host.
+
 ### Sustained load
 
 In the [5–30 second JSON POST study](bench/sustained/README.md), Akashi met the 10 ms scheduled p99 target at 75,000 requests/s for 30 seconds on both CPU placements. With 64 persistent sockets and HTTP/1.1 pipeline depth 8, p99 was 7.25 and 8.87 ms. Each run also completed at least 99% of scheduled work by the deadline and kept up with at least 99% of the second half's volume. At depth 1, Akashi missed the target at 25,000 and 15,000 requests/s.

@@ -46,6 +46,10 @@ import saturation
 import sustained
 import sustained_pressure
 import sustained_report
+import socket_batch
+import socket_batch_probe
+import socket_batch_report
+import socket_batch_control
 import window_cross
 import window_cross_report
 import window_recheck
@@ -790,6 +794,117 @@ class Balance(unittest.TestCase):
                               [(r, a) for r in (1, 2) for a in balance.BUILDS] * 3)
         with self.assertRaises(ValueError):
             list(balance.schedule(6, [1, 2]))
+
+
+class SocketBatch(unittest.TestCase):
+    folder = BENCH / "socket-batch"
+
+    def load(self, name="trials"):
+        return json.loads((self.folder / f"{name}.json").read_text())
+
+    def test_socket_boundary_keeps_the_http_limit(self):
+        source = (BENCH.parent / "src/runtime.rt").read_text()
+        wide = read_budget_build.widen(source, 9216)
+        self.assertEqual(wide.count("READ_BUDGET"), 4)
+        self.assertIn("const READ_BUDGET: usize = 9216;", wide)
+        self.assertIn("http::CAPACITY", wide)
+        with self.assertRaises(ValueError):
+            read_budget_build.widen(source, 0)
+        width = len(pipeline.request(65535, pipeline.workload()[socket_batch_probe.LARGE]))
+        self.assertEqual((8192 // width, 9216 // width), (7, 8))
+
+    def test_balanced_depth_and_build_order(self):
+        data = self.load()
+        socket_batch.validate(data)
+        self.assertEqual(len(data["trials"]), 36)
+        self.assertEqual(sum(r["count"] for r in data["trials"]), 72_000_000)
+        previous = json.loads((BENCH / "sustained/trials.json").read_text())
+        self.assertEqual(data["sha256"]["stock"], previous["sha256"]["Akashi"])
+        self.assertEqual(data["sha256"]["Rust"], previous["sha256"]["Rust"])
+        firsts = data["trials"][::2]
+        for d in (8, 16, 32):
+            self.assertEqual(sum(r["window"] == d and r["app"] == "wide" for r in firsts), 3)
+        for core, _ in data["groups"]:
+            depths = [r["window"] for r in firsts if r["core"] == core]
+            for pos in range(3):
+                self.assertCountEqual(depths[pos::3], [8, 16, 32])
+
+    def test_checkpoint_and_counters(self):
+        data = self.load()
+        rows = data["trials"]
+        prefix = dict(data, trials=rows[:3])
+        socket_batch.validate(prefix, partial=True)
+        with self.assertRaisesRegex(ValueError, "missing"):
+            socket_batch.validate(prefix)
+        for changes in (dict(rchar=rows[0]["rchar"]+1), dict(syscr=1), dict(wait_ns=-1),
+                        dict(slices=0), dict(window=32), dict(cpu_ns=0)):
+            with self.assertRaises(ValueError):
+                socket_batch.validate(dict(data, trials=[{**rows[0], **changes}]), partial=True)
+
+    def test_pairs_use_keys_even_if_order_changes(self):
+        change = socket_batch_report.change
+        a, b = {"x": 10, "y": 100}, {"y": 50, "x": 10}
+        self.assertEqual(change(a, b, float), "-25.0% (1/2)")
+        self.assertEqual(change(a, b, float, higher=True), "-25.0% (0/2)")
+        with self.assertRaisesRegex(ValueError, "unmatched"):
+            change(a, {"x": 10}, float)
+        rows = self.load()["trials"]
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            socket_batch_report.index([rows[0]]*2)
+
+    def test_positive_calls_and_byte_counts(self):
+        timing, data = self.load(), self.load("probes")
+        socket_batch_probe.audit(timing, data)
+        for key in ("fixed", "sliding"):
+            first, *rest = data[key]
+            for change in (dict(incoming=first["incoming"]+1), dict(outgoing=first["outgoing"]-1),
+                           dict(reads=first["reads"][1:]), dict(writes=1), dict(clients=3)):
+                with self.assertRaises(ValueError):
+                    socket_batch_probe.audit(timing, {**data, key: [{**first, **change}, *rest]})
+        for row in data["fixed"]:
+            expected = {7: 1, 8: 2, 16: 3, 32: 5}[row["depth"]]
+            if row["app"] == "wide" and row["depth"] != 7:
+                expected -= 1
+            self.assertEqual(sum(row["reads"]), 128 * expected)
+            self.assertEqual(row["writes"], 128 * expected)
+
+    def test_closed_loop_and_published_results(self):
+        from xml.etree import ElementTree
+        data, counts, control = self.load(), self.load("probes"), self.load("control")
+        socket_batch_control.audit(data, control)
+        report = (self.folder / "README.md").read_text()
+        for table in socket_batch_report.tables(data, counts, control):
+            self.assertIn(table, report)
+        chart = socket_batch_report.chart(data)
+        self.assertEqual(chart, (self.folder / "scheduling.svg").read_text())
+        labels = list(ElementTree.fromstring(chart).iter("{http://www.w3.org/2000/svg}title"))
+        self.assertEqual(len(labels), 1 + 6 + 2*36)
+        control["trials"][0]["rchar"] -= 1
+        with self.assertRaisesRegex(ValueError, "counts"):
+            socket_batch_control.audit(data, control)
+
+    def test_published_win_counts_and_boundary_effect(self):
+        def pairs(name):
+            rows = self.load(name)["trials"]
+            for i in range(0, len(rows), 2):
+                base, wide = sorted(rows[i:i+2], key=lambda r: r["app"])
+                self.assertEqual((base["app"], wide["app"]), ("stock", "wide"))
+                for key in ("core", "round", "window" if name == "trials" else "depth"):
+                    self.assertEqual(base[key], wide[key])
+                yield base, wide
+
+        trials = list(pairs("trials"))
+        for field, wins in (("syscr", 13), ("cpu_ns", 8), ("p999_us", 4)):
+            self.assertEqual(sum(b[field] < a[field] for a, b in trials), wins)
+        self.assertEqual(sum((b["wait_ns"] - a["wait_ns"]) * (b["p999_us"] - a["p999_us"]) > 0
+                             for a, b in trials), 15)
+        boundary = [(a, b) for a, b in pairs("control") if a["depth"] == 8]
+        self.assertEqual(len(boundary), 8)
+        for field, expected in (("elapsed_ns", 42.2), ("cpu_ns", -17.3), ("syscr", -50.0)):
+            ratios = [b[field] * a["count"] / (a[field] * b["count"]) for a, b in boundary]
+            changes = [1/r if field == "elapsed_ns" else r for r in ratios]
+            self.assertTrue(all((v - 1) * expected > 0 for v in changes))
+            self.assertEqual(round(100 * (median(changes) - 1), 1), expected)
 
 
 class Sustained(unittest.TestCase):
