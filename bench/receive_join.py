@@ -39,12 +39,19 @@ def pool_intervals(threads):
 
 
 def partition(sent, done, write, end, marks, threads, pool):
+    arrival, reads = marks[0], marks[-1]
+    if not sent <= write <= arrival:
+        raise ValueError("invalid receipt or switch thread")
+    return dict(**client_intervals(sent, done, min(end, done), marks, threads, pool),
+                split=int(reads > 1), by_end=int(arrival <= end), wire=arrival-write)
+
+
+def client_intervals(sent, done, start, marks, threads, pool):
     arrival, wake, poll, first, last, tid, reads = marks
-    if (not sent <= write <= arrival <= first <= last <= done
+    if (not sent <= arrival <= first <= last <= done or not sent <= start <= done
             or not sent <= poll <= first or (wake and not sent <= wake <= first)
             or tid not in threads or reads < 1):
         raise ValueError("invalid receipt or switch thread")
-    start = min(end, done)
     rx = max(start, arrival)
     ready = max(rx, poll)
     # A ready-on-entry read needs no wake. Also keep races where the
@@ -57,8 +64,7 @@ def partition(sent, done, write, end, marks, threads, pool):
     events, ends = threads[tid]
     forced, other = overlap(events, ends, notified, queued)
     stalled, sleeping = overlap(*pool, rx, notified)
-    return dict(**spans, preempt=forced, other=other, pool_preempt=stalled, pool_other=sleeping, marked=int(marked),
-                split=int(reads > 1), by_end=int(arrival <= end), wire=arrival-write)
+    return dict(**spans, preempt=forced, other=other, pool_preempt=stalled, pool_other=sleeping, marked=int(marked))
 
 
 def summarize(row, timeline, reads, records, switches, workers):

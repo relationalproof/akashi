@@ -31,7 +31,8 @@ def schedule(groups):
                 yield i+1, core, name
 
 
-def capture(binary, core, pool, path, *, receive=None, share=SHARE, server_tid=False):
+def capture(binary, core, pool, path, *, receive=None, share=SHARE, server_tid=False,
+            pin_workers=None, client_path=None):
     with subprocess.Popen(["taskset", "-c", core, binary, "json"], stdout=subprocess.PIPE) as worker:
         try:
             if not select.select([worker.stdout], [], [], 10)[0]:
@@ -51,9 +52,18 @@ def capture(binary, core, pool, path, *, receive=None, share=SHARE, server_tid=F
                 target = ["-t", str(worker.pid)]
             if receive is not None:
                 config["ReceiveTrace"] = receive
-            cmd = ["perf", "record", "-q", "-m", "64", "--switch-events", "-e", "dummy:u",
-                   "--clockid", "realtime", *target, "-o", path, "--",
-                   "taskset", "-c", pool, RUST]
+            if pin_workers is not None:
+                config["PinWorkers"] = pin_workers
+            perf = ["perf", "record", "-q", "-m", "64", "--switch-events", "-e", "dummy:u",
+                    "--clockid", "realtime"]
+            cmd = [*perf, *target, "-o", path, "--"]
+            if client_path is not None:
+                # The outer recorder watches only the HTTP thread. The inner
+                # recorder follows the load process and its Tokio workers.
+                if not server_tid or client_path == path:
+                    raise ValueError("expected separate HTTP and client recordings")
+                cmd.extend([*perf, "-o", client_path, "--"])
+            cmd.extend(["taskset", "-c", pool, RUST])
             raw = subprocess.check_output(cmd, input=json.dumps(config).encode(), timeout=30,
                                           env=dict(os.environ, TOKIO_WORKER_THREADS=str(len(cpu_list(pool)))))
             records = worker.communicate(timeout=30)[0]
@@ -62,9 +72,13 @@ def capture(binary, core, pool, path, *, receive=None, share=SHARE, server_tid=F
         finally:
             if worker.poll() is None:
                 worker.kill()
-    events = subprocess.check_output(["perf", "script", "-i", path, "--show-switch-events",
-                                      "--show-lost-events", "--ns"], text=True)
+    events = script(path)
     return json.loads(raw), records, list(switches(events)) if receive is None or server_tid else events
+
+
+def script(path):
+    return subprocess.check_output(["perf", "script", "-i", path, "--show-switch-events",
+                                    "--show-lost-events", "--ns"], text=True)
 
 
 def callbacks(records, ports, layout=EVENT):

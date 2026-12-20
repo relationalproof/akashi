@@ -15,6 +15,8 @@ from unittest.mock import patch
 BENCH = Path(__file__).resolve().parents[1] / "bench"
 sys.path.insert(0, str(BENCH))
 import adaptive_io
+import affinity
+import affinity_trace
 import balance
 import balance_report
 import connect
@@ -813,6 +815,47 @@ class Balance(unittest.TestCase):
                               [(r, a) for r in (1, 2) for a in balance.BUILDS] * 3)
         with self.assertRaises(ValueError):
             list(balance.schedule(6, [1, 2]))
+
+
+class WorkerPlacement(unittest.TestCase):
+    def test_each_cpu_sees_all_six_orders_and_balanced_servers(self):
+        from itertools import permutations
+        for core, _ in duel.GROUPS:
+            plan = [(step[4], mode) for step, mode in affinity.schedule(duel.GROUPS) if step[2] == core]
+            self.assertEqual(len(plan), 36)
+            for app in duel.SERVERS:
+                modes = [m for a, m in plan if a == app]
+                self.assertCountEqual([tuple(modes[i:i+3]) for i in range(0, 18, 3)], permutations(affinity.MODES))
+            for mode in affinity.MODES:
+                servers = [a for a, m in plan if m == mode]
+                self.assertCountEqual(servers[::2], list(duel.SERVERS)*3)
+
+    def test_isolation_requires_sibling_coverage(self):
+        settings = dict(cores={"2": {"siblings": "2,6"}, "3": {"siblings": "3,7"}}, isolation=[[2, 3], [6]])
+        self.assertFalse(affinity.isolated(settings))
+        settings["isolation"][1].append(7)
+        self.assertTrue(affinity.isolated(settings))
+        settings["isolation"][0].remove(2)
+        self.assertFalse(affinity.isolated(settings))
+
+    def test_unmarked_poll_and_overlapping_switches(self):
+        spans = [[80, [[1, 70], [80, 100], [108, 119]]]]
+        marks = [[80, [[20, 38, 55, 56, 60, 7, 1], [85, 0, 93, 95, 98, 9, 1], [110, 0, 109, 113, 115, 7, 1]]]]
+        switches = {7: [(21, 35, True), (40, 44, False)], 9: [(25, 36, False)]}
+        result = affinity_trace.wakeups(20, spans, marks, switches)
+        self.assertEqual((result["n"], result["marked"]), (2, 1))
+        self.assertEqual((result["notice"], result["queue"], result["unmarked"]), (18, 17, 8))
+        self.assertEqual((result["pool_preempt"], result["pool_other"], result["other"]), (10, 0, 4))
+        with self.assertRaisesRegex(ValueError, "missing client"):
+            affinity_trace.wakeups(20, spans, marks, {7: switches[7]})
+        with self.assertRaisesRegex(ValueError, "sequence"):
+            affinity_trace.intersect({7: switches[7][::-1]})
+
+    def test_write_times_clip_only_the_intersecting_switches(self):
+        calls = b"".join(duel_trace.EVENT.pack(123, 1, 2, 3, 4, 5, a, b)
+                         for a, b in [(10, 30), (40, 50), (60, 75)])
+        result = affinity_trace.writes(calls, [(4, 17, True), (27, 44, False)])
+        self.assertEqual(result, dict(wall=45, active=31, p50=10, p99=15))
 
 
 class SingleDuel(unittest.TestCase):

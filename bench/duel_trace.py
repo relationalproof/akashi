@@ -30,6 +30,12 @@ def schedule(groups):
                 yield i+1, core, name
 
 
+def strip_banner(name, records):
+    if name == "Ohkami":
+        return re.sub(rb"^\[ohkami:INFO\] start serving on 127\.0\.0\.1:[0-9]{5}\n", b"", records)
+    return records
+
+
 def record(timing, folder, out):
     duel.validate(timing)
     groups = timing["groups"]
@@ -43,8 +49,7 @@ def record(timing, folder, out):
             client, records, events = capture(apps[name][0], core, dict(groups)[core],
                                                Path(tmp)/"perf.data", receive=True, share=0, server_tid=True)
             audit_mix(client, 0)
-            if name == "Ohkami":
-                records = re.sub(rb"^\[ohkami:INFO\] start serving on 127\.0\.0\.1:[0-9]{5}\n", b"", records)
+            records = strip_banner(name, records)
             marks = client.pop("timeline"), client.pop("reads"), events
             (out / f"{i}.bin").write_bytes(records)
             (out / f"{i}.json").write_text(json.dumps(marks, separators=(",", ":")))
@@ -144,26 +149,30 @@ def validate(timing, data):
             or [(r["round"], r["core"], r["app"]) for r in data["trials"]] != list(schedule(timing["groups"]))):
         raise ValueError("unexpected probe placement, order or binaries")
     for row in data["trials"]:
-        audit_mix(row["client"], 0)
-        count = row["client"]["count"]
-        stages = row["stages"]
-        before = stages["before_read"]
-        if (not isfinite(row["load1"]) or row["load1"] < 0
-                or any(type(row[k]) is not int or row[k] < 0 for k in ("prior_ns", "prior_write_ns", "to_poll_ns", "majority"))
-                or row["prior_ns"] + row["prior_write_ns"] + before["preempt"] + before["other"] > before["wall"]
-                or row["to_poll_ns"] > stages["receive"]["wall"]
-                or any(type(row[k]) is not int or row[k] <= 0 for k in
-                ("n", "cutoff_ns", "total_ns", "write_total_ns", "write_median_ns", "switches"))
-                or not count - 99*count//100 <= row["n"] <= count
-                or not 0 <= row["majority"] <= row["n"]
-                or row["total_ns"] < row["n"] * row["cutoff_ns"]
-                or tuple(stages) != STAGES or sum(s["wall"] for s in stages.values()) != row["total_ns"]
-                or 2*stages["before_read"]["preempt"] < row["majority"] * row["cutoff_ns"]):
-            raise ValueError("invalid tail coverage")
-        for stage in stages.values():
-            if (any(type(stage[k]) is not int or stage[k] < 0 for k in ("median_ns", "wall", "preempt", "other"))
-                    or stage["preempt"] + stage["other"] > stage["wall"]):
-                raise ValueError("invalid stage or switch overlap")
+        validate_row(row)
+
+
+def validate_row(row):
+    audit_mix(row["client"], 0)
+    count = row["client"]["count"]
+    stages = row["stages"]
+    before = stages["before_read"]
+    if (not isfinite(row["load1"]) or row["load1"] < 0
+            or any(type(row[k]) is not int or row[k] < 0 for k in ("prior_ns", "prior_write_ns", "to_poll_ns", "majority"))
+            or row["prior_ns"] + row["prior_write_ns"] + before["preempt"] + before["other"] > before["wall"]
+            or row["to_poll_ns"] > stages["receive"]["wall"]
+            or any(type(row[k]) is not int or row[k] <= 0 for k in
+            ("n", "cutoff_ns", "total_ns", "write_total_ns", "write_median_ns", "switches"))
+            or not count - 99*count//100 <= row["n"] <= count
+            or not 0 <= row["majority"] <= row["n"]
+            or row["total_ns"] < row["n"] * row["cutoff_ns"]
+            or tuple(stages) != STAGES or sum(s["wall"] for s in stages.values()) != row["total_ns"]
+            or 2*stages["before_read"]["preempt"] < row["majority"] * row["cutoff_ns"]):
+        raise ValueError("invalid tail coverage")
+    for stage in stages.values():
+        if (any(type(stage[k]) is not int or stage[k] < 0 for k in ("median_ns", "wall", "preempt", "other"))
+                or stage["preempt"] + stage["other"] > stage["wall"]):
+            raise ValueError("invalid stage or switch overlap")
 
 
 def replay(timing, folder):
