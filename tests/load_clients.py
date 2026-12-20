@@ -17,6 +17,61 @@ from run import load_client
 
 
 class LoadClients(unittest.TestCase):
+    def test_mixed_pipeline_finishes_the_cycle_and_checks_order(self):
+        cases = workload()
+        for reverse in (False, True):
+            with self.subTest(reverse=reverse), socket.create_server(("127.0.0.1", 0)) as listener:
+                listener.settimeout(5)
+                port = listener.getsockname()[1]
+                cfg = dict(Port=port, Clients=1, Cases=cases, Pipeline=4, BatchPercent=50,
+                           WarmMS=0, MeasureMS=5, Meter=False, ReuseBody=False)
+                with subprocess.Popen([RUST], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                      stderr=subprocess.PIPE) as proc:
+                    try:
+                        proc.stdin.write(json.dumps(cfg).encode())
+                        proc.stdin.close()
+                        with listener.accept()[0] as sock, sock.makefile("rb") as source:
+                            sock.settimeout(5)
+                            frames = []
+                            # The first reply arrives after the deadline. The client
+                            # must still send three singles and a complete batch.
+                            for index, case in enumerate(cases):
+                                self.check_request(source, case, port)
+                                if not index:
+                                    time.sleep(.02)
+                                body = case["Body"].encode()
+                                head = f'HTTP/1.1 {case["Status"]} Result\r\nContent-Length: {len(body)}\r\n\r\n'
+                                frames.append(head.encode()+body)
+                                sock.sendall(frames[-1])
+                            for case in cases:
+                                self.check_request(source, case, port)
+                            sock.sendall(b"".join(frames[::-1] if reverse else frames))
+                        self.assertEqual(proc.wait(timeout=5) == 0, not reverse)
+                        if reverse:
+                            self.assertIn(b"wrong or reordered", proc.stderr.read())
+                            self.assertEqual(proc.stdout.read(), b"")
+                        else:
+                            row = json.load(proc.stdout)
+                            self.assertEqual(row["single"]["socket_batches"], [4])
+                            self.assertEqual(row["batch"]["socket_batches"], [1])
+                            self.assertEqual(row["count"], row["outside_seconds"])
+                            self.assertEqual(row["count"], 8)
+                            self.assertGreaterEqual(row["single"]["p999_ns"], 20_000_000)
+                    finally:
+                        if proc.poll() is None:
+                            proc.kill()
+
+    def test_mixed_pipeline_rejects_ambiguous_configs(self):
+        cfg = dict(Port=0, Clients=1, Cases=workload(), Pipeline=32, BatchPercent=50,
+                   WarmMS=0, MeasureMS=5, Meter=False, ReuseBody=False)
+        for change in (dict(Pipeline=None), dict(Pipeline=1), dict(BatchPercent=101),
+                       dict(PipelineCycle=True), dict(PipelineSingles=1)):
+            with self.subTest(change=change):
+                result = subprocess.run([RUST], input=json.dumps({**cfg, **change}).encode(),
+                                        capture_output=True, timeout=5)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(b"unsupported benchmark configuration", result.stderr)
+
     def test_pipeline_sends_whole_batch_before_reading(self):
         cases = workload()
         for bad_order in (False, True):
