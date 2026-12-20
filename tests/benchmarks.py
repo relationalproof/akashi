@@ -793,6 +793,75 @@ class Balance(unittest.TestCase):
 
 
 class Sustained(unittest.TestCase):
+    folder = BENCH / "sustained"
+
+    def load(self, name="trials"):
+        return json.loads((self.folder / f"{name}.json").read_text())
+
+    def test_resume_uses_both_placements_and_validates_each_row(self):
+        data = self.load()
+        first, second, *rest = data["pairs"]
+        self.assertEqual(sustained.replay(dict(data, pairs=[], resumes=[]), partial=True),
+                         ("stress", "Akashi", 8, 400000, 5000))
+        prefix = dict(data, pairs=[first], resumes=[])
+        self.assertEqual(sustained.replay(prefix, partial=True), ("screen", "Akashi", 1, 75000, 5000))
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            sustained.replay(prefix)
+        for after in (0, 2):
+            with self.assertRaisesRegex(ValueError, "boundary"):
+                sustained.replay(dict(prefix, resumes=[dict(after=after, revision=data["revision"])]), partial=True)
+        rows = first["rows"]
+        for change in (dict(rows=rows[:1]), dict(rows=rows[::-1]), dict(ms=20000), dict(depth=1),
+                       dict(rows=[rows[0], dict(rows[1], cpu_ns=0)]), dict(phase="screen")):
+            with self.assertRaises(ValueError):
+                sustained.replay(dict(prefix, pairs=[{**first, **change}]), partial=True)
+        with self.assertRaisesRegex(ValueError, "unexpected sustained step"):
+            sustained.replay(dict(data, pairs=[first, *rest]), partial=True)
+
+    def test_report_uses_actual_30_second_passes(self):
+        from xml.etree import ElementTree
+        data = self.load()
+        groups = sustained_report.results(data)
+        self.assertEqual(len(groups), 11)
+        self.assertNotIn(("Ohkami", 8), groups)
+        earlier = json.loads((BENCH / "window-cross/trials.json").read_text())
+        self.assertEqual(data["sha256"], earlier["sha256"])
+        text = (self.folder / "README.md").read_text()
+        for table in sustained_report.tables(data):
+            self.assertIn(table, text)
+        chart = sustained_report.chart(data)
+        self.assertEqual(chart, (self.folder / "grid.svg").read_text())
+        titles = list(ElementTree.fromstring(chart).iter("{http://www.w3.org/2000/svg}title"))
+        self.assertEqual(len(titles), 3 + sum(map(len, groups.values())))
+
+        def success(pair):
+            for r in pair["rows"]:
+                done = [i * r["count"] // 4 - sum(q.values()) for i, q in enumerate(r["backlog"], 1)]
+                if (r["p99_us"] > 10000 or 100 * done[-1] < 99 * r["count"]
+                        or 200 * (done[-1] - done[1]) < 99 * r["count"]):
+                    return False
+            return True
+
+        for (app, depth), pairs in groups.items():
+            self.assertEqual((pairs[0]["ms"], pairs[0]["rate"]), (5000, 75000))
+            long = [p for p in pairs if p["ms"] == 30000]
+            self.assertIn(len(long), (1, 2))
+            good = [p["rate"] for p in long if success(p)]
+            self.assertLessEqual(len(good), 1)
+            summary, = [line for line in sustained_report.overview(groups) if line.startswith(f"| {app} | {depth} |")]
+            self.assertEqual(summary.split("|")[-2].strip(), f"{good[0]:,}" if good else "—")
+
+    def test_serial_results_use_same_build_and_scheduler_counters(self):
+        data, probe = self.load(), self.load("pressure")
+        text = (self.folder / "README.md").read_text()
+        self.assertIn(sustained_pressure.render(data, probe), text)
+        for change in (dict(sha256={}), dict(clients=32), dict(trials=probe["trials"][::-1])):
+            with self.assertRaises(ValueError):
+                sustained_pressure.render(data, {**probe, **change})
+        probe["trials"][0]["wait_ns"] = -1
+        with self.assertRaisesRegex(ValueError, "scheduler"):
+            sustained_pressure.render(data, probe)
+
     def test_pacer_misses_count_pairs_once(self):
         def row(late, p99=20000):
             return dict(release_p99_us=late, p99_us=p99, past_end=0, count=1000, backlog=[{}, {}])

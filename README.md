@@ -295,7 +295,7 @@ The [integration tests](tests/runtime.py) cover the standalone example, OpenAPI 
 
 ## Benchmarks
 
-[Load and saturation](bench/saturation/README.md) · [Fixed-rate latency](bench/paced/README.md) · [JSON POST comparison](bench/posts.md) · [CPU and latency profiles](bench/profile.md) · [GET comparison](bench/comparison.md) · [Raw GET trials](bench/comparison.json) · [Router scaling](bench/scale.json) · [Original linear baseline](bench/RESULTS.md)
+[Sustained load](bench/sustained/README.md) · [Load and saturation](bench/saturation/README.md) · [Fixed-rate latency](bench/paced/README.md) · [JSON POST comparison](bench/posts.md) · [CPU and latency profiles](bench/profile.md) · [GET comparison](bench/comparison.md) · [Raw GET trials](bench/comparison.json) · [Router scaling](bench/scale.json) · [Original linear baseline](bench/RESULTS.md)
 
 We measured GET requests against [Akashi 8637dc7](https://github.com/relationalproof/akashi/commit/8637dc712691393c5af10b812b6a3bb983c599cc) on a shared host with one worker per Akashi process. The trials cover two route layouts and one or 16 concurrent connections. These GET workloads use the root group. They do not measure nested groups, multi-parameter handlers, JSON decoding, or worker scaling. Other workloads were active during the trials, so differences from earlier runs cannot be attributed to individual code changes.
 
@@ -414,6 +414,12 @@ In [two six-server runs](bench/paced/README.md) at 10,000 and 30,000 scheduled r
 An [epoll experiment](bench/paced/README.md#rechecking-epoll-before-sleeping) increased paired CPU time per request by 4.1–5.6% and reduced p99.9 in 6 of 16 pairs. Akashi keeps the original blocking wait.
 
 Run `make paced ARGS="--out /tmp/akashi-paced.json"` and `python3 -B bench/paced_report.py /tmp/akashi-paced.json` to measure and check a new run.
+
+### Sustained load
+
+In the [5–30 second JSON POST study](bench/sustained/README.md), Akashi met the 10 ms scheduled p99 target at 75,000 requests/s for 30 seconds on both CPU placements. With 64 persistent sockets and HTTP/1.1 pipeline depth 8, p99 was 7.25 and 8.87 ms. Each run also completed at least 99% of scheduled work by the deadline and kept up with at least 99% of the second half's volume. At depth 1, Akashi missed the target at 25,000 and 15,000 requests/s.
+
+At 400,000/s and depth 8, the 20-second tests left 4.17 million and 3.57 million measured requests unfinished. Most of the slowest requests' time went to waiting for a prior reply to free a slot on the same connection. Akashi’s passing 30-second trial started at the lowest host load of the long runs. In 12 of the 14 missed pairs, client scheduling alone exceeded the latency budget on at least one CPU. The [raw data](bench/sustained/trials.json) includes every tested rate and both placements. Run `make sustained ARGS="--out /tmp/sustained.json"` on a compatible Linux host.
 
 ### Scheduled HTTP/1.1 pipelines
 
