@@ -13,6 +13,46 @@ use tokio::io::{AsyncRead, AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 use tokio::sync::{Barrier, watch};
 
+// All three I/O drivers advance the same framing and FIFO checks on each read.
+#[derive(Default)]
+struct Replies {
+    offset: usize,
+    checked: usize,
+}
+
+impl Replies {
+    fn complete(
+        &mut self,
+        bytes: &[u8],
+        cases: &[Case],
+        first: usize,
+        depth: usize,
+    ) -> io::Result<bool> {
+        while self.checked < depth {
+            let remaining = &bytes[self.offset..];
+            let Some((status, head, end)) = frame(remaining)? else {
+                if remaining.len() >= 8192 {
+                    return Err(invalid("response header too long"));
+                }
+                return Ok(false);
+            };
+            if remaining.len() < end {
+                return Ok(false);
+            }
+            let case = &cases[(first + self.checked) % cases.len()];
+            if status != case.status || &remaining[head..end] != case.body.as_bytes() {
+                return Err(invalid("wrong or reordered pipeline response"));
+            }
+            self.offset += end;
+            self.checked += 1;
+        }
+        if self.offset != bytes.len() {
+            return Err(invalid("unexpected bytes after batch"));
+        }
+        Ok(true)
+    }
+}
+
 async fn receive(
     reader: &mut (impl AsyncRead + Unpin),
     buf: &mut [u8],
@@ -20,35 +60,18 @@ async fn receive(
     first: usize,
     depth: usize,
 ) -> io::Result<()> {
-    let (mut start, mut used) = (0, 0);
-    for i in 0..depth {
-        let (status, head, end) = loop {
-            if let Some(frame) = frame(&buf[start..used])? {
-                break frame;
-            }
-            if used - start >= 8192 {
-                return Err(invalid("response header too long"));
-            }
-            let n = reader.read(&mut buf[used..]).await?;
-            if n == 0 {
-                return Err(invalid("incomplete pipeline"));
-            }
-            used += n;
-        };
-        if used < start + end {
-            reader.read_exact(&mut buf[used..start + end]).await?;
-            used = start + end;
+    let mut replies = Replies::default();
+    let mut used = 0;
+    loop {
+        let n = reader.read(&mut buf[used..]).await?;
+        if n == 0 {
+            return Err(invalid("incomplete pipeline"));
         }
-        let case = &cases[(first + i) % cases.len()];
-        if status != case.status || &buf[start + head..start + end] != case.body.as_bytes() {
-            return Err(invalid("wrong or reordered pipeline response"));
+        used += n;
+        if replies.complete(&buf[..used], cases, first, depth)? {
+            return Ok(());
         }
-        start += end;
     }
-    if used != start {
-        return Err(invalid("unexpected bytes after batch"));
-    }
-    Ok(())
 }
 
 // Attribute the entire validated batch to its completion time. The last
