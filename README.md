@@ -427,6 +427,12 @@ In a [head-to-head follow-up](bench/duel/README.md), Akashi led throughput in 35
 
 Run `make duel OUT="$(mktemp -d)"` on a compatible Linux host with perf and TCP receive timestamps.
 
+### Client CPU affinity
+
+In the [worker placement study](bench/affinity/README.md), Akashi led throughput in 36 of 36 pairs against Ohkami and recorded lower p99 in 31. Pinning each Tokio client worker to one CPU reduced Akashi throughput by 14.1% relative to repeated pooled controls. The shared host had no isolated CPUs. The report separates socket write time from the delay between TCP arrival, task notification and client polling.
+
+Run `make affinity OUT="$(mktemp -d)"` on Linux with perf and schedstat. Use `ARGS="--require-isolated"` to require Linux isolation masks for the selected CPUs and their SMT siblings.
+
 ### Client receive latency
 
 The [receive study](bench/receive/README.md) matched 802,352 individual POSTs across 16 pairs of captures. In the slowest 0.1% of singles, all six Tokio workers were off CPU for 81.74% of post-callback time with ordinary reads and 90.28% with timestamped reads. Every timestamped single had reached the loopback receive path by callback completion. Observed latency differed between modes, so the report separates their results. The public worker is unchanged.

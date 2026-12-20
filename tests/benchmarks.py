@@ -861,7 +861,9 @@ class WorkerPlacement(unittest.TestCase):
             self.assertEqual(affinity_report.relative([(a, b, 6)], float, True), (4, .5, 3, 0))
             self.assertEqual(affinity_report.relative([(a, b, 1)], float, False), (4, -.75, 3, 1))
         self.assertEqual(affinity_report.plot(self.load("trials")["trials"]), (self.folder / "controls.svg").read_text())
-        self.assertEqual(len(list(affinity_report.tables(self.folder))), 3)
+        report = (self.folder / "README.md").read_text()
+        for section in affinity_report.tables(self.folder):
+            self.assertIn(section, report)
 
     def test_each_cpu_sees_all_six_orders_and_balanced_servers(self):
         from itertools import permutations
