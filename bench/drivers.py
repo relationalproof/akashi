@@ -58,12 +58,13 @@ def child_cpu():
     return round((u.ru_utime+u.ru_stime)*1e9)
 
 
-def measure(groups, step, commands=APPS):
+def measure(groups, step, commands=APPS, *, ms=None, snapshot=None):
     stage, number, core, share, name, driver = step
     pool = dict(groups)[core]
     opts = SimpleNamespace(clients=CLIENTS, clients_cpu=pool, driver=None if driver == "tokio" else driver)
     posts = cases()
-    ms = DURATION[stage]
+    if ms is None:
+        ms = DURATION[stage]
     with server(["taskset", "-c", core, *commands[name]], with_pid=True) as (port, pid):
         if any(len(request(port, c)) != 1152 for c in posts):
             raise ValueError("need five-digit ports")
@@ -72,11 +73,15 @@ def measure(groups, step, commands=APPS):
         load1 = os.getloadavg()[0]
         clock = ((~pid) << 3) | 2
         # Only the measured load process exits between the child counters.
+        if snapshot:
+            counters = snapshot(pid)
         before = time.clock_gettime_ns(clock)
         started = child_cpu()
         result = load_batches(port, DEPTH, opts, posts, ms, batch_percent=share)
         client = child_cpu() - started
         cpu = time.clock_gettime_ns(clock) - before
+        if snapshot:
+            result.update({k: v - counters[k] for k, v in snapshot(pid).items()})
     audit_mix(result, share, ms)
     return dict(stage=stage, round=number, core=core, app=name, driver=driver, load1=load1,
                 port=port, cpu_ns=cpu, client_ns=client, **result)
@@ -101,12 +106,12 @@ def validate(data, partial=False):
     validate_rows(groups, data["trials"], plan, partial)
 
 
-def validate_rows(groups, rows, plan, partial=False):
+def validate_rows(groups, rows, plan, partial=False, *, ms=None):
     keys = ("stage", "round", "core", "percent", "app", "driver")
     if [tuple(r[k] for k in keys) for r in rows] != (plan[:len(rows)] if partial else plan):
         raise ValueError("unbalanced driver order")
     for r in rows:
-        audit_mix(r, r["percent"], DURATION[r["stage"]])
+        audit_mix(r, r["percent"], ms if ms is not None else DURATION[r["stage"]])
         workers = {"tokio": None, "blocking": CLIENTS, "epoll": min(CLIENTS, len(cpu_list(dict(groups)[r["core"]])))}
         if (r.get("workers") != workers[r["driver"]] or not 10000 <= r["port"] <= 65535
                 or not isfinite(r["load1"]) or r["load1"] < 0
