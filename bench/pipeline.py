@@ -99,9 +99,11 @@ def schedule(probes, flush=False):
                     yield i+1, d, app
 
 
-def load_batches(port, depth, args, cases, ms, *, cycle=False, singles=None):
+def load_batches(port, depth, args, cases, ms, *, cycle=False, singles=None, batch_percent=None):
     config = dict(Port=port, Clients=args.clients, Cases=cases, WarmMS=0, MeasureMS=ms,
                   Meter=False, ReuseBody=False, Pipeline=depth)
+    if batch_percent is not None:
+        config["BatchPercent"] = batch_percent
     if singles is not None:
         config["PipelineSingles"] = singles
     if cycle:
