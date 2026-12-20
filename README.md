@@ -421,6 +421,12 @@ The [three-client comparison](bench/drivers/README.md) ran Tokio, blocking socke
 
 The report includes a separate Axum TCP_NODELAY comparison. Run `make drivers OUT="$(mktemp -d)"` on a compatible Linux host.
 
+### Single POSTs against Ohkami
+
+In a [head-to-head follow-up](bench/duel/README.md), Akashi led throughput in 35 of 36 pairs and had lower p99 in 24. Tokio split p99 wins evenly. With the same scheduled arrivals, Akashi had lower p99 in 9 of 16 pairs measured from the due time and 12 of 16 measured from send. The report separates these shared-host results from a trace of 4 million requests.
+
+Run `make duel OUT="$(mktemp -d)"` on a compatible Linux host with perf and TCP receive timestamps.
+
 ### Client receive latency
 
 The [receive study](bench/receive/README.md) matched 802,352 individual POSTs across 16 pairs of captures. In the slowest 0.1% of singles, all six Tokio workers were off CPU for 81.74% of post-callback time with ordinary reads and 90.28% with timestamped reads. Every timestamped single had reached the loopback receive path by callback completion. Observed latency differed between modes, so the report separates their results. The public worker is unchanged.

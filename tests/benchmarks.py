@@ -847,7 +847,9 @@ class SingleDuel(unittest.TestCase):
                  [("Akashi", 8), ("Ohkami", 4), ("Ohkami", 20), ("Akashi", 10)]]
         self.assertEqual(duel_report.comparison(pairs, lambda r: r["value"]), (9, 12, 0.25, "1/2"))
         self.assertEqual(duel_report.chart(self.load("trials")), (self.folder / "pairs.svg").read_text())
-        self.assertEqual(len(list(duel_report.tables(self.folder))), 3)
+        report = (self.folder / "README.md").read_text()
+        for table in duel_report.tables(self.folder):
+            self.assertIn(table, report)
 
     def test_paced_rotation_and_one_outstanding_post(self):
         timing, data = self.load("trials"), self.load("paced")
