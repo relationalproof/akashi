@@ -24,7 +24,7 @@ def pairs(groups):
             yield number, core, name, enabled
 
 
-def thread_switches(text):
+def thread_switches(text, *, workers_only=False):
     grouped = defaultdict(list)
     for line in text.splitlines():
         if "PERF_RECORD_LOST" in line:
@@ -34,7 +34,8 @@ def thread_switches(text):
         match = re.search(r"(\d+)\s+\[[-\d]+\]\s+\d+\.\d+: PERF_RECORD_SWITCH ", line)
         if not match:
             raise ValueError("missing perf thread ID")
-        grouped[int(match[1])].append(line)
+        if not workers_only or line[:match.start()].strip() == "tokio-rt-worker":
+            grouped[int(match[1])].append(line)
     return {tid: list(switches("\n".join(lines))) for tid, lines in grouped.items()}
 
 

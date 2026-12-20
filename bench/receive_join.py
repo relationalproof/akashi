@@ -74,9 +74,9 @@ def summarize(row, timeline, reads, records, switches, workers):
                 or any(a[1] > b[0] for a, b in zip(pairs, pairs[1:]))):
             raise ValueError("invalid per-socket timeline")
     tids = {m[5] for _, batch in reads for m in batch} if reads else set()
-    if reads and (len(tids) != workers or not tids <= switches.keys()):
+    if len(switches) != workers or (reads and tids != switches.keys()):
         raise ValueError("incomplete worker thread coverage")
-    threads = {tid: (switches[tid], [end for _, end, _ in switches[tid]]) for tid in tids}
+    threads = {tid: (switches[tid], [end for _, end, _ in switches[tid]]) for tid in switches}
     pool = pool_intervals(threads)
     samples = []
     indices = [0]*CLIENTS
@@ -94,7 +94,8 @@ def summarize(row, timeline, reads, records, switches, workers):
         if not 0 < sent <= poll <= begin <= write < done:
             raise ValueError("unmatched single or missing write")
         detail = partition(sent, done, write, end, reads[peer][1][i], threads, pool) if reads else {}
-        samples.append(dict(elapsed=done-sent, receive=max(done-end, 0), **detail))
+        pool_off = sum(overlap(*pool, min(end, done), done))
+        samples.append(dict(elapsed=done-sent, receive=max(done-end, 0), pool_off=pool_off, **detail))
     if indices != client["single"]["socket_batches"]:
         raise ValueError("unmatched single completions")
     cutoff = sorted(s["elapsed"] for s in samples)[999*len(samples)//1000]
@@ -110,7 +111,7 @@ def analyze(folder):
     data = json.loads((folder / "manifest.json").read_text())
     for i, row in enumerate(data["trials"]):
         timeline, reads = json.loads((folder / f"{i}.json").read_text())
-        intervals = thread_switches((folder / f"{i}.perf").read_text())
+        intervals = thread_switches((folder / f"{i}.perf").read_text(), workers_only=True)
         workers = len(cpu_list(dict(data["groups"])[row["core"]]))
         row.update(summarize(row, timeline, reads, (folder / f"{i}.bin").read_bytes(), intervals, workers))
         print(i+1, row["app"], row["tail"]["n"], row["tail"]["receive"], flush=True)
