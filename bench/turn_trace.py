@@ -52,9 +52,10 @@ def summarize(events, share, budget, client):
     pending = deque()
     previous = 0
     resumed = 0
+    zero_cpu = 0
     for poll, peer, offset, n, delay, elapsed, cpu, more in events:
         if (poll < previous or not poll or peer >= CLIENTS or n > (budget or DEPTH)
-                or more > 1 or not elapsed or not cpu):
+                or more > 1 or not elapsed or cpu < 0):
             raise ValueError("invalid callback")
         if poll != previous:
             if pending:
@@ -76,6 +77,9 @@ def summarize(events, share, budget, client):
             if not budget or n != budget:
                 raise ValueError("invalid yield")
             pending.append((peer, offset + n*1152))
+        # Two successful thread-clock reads can report the same timestamp.
+        # Retain the raw delta and disclose the frequency of ties.
+        zero_cpu += cpu == 0
         cpu_by_count[n].append(cpu)
         if not n:
             continue
@@ -98,7 +102,7 @@ def summarize(events, share, budget, client):
     if pending or any(left) or any(writes[w] != client[key]["socket_batches"]
                                    for key, w in (("single", 1), ("batch", DEPTH))):
         raise ValueError("incomplete callback trace or socket mismatch")
-    return dict(resumed=resumed, cpu={str(k): stats(v) for k, v in sorted(cpu_by_count.items())},
+    return dict(resumed=resumed, zero_cpu=zero_cpu, cpu={str(k): stats(v) for k, v in sorted(cpu_by_count.items())},
                 delay={k: stats(v) for k, v in delays.items()}, preceding=stats(prior_cpu))
 
 
@@ -161,7 +165,8 @@ def validate(timing, trace):
         for group in [*cpu.values(), *delay.values(), r["preceding"]]:
             check_stats(group)
         if (sum(int(k)*v["n"] for k, v in cpu.items()) != client["count"]
-                or any(v["total"] < v["n"] for v in cpu.values())
+                or type(r["zero_cpu"]) is not int or not 0 <= r["zero_cpu"] < sum(v["n"] for v in cpu.values())
+                or not sum(v["total"] for v in cpu.values())
                 or type(r["resumed"]) is not int or not 0 <= r["resumed"] <= cpu.get(str(maximum), {}).get("n", 0)
                 or (r["resumed"] and not BUILDS[r["app"]][1])
                 or r["preceding"]["n"] != client["single"]["count"]
