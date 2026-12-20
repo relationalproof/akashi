@@ -415,6 +415,12 @@ An [epoll experiment](bench/paced/README.md#rechecking-epoll-before-sleeping) in
 
 Run `make paced ARGS="--out /tmp/akashi-paced.json"` and `python3 -B bench/paced_report.py /tmp/akashi-paced.json` to measure and check a new run.
 
+### Mixed POST traffic
+
+The [mixed traffic study](bench/mixed/README.md) varied the share of 1,152-byte POSTs sent in batches of eight on each persistent connection. The 9 KiB experiment met the throughput and win-count criteria at 90%, 95% and 100% batched traffic on both CPU placements. At 95%, median paired throughput rose by 31.11% and 23.17% on the two CPU placements using the smaller gain against either reference, but single-request p99.9 on one CPU rose to 3.764 ms from 2.912 and 2.740 ms in two runs of the default build.
+
+At 100% batched, the larger buffer won every throughput comparison, but one stock repeat missed the reproducibility check. No share passed all checks on both CPUs. Akashi keeps its 8 KiB default. Run `make mixed OUT="$(mktemp -d)"` to repeat the experiment on a compatible Linux host.
+
 ### Socket batching
 
 The [socket batching study](bench/socket-batch/README.md) tested a 9 KiB read buffer inspired by RattleWire's receive capacity experiments. For batches of eight 1,152-byte POSTs sent together, it halved the number of reads and writes. Median paired throughput rose 42.2% and server CPU time per request fell 17.3%. Batch p99 rose 5.2%.

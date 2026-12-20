@@ -866,6 +866,85 @@ class MixedTraffic(unittest.TestCase):
                 mixed.audit_mix({**row, **change}, 50)
 
 
+    folder = BENCH / "mixed"
+
+    def load(self, name="trials"):
+        return json.loads((self.folder / f"{name}.json").read_text())
+
+    def test_replay_boundaries_and_counters(self):
+        data = self.load()
+        first, *rest = data["trials"]
+        prefix = dict(data, trials=[first])
+        mixed.audit(prefix, partial=True)
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            mixed.audit(prefix)
+        for changes in (dict(resumes=[0]), dict(resumes=[2]), dict(resumes=[1, 1]),
+                        dict(trials=rest[:1]), dict(depth=7)):
+            with self.assertRaises(ValueError):
+                mixed.audit({**prefix, **changes}, partial=True)
+        for change in (dict(cpu_ns=0), dict(syscr=1), dict(wait_ns=-1), dict(rchar=first["rchar"]-1),
+                       dict(batch=first["single"]), dict(elapsed_ns=999999999)):
+            with self.assertRaises(ValueError):
+                mixed.audit(dict(prefix, trials=[{**first, **change}]), partial=True)
+
+    def test_independent_counters_and_binary_identity(self):
+        data, counters = self.load(), self.load("probes")
+        previous = json.loads((BENCH / "socket-batch/trials.json").read_text())
+        for name in ("stock", "wide"):
+            self.assertEqual(data["sha256"][name], previous["sha256"][name])
+        result = mixed_probe.render(data, counters)
+        self.assertIn(result, (self.folder / "README.md").read_text())
+        for row in counters["observations"]:
+            batches, remainder = divmod(row["count"] * row["percent"], 800)
+            self.assertEqual(remainder, 0)
+            singles = row["count"] - 8 * batches
+            calls = singles + (2 if row["app"] == "stock" else 1) * batches
+            self.assertEqual((sum(row["reads"]), row["writes"]), (calls, calls))
+        first, *rest = counters["observations"]
+        for change in (dict(incoming=first["incoming"]+1), dict(writes=0), dict(clients=1),
+                       dict(reads=first["reads"][1:]), dict(percent=100)):
+            with self.assertRaises(ValueError):
+                mixed_probe.render(data, dict(counters, observations=[{**first, **change}, *rest]))
+
+    def test_reproduce_every_row_and_point(self):
+        from xml.etree import ElementTree
+        data = self.load()
+        self.assertEqual(len(data["trials"]), 288)
+        report = (self.folder / "README.md").read_text()
+        for table in mixed_report.tables(data):
+            self.assertIn(table, report)
+        chart = mixed_report.chart(data)
+        self.assertEqual(chart, (self.folder / "comparison.svg").read_text())
+        labels = list(ElementTree.fromstring(chart).iter("{http://www.w3.org/2000/svg}title"))
+        self.assertEqual(len(labels), 1 + 3 + 2*3*(8+7+7))
+        for r in data["trials"]:
+            singles = sum(r["single"]["socket_batches"]) if r["single"] else 0
+            batches = sum(r["batch"]["socket_batches"]) if r["batch"] else 0
+            self.assertEqual(singles + 8*batches, r["count"])
+            self.assertEqual(800*batches, r["percent"]*r["count"])
+
+    def test_published_mixed_traffic_decision(self):
+        data = self.load()
+        self.assertEqual(sum(r["count"] for r in data["trials"]), 108_922_186)
+        cells = mixed_report.by_cell(data)
+        passing = set()
+        fast = set()
+        for key, group in cells.items():
+            _, finding, misses = mixed_report.assess(group)
+            if not misses:
+                passing.add(key)
+            if finding.throughput >= 1.05 and finding.wins >= 5:
+                fast.add(key)
+        self.assertEqual(passing, {(100, "14")})
+        self.assertEqual(fast, {(75, "6")} | {(p, c) for p in (90, 95, 100) for c in ("14", "6")})
+        self.assertEqual({p for p in mixed.SHARES if all((p, c) in fast for c in ("14", "6"))},
+                         {90, 95, 100})
+        self.assertEqual(mixed_report.assess(cells[100, "6"])[2], ["control"])
+        for core, expected in (("14", 31.11), ("6", 23.17)):
+            gain = mixed_report.assess(cells[95, core])[1].throughput
+            self.assertEqual(round(100 * (gain-1), 2), expected)
+
+
 class SocketBatch(unittest.TestCase):
     folder = BENCH / "socket-batch"
 
