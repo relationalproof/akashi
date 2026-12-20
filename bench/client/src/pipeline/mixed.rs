@@ -30,6 +30,7 @@ pub(super) async fn run<const TRACE: bool>(
     measure_ms: u64,
     depth: usize,
     percent: usize,
+    receive_trace: bool,
     cases: Arc<Vec<Case>>,
     singles: Arc<Vec<String>>,
     batches: Arc<Vec<String>>,
@@ -43,6 +44,10 @@ pub(super) async fn run<const TRACE: bool>(
     for id in 0..clients {
         let mut stream = TcpStream::connect((std::net::Ipv4Addr::LOCALHOST, port)).await?;
         stream.set_nodelay(true)?;
+        #[cfg(target_os = "linux")]
+        if receive_trace {
+            super::receive_probe::enable(&stream)?;
+        }
         let (cases, singles, batches) = (cases.clone(), singles.clone(), batches.clone());
         let (ready, mut clock) = (ready.clone(), clock.clone());
         let mut cycle = cycle.clone();
@@ -56,6 +61,7 @@ pub(super) async fn run<const TRACE: bool>(
                 0
             };
             let mut spans = Vec::new();
+            let mut reads: Vec<[u64; 7]> = Vec::new();
             let mut samples = [Vec::new(), Vec::new()];
             let mut windows = vec![0; full_seconds];
             let mut first = id % cases.len();
@@ -74,9 +80,19 @@ pub(super) async fn run<const TRACE: bool>(
                     let sent = Instant::now();
                     let begin = if TRACE && !batch { realtime_ns() } else { 0 };
                     stream.write_all(wire.as_bytes()).await?;
-                    receive(&mut stream, &mut buf, &cases, first, width).await?;
-                    if TRACE && !batch {
-                        spans.push([begin, realtime_ns()]);
+                    if TRACE && receive_trace && !batch {
+                        #[cfg(target_os = "linux")]
+                        {
+                            let mut reader = super::receive_probe::Reader::new(&stream);
+                            receive(&mut reader, &mut buf, &cases, first, width).await?;
+                            spans.push([begin, realtime_ns()]);
+                            reads.push(reader.marks());
+                        }
+                    } else {
+                        receive(&mut stream, &mut buf, &cases, first, width).await?;
+                        if TRACE && !batch {
+                            spans.push([begin, realtime_ns()]);
+                        }
                     }
                     done = Instant::now();
                     record(&mut windows, done - start, width);
@@ -84,7 +100,7 @@ pub(super) async fn run<const TRACE: bool>(
                     first = (first + width) % cases.len();
                 }
             }
-            Ok::<_, io::Error>((samples, windows, done, local, spans))
+            Ok::<_, io::Error>((samples, windows, done, local, spans, reads))
         }));
     }
     ready.wait().await;
@@ -94,8 +110,12 @@ pub(super) async fn run<const TRACE: bool>(
     let mut seconds = vec![0; full_seconds];
     let [mut single, mut batch] = [Cohort::default(), Cohort::default()];
     let mut timeline = Vec::new();
+    let mut receipts = Vec::new();
     for task in tasks {
-        let ([one, many], windows, done, port, spans) = task.await??;
+        let ([one, many], windows, done, port, spans, reads) = task.await??;
+        if receive_trace {
+            receipts.push((port, reads));
+        }
         if TRACE {
             timeline.push((port, spans));
         }
@@ -115,6 +135,9 @@ pub(super) async fn run<const TRACE: bool>(
     });
     if TRACE {
         result["timeline"] = serde_json::to_value(timeline)?;
+    }
+    if receive_trace {
+        result["reads"] = serde_json::to_value(receipts)?;
     }
     println!("{result}");
     Ok(())

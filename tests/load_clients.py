@@ -19,11 +19,14 @@ from run import load_client
 class LoadClients(unittest.TestCase):
     def test_mixed_pipeline_finishes_the_cycle_and_checks_order(self):
         cases = workload()
-        for reverse, trace in ((False, False), (True, False), (False, True), (True, True)):
-            with self.subTest(reverse=reverse, trace=trace), socket.create_server(("127.0.0.1", 0)) as listener:
+        modes = [(False, False), (True, False)]
+        if sys.platform == "linux":
+            modes.append((True, True))
+        for reverse, trace, rx in ((r, t, x) for r in (False, True) for t, x in modes):
+            with self.subTest(reverse=reverse, trace=trace, rx=rx), socket.create_server(("127.0.0.1", 0)) as listener:
                 listener.settimeout(5)
                 port = listener.getsockname()[1]
-                cfg = dict(Port=port, Clients=1, Cases=cases, Pipeline=4, BatchPercent=50, Trace=trace, Phases=trace,
+                cfg = dict(Port=port, Clients=1, Cases=cases, Pipeline=4, BatchPercent=50, Trace=trace, Phases=trace, ReceiveTrace=rx,
                            WarmMS=0, MeasureMS=5, Meter=False, ReuseBody=False)
                 with subprocess.Popen([RUST], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                       stderr=subprocess.PIPE) as proc:
@@ -58,6 +61,16 @@ class LoadClients(unittest.TestCase):
                             self.assertEqual(row["count"], row["outside_seconds"])
                             self.assertEqual(row["count"], 8)
                             self.assertGreaterEqual(row["single"]["p999_ns"], 20_000_000)
+                            self.assertEqual("reads" in row, rx)
+                            if rx:
+                                (local, reads), = row["reads"]
+                                self.assertEqual(local, peer_port)
+                                self.assertEqual(len(reads), 4)
+                                for marks, (sent, done) in zip(reads, row["timeline"][0][1]):
+                                    arrival, wake, poll, first, last, tid, n = marks
+                                    self.assertTrue(sent <= arrival <= first <= last <= done)
+                                    self.assertTrue(sent <= poll <= first and wake <= poll)
+                                    self.assertTrue(tid > 0 and n >= 1)
                             if trace:
                                 (local, spans), = row["timeline"]
                                 self.assertEqual(local, peer_port)
@@ -73,7 +86,7 @@ class LoadClients(unittest.TestCase):
     def test_mixed_pipeline_rejects_ambiguous_configs(self):
         cfg = dict(Port=0, Clients=1, Cases=workload(), Pipeline=32, BatchPercent=50,
                    WarmMS=0, MeasureMS=5, Meter=False, ReuseBody=False)
-        for change in (dict(Pipeline=None), dict(Pipeline=1), dict(BatchPercent=101),
+        for change in (dict(Pipeline=None), dict(Pipeline=1), dict(BatchPercent=101), dict(ReceiveTrace=True),
                        dict(PipelineCycle=True), dict(PipelineSingles=1)):
             with self.subTest(change=change):
                 result = subprocess.run([RUST], input=json.dumps({**cfg, **change}).encode(),

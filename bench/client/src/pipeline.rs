@@ -1,6 +1,8 @@
 // Closed-loop HTTP/1.1 bursts. Each connection sends the full batch before
 // reading responses and checks FIFO order before starting the next batch.
 mod mixed;
+#[cfg(target_os = "linux")]
+mod receive_probe;
 
 use super::{Case, Config, frame, invalid};
 use serde_json::json;
@@ -118,6 +120,7 @@ pub(super) async fn run(cfg: Config, depth: usize) -> io::Result<()> {
                 cfg.measure_ms,
                 depth,
                 percent,
+                cfg.receive_trace,
                 cases,
                 singles,
                 wires,
@@ -130,6 +133,7 @@ pub(super) async fn run(cfg: Config, depth: usize) -> io::Result<()> {
             cfg.measure_ms,
             depth,
             percent,
+            false,
             cases,
             singles,
             wires,

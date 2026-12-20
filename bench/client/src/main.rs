@@ -26,6 +26,8 @@ struct Config {
     #[serde(default)]
     trace: bool,
     #[serde(default)]
+    receive_trace: bool,
+    #[serde(default)]
     phases: bool,
     #[serde(default)]
     rate: Option<u64>,
@@ -217,6 +219,8 @@ async fn main() -> io::Result<()> {
         })
         || cfg.meter
         || cfg.reuse_body
+        || (cfg.receive_trace
+            && (!cfg!(target_os = "linux") || !cfg.trace || cfg.batch_percent.is_none()))
         || cfg.phases != cfg.trace
         || ((cfg.pacer_cpu.is_some() || cfg.socket_map.is_some() || cfg.rotate_cases)
             && cfg.rate.is_none())
