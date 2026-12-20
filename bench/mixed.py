@@ -138,7 +138,7 @@ def collect(groups, apps, out, order, sizes):
     if out.exists():
         saved = json.loads(out.read_text())
         if any(saved[k] != v for k, v in data.items() if k not in ("revision", "trials", "resumes")):
-            parser.error("output has incompatible settings or builds")
+            raise ValueError("output has incompatible settings or builds")
         data = saved
     audit_trials(data, order, sizes, partial=True)
     if data["trials"] and len(data["trials"]) < len(list(order(groups))):

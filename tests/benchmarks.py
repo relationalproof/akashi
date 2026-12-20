@@ -802,6 +802,14 @@ class Balance(unittest.TestCase):
 class MixedTraffic(unittest.TestCase):
     groups = [["14", "8-13"], ["6", "0-5"]]
 
+    def test_reject_incompatible_checkpoint_before_launch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "trials.json"
+            out.write_text(json.dumps(dict(revision="previous", groups=[])))
+            with patch.object(mixed, "git"), patch.object(mixed, "hashes"), patch.object(mixed, "topology"):
+                with self.assertRaisesRegex(ValueError, "incompatible"):
+                    mixed.collect(self.groups, {}, out, mixed.schedule, mixed.BUDGETS)
+
     def test_eight_distinct_equal_width_posts(self):
         cases = mixed.cases()
         self.assertEqual(len(cases), 8)
