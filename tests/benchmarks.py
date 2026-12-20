@@ -57,6 +57,7 @@ import turn_wait_trace
 import turn_wait_report
 import receive_capture
 import receive_join
+import receive_report
 import socket_batch
 import socket_batch_probe
 import socket_batch_report
@@ -808,6 +809,55 @@ class Balance(unittest.TestCase):
 
 
 class ReceivePhases(unittest.TestCase):
+    folder = BENCH / "receive"
+
+    def observations(self):
+        return json.loads((self.folder / "observations.json").read_text())
+
+    def test_require_worker_names_when_counting_pool_time(self):
+        text = """tokio-rt-worker 51 [-01] 2.000000001: PERF_RECORD_SWITCH OUT preempt
+akashi-load 52 [-01] 2.000000002: PERF_RECORD_SWITCH IN
+tokio-rt-worker 51 [-01] 2.000000003: PERF_RECORD_SWITCH IN"""
+        self.assertEqual(receive_capture.thread_switches(text, workers_only=True),
+                         {51: [(2000000001, 2000000003, True)]})
+
+    def test_reject_inconsistent_measurements(self):
+        for change in ("notice", "queue", "pool_off", "pool_preempt", "preempt", "marked", "n"):
+            data = self.observations()
+            group = data["trials"][0]["tail"]
+            group[change] += group["elapsed"]
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                receive_report.validate(data)
+        data = self.observations()
+        data["trials"][:2] = data["trials"][:2][::-1]
+        with self.assertRaisesRegex(ValueError, "order"):
+            receive_report.validate(data)
+
+    def test_reverse_instrumentation_order_and_partition(self):
+        data = self.observations()
+        receive_report.validate(data)
+        rows = data["trials"]
+        self.assertEqual(len(rows), 32)
+        for app in turns.BUILDS:
+            for core, _ in data["groups"]:
+                modes = [r["enabled"] for r in rows if r["app"] == app and r["core"] == core]
+                self.assertIn(modes, ([True, False, False, True], [False, True, True, False]))
+        detail = [r for r in rows if r["enabled"]]
+        tail = receive_report.pool(detail)
+        self.assertEqual((tail["n"], tail["by_end"], tail["marked"]), (402, 402, 402))
+        self.assertEqual(sum(tail[s] for s in receive_join.STAGES), tail["receive"])
+        self.assertEqual(receive_report.pool(rows, "all")["n"], 802352)
+
+    def test_published_receive_tables(self):
+        from xml.etree import ElementTree
+        data = self.observations()
+        text = (self.folder / "README.md").read_text()
+        for section in receive_report.tables(data):
+            self.assertIn(section, text)
+        svg = receive_report.chart(data)
+        ElementTree.fromstring(svg)
+        self.assertEqual(svg, (self.folder / "pairs.svg").read_text())
+
     def test_clip_overlapping_delivery_and_wake(self):
         table = {7: ([(29, 34, True), (36, 60, False)], [34, 60])}
         for end, expected, switches in (

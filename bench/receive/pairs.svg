@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 610" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#18314b">
+<title>Post-callback share of single POST tail latency in each pair</title>
+<rect width="920" height="610" rx="12" fill="#f6f9fb"/>
+<text x="26" y="38" font-size="22" font-weight="bold">How much of the tail came after the callback?</text>
+<text x="26" y="65">Each row compares adjacent captures on the same CPU. Each capture selects its own slowest 0.1%.</text>
+<circle cx="34" cy="94" r="6" fill="#26548d"/><text x="50" y="99">Ordinary read</text>
+<rect x="207" y="88" width="12" height="12" fill="#b94a1b"/><text x="228" y="99">Timestamped read</text>
+<text x="26" y="137" font-weight="bold">Build</text>
+<text x="148" y="137" font-weight="bold">CPU</text>
+<text x="205" y="137" font-weight="bold">Round</text>
+<text x="756" y="137" font-weight="bold">Ordinary</text>
+<text x="843" y="137" font-weight="bold">Probe</text>
+<text x="292.0" y="137" text-anchor="middle">0%</text>
+<path d="M292.0 147 V588" stroke="#ccd9e3"/>
+<text x="399.5" y="137" text-anchor="middle">25%</text>
+<path d="M399.5 147 V588" stroke="#ccd9e3"/>
+<text x="507.0" y="137" text-anchor="middle">50%</text>
+<path d="M507.0 147 V588" stroke="#ccd9e3"/>
+<text x="614.5" y="137" text-anchor="middle">75%</text>
+<path d="M614.5 147 V588" stroke="#ccd9e3"/>
+<text x="722.0" y="137" text-anchor="middle">100%</text>
+<path d="M722.0 147 V588" stroke="#ccd9e3"/>
+<text x="26" y="167" font-weight="bold">8 KiB</text>
+<text x="152" y="167">6</text><text x="223" y="167">1</text>
+<path d="M348.01 162 H515.58" stroke="#9aabbc" stroke-width="2"/>
+<rect x="509.58" y="156" width="12" height="12" fill="#b94a1b"/>
+<circle cx="348.01" cy="162" r="4.8" fill="#26548d" stroke="white"/>
+<text x="816" y="167" fill="#26548d" text-anchor="end">13.0%</text>
+<text x="887" y="167" fill="#a04014" text-anchor="end">52.0%</text>
+<text x="152" y="194">6</text><text x="223" y="194">2</text>
+<path d="M387.75 189 H509.89" stroke="#9aabbc" stroke-width="2"/>
+<rect x="503.89" y="183" width="12" height="12" fill="#b94a1b"/>
+<circle cx="387.75" cy="189" r="4.8" fill="#26548d" stroke="white"/>
+<text x="816" y="194" fill="#26548d" text-anchor="end">22.3%</text>
+<text x="887" y="194" fill="#a04014" text-anchor="end">50.7%</text>
+<text x="152" y="221">14</text><text x="223" y="221">1</text>
+<path d="M351.81 216 H295.21" stroke="#9aabbc" stroke-width="2"/>
+<rect x="289.21" y="210" width="12" height="12" fill="#b94a1b"/>
+<circle cx="351.81" cy="216" r="4.8" fill="#26548d" stroke="white"/>
+<text x="816" y="221" fill="#26548d" text-anchor="end">13.9%</text>
+<text x="887" y="221" fill="#a04014" text-anchor="end">0.7%</text>
+<text x="152" y="248">14</text><text x="223" y="248">2</text>
+<path d="M606.66 243 H628.84" stroke="#9aabbc" stroke-width="2"/>
+<rect x="622.84" y="237" width="12" height="12" fill="#b94a1b"/>
+<circle cx="606.66" cy="243" r="4.8" fill="#26548d" stroke="white"/>
+<text x="816" y="248" fill="#26548d" text-anchor="end">73.2%</text>
+<text x="887" y="248" fill="#a04014" text-anchor="end">78.3%</text>
+<path d="M22 256 H895" stroke="#ccd9e3"/>
+<text x="26" y="275" font-weight="bold">9 KiB</text>
+<text x="152" y="275">6</text><text x="223" y="275">1</text>
+<path d="M309.60 270 H646.13" stroke="#9aabbc" stroke-width="2"/>
+<rect x="640.13" y="264" width="12" height="12" fill="#b94a1b"/>
+<circle cx="309.60" cy="270" r="4.8" fill="#26548d" stroke="white"/>
+<text x="816" y="275" fill="#26548d" text-anchor="end">4.1%</text>
+<text x="887" y="275" fill="#a04014" text-anchor="end">82.4%</text>
+<text x="152" y="302">6</text><text x="223" y="302">2</text>
+<path d="M359.65 297 H359.95" stroke="#9aabbc" stroke-width="2"/>
+<rect x="353.95" y="291" width="12" height="12" fill="#b94a1b"/>
+<circle cx="359.65" cy="297" r="4.8" fill="#26548d" stroke="white"/>
+<text x="816" y="302" fill="#26548d" text-anchor="end">15.7%</text>
+<text x="887" y="302" fill="#a04014" text-anchor="end">15.8%</text>
+<text x="152" y="329">14</text><text x="223" y="329">1</text>
+<path d="M331.80 324 H454.05" stroke="#9aabbc" stroke-width="2"/>
+<rect x="448.05" y="318" width="12" height="12" fill="#b94a1b"/>
+<circle cx="331.80" cy="324" r="4.8" fill="#26548d" stroke="white"/>
+<text x="816" y="329" fill="#26548d" text-anchor="end">9.3%</text>
+<text x="887" y="329" fill="#a04014" text-anchor="end">37.7%</text>
+<text x="152" y="356">14</text><text x="223" y="356">2</text>
+<path d="M525.13 351 H655.54" stroke="#9aabbc" stroke-width="2"/>
+<rect x="649.54" y="345" width="12" height="12" fill="#b94a1b"/>
+<circle cx="525.13" cy="351" r="4.8" fill="#26548d" stroke="white"/>
+<text x="816" y="356" fill="#26548d" text-anchor="end">54.2%</text>
+<text x="887" y="356" fill="#a04014" text-anchor="end">84.5%</text>
+<path d="M22 364 H895" stroke="#ccd9e3"/>
+<text x="26" y="383" font-weight="bold">9 KiB / 4</text>
+<text x="152" y="383">6</text><text x="223" y="383">1</text>
+<path d="M295.89 378 H331.93" stroke="#9aabbc" stroke-width="2"/>
+<rect x="325.93" y="372" width="12" height="12" fill="#b94a1b"/>
+<circle cx="295.89" cy="378" r="4.8" fill="#26548d" stroke="white"/>
+<text x="816" y="383" fill="#26548d" text-anchor="end">0.9%</text>
+<text x="887" y="383" fill="#a04014" text-anchor="end">9.3%</text>
+<text x="152" y="410">6</text><text x="223" y="410">2</text>
+<path d="M303.54 405 H474.09" stroke="#9aabbc" stroke-width="2"/>
+<rect x="468.09" y="399" width="12" height="12" fill="#b94a1b"/>
+<circle cx="303.54" cy="405" r="4.8" fill="#26548d" stroke="white"/>
+<text x="816" y="410" fill="#26548d" text-anchor="end">2.7%</text>
+<text x="887" y="410" fill="#a04014" text-anchor="end">42.3%</text>
+<text x="152" y="437">14</text><text x="223" y="437">1</text>
+<path d="M325.86 432 H318.77" stroke="#9aabbc" stroke-width="2"/>
+<rect x="312.77" y="426" width="12" height="12" fill="#b94a1b"/>
+<circle cx="325.86" cy="432" r="4.8" fill="#26548d" stroke="white"/>
+<text x="816" y="437" fill="#26548d" text-anchor="end">7.9%</text>
+<text x="887" y="437" fill="#a04014" text-anchor="end">6.2%</text>
+<text x="152" y="464">14</text><text x="223" y="464">2</text>
+<path d="M393.70 459 H530.16" stroke="#9aabbc" stroke-width="2"/>
+<rect x="524.16" y="453" width="12" height="12" fill="#b94a1b"/>
+<circle cx="393.70" cy="459" r="4.8" fill="#26548d" stroke="white"/>
+<text x="816" y="464" fill="#26548d" text-anchor="end">23.7%</text>
+<text x="887" y="464" fill="#a04014" text-anchor="end">55.4%</text>
+<path d="M22 472 H895" stroke="#ccd9e3"/>
+<text x="26" y="491" font-weight="bold">9 KiB / 2</text>
+<text x="152" y="491">6</text><text x="223" y="491">1</text>
+<path d="M368.15 486 H334.56" stroke="#9aabbc" stroke-width="2"/>
+<rect x="328.56" y="480" width="12" height="12" fill="#b94a1b"/>
+<circle cx="368.15" cy="486" r="4.8" fill="#26548d" stroke="white"/>
+<text x="816" y="491" fill="#26548d" text-anchor="end">17.7%</text>
+<text x="887" y="491" fill="#a04014" text-anchor="end">9.9%</text>
+<text x="152" y="518">6</text><text x="223" y="518">2</text>
+<path d="M302.48 513 H388.79" stroke="#9aabbc" stroke-width="2"/>
+<rect x="382.79" y="507" width="12" height="12" fill="#b94a1b"/>
+<circle cx="302.48" cy="513" r="4.8" fill="#26548d" stroke="white"/>
+<text x="816" y="518" fill="#26548d" text-anchor="end">2.4%</text>
+<text x="887" y="518" fill="#a04014" text-anchor="end">22.5%</text>
+<text x="152" y="545">14</text><text x="223" y="545">1</text>
+<path d="M348.91 540 H311.31" stroke="#9aabbc" stroke-width="2"/>
+<rect x="305.31" y="534" width="12" height="12" fill="#b94a1b"/>
+<circle cx="348.91" cy="540" r="4.8" fill="#26548d" stroke="white"/>
+<text x="816" y="545" fill="#26548d" text-anchor="end">13.2%</text>
+<text x="887" y="545" fill="#a04014" text-anchor="end">4.5%</text>
+<text x="152" y="572">14</text><text x="223" y="572">2</text>
+<path d="M355.26 567 H303.03" stroke="#9aabbc" stroke-width="2"/>
+<rect x="297.03" y="561" width="12" height="12" fill="#b94a1b"/>
+<circle cx="355.26" cy="567" r="4.8" fill="#26548d" stroke="white"/>
+<text x="816" y="572" fill="#26548d" text-anchor="end">14.7%</text>
+<text x="887" y="572" fill="#a04014" text-anchor="end">2.6%</text>
+</svg>

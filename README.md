@@ -415,6 +415,12 @@ An [epoll experiment](bench/paced/README.md#rechecking-epoll-before-sleeping) in
 
 Run `make paced ARGS="--out /tmp/akashi-paced.json"` and `python3 -B bench/paced_report.py /tmp/akashi-paced.json` to measure and check a new run.
 
+### Client receive latency
+
+The [receive study](bench/receive/README.md) matched 802,352 individual POSTs across 16 pairs of captures. In the slowest 0.1% of singles, all six Tokio workers were off CPU for 81.74% of post-callback time with ordinary reads and 90.28% with timestamped reads. Every timestamped single had reached the loopback receive path by callback completion. Observed latency differed between modes, so the report separates their results. The public worker is unchanged.
+
+Run `make receive OUT="$(mktemp -d)"` on a compatible Linux host with perf and TCP receive timestamps.
+
 ### Scheduling and single-request latency
 
 The [five-second replication](bench/turn-wait/README.md) tested 95% batched traffic on two CPU placements. A two-request cap passed both placements under ambient load and failed both with a busy SMT sibling. In separate traces of 635 single requests at or above p99.9, worker preemption covered at least half the client interval before callback completion in 202 cases. The time from callback completion through client validation accounted for 45.05% of total tail time. Akashi keeps its existing worker.
