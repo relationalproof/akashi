@@ -114,6 +114,20 @@ impl Cohort {
     }
 }
 
+fn requests(cases: &[Case], port: u16, depth: usize) -> (Arc<Vec<String>>, Arc<Vec<String>>) {
+    let wires: Arc<Vec<String>> = Arc::new(
+        (0..cases.len())
+            .map(|offset| {
+                (0..depth)
+                    .map(|i| cases[(offset + i) % cases.len()].wire(port))
+                    .collect()
+            })
+            .collect(),
+    );
+    let singles: Arc<Vec<String>> = Arc::new(cases.iter().map(|c| c.wire(port)).collect());
+    (singles, wires)
+}
+
 pub(super) async fn run(cfg: Config, depth: usize) -> io::Result<()> {
     if !(1..=64).contains(&depth)
         || cfg.rate.is_some()
@@ -125,16 +139,7 @@ pub(super) async fn run(cfg: Config, depth: usize) -> io::Result<()> {
         ));
     }
     let cases = Arc::new(cfg.cases);
-    let wires: Arc<Vec<String>> = Arc::new(
-        (0..cases.len())
-            .map(|offset| {
-                (0..depth)
-                    .map(|i| cases[(offset + i) % cases.len()].wire(cfg.port))
-                    .collect()
-            })
-            .collect(),
-    );
-    let singles: Arc<Vec<String>> = Arc::new(cases.iter().map(|c| c.wire(cfg.port)).collect());
+    let (singles, wires) = requests(&cases, cfg.port, depth);
     if let Some(percent) = cfg.batch_percent {
         if cfg.trace {
             return mixed::run::<true>(

@@ -9,7 +9,7 @@ use tokio::io::AsyncWriteExt;
 use tokio::net::TcpStream;
 use tokio::sync::{Barrier, watch};
 
-fn period(percent: usize, depth: usize) -> Vec<bool> {
+pub(super) fn period(percent: usize, depth: usize) -> Vec<bool> {
     let full = percent;
     let total = full + (100 - percent) * depth;
     let mut credit = 0;
@@ -21,6 +21,44 @@ fn period(percent: usize, depth: usize) -> Vec<bool> {
         if credit == 0 {
             return cycle;
         }
+    }
+}
+
+pub(super) struct Summary {
+    seconds: Vec<usize>,
+    last: Instant,
+    cohorts: [Cohort; 2],
+}
+
+impl Summary {
+    pub(super) fn new(start: Instant, full: usize) -> Self {
+        Self {
+            seconds: vec![0; full],
+            last: start,
+            cohorts: Default::default(),
+        }
+    }
+
+    pub(super) fn add(&mut self, samples: [Vec<u64>; 2], windows: Vec<usize>, done: Instant) {
+        for (class, times) in self.cohorts.iter_mut().zip(samples) {
+            class.add(times);
+        }
+        for (total, n) in self.seconds.iter_mut().zip(windows) {
+            *total += n;
+        }
+        self.last = self.last.max(done);
+    }
+
+    pub(super) fn finish(self, start: Instant, percent: usize, depth: usize) -> serde_json::Value {
+        let [single, batch] = self.cohorts;
+        let count = single.samples.len() + batch.samples.len() * depth;
+        let seconds = self.seconds;
+        serde_json::json!({
+            "percent":percent, "count":count, "seconds":seconds,
+            "outside_seconds":count-seconds.iter().sum::<usize>(),
+            "elapsed_ns":(self.last-start).as_nanos() as u64,
+            "single":single.summary(1), "batch":batch.summary(depth)
+        })
     }
 }
 
@@ -106,33 +144,20 @@ pub(super) async fn run<const TRACE: bool>(
     ready.wait().await;
     let start = Instant::now();
     gate.send(start).unwrap();
-    let mut last = start;
-    let mut seconds = vec![0; full_seconds];
-    let [mut single, mut batch] = [Cohort::default(), Cohort::default()];
+    let mut summary = Summary::new(start, full_seconds);
     let mut timeline = Vec::new();
     let mut receipts = Vec::new();
     for task in tasks {
-        let ([one, many], windows, done, port, spans, reads) = task.await??;
+        let (samples, windows, done, port, spans, reads) = task.await??;
         if receive_trace {
             receipts.push((port, reads));
         }
         if TRACE {
             timeline.push((port, spans));
         }
-        single.add(one);
-        batch.add(many);
-        for (total, n) in seconds.iter_mut().zip(windows) {
-            *total += n;
-        }
-        last = last.max(done);
+        summary.add(samples, windows, done);
     }
-    let count = single.samples.len() + batch.samples.len() * depth;
-    let mut result = serde_json::json!({
-        "percent":percent, "count":count, "seconds":seconds,
-        "outside_seconds":count-seconds.iter().sum::<usize>(),
-        "elapsed_ns":(last-start).as_nanos() as u64,
-        "single":single.summary(1), "batch":batch.summary(depth)
-    });
+    let mut result = summary.finish(start, percent, depth);
     if TRACE {
         result["timeline"] = serde_json::to_value(timeline)?;
     }
