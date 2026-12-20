@@ -31,7 +31,7 @@ def schedule(groups):
                 yield i+1, core, name
 
 
-def capture(binary, core, pool, path):
+def capture(binary, core, pool, path, *, receive=None):
     with subprocess.Popen(["taskset", "-c", core, binary, "json"], stdout=subprocess.PIPE) as worker:
         try:
             if not select.select([worker.stdout], [], [], 10)[0]:
@@ -42,8 +42,13 @@ def capture(binary, core, pool, path):
             config = dict(Port=port, Clients=CLIENTS, WarmMS=0, MeasureMS=MEASURE_MS,
                           Cases=cases(), Meter=False, ReuseBody=False, Trace=True, Phases=True,
                           BatchPercent=SHARE, Pipeline=DEPTH)
+            # The receive study records client threads, including their switches
+            # before a task resumes. The earlier study targets just the worker.
+            target = ["-p", str(worker.pid)] if receive is None else []
+            if receive is not None:
+                config["ReceiveTrace"] = receive
             cmd = ["perf", "record", "-q", "-m", "64", "--switch-events", "-e", "dummy:u",
-                   "--clockid", "realtime", "-p", str(worker.pid), "-o", path, "--",
+                   "--clockid", "realtime", *target, "-o", path, "--",
                    "taskset", "-c", pool, RUST]
             raw = subprocess.check_output(cmd, input=json.dumps(config).encode(), timeout=30,
                                           env=dict(os.environ, TOKIO_WORKER_THREADS=str(len(cpu_list(pool)))))
@@ -55,19 +60,20 @@ def capture(binary, core, pool, path):
                 worker.kill()
     events = subprocess.check_output(["perf", "script", "-i", path, "--show-switch-events",
                                       "--show-lost-events", "--ns"], text=True)
-    return json.loads(raw), records, list(switches(events))
+    return json.loads(raw), records, list(switches(events)) if receive is None else events
 
 
-def callbacks(records, ports):
-    if len(records) < 8 or int.from_bytes(records[:8], "little") != CLIENTS or (len(records)-8) % EVENT.size:
+def callbacks(records, ports, layout=EVENT):
+    if len(records) < 8 or int.from_bytes(records[:8], "little") != CLIENTS or (len(records)-8) % layout.size:
         raise ValueError("bad trace length or peer count")
     last = previous = entry = 0
-    for port, wait, poll, begin, end, offset, count, more in EVENT.iter_unpack(memoryview(records)[8:]):
+    for record in layout.iter_unpack(memoryview(records)[8:]):
+        port, wait, poll, begin, end, offset, count, more = record[:8]
         if (port not in ports or not 0 < wait <= poll <= begin < end or begin < last
                 or (wait != entry if poll == previous else wait < last)):
             raise ValueError("invalid worker chronology or port")
         last, previous, entry = end, poll, wait
-        yield poll, ports[port], offset, count, begin-poll, end-begin, wait, more
+        yield poll, ports[port], offset, count, begin-poll, end-begin, record[-1] if layout != EVENT else wait, more
 
 
 def split(sent, done, wait, poll, begin, end, events, ends):
