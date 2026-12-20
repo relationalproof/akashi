@@ -7,7 +7,8 @@ from fragments import ROOT
 from turn_build import build
 
 
-def instrument(source, *, timeline=False):
+def instrument(source, *, timeline=False, receive=False):
+    timeline = timeline or receive
     def patch(old, new):
         nonlocal source
         if source.count(old) != 1:
@@ -69,6 +70,17 @@ struct Client {
             return Ok(());
         }
         // Timestamp successful""")
+    if receive:
+        # The write can happen before or after the client first parks.
+        # Record the first attempt even if it has to be retried.
+        patch("id: usize,", "id: usize,\n    write_start: u64,")
+        patch("id: stream.peer_addr()?.port() as usize,", "id: stream.peer_addr()?.port() as usize, write_start: 0,")
+        patch("let start = stamp();", "client.write_start = 0;\n                let start = stamp();")
+        patch("match self.stream.write", """if self.write_start == 0 { self.write_start = stamp(); }
+            match self.stream.write""")
+        patch("Vec<[u64; 8]>", "Vec<[u64; 9]>")
+        patch("more as u64]);", "more as u64, client.write_start]);")
+        patch("log.len() * 64", "log.len() * 72")
     return source
 
 
@@ -77,5 +89,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bin", type=Path, required=True)
     parser.add_argument("--timeline", action="store_true", help="record epoll times and TCP peer ports")
+    parser.add_argument("--receive", action="store_true", help="include first write attempt on each callback")
     args = parser.parse_args()
-    build(args.bin, lambda source: instrument(source, timeline=args.timeline))
+    build(args.bin, lambda source: instrument(source, timeline=args.timeline, receive=args.receive))
