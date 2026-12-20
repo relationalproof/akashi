@@ -144,9 +144,84 @@ def tables(data):
             *("\n".join(details(cells, core)) for core, _ in groups)]
 
 
+def chart(data):
+    """Plot separate trial medians for the three builds and both CPU placements."""
+    from math import ceil, floor, log10
+
+    cells = by_cell(data)
+    points = {}
+    for (p, core), group in cells.items():
+        for name, rows in group.items():
+            points[p, core, name, 0] = median(map(rate, rows.values()))/1000
+            for metric, key in enumerate(("single", "batch"), 1):
+                if next(iter(rows.values()))[key]:
+                    points[p, core, name, metric] = median(r[key]["p999_ns"] for r in rows.values())/1e6
+    rates = [v for (*_, i), v in points.items() if not i]
+    tails = [v for (*_, i), v in points.items() if i]
+    limit = max(200, ceil(max(rates)/200)*200)
+    lo = floor(log10(min(tails)))
+    hi = max(lo + 1, ceil(log10(max(tails))))
+    out = ['<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="788" viewBox="0 0 1080 788">',
+           '<title>Throughput and class-specific p99.9 by share of requests sent in batches of eight</title>',
+           '<rect width="100%" height="100%" fill="white"/>',
+           '<g font-family="DejaVu Sans, sans-serif" font-size="13" fill="#20374b">']
+
+    def text(x, y, label, style=""):
+        out.append(f'<text x="{x}" y="{y}" {style}>{label}</text>')
+
+    def mark(x, y, name, title):
+        shape = {"stock": '<circle r="4.2" fill="#12689a"/>',
+                 "repeat": '<circle r="3.5" fill="white" stroke="#12689a" stroke-width="1.8"/>',
+                 "wide": '<path d="M0 -5L5 0L0 5L-5 0Z" fill="#bf4909"/>'}[name]
+        out.append(f'<g transform="translate({x:.2f} {y})"><title>{title}</title>{shape}</g>')
+
+    center = 'text-anchor="middle"'
+    text(23, 33, "Mixed single and batched POSTs", 'font-size="22" font-weight="bold"')
+    for x, name in zip((682, 796, 953), NAMES):
+        mark(x, 28, name, LABELS[name])
+        text(x+12, 33, LABELS[name])
+    text(23, 62, "Share counts individual requests sent in batches of eight. Each point is the median of six trials.")
+    for j, (core, _) in enumerate(data["groups"]):
+        top = 101 + j*330
+        text(23, top, f"CPU {core}", 'font-weight="bold" font-size="16"')
+        for k in range(len(ORDER)):
+            if k % 2 == 0:
+                out.append(f'<rect x="15" y="{top+40+34*k}" width="1048" height="34" fill="#f1f6fa"/>')
+            text(78, top+62+34*k, f"{ORDER[k]}%", 'text-anchor="end"')
+        for i, title in enumerate(("Throughput (k POSTs/s)", "Single p99.9 (ms)", "Batch p99.9 (ms)")):
+            left = 120 + 326*i
+            text(left+132, top, title, center+' font-weight="bold" font-size="15"')
+            ticks = [limit*k/4 for k in range(5)]
+            if i:
+                scale = (1, 2, 5) if hi - lo <= 2 else (1,)
+                ticks = [m*10**k for k in range(lo, hi) for m in scale] + [10**hi]
+
+            def position(v):
+                return left + 264*((log10(v)-lo)/(hi-lo) if i else v/limit)
+
+            for v in ticks:
+                x = position(v)
+                text(x, top+25, f"{v:g}", center)
+                out.append(f'<path d="M{x} {top+40}v272" stroke="#cbd8e2"/>')
+            for k, percent in enumerate(ORDER):
+                y = top+57+34*k
+                if (percent, core, "stock", i) not in points:
+                    text(left+132, y+4, "No samples", center+' fill="#617385"')
+                    continue
+                for offset, name in zip((-9, 0, 9), NAMES):
+                    v = points[percent, core, name, i]
+                    label = f"CPU {core}, {percent}% batched, {LABELS[name]}, {title} {v:.3f}"
+                    mark(position(v), y+offset, name, label)
+    text(23, 773, "Higher throughput and lower latency are better. Both latency panels use the same logarithmic scale.")
+    return "\n".join([*out, "</g>", "</svg>", ""])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("file", type=Path)
+    parser.add_argument("--chart", type=Path)
     args = parser.parse_args()
     data = json.loads(args.file.read_text())
     print("\n\n".join(tables(data)))
+    if args.chart:
+        args.chart.write_text(chart(data))
