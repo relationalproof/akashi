@@ -218,3 +218,10 @@ receive: rust-client rason-server
 	python3 -B bench/receive_capture.py --bin "$(OUT)/trace" --out "$(OUT)/raw" $(ARGS)
 	python3 -B bench/receive_join.py "$(OUT)/raw" --out "$(OUT)/observations.json"
 	python3 -B bench/receive_report.py "$(OUT)/observations.json" --chart "$(OUT)/pairs.svg"
+
+.PHONY: drivers
+drivers: rust-client rust-bench rason-server node_modules/.package-lock.json
+	@test -n "$(OUT)" || { echo 'Set OUT to a results directory'; exit 1; }
+	mkdir -p "$(OUT)"
+	python3 -B bench/drivers.py --out "$(OUT)/trials.json" $(ARGS)
+	python3 -B bench/driver_report.py "$(OUT)/trials.json" --chart "$(OUT)/comparison.svg"

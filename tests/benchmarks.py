@@ -58,6 +58,8 @@ import turn_wait_report
 import receive_capture
 import receive_join
 import receive_report
+import drivers
+import driver_report
 import socket_batch
 import socket_batch_probe
 import socket_batch_report
@@ -806,6 +808,45 @@ class Balance(unittest.TestCase):
                               [(r, a) for r in (1, 2) for a in balance.BUILDS] * 3)
         with self.assertRaises(ValueError):
             list(balance.schedule(6, [1, 2]))
+
+
+class DriverComparison(unittest.TestCase):
+    groups = [["14", "8-13"], ["6", "0-5"]]
+
+    def test_rotation_with_an_incompatible_pipeline(self):
+        from itertools import permutations
+        probes = {app: {str(d): [dict(completed=d, error=None) for _ in range(3)] for d in (1, 8)}
+                  for app in drivers.APPS}
+        probes["Ohkami"]["8"][0] = dict(completed=1, error="timeout")
+        plan = list(drivers.schedule(self.groups, probes))
+        self.assertEqual(len(plan), 36 + 6*6*3 + 5*5*3)
+        for cpu, _ in self.groups:
+            orders = [tuple(d for phase, i, c, _, _, d in plan if phase == "calibration" and c == cpu and i == j)
+                      for j in range(1, 7)]
+            self.assertCountEqual(orders, permutations(drivers.DRIVERS))
+        for share in (0, 95):
+            expected = set(drivers.APPS) - ({"Ohkami"} if share else set())
+            for driver in drivers.DRIVERS:
+                rotations = [[app for phase, i, _, p, app, d in plan
+                              if phase == "comparison" and i == j and share == p and d == driver]
+                             for j in range(1, len(expected)+1)]
+                for order in [*rotations, *zip(*rotations)]:
+                    self.assertCountEqual(order, expected)
+        self.assertEqual({r[2] for r in plan if r[0] == "comparison" and r[1] == 1}, {"14"})
+
+    def test_matched_changes_and_strict_wins(self):
+        reference = {1: 10, 2: 20, 3: 50}
+        rows = {3: 50, 1: 20, 2: 30}
+        metric = lambda v: v
+        self.assertEqual(driver_report.change(rows, reference, metric), .5)
+        ranking = dict(a=rows, b=reference, c={1: 12, 2: 31, 3: 35})
+        self.assertEqual(driver_report.wins(ranking, "a", metric), 1)
+        self.assertEqual(driver_report.wins(ranking, "b", metric, lower=True), 2)
+        del rows[2]
+        with self.assertRaisesRegex(ValueError, "unmatched"):
+            driver_report.change(rows, reference, metric)
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            driver_report.wins(ranking, "b", metric)
 
 
 class ReceivePhases(unittest.TestCase):
