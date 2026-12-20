@@ -83,6 +83,50 @@ class LoadClients(unittest.TestCase):
                         if proc.poll() is None:
                             proc.kill()
 
+    @unittest.skipUnless(sys.platform == "linux", "requires Linux epoll")
+    def test_epoll_shard_progresses_while_another_body_is_partial(self):
+        cases = workload()
+        with socket.create_server(("127.0.0.1", 0)) as listener:
+            listener.settimeout(5)
+            port = listener.getsockname()[1]
+            cfg = dict(Port=port, Clients=2, Cases=cases, Pipeline=8, BatchPercent=0,
+                       WarmMS=0, MeasureMS=500, Meter=False, ReuseBody=False, Driver="epoll")
+            cpu = str(min(os.sched_getaffinity(0)))
+            with subprocess.Popen(["taskset", "-c", cpu, RUST], stdin=subprocess.PIPE,
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE) as proc:
+                try:
+                    proc.stdin.write(json.dumps(cfg).encode())
+                    proc.stdin.close()
+                    with ExitStack() as stack:
+                        sockets = [stack.enter_context(listener.accept()[0]) for _ in range(2)]
+                        for sock in sockets:
+                            sock.settimeout(5)
+                        a, b = sockets
+                        left, right = [stack.enter_context(sock.makefile("rb")) for sock in sockets]
+
+                        def frame(case):
+                            body = case["Body"].encode()
+                            head = f'HTTP/1.1 {case["Status"]} Result\r\nContent-Length: {len(body)}\r\n\r\n'
+                            return head.encode()+body
+
+                        self.check_request(left, cases[0], port)
+                        self.check_request(right, cases[1], port)
+                        partial = frame(cases[0])
+                        a.sendall(partial[:-1])
+                        b.sendall(frame(cases[1]))
+                        self.check_request(right, cases[2], port)
+                        time.sleep(.55)
+                        b.sendall(frame(cases[2]))
+                        a.sendall(partial[-1:])
+                    self.assertEqual(proc.wait(timeout=5), 0, proc.stderr.read())
+                    row = json.load(proc.stdout)
+                    self.assertEqual(row["workers"], 1)
+                    self.assertEqual(row["single"]["socket_batches"], [1, 2])
+                    self.assertIsNone(row["batch"])
+                finally:
+                    if proc.poll() is None:
+                        proc.kill()
+
     def test_mixed_pipeline_rejects_ambiguous_configs(self):
         cfg = dict(Port=0, Clients=1, Cases=workload(), Pipeline=32, BatchPercent=50,
                    WarmMS=0, MeasureMS=5, Meter=False, ReuseBody=False)

@@ -217,3 +217,62 @@ pub(crate) fn run(cfg: Config, depth: usize, percent: usize, epoll: bool) -> io:
     println!("{result}");
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use nix::sys::socket::{setsockopt, sockopt};
+    use std::net::TcpListener;
+
+    #[test]
+    fn epoll_resumes_partial_writes_without_restarting_timer() -> io::Result<()> {
+        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))?;
+        let stream = TcpStream::connect(listener.local_addr()?)?;
+        let (mut peer, _) = listener.accept()?;
+        stream.set_nonblocking(true)?;
+        setsockopt(&stream, sockopt::SndBuf, &4096)?;
+        let wire = vec!["0123456789abcdef".repeat(131072)];
+        let plan = Plan {
+            cases: &[],
+            wires: [&wire, &wire],
+            depth: 1,
+            runtime: Duration::from_secs(1),
+        };
+        let ep = Epoll::new(EpollCreateFlags::empty())?;
+        ep.add(&stream, EpollEvent::new(EpollFlags::EPOLLIN, 0))?;
+        let mut socket = Socket {
+            stream,
+            cycle: vec![false],
+            step: 0,
+            first: 0,
+            sent: 0,
+            used: 0,
+            buf: vec![],
+            replies: Replies::default(),
+            samples: Default::default(),
+            seconds: vec![],
+            started: Instant::now(),
+            done: Instant::now(),
+            interest: EpollFlags::EPOLLIN,
+        };
+        socket.submit(&plan, &ep, 0)?;
+        assert_eq!(socket.interest, EpollFlags::EPOLLOUT);
+        assert!((1..wire[0].len()).contains(&socket.sent));
+        let started = socket.started;
+        let reader = std::thread::spawn(move || {
+            let mut received = Vec::new();
+            peer.read_to_end(&mut received).unwrap();
+            received
+        });
+        let mut events = [EpollEvent::empty()];
+        while socket.interest == EpollFlags::EPOLLOUT {
+            assert_eq!(ep.wait(&mut events, 5000u16)?, 1);
+            socket.submit(&plan, &ep, 0)?;
+            assert_eq!(socket.started, started);
+        }
+        assert_eq!(socket.interest, EpollFlags::EPOLLIN);
+        drop(socket);
+        assert_eq!(reader.join().unwrap(), wire[0].as_bytes());
+        Ok(())
+    }
+}
