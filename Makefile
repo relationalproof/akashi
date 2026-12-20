@@ -200,3 +200,13 @@ turns: rust-client rason-server
 	python3 -B bench/turns.py --bin "$(OUT)/bin" --out "$(OUT)/trials.json" $(ARGS)
 	python3 -B bench/turn_trace.py "$(OUT)/trials.json" --bin "$(OUT)/trace" --out "$(OUT)/observations.json"
 	python3 -B bench/turn_report.py "$(OUT)" --chart "$(OUT)/comparison.svg"
+
+.PHONY: turn-wait
+turn-wait: rust-client rason-server
+	@test -n "$(OUT)" || { echo 'Set OUT to a new results directory'; exit 1; }
+	python3 -B bench/turn_build.py --bin "$(OUT)/bin"
+	python3 -B bench/turn_trace_build.py --timeline --bin "$(OUT)/trace"
+	python3 -B bench/turn_wait.py --bin "$(OUT)/bin" --out "$(OUT)/trials.json" $(ARGS)
+	python3 -B bench/turn_wait.py --bin "$(OUT)/bin" --out "$(OUT)/pressure.json" --pressure $(ARGS)
+	python3 -B bench/turn_wait_trace.py "$(OUT)/trials.json" --bin "$(OUT)/trace" --out "$(OUT)/observations.json"
+	python3 -B bench/turn_wait_report.py "$(OUT)" --chart "$(OUT)/phases.svg"
