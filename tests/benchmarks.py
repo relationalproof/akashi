@@ -886,6 +886,16 @@ class CallbackBudget(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "builds"):
             turn_trace.validate(data, trace)
 
+    def test_published_tables_and_chart(self):
+        from xml.etree import ElementTree
+        data, trace = self.load("trials"), self.load("observations")
+        text = (self.folder / "README.md").read_text()
+        for section in turn_report.tables(data, trace):
+            self.assertIn(section, text)
+        svg = turn_report.chart(data)
+        ElementTree.fromstring(svg)
+        self.assertEqual(svg, (self.folder / "comparison.svg").read_text())
+
     def test_recorded_results(self):
         data, trace = self.load("trials"), self.load("observations")
         turn_trace.validate(data, trace)

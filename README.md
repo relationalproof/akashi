@@ -415,6 +415,12 @@ An [epoll experiment](bench/paced/README.md#rechecking-epoll-before-sleeping) in
 
 Run `make paced ARGS="--out /tmp/akashi-paced.json"` and `python3 -B bench/paced_report.py /tmp/akashi-paced.json` to measure and check a new run.
 
+### Limiting work per ready connection
+
+In the [callback budget study](bench/turns/README.md), limiting each connection to four requests per turn roughly halved the batch CPU time ahead of single requests at 95% batched traffic. Compared with uncapped 9 KiB reads, single p99.9 fell 33.9% on CPU 14 and 1.9% on CPU 6. Batch p99.9 rose 26.9% on CPU 6. Neither a two-request nor a four-request cap passed on both CPUs at any tested mix. The public worker keeps its 8 KiB reads and existing dispatch order.
+
+Run `make turns OUT="$(mktemp -d)"` to repeat the 160 timing trials and 24 separate callback traces.
+
 ### Mixed POST traffic
 
 The [mixed traffic study](bench/mixed/README.md) varied the share of 1,152-byte POSTs sent in batches of eight on each persistent connection. The 9 KiB experiment met the throughput and win-count criteria at 90%, 95% and 100% batched traffic on both CPU placements. At 95%, median paired throughput rose by 31.11% and 23.17% on the two CPU placements using the smaller gain against either reference, but single-request p99.9 on one CPU rose to 3.764 ms from 2.912 and 2.740 ms in two runs of the default build.
