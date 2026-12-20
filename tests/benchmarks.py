@@ -55,6 +55,8 @@ import turn_report
 import turn_wait
 import turn_wait_trace
 import turn_wait_report
+import receive_capture
+import receive_join
 import socket_batch
 import socket_batch_probe
 import socket_batch_report
@@ -803,6 +805,42 @@ class Balance(unittest.TestCase):
                               [(r, a) for r in (1, 2) for a in balance.BUILDS] * 3)
         with self.assertRaises(ValueError):
             list(balance.schedule(6, [1, 2]))
+
+
+class ReceivePhases(unittest.TestCase):
+    def test_clip_overlapping_delivery_and_wake(self):
+        table = {7: ([(29, 34, True), (36, 60, False)], [34, 60])}
+        for end, expected, switches in (
+            (15, [5, 10, 10, 0, 6, 4], (4, 4)),
+            (25, [0, 5, 10, 0, 6, 4], (4, 4)),
+            (35, [0, 0, 5, 0, 6, 4], (0, 4)),
+            (55, [0]*6, (0, 0)),
+        ):
+            marks = [20, 30, 40, 44, 46, 7, 2]
+            result = receive_join.partition(1, 50, 10, end, marks, table)
+            self.assertEqual([result[k] for k in receive_join.STAGES], expected)
+            self.assertEqual((result["preempt"], result["other"]), switches)
+            self.assertEqual((result["split"], result["marked"], result["wire"]), (1, 1, 10))
+
+    def test_ready_reads_and_racing_notifications_remain_unattributed(self):
+        table = {7: ([], [])}
+        for wake in (0, 15, 43):
+            result = receive_join.partition(1, 50, 10, 25, [20, wake, 40, 44, 46, 7, 1], table)
+            self.assertEqual((result["notice"], result["queue"], result["unmarked"]), (0, 0, 15))
+        for marks in ([9, 30, 40, 44, 46, 7, 1], [20, 30, 40, 44, 46, 8, 1],
+                      [20, 30, 40, 44, 46, 7, 0], [20, 30, 40, 44, 43, 7, 1]):
+            with self.assertRaises(ValueError):
+                receive_join.partition(1, 50, 10, 25, marks, table)
+
+    def test_interleaved_switches_by_thread(self):
+        events = """worker 5 [-01] 1.000000001: PERF_RECORD_SWITCH OUT preempt
+worker 6 [-01] 1.000000002: PERF_RECORD_SWITCH OUT
+worker 5 [-01] 1.000000003: PERF_RECORD_SWITCH IN
+worker 6 [-01] 1.000000004: PERF_RECORD_SWITCH IN"""
+        self.assertEqual(receive_capture.thread_switches(events),
+                         {5: [(1000000001, 1000000003, True)], 6: [(1000000002, 1000000004, False)]})
+        with self.assertRaises(ValueError):
+            receive_capture.thread_switches(events + "\nPERF_RECORD_LOST")
 
 
 class TurnWaiting(unittest.TestCase):
