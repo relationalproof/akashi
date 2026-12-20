@@ -75,12 +75,16 @@ def audit_mix(row, share):
 
 
 def audit(data, *, partial=False):
+    audit_trials(data, schedule, BUDGETS, partial=partial)
+
+
+def audit_trials(data, order, sizes, *, partial=False):
     validate_groups(data["groups"], data["cores"])
-    check_hashes(data, (*BUDGETS, "Rust"))
+    check_hashes(data, (*sizes, "Rust"))
     if (data["clients"] != CLIENTS or data["warm_ms"] != WARM_MS or data["measure_ms"] != MEASURE_MS
-            or data["depth"] != DEPTH or data["budgets"] != BUDGETS):
+            or data["depth"] != DEPTH or data["budgets"] != sizes):
         raise ValueError("unexpected mixed settings")
-    plan = list(schedule(data["groups"]))
+    plan = list(order(data["groups"]))
     rows = data["trials"]
     if [(r["round"], r["core"], r["percent"], r["app"]) for r in rows] != (plan[:len(rows)] if partial else plan):
         raise ValueError("incomplete or reordered mixed trials")
@@ -94,7 +98,7 @@ def audit(data, *, partial=False):
         if (any(type(row[k]) is not int or row[k] <= 0 for k in ("syscr", "cpu_ns", "slices", "port"))
                 or type(row["wait_ns"]) is not int or row["wait_ns"] < 0 or not 10000 <= row["port"] <= 65535
                 or row["rchar"] != row["count"]*1152 or not isfinite(row["load1"]) or row["load1"] < 0
-                or row["syscr"] * BUDGETS.get(row["app"], BUDGETS["stock"]) < row["rchar"]):
+                or row["syscr"] * sizes["stock" if row["app"] == "repeat" else row["app"]] < row["rchar"]):
             raise ValueError("invalid read or scheduler counters")
 
 
@@ -124,29 +128,33 @@ def main():
     args = parser.parse_args()
     groups = args.group or [["14", "8-13"], ["6", "0-5"]]
     apps = commands(args.bin.resolve())
+    collect(groups, apps, args.out, schedule, BUDGETS)
+
+
+def collect(groups, apps, out, order, sizes):
     data = dict(revision=git("rev-parse", "HEAD"), groups=groups, cores=topology(groups),
                 kernel=os.uname().release, sha256=hashes(apps), clients=CLIENTS, depth=DEPTH,
-                warm_ms=WARM_MS, measure_ms=MEASURE_MS, budgets=BUDGETS, trials=[], resumes=[])
-    if args.out.exists():
-        saved = json.loads(args.out.read_text())
+                warm_ms=WARM_MS, measure_ms=MEASURE_MS, budgets=sizes, trials=[], resumes=[])
+    if out.exists():
+        saved = json.loads(out.read_text())
         if any(saved[k] != v for k, v in data.items() if k not in ("revision", "trials", "resumes")):
             parser.error("output has incompatible settings or builds")
         data = saved
-    audit(data, partial=True)
-    if data["trials"] and len(data["trials"]) < len(list(schedule(groups))):
+    audit_trials(data, order, sizes, partial=True)
+    if data["trials"] and len(data["trials"]) < len(list(order(groups))):
         data["resumes"].append(len(data["trials"]))
-    for step in list(schedule(groups))[len(data["trials"]):]:
+    for step in list(order(groups))[len(data["trials"]):]:
         command = apps["stock" if step[-1] == "repeat" else step[-1]]
         row = measure(groups, step, command)
         data["trials"].append(row)
-        audit(data, partial=True)
+        audit_trials(data, order, sizes, partial=True)
         if hashes(apps) != data["sha256"]:
             raise ValueError("benchmark builds changed")
-        tmp = args.out.with_name(args.out.name + ".tmp")
+        tmp = out.with_name(out.name + ".tmp")
         tmp.write_text(json.dumps(data, indent=2) + "\n")
-        tmp.replace(args.out)
+        tmp.replace(out)
         print(len(data["trials"]), *step, row["count"], row["wait_ns"], flush=True)
-    audit(data)
+    audit_trials(data, order, sizes)
 
 
 if __name__ == "__main__":
