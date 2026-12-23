@@ -582,3 +582,7 @@ The client checked the status and body of 3,852,223 measured requests across all
 | 4 | 538,337 | 517,682–589,266 | 72.2 | 1,241.2 |
 
 On this shared host, four workers delivered 2.95 times the throughput of one worker. The [raw trials](bench/workers.json) show that p99 latency varied substantially and peaked at two workers by median. Linux assigns each connection to a listener, so the load per worker can vary. The GET comparison with Hono and Axum uses different CPU and connection counts.
+
+## License
+
+Akashi is licensed under the [Apache License, Version 2.0](LICENSE).
